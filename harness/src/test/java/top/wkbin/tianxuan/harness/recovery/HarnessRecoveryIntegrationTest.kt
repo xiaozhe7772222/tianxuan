@@ -10,12 +10,15 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import top.wkbin.tianxuan.core.database.AgentApprovalRepository
+import top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity
 import top.wkbin.tianxuan.core.database.AppDatabase
 import top.wkbin.tianxuan.core.database.HarnessRuntimeDao
 import top.wkbin.tianxuan.core.database.HarnessRuntimeRepository
@@ -24,6 +27,7 @@ import top.wkbin.tianxuan.core.common.logging.AppLogger
 import top.wkbin.tianxuan.core.common.logging.SensitiveDataRedactor
 import top.wkbin.tianxuan.core.database.RoomHarnessRuntimeRepository
 import top.wkbin.tianxuan.harness.AssistantText
+import top.wkbin.tianxuan.harness.HarnessTool
 import top.wkbin.tianxuan.harness.ToolCall
 import top.wkbin.tianxuan.harness.ToolResult
 import top.wkbin.tianxuan.harness.UserMessage
@@ -49,6 +53,7 @@ class HarnessRecoveryIntegrationTest {
     private lateinit var store: SessionTreeStore
     private lateinit var coordinator: OperationCoordinator
     private lateinit var recoveryManager: RecoveryManager
+    private lateinit var approvals: AgentApprovalRepository
 
     @Before
     fun setUp() {
@@ -70,10 +75,89 @@ class HarnessRecoveryIntegrationTest {
     /** 模拟进程重启：一切内存对象丢弃，仅数据库保留。 */
     private fun rebuildRuntime() {
         coordinator = OperationCoordinator(repository, Json, eventBus)
-        recoveryManager = RecoveryManager(repository, coordinator, approvalRepository = null, json = Json, messageStore = store, eventBus = eventBus)
+        approvals = AgentApprovalRepository(database.agentApprovalDao())
+        recoveryManager = RecoveryManager(repository, coordinator, approvals, Json, store, eventBus)
     }
 
     private fun user(text: String) = UserMessage(id = "u-$text", createdAt = 1L, text = text)
+
+    private fun request(session: String, operation: String?, call: String, id: String = "req-$call") =
+        AgentApprovalRequestEntity(
+            id = id, sessionId = session, operationId = operation, toolCallId = call, toolName = "ask_user",
+            argumentsJson = "{}", workspace = "", riskLevel = "none", reason = "提问", summary = "确认",
+            createdAt = 1L, expiresAt = Long.MAX_VALUE,
+        )
+
+    @Test
+    fun `restart preserves a pending question and late read without replaying or claiming`() = runBlocking {
+        val session = "s-pending"
+        val id = coordinator.acceptRun(session, user("hi"))
+        val ask = ToolCall("ask", 2L, HarnessTool.ASK_USER, kotlinx.serialization.json.buildJsonObject {})
+        val read = ToolCall("read", 3L, HarnessTool.READ, kotlinx.serialization.json.buildJsonObject {})
+        coordinator.toolIntent(id, ask, "{}", ReplayPolicy.NEVER, 1)
+        coordinator.toolIntent(id, read, "{}", ReplayPolicy.SAFE, 1)
+        val pending = request(session, id, ask.id)
+        approvals.create(pending)
+        coordinator.toolSettled(id, ToolResult("question", 4L, ask.id, true, "等待", awaitingApproval = true, approvalRequestId = pending.id), 1)
+        coordinator.toolSettled(id, ToolResult("late", 5L, read.id, true, "完成"), 1)
+        repeat(2) {
+            rebuildRuntime()
+            assertEquals(RecoveryOutcome.WaitingApproval, recoveryManager.recoverSession(session))
+            assertEquals(OperationStatus.WAITING_APPROVAL.id, repository.findOperation(id)?.status)
+            assertEquals(ask.id, repository.findOperation(id)?.pendingEffectId)
+            assertEquals(pending, approvals.find(pending.id))
+            assertEquals(5, repository.listEntries(session).size)
+        }
+    }
+
+    @Test
+    fun `request persisted before result commit and older overwritten wait snapshots both recover`() = runBlocking {
+        for (settled in listOf(false, true)) {
+            val session = "s-window-$settled"
+            val id = coordinator.acceptRun(session, user(session))
+            val call = ToolCall("ask-$settled", 2L, HarnessTool.ASK_USER, kotlinx.serialization.json.buildJsonObject {})
+            coordinator.toolIntent(id, call, "{}", ReplayPolicy.NEVER, 1)
+            val pending = request(session, id, call.id)
+            approvals.create(pending)
+            if (settled) {
+                // 模拟旧版本落下的 RUNNING / TOOL_SETTLED 快照，已丢失 pendingEffectId。
+                coordinator.toolSettled(id, ToolResult("old-result", 3L, call.id, true, "等待"), 1)
+            }
+            rebuildRuntime()
+            assertEquals(RecoveryOutcome.WaitingApproval, recoveryManager.recoverSession(session))
+            assertEquals(OperationStatus.WAITING_APPROVAL.id, repository.findOperation(id)?.status)
+            assertEquals(call.id, repository.findOperation(id)?.pendingEffectId)
+            assertEquals(if (settled) 3 else 2, repository.listEntries(session).size)
+            assertEquals(pending, approvals.find(pending.id))
+        }
+    }
+
+    @Test
+    fun `expired request is not kept alive by another operation or unrelated legacy request`() = runBlocking {
+        val session = "s-expired"
+        val id = coordinator.acceptRun(session, user("hi"))
+        coordinator.waitingApproval(id, "call")
+        val expired = request(session, id, "call").copy(expiresAt = 2L)
+        val other = request(session, "different", "call", "other")
+        val legacy = request(session, null, "unrelated")
+        listOf(expired, other, legacy).forEach { approvals.create(it) }
+        rebuildRuntime()
+        assertTrue(recoveryManager.recoverSession(session) is RecoveryOutcome.Suspended)
+        assertNull(repository.findLane(session, "main")?.currentOperationId)
+        listOf(expired, other, legacy).forEach { assertEquals(it, approvals.find(it.id)) }
+    }
+
+    @Test
+    fun `legacy unbound request requires exact call identity and remains unclaimed`() = runBlocking {
+        val session = "s-legacy"
+        val id = coordinator.acceptRun(session, user("hi"))
+        coordinator.waitingApproval(id, "call")
+        val legacy = request(session, null, "call")
+        approvals.create(legacy)
+        rebuildRuntime()
+        assertEquals(RecoveryOutcome.WaitingApproval, recoveryManager.recoverSession(session))
+        assertEquals(legacy, approvals.find(legacy.id))
+    }
 
     @Test
     fun `clean session has nothing to recover`() = runBlocking {

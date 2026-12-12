@@ -16,6 +16,9 @@ data class AppUpdateInfo(
     val apkDownloadUrl: String? = null,
     val apkSizeBytes: Long? = null,
     val publishedAt: String = "",
+    /** 仅与本次选择的 APK 绑定；旧版清单可能未提供。 */
+    val apkSha256: String? = null,
+    val apkVersionCode: Long? = null,
 )
 
 sealed interface UpdateCheckState {

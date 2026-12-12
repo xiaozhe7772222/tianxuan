@@ -275,24 +275,23 @@ class SettingsViewModel(
         }
     }
 
-    fun downloadAndInstall(apkUrl: String) {
+    fun downloadAndInstall(info: top.wkbin.tianxuan.core.model.AppUpdateInfo) {
+        val selected = _updateCheckState.value as? top.wkbin.tianxuan.core.model.UpdateCheckState.Success ?: return
+        if (selected.info != info || !_isDownloading.compareAndSet(false, true)) return
         viewModelScope.launch {
-            _isDownloading.value = true
             _downloadProgress.value = 0f
-            val res = appUpdateManager.downloadApk(apkUrl) { downloaded, total ->
-                if (total != null && total > 0) {
-                    _downloadProgress.value = downloaded.toFloat() / total.toFloat()
-                } else {
-                    _downloadProgress.value = null
+            try {
+                val res = appUpdateManager.downloadAndRequestInstall(info) { downloaded, total ->
+                    _downloadProgress.value = total?.let { downloaded.toFloat() / it.toFloat() }
                 }
-            }
-            _isDownloading.value = false
-            res.onSuccess { apkFile ->
-                _downloadProgress.value = 1f
-                appUpdateManager.installApk(apkFile)
-            }.onFailure { err ->
-                _downloadProgress.value = null
-                _updateCheckState.value = top.wkbin.tianxuan.core.model.UpdateCheckState.Error("下载更新包失败：${err.message}")
+                if (res.isSuccess) clearUpdateState() else {
+                    _downloadProgress.value = null
+                    _updateCheckState.value = top.wkbin.tianxuan.core.model.UpdateCheckState.Error(
+                        application.getString(top.wkbin.tianxuan.feature.settings.R.string.settings_update_not_opened),
+                    )
+                }
+            } finally {
+                _isDownloading.value = false
             }
         }
     }

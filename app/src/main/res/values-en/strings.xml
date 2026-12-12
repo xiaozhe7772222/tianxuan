@@ -5,6 +5,7 @@
     <string name="tianxuan_update_versions">Current: v%1$s  ➔  Latest: v%2$s</string>
     <string name="tianxuan_update_downloading_package">Downloading update…</string>
     <string name="tianxuan_update_download_failed">Failed to download the update package. Check your network and try again.</string>
+    <string name="tianxuan_update_not_opened">Could not download, verify or open the update. Check the release notes. Do not install a package with a different origin or signature.</string>
     <string name="tianxuan_downloading">Downloading…</string>
     <string name="tianxuan_update_now">Update now</string>
     <string name="tianxuan_open_github">Open GitHub</string>

@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -21,6 +22,9 @@ import top.wkbin.tianxuan.core.database.HarnessQueueItemEntity
 import top.wkbin.tianxuan.core.database.HarnessRuntimeRepository
 import top.wkbin.tianxuan.core.database.HarnessUsageEntity
 import top.wkbin.tianxuan.harness.ChatUsage
+import top.wkbin.tianxuan.harness.HarnessTool
+import top.wkbin.tianxuan.harness.ToolCall
+import top.wkbin.tianxuan.harness.ToolResult
 import top.wkbin.tianxuan.harness.UserMessage
 
 class OperationCoordinatorTest {
@@ -37,6 +41,54 @@ class OperationCoordinatorTest {
     }
 
     private fun userMessage(text: String) = UserMessage(id = "msg-$text", createdAt = 1L, text = text)
+
+    @Test
+    fun `approval result binds the right call and survives a late parallel result`() = runBlocking {
+        val id = coordinator.acceptRun("s-wait", userMessage("hi"))
+        val question = ToolCall("question", 2L, HarnessTool.ASK_USER, buildJsonObject {})
+        val read = ToolCall("read", 3L, HarnessTool.READ, buildJsonObject {})
+        coordinator.toolIntent(id, question, "{}", ReplayPolicy.NEVER, 4)
+        coordinator.toolIntent(id, read, """{"path":"notes"}""", ReplayPolicy.SAFE, 4)
+        coordinator.toolSettled(id, ToolResult("prompt", 4L, question.id, true, "等待", awaitingApproval = true), 4)
+        val waiting = repository.operations.getValue(id)
+        assertEquals(OperationStatus.WAITING_APPROVAL.id, waiting.status)
+        assertEquals(OperationPhase.WAITING_APPROVAL.id, waiting.phase)
+        assertEquals(ReplayPolicy.NEVER.id, waiting.replayPolicy)
+        assertEquals(question.id, waiting.pendingEffectId)
+        val snapshot = Json.decodeFromString(OperationSnapshot.serializer(), waiting.stateJson)
+        assertEquals(4, snapshot.round)
+        assertEquals(question.id, snapshot.effectId)
+        assertNull(snapshot.effectPayloadJson)
+
+        coordinator.toolSettled(id, ToolResult("late", 5L, read.id, true, "done"), 4)
+        val afterLateResult = repository.operations.getValue(id)
+        assertEquals(waiting.stateJson, afterLateResult.stateJson)
+        assertEquals(OperationStatus.WAITING_APPROVAL.id, afterLateResult.status)
+        assertEquals("late", repository.lanes.getValue("s-wait" to "main").leafId)
+        assertEquals("prompt", repository.entries("s-wait").last().parentId)
+
+        // 对应用户回应已落库后，下一轮 provider intent 正常恢复运行态。
+        coordinator.toolSettled(id, ToolResult("answer", 6L, question.id, true, "A"), 0)
+        coordinator.providerIntent(id, "next-provider", 5, 1, 1)
+        assertEquals(OperationStatus.RUNNING.id, repository.operations.getValue(id).status)
+        assertEquals("next-provider", repository.operations.getValue(id).pendingEffectId)
+    }
+
+    @Test
+    fun `stale approval cleanup and late results cannot take a replacement lane`() = runBlocking {
+        val oldId = coordinator.acceptRun("s-swap", userMessage("old"))
+        coordinator.waitingApproval(oldId)
+        val newLane = repository.lanes.getValue("s-swap" to "main").copy(currentOperationId = "replacement")
+        repository.upsertLaneForTest(newLane)
+        coordinator.finish("s-swap", "aborted", expectedOperationId = oldId)
+        val stale = runCatching {
+            coordinator.toolSettled(oldId, ToolResult("late", 5L, "read", true, "done"), 4)
+        }
+        assertTrue(stale.exceptionOrNull() is IllegalStateException)
+        assertEquals(newLane, repository.lanes.getValue("s-swap" to "main"))
+        assertEquals(1, repository.entries("s-swap").size)
+        assertTrue(repository.results.isEmpty())
+    }
 
     @Test
     fun `accept run finishes suspended leftover and starts new operation`() = runBlocking {

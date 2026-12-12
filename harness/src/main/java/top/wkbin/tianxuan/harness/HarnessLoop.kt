@@ -52,6 +52,21 @@ import top.wkbin.tianxuan.harness.projection.SessionMessageProjector
 import top.wkbin.tianxuan.harness.projection.SessionStateMirrors
 import top.wkbin.tianxuan.harness.skill.SkillEvolutionAdvisor
 
+/** 先登记再启动；到期后在会话锁内认领，旧任务不能消费替代它的新定时器。 */
+internal class ApprovalTimeoutJobs {
+    private val timers = ConcurrentHashMap<String, Job>()
+    fun cancel(id: String) { timers.remove(id)?.cancel() }
+    fun schedule(scope: CoroutineScope, id: String, block: suspend (claim: () -> Boolean) -> Unit) {
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            val self = requireNotNull(coroutineContext[Job])
+            block { self.isActive && timers.remove(id, self) }
+        }
+        timers.put(id, job)?.cancel()
+        job.invokeOnCompletion { timers.remove(id, job) }
+        job.start()
+    }
+}
+
 /** Agent 单次运行的结构化结果，外层据此设置会话状态，避免内部失败被误标为 COMPLETED。 */
 private sealed interface RunResult {
     data object Completed : RunResult
@@ -110,7 +125,7 @@ class HarnessLoop(
     /** Sessions being deleted; reject new runs and skip pending drainage. */
     private val tombstonedSessions = ConcurrentHashMap.newKeySet<String>()
     private val recoveredSessions = ConcurrentHashMap.newKeySet<String>()
-    private val approvalTimeoutJobs = ConcurrentHashMap<String, Job>()
+    private val approvalTimeoutJobs = ApprovalTimeoutJobs()
 
     private val _sessionPendingMessages = ConcurrentHashMap<String, MutableStateFlow<List<PendingMessage>>>()
 
@@ -203,42 +218,22 @@ class HarnessLoop(
             cancellingSessions.contains(sessId) ||
             stateMirrors.isWaitingApproval(sessId)
 
-    private fun cancelApprovalTimeout(sessId: String) {
-        approvalTimeoutJobs.remove(sessId)?.cancel()
-    }
-
     private fun scheduleApprovalTimeout(sessId: String) {
-        cancelApprovalTimeout(sessId)
-        val job = loopScope.launch {
-            val pending = runCatching { approvalRepository.pendingNow(sessId) }.getOrDefault(emptyList())
-            if (pending.isEmpty()) {
-                var settled = false
-                turnCoordinator.withSessionMutex(sessId) {
-                    settled = checkAndSettleExpiredApprovalsLocked(sessId)
-                    if (settled) {
-                        startNextQueuedLocked(sessId)
-                    }
-                }
-                if (settled) {
-                    refreshPendingProjection(sessId)
-                }
-                return@launch
+        approvalTimeoutJobs.schedule(loopScope, sessId) { claim ->
+            val pending = try {
+                approvalRepository.pendingNow(sessId)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) { emptyList() }
+            pending.minOfOrNull { it.expiresAt }?.let { delay((it - now()).coerceAtLeast(0L)) }
+            val settled = turnCoordinator.withSessionMutex(sessId) {
+                if (!claim()) return@withSessionMutex false
+                val done = checkAndSettleExpiredApprovalsLocked(sessId, fromTimeout = true)
+                if (done) startNextQueuedLocked(sessId)
+                done
             }
-            val minExpiry = pending.minOf { it.expiresAt }
-            val delayMs = (minExpiry - System.currentTimeMillis()).coerceAtLeast(0L)
-            delay(delayMs)
-            var settled = false
-            turnCoordinator.withSessionMutex(sessId) {
-                settled = checkAndSettleExpiredApprovalsLocked(sessId)
-                if (settled) {
-                    startNextQueuedLocked(sessId)
-                }
-            }
-            if (settled) {
-                refreshPendingProjection(sessId)
-            }
+            if (settled) refreshPendingProjection(sessId)
         }
-        approvalTimeoutJobs[sessId] = job.also { j -> j.invokeOnCompletion { approvalTimeoutJobs.remove(sessId, j) } }
     }
 
     /**
@@ -247,7 +242,7 @@ class HarnessLoop(
      * 若已无合法 pending 审批，复位状态为 IDLE，返回 true；若仍有合法审批等待中，返回 false。
      * 必须在持有会话互斥锁（turnCoordinator.withSessionMutex(sessId)）下调用。
      */
-    private suspend fun checkAndSettleExpiredApprovalsLocked(sessId: String): Boolean {
+    private suspend fun checkAndSettleExpiredApprovalsLocked(sessId: String, fromTimeout: Boolean = false): Boolean {
         if (sessionJobs[sessId]?.isActive == true) return false
         if (!stateMirrors.isWaitingApproval(sessId)) return false
 
@@ -282,7 +277,8 @@ class HarnessLoop(
             return false
         }
 
-        cancelApprovalTimeout(sessId)
+        // 到期任务已认领自身；不要取消它或后来登记的定时器，否则 Room 挂起时会中断收尾。
+        if (!fromTimeout) approvalTimeoutJobs.cancel(sessId)
         logger.i("Session $sessId had approvals expired or settled; resetting WAITING_APPROVAL to IDLE")
 
         if (swept.isEmpty()) {
@@ -518,6 +514,7 @@ class HarnessLoop(
             RecoveryOutcome.WaitingApproval -> {
                 stateMirrors.setRunState(id, SessionRunState.WAITING_APPROVAL)
                 stateMirrors.setStatus(id, "等待用户批准")
+                if (existingLiveFlow == null && !id.startsWith(WORKFLOW_SESSION_PREFIX)) scheduleApprovalTimeout(id)
                 true
             }
             is RecoveryOutcome.ToolInterrupted -> {
@@ -547,7 +544,7 @@ class HarnessLoop(
         // Mark tombstoned first so finishRun on the dying job cannot drain pending
         // messages and start a fresh run after we have already begun cleanup.
         tombstonedSessions.add(id)
-        cancelApprovalTimeout(id)
+        approvalTimeoutJobs.cancel(id)
         _sessionPendingMessages[id]?.value = emptyList()
         sessionJobs[id]?.cancelAndJoin()
         _sessionPendingMessages.remove(id)
@@ -774,7 +771,7 @@ class HarnessLoop(
             }
             job?.cancelAndJoin()
             val restarted = turnCoordinator.withSessionMutex(sessId) {
-                cancelApprovalTimeout(sessId)
+                approvalTimeoutJobs.cancel(sessId)
                 // 防御 cancel/approve 竞态：cancelAndJoin 窗口（锁外等旧 job finally）内，
                 // resolveApproval 可能已启动新 job 并加入 sessionJobs；需一并取消，
                 // 否则用户点"停止"后新 job 仍执行已批准的写入工具。
@@ -1516,11 +1513,11 @@ class HarnessLoop(
                 return@launch
             }
             val sessId = request.sessionId
-            cancelApprovalTimeout(sessId)
             if (request.status != top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity.STATUS_PENDING) {
                 logger.w("resolveApproval: request not pending (status=${request.status}), ignoring: $requestId")
                 return@launch
             }
+            approvalTimeoutJobs.cancel(sessId)
             logger.i("resolveApproval: waiting for prior session job, sessId=$sessId")
             // The original loop may still be unwinding after it persisted the request.
             // Wait for it before claiming the session slot.
@@ -1648,11 +1645,11 @@ class HarnessLoop(
                 return@launch
             }
             val sessId = request.sessionId
-            cancelApprovalTimeout(sessId)
             if (request.status != top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity.STATUS_PENDING) {
                 logger.w("resolveQuestion: request not pending (status=${request.status}), ignoring: $requestId")
                 return@launch
             }
+            approvalTimeoutJobs.cancel(sessId)
             sessionJobs[sessId]?.takeIf { it.isActive }?.join()
             val verdict = resumePolicy.evaluate(request, approved = true)
             if (!approvalRepository.claimPending(request.id, verdict.claimStatus)) {

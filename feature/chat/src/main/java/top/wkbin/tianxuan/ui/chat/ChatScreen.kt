@@ -32,13 +32,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -71,7 +69,6 @@ import top.wkbin.tianxuan.feature.chat.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.wkbin.tianxuan.core.database.AiModelEntity
 import top.wkbin.tianxuan.core.model.ApprovalMode
@@ -88,7 +85,6 @@ import top.wkbin.tianxuan.ui.components.liquidGlassContent
 import top.wkbin.tianxuan.ui.theme.LocalLiquidGlassBackdrop
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
-import androidx.compose.foundation.lazy.LazyListState
 import top.wkbin.tianxuan.core.model.QuickPhrase
 import top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity
 import top.wkbin.tianxuan.core.database.AgentPlanEntity
@@ -207,7 +203,7 @@ fun ChatScreen(
         messages.filterIsInstance<UserMessage>().firstOrNull { it.id == editTargetMessageId }
     }
 
-    val listState = rememberLazyListState()
+    val chatScroll = rememberChatScrollState(currentSessionId)
     val context = LocalContext.current
 
     val currentSession = remember(sessions, currentSessionId) { sessions.firstOrNull { it.id == currentSessionId } }
@@ -271,57 +267,7 @@ fun ChatScreen(
         }
     }
 
-    val isImeVisible = WindowInsets.isImeVisible
     val coroutineScope = rememberCoroutineScope()
-
-    // Navigation3 removes inactive tab content from composition. Persist this marker with the
-    // entry so returning to 智枢 does not perform a second, redundant scrollToItem during the
-    // tab transition.
-    var initialPositionedSessionKey by rememberSaveable { mutableStateOf<String?>(null) }
-    // 会话键只需首条消息 id，依赖单值而非整个 list。
-    val currentSessionKey = remember(messages.firstOrNull()?.id) { messages.firstOrNull()?.id ?: "" }
-
-    val lastMessageSignature = remember(messages) {
-        val last = messages.lastOrNull()
-        when (last) {
-            is AssistantText -> "${last.id}:${last.reasoning?.length ?: 0}:${last.text.length}"
-            is ToolCall -> "${last.id}:${last.args.hashCode()}"
-            is ToolResult -> "${last.id}:${last.output.length}"
-            is UserMessage -> "${last.id}:${last.text.length}"
-            else -> "${messages.size}"
-        }
-    }
-
-    // 🌟 1. 消息发送与流式输出跟随滚动
-    // 仅当用户本来就停在底部附近时才跟随输出滚动；上滑阅读历史时不打扰，
-    // 重新滑回底部（或新发消息）后恢复自动跟随。
-    LaunchedEffect(messages.size, lastMessageSignature) {
-        if (messages.isNotEmpty()) {
-            delay(30)
-            if (initialPositionedSessionKey != currentSessionKey) {
-                initialPositionedSessionKey = currentSessionKey
-                listState.safeScrollToLastItem()
-            } else {
-                val layoutInfo = listState.layoutInfo
-                val totalCount = layoutInfo.totalItemsCount
-                val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()
-                val isNearBottom = lastVisible == null || lastVisible.index >= totalCount - 3
-                if (isNearBottom) {
-                    listState.safeScrollToLastItem()
-                }
-            }
-        }
-    }
-
-    // 🌟 2. 软键盘弹起时自动平滑滚动定位到最后一条消息。
-    // delay 之后必须重新读 totalItemsCount：IME insets 会触发 relayout，
-    // 未测量完成时 count 为 0，animateScrollToItem(-1) 会直接崩。
-    LaunchedEffect(isImeVisible) {
-        if (!isImeVisible) return@LaunchedEffect
-        delay(80)
-        listState.safeScrollToLastItem(animated = true)
-    }
-
     val snackbarHostState = remember { SnackbarHostState() }
     val appContext = LocalContext.current.applicationContext
     val grantLabel = stringResource(R.string.chat_snackbar_grant)
@@ -464,7 +410,7 @@ fun ChatScreen(
                     onboardingPrivilege = onboardingPrivilege,
                     modifier = paneModifier,
                     messages = messages,
-                    listState = listState,
+                    chatScroll = chatScroll,
                     running = running,
                     status = status,
                     thinkingExpanded = thinkingExpanded,
@@ -849,7 +795,7 @@ fun ChatScreen(
                     val headerOffset = (if (initializing) 1 else 0) +
                         (if (!initializing && messages.isEmpty()) 1 else 0) +
                         (if (activeCompaction != null) 1 else 0)
-                    listState.safeScrollToItem(targetIndex + headerOffset, animated = true)
+                    chatScroll.showHistory(targetIndex + headerOffset)
                 }
             },
             onDismiss = { showRuntimeTimeline = false },
@@ -907,7 +853,7 @@ private fun ChatPaneContent(
     modifier: Modifier = Modifier,
     messages: List<HarnessMessage>,
     onboardingPrivilege: OnboardingPrivilege? = null,
-    listState: LazyListState,
+    chatScroll: ChatScrollState,
     running: Boolean,
     status: String?,
     thinkingExpanded: Boolean,
@@ -977,48 +923,54 @@ private fun ChatPaneContent(
     onDismissSkillSuggestion: (String) -> Unit = {},
 ) {
     Column(modifier = modifier) {
-        ChatMessageList(
+        ChatScrollHost(
+            state = chatScroll,
+            active = !initializing && messages.isNotEmpty(),
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            listState = listState,
-            messages = messages,
-            toolResults = toolResults,
-            initializing = initializing,
-            running = running,
-            imageGenerationModel = activeModel?.imageGenerationEnabled == true,
-            status = status,
-            workspace = workspace,
-            workspaceProject = workspaceProject,
-            onboardingPrivilege = onboardingPrivilege,
-            thinkingExpanded = thinkingExpanded,
-            thinkingAutoTranslate = thinkingAutoTranslate,
-            chatRoundCollapse = chatRoundCollapse,
-            thinkingLive = thinkingLive,
-            liveThinkingMessageId = liveThinkingMessageId,
-            lastAssistantMessageId = lastAssistantMessageId,
-            onNavigateToSettings = onNavigateToSettings,
-            knownMentionNames = knownMentionNames,
-            quickPhrases = quickPhrases,
-            onSelectPhrase = onSelectPhrase,
-            onSelectCommand = onApplyCommand,
-            onEditMessage = onEditMessage,
-            onDeleteMessage = onDeleteMessage,
-            onRewindMessage = onRewindMessage,
-            onCreateBranch = onCreateBranch,
-            onRegenerate = onRegenerate,
-            onRetryTool = onRetryTool,
-            onOpenFile = onOpenFile,
-            activeCompaction = activeCompaction,
-            activePlan = activePlan,
-            pendingApprovals = pendingApprovals,
-            onResolveApproval = onResolveApproval,
-            onResolveQuestion = onResolveQuestion,
-            onViewSubagentLanes = onViewSubagentLanes,
-            subagentBranches = subagentBranches,
-            onOpenSubagent = onOpenSubagentBranch,
-            hiddenSkillSuggestions = hiddenSkillSuggestions,
-            onApplySkillSuggestion = onApplySkillSuggestion,
-            onDismissSkillSuggestion = onDismissSkillSuggestion,
-        )
+        ) {
+            ChatMessageList(
+                modifier = Modifier.fillMaxSize(),
+                listState = chatScroll.listState,
+                messages = messages,
+                toolResults = toolResults,
+                initializing = initializing,
+                running = running,
+                imageGenerationModel = activeModel?.imageGenerationEnabled == true,
+                status = status,
+                workspace = workspace,
+                workspaceProject = workspaceProject,
+                onboardingPrivilege = onboardingPrivilege,
+                thinkingExpanded = thinkingExpanded,
+                thinkingAutoTranslate = thinkingAutoTranslate,
+                chatRoundCollapse = chatRoundCollapse,
+                thinkingLive = thinkingLive,
+                liveThinkingMessageId = liveThinkingMessageId,
+                lastAssistantMessageId = lastAssistantMessageId,
+                onNavigateToSettings = onNavigateToSettings,
+                knownMentionNames = knownMentionNames,
+                quickPhrases = quickPhrases,
+                onSelectPhrase = onSelectPhrase,
+                onSelectCommand = onApplyCommand,
+                onEditMessage = onEditMessage,
+                onDeleteMessage = onDeleteMessage,
+                onRewindMessage = onRewindMessage,
+                onCreateBranch = onCreateBranch,
+                onRegenerate = onRegenerate,
+                onRetryTool = onRetryTool,
+                onOpenFile = onOpenFile,
+                activeCompaction = activeCompaction,
+                activePlan = activePlan,
+                pendingApprovals = pendingApprovals,
+                onResolveApproval = onResolveApproval,
+                onResolveQuestion = onResolveQuestion,
+                onViewSubagentLanes = onViewSubagentLanes,
+                subagentBranches = subagentBranches,
+                onOpenSubagent = onOpenSubagentBranch,
+                hiddenSkillSuggestions = hiddenSkillSuggestions,
+                onApplySkillSuggestion = onApplySkillSuggestion,
+                onDismissSkillSuggestion = onDismissSkillSuggestion,
+            )
+        }
 
         activePlan?.let { plan ->
             val steps = remember(plan.stepsJson) { PlanStepParser.parse(plan.stepsJson) }
@@ -1071,7 +1023,6 @@ private fun ChatPaneContent(
         )
 
         ChatComposer(
-            listState = listState,
             running = running,
             initializing = initializing,
             status = status,
@@ -1080,7 +1031,10 @@ private fun ChatPaneContent(
             workspace = workspace,
             input = input,
             onInputChanged = onInputChanged,
-            onSend = onSend,
+            onSend = {
+                chatScroll.followLatest()
+                onSend()
+            },
             onStop = onStop,
             sendMode = sendMode,
             matchingCommands = matchingCommands,

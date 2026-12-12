@@ -40,27 +40,29 @@ jobs:
       # 产出一个名为 v 的 tag。
       - name: Determine Version Tag
         id: version
+        env:
+          REQUESTED_TAG: ${{ github.event.inputs.tag_name }}
         run: |
           set -euo pipefail
           VERSION=$(grep -E '^tianxuan\.versionName=' gradle.properties | tail -n 1 | cut -d= -f2- | tr -d '[:space:]')
           VERSION_CODE=$(grep -E '^tianxuan\.versionCode=' gradle.properties | tail -n 1 | cut -d= -f2- | tr -d '[:space:]')
-          if [ -z "$VERSION" ]; then
-            echo "::error::gradle.properties 缺少 tianxuan.versionName"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || ! "$VERSION_CODE" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::gradle.properties 缺少有效的正式版本号或版本码"
             exit 1
           fi
           echo "versionName=${VERSION} versionCode=${VERSION_CODE}"
 
-          if [ -n "${{ github.event.inputs.tag_name }}" ]; then
-            TAG="${{ github.event.inputs.tag_name }}"
-          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            TAG="${{ github.ref_name }}"
+          if [ -n "$REQUESTED_TAG" ]; then
+            TAG="$REQUESTED_TAG"
+          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
           else
             TAG="v${VERSION}"
           fi
 
           # tag 推送触发的构建，tag 必须等于真源版本号。不等就说明有人手改 tag
           # 或忘了同步 gradle.properties，发出去的 APK 会与 tag 不符。
-          if [[ "${{ github.ref }}" == refs/tags/* || -n "${{ github.event.inputs.tag_name }}" ]]; then
+          if [[ "$GITHUB_REF" == refs/tags/* || -n "$REQUESTED_TAG" ]]; then
             EXPECTED="v${VERSION}"
             if [ "$TAG" != "$EXPECTED" ]; then
               echo "::error::tag ${TAG} 与 gradle.properties 的版本号 ${EXPECTED} 不一致，中止发布"
@@ -133,10 +135,12 @@ jobs:
       - name: Verify APK Identity
         env:
           TAG: ${{ env.TARGET_TAG }}
+          TIANXUAN_RELEASE_CERT_SHA256: ${{ vars.TIANXUAN_RELEASE_CERT_SHA256 }}
         run: |
           set -euo pipefail
-          APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
-          [ -f "$APK_PATH" ] || { echo "::error::未找到 release APK"; exit 1; }
+          mapfile -d '' APK_FILES < <(find app/build/outputs/apk/release -type f -name "*.apk" -print0)
+          [ "${#APK_FILES[@]}" -eq 1 ] || { echo "::error::必须且只能有一个 release APK"; exit 1; }
+          APK_PATH="${APK_FILES[0]}"
           EXPECT_NAME="${TAG#v}"
           # 读二进制 AXML：Python 标准库即可，不为此在 runner 上装 Android SDK
           IDENTITY=$(python3 - "$APK_PATH" <<'PY'
@@ -164,14 +168,15 @@ jobs:
             echo "::error::产物 versionCode=${APK_CODE} 与 gradle.properties 的 ${SOURCE_CODE} 不符"
             exit 1
           fi
+          python3 ops/verify_signed_release_test.py
+          python3 ops/verify_signed_release.py --require-pin "$APK_PATH" "$EXPECT_NAME" "$SOURCE_CODE"
           echo "APK_PATH=$APK_PATH" >> $GITHUB_ENV
 
       - name: Identify and Rename Output APK
         run: |
           mkdir -p output
-          APK_PATH="${{ env.APK_PATH }}"
           if [ -f "$APK_PATH" ]; then
-            TAG="${{ env.TARGET_TAG }}"
+            TAG="$TARGET_TAG"
             cp "$APK_PATH" "output/TianXuan-arm64-${TAG}.apk"
             sha256sum "output/TianXuan-arm64-${TAG}.apk" > "output/TianXuan-arm64-${TAG}.apk.sha256"
             echo "APK_FILE=output/TianXuan-arm64-${TAG}.apk" >> $GITHUB_ENV
@@ -185,16 +190,14 @@ jobs:
       - name: Generate Changelog
         id: changelog
         run: |
-          CURRENT_TAG="${{ env.TARGET_TAG }}"
-          # 找到上一个版本标签
-          PREV_TAG=$(git tag --sort=-version:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed -n '2p')
-          echo "当前版本：$CURRENT_TAG，上一版本：$PREV_TAG"
-
-          if git rev-parse "$CURRENT_TAG" >/dev/null 2>&1; then
-            CURRENT_REF="$CURRENT_TAG"
-          else
-            CURRENT_REF="HEAD"
+          CURRENT_TAG="$TARGET_TAG"
+          CURRENT_REF="HEAD"
+          if git rev-parse --verify --quiet "refs/tags/$CURRENT_TAG^{commit}" >/dev/null; then
+            CURRENT_REF="refs/tags/$CURRENT_TAG"
           fi
+          PREV_TAG=$(git tag --merged "$CURRENT_REF" --sort=-version:refname |
+            awk -v current="$CURRENT_TAG" '$0 != current && /^v[0-9]+[.][0-9]+[.][0-9]+$/ { if (!found++) print }')
+          echo "当前版本：$CURRENT_TAG，上一版本：$PREV_TAG"
 
           if [ -z "$PREV_TAG" ]; then
             LOG=$(git log -n 50 --pretty=format:"- %s (%h)" "$CURRENT_REF")

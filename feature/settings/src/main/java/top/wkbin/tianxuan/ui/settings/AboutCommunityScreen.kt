@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,6 +38,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import top.wkbin.tianxuan.core.model.AppUpdateInfo
 import top.wkbin.tianxuan.core.model.Community
 import top.wkbin.tianxuan.core.model.UpdateCheckState
+import top.wkbin.tianxuan.feature.settings.R
 import top.wkbin.tianxuan.ui.components.MarkdownText
 import top.wkbin.tianxuan.ui.components.RuntimeAlertDialog
 import top.wkbin.tianxuan.ui.components.RuntimeButton as Button
@@ -77,7 +79,7 @@ fun AboutCommunityScreen(
                     info = state.info,
                     downloadProgress = downloadProgress,
                     isDownloading = isDownloading,
-                    onDownload = { state.info.apkDownloadUrl?.let { viewModel.downloadAndInstall(it) } },
+                    onDownload = { viewModel.downloadAndInstall(state.info) },
                     onOpenBrowser = { openBrowser(context, state.info.releaseUrl) },
                     onDismiss = { viewModel.clearUpdateState() },
                 )
@@ -90,14 +92,8 @@ fun AboutCommunityScreen(
                             Text("已是最新版本", fontWeight = FontWeight.Bold)
                         }
                     },
-                    text = {
-                        Text("当前天玄版本 v${state.info.currentVersion} 已是最新稳定版，无需更新。")
-                    },
-                    confirmButton = {
-                        TextButton(onClick = { viewModel.clearUpdateState() }) {
-                            Text("确定")
-                        }
-                    },
+                    text = { Text("当前天玄版本 v${state.info.currentVersion} 已是最新稳定版，无需更新。") },
+                    confirmButton = { TextButton(onClick = viewModel::clearUpdateState) { Text("确定") } },
                     dismissButton = {
                         TextButton(onClick = {
                             viewModel.clearUpdateState()
@@ -120,11 +116,12 @@ fun AboutCommunityScreen(
                     }
                 },
                 text = { Text(state.message) },
-                confirmButton = {
-                    TextButton(onClick = { viewModel.clearUpdateState() }) {
-                        Text("知道了")
+                dismissButton = {
+                    TextButton(onClick = { openBrowser(context, "$REPO_URL/releases") }) {
+                        Text(stringResource(R.string.settings_update_releases))
                     }
                 },
+                confirmButton = { TextButton(onClick = viewModel::clearUpdateState) { Text("知道了") } },
             )
         }
         else -> Unit

@@ -47,7 +47,7 @@
     <string name="workspace_no_projects">还没有智坊工程</string>
     <string name="workspace_no_projects_description">点击右上角新建工程，或从本地 ZIP / GitHub 导入已有项目</string>
     <string name="workspace_building_device">正在构建到手机…</string>
-    <string name="workspace_run_ready">运行就绪</string>
+    <string name="workspace_run_ready">构建完成</string>
     <string name="workspace_run_failed">运行失败</string>
     <string name="workspace_hide_timing">收起构建耗时分析</string>
     <string name="workspace_timing">📊 构建耗时分析</string>

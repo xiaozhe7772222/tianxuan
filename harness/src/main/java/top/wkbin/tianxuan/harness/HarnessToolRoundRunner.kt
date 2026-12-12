@@ -238,6 +238,8 @@ class HarnessToolRoundRunner(
             val toolStart = now()
             val outcome = try {
                 publicationMutex.withLock {
+                    // 排队等写入期间，同轮另一个调用可能已触发审批。未发布 intent 的调用不要再启动。
+                    if (pause.isAborted()) return@dispatch
                     agentEventLogger.log(sessId, "ToolCall", "Tool=${item.tool.name}, CallId=${toolCall.id}, ArgumentCount=${item.args.size}")
                     operationCoordinator.toolIntent(
                         operationId = operationId,
@@ -273,15 +275,15 @@ class HarnessToolRoundRunner(
                 loopDetector.recordSettled(item.toolName, item.args, success = outcome.success, output = outcome.output)
                 if (outcome.awaitingApproval) {
                     metrics.approvalRequested()
-                    operationCoordinator.waitingApproval(operationId)
-                    stateMirrors.setStatus(sessId, "等待用户批准")
                     // 触发审批暂停：中止本回合尚未开始的调用，在途调用自然完成后统一暂停，
                     // 与原串行实现"中途暂停、后续调用不执行"的语义一致。
                     pause.abort()
                     approvalPauseRequested.set(true)
                 }
                 val settledOutcome = outcome.copy(durationMs = duration)
+                // 先将待审结果和 WAITING_APPROVAL 一起提交，再把等待状态投影给界面。
                 operationCoordinator.toolSettled(operationId, settledOutcome, round, toolName = toolCall.rawToolName ?: item.tool.name)
+                if (approvalPauseRequested.get()) stateMirrors.setStatus(sessId, "等待用户批准")
                 messageProjector.publishPersisted(sessId, settledOutcome)
                 if (outcome.success) roundHadSuccess.set(true)
                 metrics.toolCallRecorded(failed = !outcome.success)

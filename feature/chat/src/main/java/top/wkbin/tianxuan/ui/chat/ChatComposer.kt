@@ -62,15 +62,11 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 import top.wkbin.tianxuan.core.database.AiModelEntity
 import top.wkbin.tianxuan.harness.HarnessMessage
 import top.wkbin.tianxuan.harness.ToolResult
 import top.wkbin.tianxuan.ui.components.RuntimeIcon
 import top.wkbin.tianxuan.ui.components.RuntimeIconName
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.text.BasicTextField
 import top.wkbin.tianxuan.harness.QueuedPrompt
 
@@ -79,7 +75,6 @@ import top.wkbin.tianxuan.harness.QueuedPrompt
  */
 @Composable
 internal fun ChatComposer(
-    listState: LazyListState,
     running: Boolean,
     initializing: Boolean,
     status: String?,
@@ -156,16 +151,10 @@ internal fun ChatComposer(
         onAttachmentsPicked(uris.toList(), false)
     }
 
-    val coroutineScope = rememberCoroutineScope()
-
     val doSend = {
         // 初始化（会话尚未恢复）期间发送目标未定，禁止误发
         if (!initializing && (input.isNotBlank() || attachments.isNotEmpty())) {
             onSend()
-            coroutineScope.launch {
-                delay(60)
-                listState.safeScrollToLastItem(animated = true)
-            }
         }
     }
 

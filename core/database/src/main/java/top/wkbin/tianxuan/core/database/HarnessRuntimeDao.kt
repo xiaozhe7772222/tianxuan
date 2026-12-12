@@ -291,6 +291,12 @@ interface HarnessRuntimeDao {
 
     @Transaction
     suspend fun settleEffect(entry: HarnessEntryEntity?, usage: HarnessUsageEntity?, operation: HarnessOperationEntity, lane: HarnessLaneEntity) {
+        // 调用方读取 lane 后，取消或新运行可能已接管。必须在同一写事务内复核，避免旧结果复活旧操作。
+        check(
+            operation.sessionId == lane.sessionId && operation.laneName == lane.name &&
+                lane.currentOperationId == operation.id &&
+                findLane(lane.sessionId, lane.name)?.currentOperationId == operation.id
+        ) { "Stale effect for lane ${lane.name}" }
         if (entry != null) insertEntryOrThrow(entry)
         if (usage != null) insertUsage(usage)
         upsertOperation(operation)

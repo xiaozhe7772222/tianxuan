@@ -4,14 +4,13 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import top.wkbin.tianxuan.core.model.AppUpdateInfo
 import top.wkbin.tianxuan.core.model.Community
 import java.io.File
-import java.io.FileOutputStream
 
 /**
  * 天玄 · 应用版本更新管理器
@@ -22,12 +21,12 @@ import java.io.FileOutputStream
  */
 class AppUpdateManager(
     private val context: Context,
-    private val httpClient: OkHttpClient,
+    httpClient: OkHttpClient,
 ) {
     private val config: UpdateSourceConfig = UpdateSourceConfig.load(context)
 
     private val repo: String get() = config.repo
-    private val repoUrl: String get() = config.repoUrl
+    private val transfer = UpdateTransfer(httpClient)
 
     companion object {
         const val DEFAULT_REPO = UpdateSourceConfig.DEFAULT_REPO
@@ -37,6 +36,7 @@ class AppUpdateManager(
 
         /** 仓库主页，供「关于」页与更新失败时的回退链接使用 */
         val DEFAULT_REPO_URL: String get() = "https://github.com/$DEFAULT_REPO"
+        const val RELEASES_URL = "https://github.com/$DEFAULT_REPO/releases"
     }
 
     /**
@@ -51,34 +51,19 @@ class AppUpdateManager(
 
         var lastError: Throwable = IllegalStateException("未配置任何更新源")
         for (url in candidates) {
-            val result = runCatching { fetchManifest(url, currentVersionName) }
+            val result = attempt {
+                UpdateManifestParser.parseLatest(
+                    body = transfer.manifest(url, currentVersionName),
+                    currentVersionName = currentVersionName,
+                    fallbackUrl = config.versionsUrl.ifBlank { config.repoUrl },
+                )
+            }
             result.onSuccess { info ->
                 if (info != null) return@withContext Result.success(info)
-                lastError = IllegalStateException("清单内容不完整: $url")
+                lastError = IllegalStateException("清单内容不完整")
             }.onFailure { lastError = it }
         }
         Result.failure(lastError)
-    }
-
-    /** 拉取并解析单个清单地址；非版本清单返回 null */
-    private fun fetchManifest(url: String, currentVersionName: String): AppUpdateInfo? {
-        val request = Request.Builder()
-            .url(url)
-            .header("Accept", "application/vnd.github.v3+json, application/json")
-            .header("User-Agent", "TianXuan-App/$currentVersionName")
-            .get()
-            .build()
-
-        httpClient.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) {
-                throw IllegalStateException("更新源响应 HTTP ${response.code}")
-            }
-            return UpdateManifestParser.parseLatest(
-                body = response.body.string(),
-                currentVersionName = currentVersionName,
-                fallbackUrl = config.versionsUrl.ifBlank { config.repoUrl },
-            )
-        }
     }
 
     /**
@@ -105,20 +90,9 @@ class AppUpdateManager(
 
         var lastError: Throwable = IllegalStateException("未配置更新源")
         for (url in candidates) {
-            runCatching {
-                val request = Request.Builder()
-                    .url(url)
-                    .header("Accept", "application/vnd.github.v3+json, application/json")
-                    .header("User-Agent", "TianXuan-App/$versionName")
-                    .get()
-                    .build()
-                httpClient.newCall(request).execute().use { response ->
-                    if (!response.isSuccessful) {
-                        throw IllegalStateException("更新源响应 HTTP ${response.code}")
-                    }
-                    UpdateManifestParser.parseTagNotes(response.body.string())
-                        ?: throw IllegalStateException("清单无更新说明")
-                }
+            attempt {
+                UpdateManifestParser.parseTagNotes(transfer.manifest(url, versionName), tag)
+                    ?: throw IllegalStateException("清单无本版本更新说明")
             }.onSuccess { notes ->
                 return@withContext Result.success(notes)
             }.onFailure { lastError = it }
@@ -135,53 +109,29 @@ class AppUpdateManager(
         return if (!remote.isNullOrBlank()) remote else bundled
     }
 
-    /**
-     * 下载 APK 文件并报告下载进度
-     */
-    suspend fun downloadApk(
-        downloadUrl: String,
+    /** 仅由用户点击更新触发。成功只代表打开系统确认页，不代表用户已经安装。 */
+    suspend fun downloadAndRequestInstall(
+        info: AppUpdateInfo,
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
-    ): Result<File> = withContext(Dispatchers.IO) {
-        runCatching {
-            val request = Request.Builder()
-                .url(downloadUrl)
-                .get()
-                .build()
-
-            val response = httpClient.newCall(request).execute()
-            if (!response.isSuccessful) {
-                throw IllegalStateException("下载失败 HTTP ${response.code}")
-            }
-
-            val body = response.body
-            val contentLength = body.contentLength().takeIf { it > 0 }
-            val downloadDir = File(context.cacheDir, "updates").apply { mkdirs() }
-            val apkFile = File(downloadDir, "tianxuan-latest.apk")
-            if (apkFile.exists()) apkFile.delete()
-
-            body.byteStream().use { input ->
-                FileOutputStream(apkFile).use { output ->
-                    val buffer = ByteArray(32 * 1024)
-                    var downloaded = 0L
-                    while (true) {
-                        val read = input.read(buffer)
-                        if (read < 0) break
-                        output.write(buffer, 0, read)
-                        downloaded += read
-                        onProgress(downloaded, contentLength)
-                    }
-                    output.flush()
-                }
-            }
-
-            apkFile
-        }
+    ): Result<Unit> = attempt {
+        transfer.requestInstall(
+            info = info,
+            directory = File(context.cacheDir, "updates"),
+            onProgress = onProgress,
+            inspect = { inspectUpdateApk(context, it, info) },
+            openInstaller = ::openInstaller,
+        )
     }
 
-    /**
-     * 调起系统安装器安装 APK
-     */
-    fun installApk(apkFile: File) {
+    private inline fun <T> attempt(block: () -> T): Result<T> = try {
+        Result.success(block())
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        Result.failure(error)
+    }
+
+    private fun openInstaller(apkFile: File) {
         val uri: Uri = FileProvider.getUriForFile(
             context,
             "${context.packageName}.fileprovider",
@@ -190,7 +140,7 @@ class AppUpdateManager(
 
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/vnd.android.package-archive")
-addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(intent)

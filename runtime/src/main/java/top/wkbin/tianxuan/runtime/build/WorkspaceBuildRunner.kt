@@ -14,6 +14,7 @@ import top.wkbin.tianxuan.runtime.shell.ShellCommand
 import top.wkbin.tianxuan.core.datastore.RuntimePreferences
 import top.wkbin.tianxuan.core.database.BuildScriptRepository
 import java.io.File
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -133,8 +134,10 @@ class WorkspaceBuildRunner(
     private val signingManager: WorkshopSigningManager,
     private val logger: AppLogger,
 ) {
-    fun launchPackageInstaller(apkFile: File): Boolean {
-        return runCatching {
+    fun launchPackageInstaller(apkFile: File): Boolean = launchPackageInstaller(apkFile) {}
+
+    private fun launchPackageInstaller(apkFile: File, checkActive: () -> Unit): Boolean {
+        return try {
             check(apkFile.isFile && apkFile.length() > 0L) { "APK 文件不存在或为空" }
             val stagedApk = stageApkForInstall(apkFile)
             val uri = FileProvider.getUriForFile(
@@ -147,9 +150,14 @@ class WorkspaceBuildRunner(
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
                 clipData = ClipData.newRawUri("APK", uri)
             }
+            checkActive()
             context.startActivity(intent)
             true
-        }.getOrDefault(false)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun stageApkForInstall(apkFile: File): File {
@@ -584,7 +592,7 @@ class WorkspaceBuildRunner(
                 if (!artifactVerification.isValid) {
                     send(
                         BuildRunProgress(
-                            step = "APK 架构校验失败",
+                            step = "APK 产物校验失败",
                             isRunning = false,
                             isSuccess = false,
                             message = artifactVerification.message,
@@ -614,28 +622,19 @@ class WorkspaceBuildRunner(
 
                 // 多通道安装调度：1. 无线 ADB 直装；2. 调起系统原生 PackageInstaller
                 send(BuildRunProgress(step = "正在安装到手机...", progress = 0.97f, logOutput = snapshotLogs()))
-                var installNotice = "APK 已导出至手机 Download/${targetApk.name}"
-                val adbInstallResult = runCatching { embeddedAdbManager.installApk(targetApk) }
-                if (adbInstallResult.isSuccess) {
-                    log("[TianXuan Build] ✅ 通过内置 ADB 成功直装到手机！")
-                    installNotice = "已通过内置 ADB 成功直装到手机！"
-                    if (project.packageName.isNotBlank()) {
-                        log("[TianXuan Build] 启动应用: ${project.packageName} ...")
-                        embeddedAdbManager.executeShell("monkey -p ${project.packageName} -c android.intent.category.LAUNCHER 1")
-                    }
-                } else {
-                    log("[TianXuan Build] 自动调起系统应用安装器 (PackageInstaller)...")
-                    val installerLaunched = launchPackageInstaller(targetApk)
-                    if (installerLaunched) {
-                        installNotice = "已自动调起系统安装器，请在弹窗中点击【安装】"
-                    }
+                val install = installWorkspaceApk(targetApk, embeddedAdbManager::installApk, ::launchPackageInstaller)
+                val installNotice = install.notice(targetApk.name)
+                log("[TianXuan Build] $installNotice")
+                if (install == WorkspaceInstallOutcome.INSTALLED && project.packageName.isNotBlank()) {
+                    log("[TianXuan Build] 启动应用: ${project.packageName} ...")
+                    embeddedAdbManager.executeShell("monkey -p ${project.packageName} -c android.intent.category.LAUNCHER 1")
                 }
 
                 flushLogBuffer()
-                recordStepDuration("运行就绪")
+                recordStepDuration(install.step)
                 send(
                     BuildRunProgress(
-                        step = "运行就绪",
+                        step = install.step,
                         progress = 1.0f,
                         isRunning = false,
                         isSuccess = true,
@@ -821,7 +820,7 @@ class WorkspaceBuildRunner(
                 if (!artifactVerification.isValid) {
                     send(
                         BuildRunProgress(
-                            step = "Flutter APK 架构校验失败",
+                            step = "Flutter APK 产物校验失败",
                             isRunning = false,
                             isSuccess = false,
                             message = artifactVerification.message,
@@ -847,23 +846,14 @@ class WorkspaceBuildRunner(
                 log("[TianXuan Build] Flutter APK 已导出至: ${targetApk.absolutePath}")
 
                 send(BuildRunProgress(step = "正在安装到手机...", progress = 0.95f, logOutput = snapshotLogs()))
-                var installNotice = "Flutter APK 已导出至手机 Download/${targetApk.name}"
-                val adbInstallResult = runCatching { embeddedAdbManager.installApk(targetApk) }
-                if (adbInstallResult.isSuccess) {
-                    log("[TianXuan Build] ✅ 通过内置 ADB 成功直装 Flutter App！")
-                    installNotice = "已通过内置 ADB 成功直装 Flutter App 到手机！"
-                } else {
-                    log("[TianXuan Build] 自动调起系统应用安装器 (PackageInstaller)...")
-                    val installerLaunched = launchPackageInstaller(targetApk)
-                    if (installerLaunched) {
-                        installNotice = "已自动调起系统安装器，请在弹窗中点击【安装】"
-                    }
-                }
+                val install = installWorkspaceApk(targetApk, embeddedAdbManager::installApk, ::launchPackageInstaller)
+                val installNotice = install.notice(targetApk.name)
+                log("[TianXuan Build] $installNotice")
 
                 flushLogBuffer()
                 send(
                     BuildRunProgress(
-                        step = "运行就绪",
+                        step = install.step,
                         progress = 1.0f,
                         isRunning = false,
                         isSuccess = true,

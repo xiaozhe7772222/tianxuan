@@ -81,7 +81,7 @@ class HarnessRuntimeRepositoryIntegrationTest {
     fun `settleEffect atomically writes entry usage operation and lane`() = runBlocking {
         val sessionId = "s1"
         val op = operation("op-1", sessionId)
-        dao.acceptOperation(entry("e1", sessionId, null), lane(sessionId, leafId = "e1"), op)
+        dao.acceptOperation(entry("e1", sessionId, null), lane(sessionId, leafId = "e1", currentOperationId = op.id), op)
 
         val usage = HarnessUsageEntity(
             id = "u1", sessionId = sessionId, operationId = "op-1", entryId = "e2",
@@ -100,6 +100,28 @@ class HarnessRuntimeRepositoryIntegrationTest {
         assertEquals(2, repository.listEntries(sessionId).size)
         assertEquals(1, repository.listUsage(sessionId).size)
         assertEquals("provider_settled", repository.findOperation("op-1")!!.phase)
+    }
+
+    @Test
+    fun `settleEffect rejects a stale owner without restoring its row or publishing an entry`() = runBlocking {
+        val sessionId = "stale-effect"
+        val old = operation("old", sessionId)
+        val oldLane = lane(sessionId, leafId = "start", currentOperationId = old.id)
+        dao.acceptOperation(entry("start", sessionId, null), oldLane, old)
+        dao.finishOperation(
+            HarnessLaneResultEntity(sessionId, "main", old.id, "aborted", null, null, 10L),
+            oldLane.copy(currentOperationId = null),
+        )
+        val next = oldLane.copy(currentOperationId = "new")
+        dao.beginOperation(next, operation("new", sessionId))
+
+        val late = runCatching {
+            dao.settleEffect(entry("late", sessionId, "start"), null, old, oldLane.copy(leafId = "late"))
+        }
+        assertTrue(late.exceptionOrNull() is IllegalStateException)
+        assertEquals(next, dao.findLane(sessionId, "main"))
+        assertNull(dao.findOperation(old.id))
+        assertEquals(listOf("start"), repository.listEntries(sessionId).map { it.id })
     }
 
     @Test

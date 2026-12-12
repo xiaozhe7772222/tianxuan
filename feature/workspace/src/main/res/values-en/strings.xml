@@ -47,7 +47,7 @@
     <string name="workspace_no_projects">No workspace projects yet</string>
     <string name="workspace_no_projects_description">Create a project in the top-right, or import one from a local ZIP or GitHub</string>
     <string name="workspace_building_device">Building for device…</string>
-    <string name="workspace_run_ready">Ready to run</string>
+    <string name="workspace_run_ready">Build complete</string>
     <string name="workspace_run_failed">Run failed</string>
     <string name="workspace_hide_timing">Hide build timing</string>
     <string name="workspace_timing">📊 Build timing</string>

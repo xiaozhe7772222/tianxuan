@@ -111,6 +111,7 @@ python3 ops/gen_manifest_test.py >/dev/null || die "清单生成自测未通过"
 # 的关卡，若守卫的匹配模式被后续重构改坏，会静默放行坏包而不报错——
 # 这类"关卡本身失效"的缺陷只能靠自测发现，不能靠读代码。
 python3 ops/release_guard_test.py >/dev/null || die "发布产物守卫自测未通过"
+python3 ops/verify_signed_release_test.py >/dev/null || die "APK 签名闸门自测未通过"
 echo "运维脚本自测通过"
 
 step "构建 ${BUILD_VARIANT} APK"
@@ -135,6 +136,9 @@ APK_VERSION_BASE="${APK_VERSION%%[-+]*}"
   || die "产物 versionName=$APK_VERSION_BASE 与目标 $VERSION 不符，中止发布"
 [[ "$APK_CODE" == "$VERSION_CODE" ]] \
   || die "产物 versionCode=$APK_CODE 与 gradle.properties 的 $VERSION_CODE 不符，中止发布"
+
+python3 ops/verify_signed_release.py --require-pin "$APK_PATH" "$VERSION" "$VERSION_CODE" \
+  || die "APK 签名或包身份校验失败，中止发布"
 
 APK_SHA=$(sha256sum "$APK_PATH" | cut -d' ' -f1)
 echo "sha256: $APK_SHA"

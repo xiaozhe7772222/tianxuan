@@ -12,6 +12,7 @@ import top.wkbin.tianxuan.core.database.HarnessRuntimeRepository
 import top.wkbin.tianxuan.core.database.HarnessUsageEntity
 import top.wkbin.tianxuan.harness.ChatUsage
 import top.wkbin.tianxuan.harness.HarnessMessage
+import top.wkbin.tianxuan.harness.ToolResult
 import top.wkbin.tianxuan.harness.events.HarnessEvent
 import top.wkbin.tianxuan.harness.events.HarnessEventBus
 import top.wkbin.tianxuan.harness.session.SessionTreeStore
@@ -142,14 +143,17 @@ class OperationCoordinator(
     }
 
     suspend fun toolSettled(operationId: String, message: HarnessMessage, round: Int, toolName: String? = null) {
+        val result = message as? ToolResult
+        val waiting = result?.takeIf { it.awaitingApproval }
         settle(
             operationId = operationId,
             message = message,
             usage = null,
-            snapshot = OperationSnapshot(phase = OperationPhase.TOOL_SETTLED.id, round = round),
+            snapshot = if (waiting != null) approvalSnapshot(round, waiting.toolCallId)
+                else OperationSnapshot(phase = OperationPhase.TOOL_SETTLED.id, round = round),
+            replay = if (waiting != null) ReplayPolicy.NEVER else null,
         )
         emitFor(operationId) { sessionId, timestamp, _ ->
-            val result = message as? top.wkbin.tianxuan.harness.ToolResult
             HarnessEvent.ToolCallSettled(
                 sessionId, timestamp, operationId,
                 toolCallId = result?.toolCallId ?: message.id,
@@ -160,10 +164,21 @@ class OperationCoordinator(
         }
     }
 
-    suspend fun waitingApproval(operationId: String) {
+    // 审批参数只在原请求中冻结；不能沿用同轮最后一个并发工具的参数或安全重放标记。
+    private fun approvalSnapshot(round: Int, toolCallId: String?) = OperationSnapshot(
+        phase = OperationPhase.WAITING_APPROVAL.id,
+        round = round,
+        effectKind = "tool",
+        effectId = toolCallId,
+        replayPolicy = ReplayPolicy.NEVER.id,
+    )
+
+    /** Reconciles a pending request written before its result was committed (including older builds). */
+    suspend fun waitingApproval(operationId: String, toolCallId: String? = null) {
         val current = requireOperation(operationId)
-        val snapshot = decode(current).copy(phase = OperationPhase.WAITING_APPROVAL.id)
-        transition(operationId, OperationStatus.WAITING_APPROVAL, snapshot, current.replayPolicy?.let(::replayPolicy))
+        val previous = decode(current)
+        val snapshot = approvalSnapshot(previous.round, toolCallId ?: previous.effectId.takeIf { previous.effectKind == "tool" })
+        transition(operationId, OperationStatus.WAITING_APPROVAL, snapshot, ReplayPolicy.NEVER)
     }
 
     suspend fun suspendOperation(operationId: String, reason: String) {
@@ -176,9 +191,17 @@ class OperationCoordinator(
         transition(operationId, OperationStatus.SUSPENDED, snapshot, current.replayPolicy?.let(::replayPolicy))
     }
 
-    suspend fun finish(sessionId: String, outcome: String, finalEntryId: String? = null, details: String? = null, laneName: String = SessionTreeStore.MAIN_LANE) {
+    suspend fun finish(
+        sessionId: String,
+        outcome: String,
+        finalEntryId: String? = null,
+        details: String? = null,
+        laneName: String = SessionTreeStore.MAIN_LANE,
+        expectedOperationId: String? = null,
+    ) {
         val lane = repository.ensureLane(sessionId, laneName)
         val operationId = lane.currentOperationId ?: return
+        if (expectedOperationId != null && operationId != expectedOperationId) return
         val now = System.currentTimeMillis()
         // faulted 必须在这里落盘：LaneManager.branches() 用它给子智能体 lane 的圆点着色
         // （红=中断 / 绿=正常），而此前全仓库没有写入点，字段恒为 false，于是"批次汇总判失败、
@@ -265,10 +288,14 @@ class OperationCoordinator(
     ) {
         val current = requireOperation(operationId)
         val lane = repository.findLane(current.sessionId, current.laneName) ?: error("Missing lane ${current.laneName}")
+        check(lane.currentOperationId == operationId) { "Operation $operationId no longer owns lane ${current.laneName}" }
         val entry = message?.let { messageEntry(current.sessionId, lane.leafId, it) }
         val now = System.currentTimeMillis()
-        val next = current.copy(
-            status = OperationStatus.RUNNING.id,
+        // 同轮迟到的只读结果照常入树，但不得把待审操作改回 RUNNING。审批后由下一次
+        // providerIntent 显式进入运行态，超时/取消则由 finish 收尾。
+        val keepWaiting = current.status == OperationStatus.WAITING_APPROVAL.id && snapshot.phase == OperationPhase.TOOL_SETTLED.id
+        val next = if (keepWaiting) current.copy(updatedAt = now) else current.copy(
+            status = if (snapshot.phase == OperationPhase.WAITING_APPROVAL.id) OperationStatus.WAITING_APPROVAL.id else OperationStatus.RUNNING.id,
             phase = snapshot.phase,
             updatedAt = now,
             stateJson = json.encodeToString(OperationSnapshot.serializer(), snapshot),

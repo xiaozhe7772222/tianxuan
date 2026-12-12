@@ -50,8 +50,6 @@ class RecoveryManager(
                 .filter { it != SessionTreeStore.MAIN_LANE }.distinct()
         var mainOutcome: RecoveryOutcome = RecoveryOutcome.Clean
         for (laneName in laneNames) {
-            // An old operation row can survive a lane move; only its current pointer is recoverable.
-            if (laneName != SessionTreeStore.MAIN_LANE && repository.findLane(sessionId, laneName)?.currentOperationId == null) continue
             val outcome = recoverSessionInternal(sessionId, laneName)
             if (laneName == SessionTreeStore.MAIN_LANE) mainOutcome = outcome
             if (outcome !is RecoveryOutcome.Clean) {
@@ -81,21 +79,36 @@ class RecoveryManager(
     }
 
     private suspend fun recoverSessionInternal(sessionId: String, laneName: String): RecoveryOutcome {
-        val operation = coordinator.active(sessionId, laneName) ?: return RecoveryOutcome.Clean
-        if (operation.status == OperationStatus.WAITING_APPROVAL.id) {
-            // 审批等待期间进程死亡：审批可能已在停机期间过期/丢失。
-            // pendingNow 会先清扫过期请求；无可恢复审批时终止该操作，避免 lane 永久占用。
-            if (approvalRepository != null && approvalRepository.pendingNow(sessionId).isEmpty()) {
-                coordinator.finish(sessionId, "aborted", details = "等待中的审批已过期或失效", laneName = operation.laneName)
-                return RecoveryOutcome.Suspended(operation.id, "等待中的审批已过期或失效")
+        // 不回退到遗留的活动行：只有当前 lane 指向的操作才有资格恢复。
+        val currentId = repository.findLane(sessionId, laneName)?.currentOperationId ?: return RecoveryOutcome.Clean
+        val operation = repository.findOperation(currentId)
+            ?.takeIf { it.sessionId == sessionId && it.laneName == laneName } ?: return RecoveryOutcome.Clean
+        val waiting = operation.status == OperationStatus.WAITING_APPROVAL.id
+        val interruptedTool = operation.status == OperationStatus.RUNNING.id &&
+            (operation.phase == OperationPhase.TOOL_INTENT.id || operation.phase == OperationPhase.TOOL_SETTLED.id)
+        // pendingNow 仅过滤过期记录，不领取、续期或执行请求。旧版无 operationId 时只接受精确的调用 ID。
+        val pending = if (waiting || interruptedTool) approvalRepository?.pendingNow(sessionId).orEmpty() else emptyList()
+        val approval = pending.firstOrNull { it.operationId == operation.id }
+            ?: pending.firstOrNull {
+                it.operationId == null && it.toolCallId.isNotBlank() && it.toolCallId == operation.pendingEffectId
             }
-            return RecoveryOutcome.WaitingApproval
+        if (waiting) {
+            if (approvalRepository == null || approval != null) return RecoveryOutcome.WaitingApproval
+            val reason = "等待中的审批已过期或失效"
+            coordinator.finish(sessionId, "aborted", details = reason, laneName = laneName, expectedOperationId = operation.id)
+            return RecoveryOutcome.Suspended(operation.id, reason)
         }
         val snapshot = runCatching {
             json.decodeFromString(OperationSnapshot.serializer(), operation.stateJson)
         }.getOrElse {
             coordinator.suspendOperation(operation.id, "无法解码持久化运行状态")
             return RecoveryOutcome.Suspended(operation.id, "运行状态损坏")
+        }
+
+        // 请求先于工具结果落库；也兼容旧版把等待状态误写回 TOOL_SETTLED 的快照。
+        if (approval != null) {
+            coordinator.waitingApproval(operation.id, approval.toolCallId)
+            return RecoveryOutcome.WaitingApproval
         }
 
         if (snapshot.phase == OperationPhase.TOOL_INTENT.id && operation.replayPolicy == ReplayPolicy.NEVER.id) {
