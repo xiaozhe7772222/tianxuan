@@ -354,7 +354,7 @@ run_flutter() {
         qemu_doctor "$project" || return $?
         export TIANXUAN_BUILD_ENGINE=1
         if test "$offline" = 1; then export TIANXUAN_OFFLINE=1; fi
-        /bin/sh /opt/tianxuan/scripts/build_flutter_qemu.sh "$project"; status=$?
+        /bin/sh /opt/tianxuan/scripts/build_flutter_qemu.sh "$project" "$target"; status=$?
         test "$status" -eq 0 || return "$status"
         apk=$(find "$project" -type f -name '*.apk' ! -name '*unaligned*' -exec ls -t {} + 2>/dev/null | head -n 1)
         test -n "$apk" || fail "QEMU Flutter 构建完成但未找到 APK"

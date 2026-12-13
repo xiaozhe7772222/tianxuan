@@ -198,8 +198,10 @@ class WorkspaceBuildRunner(
             runCatching { assetSynchronizer.syncWorkshopScript(linuxRuntime.activeDistroId.value, boundFileName ?: "workshop-build-flutter.sh", it) }.getOrNull()
         } ?: "/opt/tianxuan/scripts/tianxuan-build.sh"
         val isRelease = buildType == WorkshopBuildType.RELEASE
-        val androidTask = if (isRelease) "assembleRelease" else "assembleDebug"
-        val flutterTarget = if (isRelease) "apk --release --target-platform android-arm64" else "apk --debug --target-platform android-arm64"
+        val androidBuild = WorkspaceBuildInvocation(flutter = false, release = isRelease)
+        val flutterBuild = WorkspaceBuildInvocation(flutter = true, release = isRelease)
+        val androidTask = androidBuild.target
+        val flutterTarget = flutterBuild.target
 
         // Release 构建必须先准备签名：同步 keystore 进沙箱并安装 Gradle 签名策略。
         var signingEnvironment: Map<String, String> = emptyMap()
@@ -421,12 +423,7 @@ class WorkspaceBuildRunner(
 
                 heartbeatStep = "正在执行 Gradle 编译 ($androidTask)..."
                 heartbeatProgress = 0.35f
-                val buildCmd = if (androidScriptPath.endsWith("tianxuan-build.sh")) {
-                    "/bin/sh $androidScriptPath android \"${project.linuxPath}\" $androidTask"
-                } else {
-                    "/bin/sh $androidScriptPath \"${project.linuxPath}\" $androidTask"
-                } +
-                    if (useQemuBuild) " --qemu" else ""
+                val buildCmd = androidBuild.command(androidScriptPath, project.linuxPath, useQemuBuild)
                 var lastEmitTime = System.currentTimeMillis()
                 var currentStep = "正在执行 Gradle 构建任务..."
                 var currentProgress = 0.35f
@@ -499,7 +496,7 @@ class WorkspaceBuildRunner(
                     send(BuildRunProgress(step = "正在切换 QEMU x86_64 兼容环境...", progress = 0.25f, logOutput = snapshotLogs()))
                     outcome = runCatching {
                         linuxRuntime.execute(ShellCommand(
-                            commandLine = if (androidScriptPath.endsWith("tianxuan-build.sh")) "/bin/sh $androidScriptPath android \"${project.linuxPath}\" $androidTask --qemu" else "/bin/sh $androidScriptPath \"${project.linuxPath}\" $androidTask --qemu",
+                            commandLine = androidBuild.command(androidScriptPath, project.linuxPath, qemu = true),
                             environment = workshopEnvironment,
                             forcePty = true,
                             timeoutMs = 1800_000L,
@@ -518,6 +515,7 @@ class WorkspaceBuildRunner(
                             },
                         ))
                     }.getOrElse { error ->
+                        if (error is CancellationException) throw error
                         top.wkbin.tianxuan.runtime.shell.CommandResult(-1, "", error.message ?: "QEMU 兼容环境启动失败", 0L)
                     }
                 }
@@ -697,12 +695,7 @@ class WorkspaceBuildRunner(
 
                 heartbeatStep = "正在执行 Flutter 构建 (flutter build $flutterTarget)..."
                 heartbeatProgress = 0.5f
-                val buildCmd = if (flutterScriptPath.endsWith("tianxuan-build.sh")) {
-                    "/bin/sh $flutterScriptPath flutter \"${project.linuxPath}\" $flutterTarget"
-                } else {
-                    "/bin/sh $flutterScriptPath \"${project.linuxPath}\" \"$flutterTarget\""
-                } +
-                    if (useQemuBuild) " --qemu" else ""
+                val buildCmd = flutterBuild.command(flutterScriptPath, project.linuxPath, useQemuBuild)
                 var lastEmitTime = System.currentTimeMillis()
 
                 var outcome = linuxRuntime.execute(
@@ -732,7 +725,7 @@ class WorkspaceBuildRunner(
                     send(BuildRunProgress(step = "正在切换 QEMU x86_64 Flutter 环境...", progress = 0.25f, logOutput = snapshotLogs()))
                     outcome = runCatching {
                         linuxRuntime.execute(ShellCommand(
-                            commandLine = if (flutterScriptPath.endsWith("tianxuan-build.sh")) "/bin/sh $flutterScriptPath flutter \"${project.linuxPath}\" --qemu" else "/bin/sh $flutterScriptPath \"${project.linuxPath}\" --qemu",
+                            commandLine = flutterBuild.command(flutterScriptPath, project.linuxPath, qemu = true),
                             environment = workshopEnvironment,
                             forcePty = true,
                             timeoutMs = 1800_000L,
@@ -751,6 +744,7 @@ class WorkspaceBuildRunner(
                             },
                         ))
                     }.getOrElse { error ->
+                        if (error is CancellationException) throw error
                         top.wkbin.tianxuan.runtime.shell.CommandResult(-1, "", error.message ?: "QEMU 兼容环境启动失败", 0L)
                     }
                 }

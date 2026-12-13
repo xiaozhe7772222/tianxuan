@@ -3,6 +3,12 @@
 set -e
 
 PROJECT_PATH="${1:-.}"
+# Keep the requested variant explicit. Never silently substitute a debug APK for a release.
+case "${2:-apk --debug --target-platform android-arm64}" in
+    "apk --debug"|"apk --debug --target-platform android-arm64") mode=--debug ;;
+    "apk --release"|"apk --release --target-platform android-arm64") mode=--release ;;
+    *) echo "==> [TianXuan QEMU Flutter] 不支持的构建目标，仅支持 ARM64 debug/release APK" >&2; exit 2 ;;
+esac
 COMPAT_ROOT=/opt/tianxuan/compat/x86_64
 FLUTTER_HOME="$COMPAT_ROOT/flutter"
 JAVA_HOME="$COMPAT_ROOT/jdk-17"
@@ -51,7 +57,7 @@ else
 fi
 echo "==> [TianXuan QEMU Flutter] 构建 Android ARM64 APK"
 if [ "${TIANXUAN_OFFLINE:-0}" = "1" ]; then
-    exec "$FLUTTER_HOME/bin/flutter" build apk --debug --target-platform android-arm64 --offline --verbose
+    exec "$FLUTTER_HOME/bin/flutter" build apk "$mode" --target-platform android-arm64 --offline --verbose
 else
-    exec "$FLUTTER_HOME/bin/flutter" build apk --debug --target-platform android-arm64 --verbose
+    exec "$FLUTTER_HOME/bin/flutter" build apk "$mode" --target-platform android-arm64 --verbose
 fi
