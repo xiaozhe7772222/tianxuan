@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_pdf_preview">Preview PDF on device: %1$s</string>
+    <string name="chat_pdf_local">On-device preview only. This does not send your attachment.</string>
+    <string name="chat_pdf_loading">Opening page %1$d…</string>
+    <string name="chat_pdf_previous">Previous page</string>
+    <string name="chat_pdf_next">Next page</string>
+    <string name="chat_pdf_position">%1$d / %2$d</string>
+    <string name="chat_pdf_page">Page %1$d of %2$d</string>
+    <string name="chat_pdf_zoom">Enlarge page</string>
+    <string name="chat_pdf_fit">Fit page</string>
+    <string name="chat_pdf_limit">Preview supports PDFs up to 32 MB and 500 pages, with standard page dimensions.</string>
+    <string name="chat_pdf_locked">This PDF requires a password and cannot be previewed.</string>
+    <string name="chat_pdf_invalid">Cannot read this PDF. It may be damaged, missing, or unsupported.</string>
+    <string name="chat_pdf_unavailable">On-device preview is unavailable. Close and try again.</string>
+</resources>

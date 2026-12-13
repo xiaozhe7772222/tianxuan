@@ -35,6 +35,15 @@ internal class DraftAttachmentStore(
         return File(directory, "${id}_$suffix")
     }
 
+    /** IO dispatcher. Preview is never a generic viewer for host, guest or published paths. */
+    fun isStaged(owner: String, id: UUID, file: File): Boolean {
+        if (owner.isBlank()) return false
+        val draft = directory(owner)
+        return file.parentFile == draft && file.name.startsWith("${id}_") && isOwnedName(file.name) &&
+            listOf(root, active, draft).all { Files.isDirectory(it.toPath(), NOFOLLOW_LINKS) } &&
+            Files.isRegularFile(file.toPath(), NOFOLLOW_LINKS)
+    }
+
     fun release(file: File) {
         val parent = file.parentFile ?: return
         if (parent.parentFile != active || !isUuid(parent.name) || !isOwnedName(file.name)) return

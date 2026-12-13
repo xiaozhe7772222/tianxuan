@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_pdf_preview">在本机预览 PDF：%1$s</string>
+    <string name="chat_pdf_local">仅在本机预览，不会发送附件。</string>
+    <string name="chat_pdf_loading">正在打开第 %1$d 页…</string>
+    <string name="chat_pdf_previous">上一页</string>
+    <string name="chat_pdf_next">下一页</string>
+    <string name="chat_pdf_position">%1$d / %2$d</string>
+    <string name="chat_pdf_page">第 %1$d 页，共 %2$d 页</string>
+    <string name="chat_pdf_zoom">放大页面</string>
+    <string name="chat_pdf_fit">适合页面</string>
+    <string name="chat_pdf_limit">预览最多支持 32 MB、500 页的 PDF，页面尺寸也需在支持范围内。</string>
+    <string name="chat_pdf_locked">此 PDF 需要密码，无法预览。</string>
+    <string name="chat_pdf_invalid">无法读取 PDF。文件可能已损坏、已移除或格式不受支持。</string>
+    <string name="chat_pdf_unavailable">本机预览暂不可用，请关闭后重试。</string>
+</resources>

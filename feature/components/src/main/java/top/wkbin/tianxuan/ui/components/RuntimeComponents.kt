@@ -1852,6 +1852,7 @@ fun RuntimeAlertDialog(
     dismissButton: (@Composable () -> Unit)? = null,
     title: (@Composable () -> Unit)? = null,
     text: (@Composable () -> Unit)? = null,
+    properties: androidx.compose.ui.window.DialogProperties = androidx.compose.ui.window.DialogProperties(),
     icon: (@Composable () -> Unit)? = null,
 ) {
     val backdrop = LocalLiquidGlassSurfaceBackdrop.current
@@ -1864,11 +1865,12 @@ fun RuntimeAlertDialog(
             title = title,
             text = text,
             icon = icon,
+            properties = properties,
         )
         return
     }
 
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismissRequest) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismissRequest, properties = properties) {
         val shape = RoundedCornerShape(32.dp)
         val isLightTheme = MaterialTheme.colorScheme.onSurface.luminance() < 0.5f
         val dialogSurfaceColor = if (isLightTheme) Color(0xFFFCFCFD).copy(alpha = 0.92f)
@@ -1906,7 +1908,7 @@ fun RuntimeAlertDialog(
                 .padding(horizontal = 24.dp, vertical = 22.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            CompositionLocalProvider(LocalLiquidGlassSurfaceBackdrop provides null) {
+            CompositionLocalProvider(LocalLiquidGlassSurfaceBackdrop provides null, LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                 if (icon != null || title != null) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         icon?.invoke()

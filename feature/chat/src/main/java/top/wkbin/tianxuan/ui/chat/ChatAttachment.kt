@@ -13,14 +13,12 @@ import android.provider.OpenableColumns
 import top.wkbin.tianxuan.core.common.files.BoundedStreamCopy
 import top.wkbin.tianxuan.core.common.text.safeTakeLast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -35,14 +33,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import top.wkbin.tianxuan.feature.chat.R
 import top.wkbin.tianxuan.ui.components.RuntimeIcon
+import top.wkbin.tianxuan.ui.components.RuntimeIconButton
 import top.wkbin.tianxuan.ui.components.RuntimeIconName
 import java.io.File
 import java.util.Locale
@@ -60,6 +57,7 @@ data class ChatAttachment(
     val hostFilePath: String? = null,
     val guestFilePath: String? = null,
     val base64DataUrl: String? = null,
+    internal val pdfDraft: PdfDraft? = null,
 ) {
     val localFilePath: String get() = guestFilePath ?: hostFilePath.orEmpty()
 }
@@ -105,6 +103,9 @@ object AttachmentHelper {
             val result = ChatAttachment(
                 id = id.toString(), name = name, isImage = isImage, sizeBytes = file.length(), uri = uri,
                 hostFilePath = file.absolutePath, base64DataUrl = payload,
+                pdfDraft = if (!isImage && name.endsWith(".pdf", ignoreCase = true)) {
+                    PdfDraft(store, owner, id, file, file.length())
+                } else null,
             )
             ready = true
             return result
@@ -146,7 +147,10 @@ object AttachmentHelper {
         val batch = store.publish(owner, sources) ?: return null
         return files.mapIndexed { i, file ->
             val target = File(batch, sources[i].name)
-            file.copy(hostFilePath = target.absolutePath, guestFilePath = "/attachments/${batch.name}/${target.name}")
+            file.copy(
+                hostFilePath = target.absolutePath, guestFilePath = "/attachments/${batch.name}/${target.name}",
+                pdfDraft = null,
+            )
         }
     }
 
@@ -167,7 +171,8 @@ object AttachmentHelper {
  * 待发送附件预览栏
  */
 @Composable
-fun AttachmentPreviewRow(
+internal fun AttachmentPreviewRow(
+    sessionId: String,
     attachments: List<ChatAttachment>,
     onRemove: (ChatAttachment) -> Unit,
     modifier: Modifier = Modifier,
@@ -179,6 +184,7 @@ fun AttachmentPreviewRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(attachments, key = { it.id }) { item ->
+            val pdf = item.pdfDraft?.takeIf { it.matches(sessionId, item) }
             Surface(
                 shape = RoundedCornerShape(10.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -209,7 +215,10 @@ fun AttachmentPreviewRow(
                         )
                     }
 
-                    Column(modifier = Modifier.widthIn(max = 172.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(
+                        modifier = Modifier.widthIn(max = if (pdf == null) 172.dp else 126.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
                         Text(
                             text = item.name,
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
@@ -224,27 +233,18 @@ fun AttachmentPreviewRow(
                         )
                     }
 
-                    val removeLabel = stringResource(R.string.chat_remove_attachment)
-                    Box(
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .clickable { onRemove(item) }
-                            .semantics { contentDescription = removeLabel },
-                        contentAlignment = Alignment.Center,
+                    pdf?.let {
+                        PdfPreviewAction(it, item.name)
+                    }
+                    RuntimeIconButton(
+                        onClick = { onRemove(item) },
+                        contentDescription = stringResource(R.string.chat_remove_attachment),
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(18.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            RuntimeIcon(
-                                name = RuntimeIconName.Close,
-                                modifier = Modifier.size(10.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        RuntimeIcon(
+                            name = RuntimeIconName.Close,
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Read-only PDF rasterization; no app permissions, storage, or external bindings. -->
+        <service
+            android:name="top.wkbin.tianxuan.ui.chat.PdfPreviewService"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:process=":pdf_preview" />
+    </application>
+</manifest>

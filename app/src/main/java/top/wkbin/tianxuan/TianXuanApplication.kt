@@ -79,6 +79,9 @@ class TianXuanApplication : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        // A PDF preview runs under an isolated UID. Never bootstrap agents, storage or
+        // crash exports there; the worker needs only its binder and a read-only FD.
+        if (android.os.Process.isIsolated()) return
         startKoin {
             allowOverride(false)
             androidContext(this@TianXuanApplication)

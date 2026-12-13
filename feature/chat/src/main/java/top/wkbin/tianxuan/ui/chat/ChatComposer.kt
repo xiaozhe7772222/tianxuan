@@ -138,10 +138,9 @@ internal fun ChatComposer(
         onConvertToSteer = onConvertToSteer,
     )
 
-    // 待发送附件预览栏
     AttachmentPreviewRow(
-        attachments = attachments,
-        onRemove = onRemoveAttachment,
+        sessionId = if (initializing) "" else sessionId,
+        attachments = attachments, onRemove = onRemoveAttachment,
     )
 
     // 附件处理中（复制/压缩/编码）加载指示

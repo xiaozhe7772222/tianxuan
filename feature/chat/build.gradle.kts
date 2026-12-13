@@ -4,6 +4,7 @@ plugins {
 
 android {
     namespace = "top.wkbin.tianxuan.feature.chat"
+    defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 }
 
 dependencies {
@@ -22,6 +23,7 @@ dependencies {
     implementation(libs.backdrop)
     implementation(libs.bundles.coil)
 
+    androidTestImplementation("androidx.test:runner:1.7.0")
     testImplementation(libs.bundles.test.robolectric)
     testImplementation(libs.junit)
     testImplementation(libs.androidx.compose.ui.test.junit4)
