@@ -2138,3 +2138,92 @@ test("workspace save feedback: wrapped counters keep keyboard scrolling and a vi
     assert.equal(read(focus, "outline-offset"), "-2px");
   }
 });
+
+// Exercise the real sidebar's local search and native button callbacks. No browser key dispatch.
+// node --experimental-strip-types --test --test-name-pattern='^conversation filter:' tests/taskPanel.test.ts
+function localSidebar(conversations: Array<{ id: string; title?: string; summary?: string; lastMessage?: string }>) {
+  let query = "";
+  const selections: typeof conversations = [];
+  const source = readFileSync(new URL("../src/components/ConversationSidebar.tsx", import.meta.url), "utf8");
+  const code = ts.transpileModule(source, { fileName: "ConversationSidebar.tsx", compilerOptions: {
+    target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX,
+  } }).outputText;
+  const hooks = { useState: () => [query, (next: string) => { query = next; }], useMemo: (fn: () => unknown) => fn() };
+  const exports: any = {};
+  runInNewContext(code, { exports, require: (name: string) => name === "react" ? hooks : load(name) });
+  function render() {
+    const tree = exports.ConversationSidebar({
+      conversations, selected: selections.at(-1) ?? null, connectionStatus: "offline",
+      onSelect: (item: typeof conversations[number]) => selections.push(item),
+      onCreate: () => assert.fail("unexpected create"), onDelete: () => assert.fail("unexpected delete"),
+    });
+    const controls: any[] = [];
+    function visit(node: any) {
+      if (Array.isArray(node)) return node.forEach(visit);
+      if (!node?.props) return;
+      if (node.type === "button" || node.type === "input") controls.push(node);
+      visit(node.props.children);
+    }
+    visit(tree);
+    const input = controls.find(c => c.props.type === "search");
+    return {
+      html: renderToStaticMarkup(tree), rows: controls.filter(c => c.props.className === "conversation-item"),
+      clear: controls.find(c => c.props.className === "search-clear"),
+      search: (value: string) => input.props.onChange({ target: { value } }),
+    };
+  }
+  return { render, selections };
+}
+
+test("conversation filter: displayed fallback titles are searchable, including blank and missing titles", () => {
+  const { render, selections } = localSidebar([{ id: "a" }, { id: "b", title: "" },
+    { id: "c", title: " \t " }, { id: "d", title: "其他" }]);
+  render().search("  新会话 ");
+  const result = render();
+  assert.equal(result.rows.length, 3);
+  assert.equal(result.html.match(/<strong>新会话<\/strong>/g)?.length, 3);
+  assert.equal(result.html.match(/aria-label="删除“新会话”"/g)?.length, 3);
+  assert.doesNotMatch(result.html, /其他|没有找到/);
+  assert.deepEqual(selections, []);
+});
+
+test("conversation filter: an empty source does not suggest changing keywords when a query remains", () => {
+  const { render } = localSidebar([]);
+  render().search("guide");
+  assert.match(render().html, /还没有会话/);
+  assert.doesNotMatch(render().html, /换个关键词试试|没有找到相关会话/);
+});
+
+test("conversation filter: select a same-title row by its native button and expose only that current conversation", () => {
+  const rows = [{ id: "a", title: "Build" }, { id: "b", title: "其他" }, { id: "c", title: "Build" }];
+  const { render, selections } = localSidebar(rows);
+  render().search(" BuILd ");
+  const result = render();
+  assert.equal(result.rows.length, 2);
+  assert.deepEqual(selections, []);
+  const button = result.rows[1];
+  assert.equal(button.type, "button");
+  assert.equal(button.props.type, "button");
+  assert.equal(button.props.tabIndex, undefined);
+  assert.ok(!button.props.disabled);
+  button.props.onClick();
+  assert.equal(selections.length, 1);
+  assert.equal(selections[0], rows[2]);
+  render().clear.props.onClick();
+  assert.deepEqual(render().rows.map(row => row.props["aria-current"]), [undefined, undefined, "true"]);
+  assert.equal(selections.length, 1);
+});
+
+test("conversation filter: optional metadata, no match and a cleared query remain distinct without selecting", () => {
+  const { render, selections } = localSidebar([{ id: "a", title: "<A>", summary: "Note" },
+    { id: "b", title: "B", lastMessage: "NOTED" }]);
+  render().search(" note ");
+  assert.equal(render().rows.length, 2);
+  render().search("missing");
+  assert.match(render().html, /没有找到相关会话/);
+  assert.doesNotMatch(render().html, /还没有会话/);
+  render().clear.props.onClick();
+  assert.equal(render().rows.length, 2);
+  assert.match(render().html, /&lt;A&gt;/);
+  assert.deepEqual(selections, []);
+});

@@ -18,6 +18,10 @@ const STATUS_LABELS: Record<ConnectionStatus, string> = {
   connecting: "正在连接实时消息",
 };
 
+function displayTitle({ title }: Conversation): string {
+  return typeof title === "string" && title.trim() ? title : "新会话";
+}
+
 export function ConversationSidebar({
   conversations,
   selected,
@@ -28,8 +32,9 @@ export function ConversationSidebar({
 }: ConversationSidebarProps) {
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
+  const hasConversations = conversations.length > 0;
   const visible = useMemo(() => conversations.filter((conversation) => (
-    !query || [conversation.title, conversation.summary, conversation.lastMessage]
+    !query || [displayTitle(conversation), conversation.summary, conversation.lastMessage]
       .some((value) => String(value ?? "").toLowerCase().includes(query))
   )), [conversations, query]);
 
@@ -70,25 +75,31 @@ export function ConversationSidebar({
         </div>
         {!visible.length && (
           <div className="list-empty">
-            <Icon name={query ? "search" : "agent"} size={24} />
-            <strong>{query ? "没有找到相关会话" : "还没有会话"}</strong>
-            <span>{query ? "换个关键词试试" : "点击右上角开始任务"}</span>
+            <Icon name={hasConversations ? "search" : "agent"} size={24} />
+            <strong>{hasConversations ? "没有找到相关会话" : "还没有会话"}</strong>
+            <span>{hasConversations ? "换个关键词试试" : "点击右上角开始任务"}</span>
           </div>
         )}
         {visible.map((conversation) => {
           const active = conversationKey(conversation) === conversationKey(selected);
+          const title = displayTitle(conversation);
           return (
             <div className={`conversation-item-row${active ? " active" : ""}`} key={conversationKey(conversation)}>
-              <button className="conversation-item" type="button" onClick={() => onSelect(conversation)}>
+              <button
+                className="conversation-item"
+                type="button"
+                aria-current={active ? "true" : undefined}
+                onClick={() => onSelect(conversation)}
+              >
                 <span className="conversation-item-heading">
-                  <strong>{conversation.title || "新会话"}</strong>
+                  <strong>{title}</strong>
                   <time>{relativeDate(conversation.updatedAt)}</time>
                 </span>
               </button>
               <button
                 className="conversation-delete-button"
                 type="button"
-                aria-label={`删除“${conversation.title || "新会话"}”`}
+                aria-label={`删除“${title}”`}
                 title="删除会话"
                 onClick={() => void onDelete(conversation)}
               >
