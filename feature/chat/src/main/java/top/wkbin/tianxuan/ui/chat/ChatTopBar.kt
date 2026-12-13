@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import top.wkbin.tianxuan.feature.chat.R
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -86,7 +87,11 @@ internal fun ChatTopBar(
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .clip(RoundedCornerShape(8.dp))
-                    .clickable(onClick = onOpenSessions)
+                    .clickable(
+                        role = Role.Button,
+                        onClickLabel = stringResource(R.string.chat_open_session_list),
+                        onClick = onOpenSessions,
+                    )
                     .heightIn(min = 48.dp)
                     .padding(vertical = 2.dp, horizontal = 4.dp),
             ) {
@@ -122,6 +127,7 @@ internal fun ChatTopBar(
             ) {
                 // 🌟 1. 智枢悬浮小窗收起按钮 (Collapse to Floating Window)
                 IconButton(
+                    modifier = Modifier.size(48.dp),
                     onClick = {
                         if (Settings.canDrawOverlays(context)) {
                             FloatingChatService.start(context)
@@ -137,6 +143,7 @@ internal fun ChatTopBar(
 
                 // 🌟 2. 会话抽屉/列表（内部包含「新建会话」功能）
                 IconButton(
+                    modifier = Modifier.size(48.dp),
                     onClick = onOpenSessions,
                     contentDescription = stringResource(R.string.chat_open_session_list),
                 ) {

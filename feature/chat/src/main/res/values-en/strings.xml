@@ -158,7 +158,7 @@
     <string name="chat_create_session">Create session</string>
     <string name="chat_no_arguments">(no arguments)</string>
     <string name="chat_capabilities">Skills &amp; MCP</string>
-    <string name="chat_capabilities_description">Switches apply across sessions. Use @ for one message, or pin a skill to this chat.</string>
+    <string name="chat_capabilities_description">Switches apply across sessions. Use @ to mention a skill, or pin it to this chat.</string>
     <string name="chat_capabilities_enabled">%1$d enabled</string>
     <string name="chat_skills_count">Skills %1$d/%2$d</string>
     <string name="chat_mcp_count">MCP %1$d/%2$d</string>
@@ -554,7 +554,7 @@
     <string name="chat_protocol_native">Tool protocol · Native</string>
     <string name="chat_protocol_json">Tool protocol · JSON text</string>
     <string name="chat_connection_summary">MCP connections: %1$d online at last check, %2$d enabled</string>
-    <string name="chat_connection_hint">A connection does not confirm a tool call. Built-in agent tools are not counted as MCP services.</string>
+    <string name="chat_connection_hint">This counts MCP services, not tools. A connection does not confirm a tool call.</string>
     <string name="chat_mcp_guide">Switches apply across sessions. Use @ or pin an enabled custom service to this chat.</string>
     <string name="chat_pin_here">Pin to this chat</string>
     <string name="chat_unpin_here">Unpin</string>

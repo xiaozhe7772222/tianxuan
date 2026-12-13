@@ -799,31 +799,27 @@ class ChatViewModel(
         mcpServerRepository.servers,
     ) { pinnedIds, skills, mcps ->
         if (pinnedIds.isEmpty()) return@combine emptyList()
+        val pins = pinnedIds.normalizedPins()
         val skillItems = skills
-            .filter { it.isEnabled && (it.id in pinnedIds || it.name.lowercase() in pinnedIds) }
+            .filter { it.isEnabled && pins.pinKey(it.id, it.name, it.triggerCommand).pinned }
             .map(::skillToMentionItem)
         val mcpItems = mcps
-            .filter { it.isEnabled && !it.isBuiltin && (it.id in pinnedIds || it.name.lowercase() in pinnedIds) }
+            .filter { it.isEnabled && !it.isBuiltin && pins.pinKey(it.id, it.name).pinned }
             .map(::mcpToMentionItem)
         skillItems + mcpItems
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun togglePinMention(id: String) {
-        val target = id.trim().lowercase()
         drafts.updatePins(drafts.current().owner) { current ->
-            if (target in current || current.any { it.equals(id, ignoreCase = true) }) {
-                current.filterNot { it.equals(id, ignoreCase = true) || it == target }.toSet()
-            } else {
-                current + target
-            }
+            val remaining = current.withoutPin(id)
+            if (remaining.size == current.size) current + id.trim().lowercase() else remaining
         }
     }
 
     fun unpinMention(id: String) {
-        val target = id.trim().lowercase()
-        drafts.updatePins(drafts.current().owner) { current ->
-            current.filterNot { it.equals(id, ignoreCase = true) || it == target }.toSet()
-        }
+        val skill = allSkills.value.firstOrNull { it.id == id }
+        val name = skill?.name ?: mcpServers.value.firstOrNull { it.id == id }?.name.orEmpty()
+        drafts.updatePins(drafts.current().owner) { it.withoutPin(id, name, skill?.triggerCommand) }
     }
 
     fun pinMention(id: String) {
@@ -984,20 +980,7 @@ class ChatViewModel(
             _workflowLaunchRequests.tryEmit(WorkflowLaunchRequest(match.groupValues[1].takeIf(String::isNotBlank), projectName))
             return
         }
-        val pinnedIds = submitted.pins
-        val effectiveText = if (pinnedIds.isNotEmpty()) {
-            val existingMentions = top.wkbin.tianxuan.harness.MentionExtractor.parse(rawText)
-            val missingPins = pinnedIds.filter { pin ->
-                pin.lowercase() !in existingMentions
-            }
-            if (missingPins.isNotEmpty()) {
-                rawText + missingPins.joinToString(prefix = " ", separator = " ") { "@$it" }
-            } else {
-                rawText
-            }
-        } else {
-            rawText
-        }
+        val effectiveText = appendPinnedMentions(rawText, submitted.pins, allSkills.value, mcpServers.value)
 
         if (!running.value) {
             harnessLoop.send(effectiveText, targetSessionId = owner, imageUrls = imageUrls)

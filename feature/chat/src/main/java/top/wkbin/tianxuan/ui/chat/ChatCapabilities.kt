@@ -97,7 +97,7 @@ internal fun SkillsAndMcpSheet(
     val skills = remember(allSkills) { allSkills.count { it.isEnabled } }
     val servers = remember(mcpServers) { mcpServers.count { it.isEnabled } }
     val online = remember(mcpServers, mcpConnectionStates) { mcpServers.onlineEnabledCount(mcpConnectionStates) }
-    val pins = remember(pinnedMentionIds) { pinnedMentionIds.map { it.trim().lowercase() }.toSet() }
+    val pins = remember(pinnedMentionIds) { pinnedMentionIds.normalizedPins() }
     val listState = rememberLazyListState()
     PlainBackdropModalBottomSheet(onDismissRequest = onDismiss) {
         // One scroll owner. Title, connection summary and settings remain reachable at 200% text.
@@ -115,10 +115,15 @@ internal fun SkillsAndMcpSheet(
                         modifier = Modifier.weight(1f).semantics { heading() },
                     )
                     RuntimeIconButton(
+                        modifier = Modifier.size(48.dp),
                         onClick = onNavigateToSettings,
                         contentDescription = stringResource(R.string.chat_manage_capabilities),
                     ) { RuntimeIcon(RuntimeIconName.Settings, Modifier.size(21.dp)) }
-                    RuntimeIconButton(onClick = onDismiss, contentDescription = stringResource(R.string.chat_close)) {
+                    RuntimeIconButton(
+                        modifier = Modifier.size(48.dp),
+                        onClick = onDismiss,
+                        contentDescription = stringResource(R.string.chat_close),
+                    ) {
                         RuntimeIcon(RuntimeIconName.Close, Modifier.size(21.dp))
                     }
                 }
@@ -195,7 +200,7 @@ internal fun SkillsAndMcpSheet(
                         enabled = skill.isEnabled,
                         immutable = skill.isImmutable,
                         canPin = true,
-                        pinKey = pins.pinKey(skill.id, skill.name),
+                        pinKey = pins.pinKey(skill.id, skill.name, skill.triggerCommand),
                         onTogglePin = onTogglePin,
                         onToggle = { onToggleSkill(skill.id, it) },
                     )
@@ -238,19 +243,6 @@ private fun CapabilityTab(label: String, selected: Boolean, modifier: Modifier, 
                 textAlign = TextAlign.Center,
             )
         }
-    }
-}
-
-internal data class CapabilityPin(val value: String, val pinned: Boolean)
-
-/** Preserve a legacy name pin on removal; adding an id instead would leave the name pinned. */
-internal fun Set<String>.pinKey(id: String, name: String): CapabilityPin {
-    val normalized = id.trim().lowercase()
-    val legacy = name.trim().lowercase()
-    return when {
-        normalized in this -> CapabilityPin(id, true)
-        legacy.isNotEmpty() && legacy in this -> CapabilityPin(legacy, true)
-        else -> CapabilityPin(id, false)
     }
 }
 
@@ -309,7 +301,7 @@ private fun CapabilityEntry(
                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
             ) {
                 if (pinKey.pinned) RuntimeIcon(RuntimeIconName.Check, Modifier.size(17.dp))
-                Text(action, modifier = Modifier.padding(start = if (pinKey.pinned) 6.dp else 0.dp))
+                Text(action, color = colors.onSurface, modifier = Modifier.padding(start = if (pinKey.pinned) 6.dp else 0.dp))
             }
         }
     }
