@@ -44,6 +44,7 @@ import top.wkbin.tianxuan.core.model.DoctorCategory
 import top.wkbin.tianxuan.core.model.DoctorItem
 import top.wkbin.tianxuan.core.model.DoctorReport
 import top.wkbin.tianxuan.core.model.DoctorStatus
+import top.wkbin.tianxuan.core.model.ExecutionMode
 import top.wkbin.tianxuan.core.model.RuntimeState
 import top.wkbin.tianxuan.runtime.webchat.WebChatServerStatus
 import top.wkbin.tianxuan.ui.components.MainDestination
@@ -171,6 +172,33 @@ class HomeLaunchTest {
             action(it).performScrollTo().assertIsDisplayed().performClick()
         }
         assertEquals(listOf("agent", "workspace", "terminal", "workflow", "git", "browser", "settings"), events)
+    }
+
+    @Test @Config(qualifiers = "en-rUS-w320dp-h640dp")
+    fun largeRuntimeLabelsFitAndBothModeReadoutsFollowTheSameState() {
+        snapshot = snapshot.copy(
+            metrics = snapshot.metrics.copy(activeProcessCount = 1, uptimeFormatted = "123:45:56"),
+        )
+        show(fontScale = 2f, dark = false)
+        val title = "Current mode · PRoot"
+        listOf(title, "Userspace Linux, no root required", "1 background task", "App uptime: 123:45:56")
+            .forEach(::noOverflow)
+        action(title).performScrollTo().assertIsDisplayed().performTouchInput { click() }
+        val details = action("Environment details").performScrollTo()
+        assertEquals("Collapsed", details.fetchSemanticsNode().config[SemanticsProperties.StateDescription])
+        details.performTouchInput { click() }
+        assertEquals("Expanded", details.fetchSemanticsNode().config[SemanticsProperties.StateDescription])
+        listOf("Environment details", "Guest OS distribution", snapshot.metrics.engineVersion, "PRoot · Active")
+            .forEach(::noOverflow)
+        fun update(status: ExecutionModeStatus) = compose.runOnIdle { snapshot = snapshot.copy(modeStatus = status) }
+        update(ExecutionModeStatus(active = false, checking = true))
+        listOf("Checking", "PRoot · Checking").forEach(::noOverflow)
+        update(ExecutionModeStatus(preferredMode = ExecutionMode.ROOT, active = false, degraded = true, reason = "Access revoked"))
+        listOf("Degraded", "Preferred Root unavailable: Access revoked", "PRoot · Degraded").forEach(::noOverflow)
+        compose.onNodeWithText("PRoot · Inactive").assertDoesNotExist()
+        update(ExecutionModeStatus(mode = ExecutionMode.SHIZUKU, active = false))
+        listOf("Inactive", "Shizuku · Inactive").forEach(::noOverflow)
+        assertEquals(listOf(MainDestination.Settings.name), events)
     }
 
     @Test @Config(qualifiers = "zh-rCN-w320dp-h640dp")

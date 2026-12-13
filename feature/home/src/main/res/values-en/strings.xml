@@ -74,7 +74,10 @@
     <string name="home_retry_initialization">Retry initialization</string>
     <string name="home_initialize_now">Initialize sandbox now</string>
     <string name="home_cleanup_recommended">%1$s · Cleanup recommended</string>
-    <string name="home_active_processes">%1$d background tasks</string>
+    <plurals name="home_active_processes">
+        <item quantity="one">%1$d background task</item>
+        <item quantity="other">%1$d background tasks</item>
+    </plurals>
     <string name="home_uptime">App uptime: %1$s</string>
     <string name="home_view">View</string>
     <string name="home_environment_details">Environment details</string>

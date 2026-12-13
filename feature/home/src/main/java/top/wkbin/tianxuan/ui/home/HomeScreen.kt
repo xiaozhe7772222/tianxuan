@@ -15,6 +15,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -69,6 +71,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -78,6 +81,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import top.wkbin.tianxuan.feature.home.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -781,8 +786,6 @@ internal fun RuntimeEngineStatusCard(
                             text = "${metrics.linuxDistro} · ${metrics.cpuArch}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -819,13 +822,22 @@ internal fun RuntimeEngineStatusCard(
                     modifier = Modifier.size(16.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(
-                    text = "${stringResource(R.string.home_active_processes, metrics.activeProcessCount)} · ${stringResource(R.string.home_uptime, metrics.uptimeFormatted)}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                FlowRow(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    val count = metrics.activeProcessCount
+                    Text(
+                        text = pluralStringResource(R.plurals.home_active_processes, count, count),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = stringResource(R.string.home_uptime, metrics.uptimeFormatted),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
 
             // 多系统快速切换 Chips（安装了 2 套及以上时展示，自动换行，避免横向滚动）
@@ -975,14 +987,17 @@ private fun ExecutionModeBadge(
     // 状态色：生效=绿色 / 探测中=主题色 / 未生效=琥珀警示
     val statusColor = when {
         modeStatus.checking -> MaterialTheme.colorScheme.primary
-        modeStatus.active -> healthyStatusColor()
+        modeStatus.active && !modeStatus.degraded -> healthyStatusColor()
         else -> warningStatusColor()
     }
-    val statusText = when {
-        modeStatus.checking -> stringResource(R.string.home_mode_checking)
-        modeStatus.degraded -> stringResource(R.string.home_mode_degraded)
-        modeStatus.active -> stringResource(R.string.home_mode_active)
-        else -> stringResource(R.string.home_mode_inactive)
+    val detail = if (modeStatus.degraded) {
+        stringResource(R.string.home_mode_degraded_reason, modeStatus.preferredMode.shortLabel, modeStatus.reason)
+    } else {
+        stringResource(when (modeStatus.mode) {
+            ExecutionMode.PROOT -> R.string.home_mode_proot
+            ExecutionMode.SHIZUKU -> R.string.home_mode_shizuku
+            ExecutionMode.ROOT -> R.string.home_mode_root
+        })
     }
 
     Surface(
@@ -995,66 +1010,68 @@ private fun ExecutionModeBadge(
             .heightIn(min = 48.dp)
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.home_mode_settings), onClick = onClick),
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(statusColor.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                RuntimeIcon(
-                    name = RuntimeIconName.Shield,
-                    modifier = Modifier.size(16.dp),
-                    tint = statusColor,
-                )
+        BoxWithConstraints(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+            // Use the actual card width after rail and column layout, not screen width.
+            val stack = maxWidth / LocalDensity.current.fontScale.coerceAtLeast(1f) < 260.dp
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(statusColor.copy(alpha = 0.14f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        RuntimeIcon(RuntimeIconName.Shield, Modifier.size(16.dp), tint = statusColor)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.home_current_mode, modeStatus.mode.shortLabel),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        if (stack) ModeAvailability(modeStatus, statusColor) else ModeDetail(detail)
+                    }
+                    if (!stack) ModeAvailability(modeStatus, statusColor)
+                }
+                if (stack) ModeDetail(detail)
             }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.home_current_mode, modeStatus.mode.shortLabel),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = if (modeStatus.degraded) {
-                        stringResource(R.string.home_mode_degraded_reason, modeStatus.preferredMode.shortLabel, modeStatus.reason)
-                    } else {
-                        stringResource(when (modeStatus.mode) {
-                            ExecutionMode.PROOT -> R.string.home_mode_proot
-                            ExecutionMode.SHIZUKU -> R.string.home_mode_shizuku
-                            ExecutionMode.ROOT -> R.string.home_mode_root
-                        })
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = if (modeStatus.degraded) 3 else 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (modeStatus.checking) {
-                RuntimeCircularProgressIndicator(
-                    modifier = Modifier.size(14.dp),
-                    strokeWidth = 2.dp,
-                    color = statusColor,
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(statusColor),
-                )
-            }
-            Text(
-                text = statusText,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = statusColor,
-            )
         }
+    }
+}
+
+@Composable
+private fun ModeDetail(text: String) {
+    Text(text, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+private val ExecutionModeStatus.labelRes: Int
+    get() = when {
+        checking -> R.string.home_mode_checking
+        degraded -> R.string.home_mode_degraded
+        active -> R.string.home_mode_active
+        else -> R.string.home_mode_inactive
+    }
+
+@Composable
+private fun ModeAvailability(status: ExecutionModeStatus, color: Color) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (status.checking) {
+            RuntimeCircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = color)
+        } else {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(color))
+        }
+        Text(
+            text = stringResource(status.labelRes),
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+            color = color,
+        )
     }
 }
 
@@ -1064,6 +1081,7 @@ private fun ExecutionModeBadge(
 @Composable
 internal fun SystemSpecsCard(metrics: SystemResourceMetrics, modeStatus: ExecutionModeStatus) {
     var expanded by rememberSaveable { mutableStateOf(false) }
+    val disclosure = stringResource(if (expanded) R.string.home_dipper_expanded else R.string.home_dipper_collapsed)
     RuntimeCard(
         modifier = Modifier.fillMaxWidth(),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -1076,12 +1094,14 @@ internal fun SystemSpecsCard(metrics: SystemResourceMetrics, modeStatus: Executi
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .clickable(role = Role.Button) { expanded = !expanded },
+                    .clickable(role = Role.Button) { expanded = !expanded }
+                    .semantics { stateDescription = disclosure },
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = stringResource(R.string.home_environment_details),
+                    modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -1102,8 +1122,7 @@ internal fun SystemSpecsCard(metrics: SystemResourceMetrics, modeStatus: Executi
                     SpecRow(label = stringResource(R.string.home_guest_os), value = metrics.linuxDistro)
                     SpecRow(
                         label = stringResource(R.string.home_privilege_mode),
-                        value = modeStatus.mode.shortLabel +
-                            if (modeStatus.active || modeStatus.checking) "" else " · ${stringResource(R.string.home_mode_inactive)}",
+                        value = "${modeStatus.mode.shortLabel} · ${stringResource(modeStatus.labelRes)}",
                     )
                 }
             }
@@ -1111,22 +1130,20 @@ internal fun SystemSpecsCard(metrics: SystemResourceMetrics, modeStatus: Executi
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun SpecRow(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(0.42f, fill = false),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(end = 8.dp),
         )
-        Spacer(Modifier.width(8.dp))
         Text(
             text = value,
             style = MaterialTheme.typography.bodySmall.copy(
@@ -1134,10 +1151,6 @@ private fun SpecRow(label: String, value: String) {
                 fontFamily = FontFamily.Monospace,
             ),
             color = MaterialTheme.colorScheme.onSurface,
-            textAlign = androidx.compose.ui.text.style.TextAlign.End,
-            modifier = Modifier.weight(0.58f, fill = false),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }

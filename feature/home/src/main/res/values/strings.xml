@@ -74,7 +74,9 @@
     <string name="home_retry_initialization">重试初始化</string>
     <string name="home_initialize_now">立即初始化沙箱</string>
     <string name="home_cleanup_recommended">%1$s · 建议清理</string>
-    <string name="home_active_processes">%1$d 个后台任务</string>
+    <plurals name="home_active_processes">
+        <item quantity="other">%1$d 个后台任务</item>
+    </plurals>
     <string name="home_uptime">天玄已运行 %1$s</string>
     <string name="home_view">查看</string>
     <string name="home_environment_details">环境与规格详情</string>
