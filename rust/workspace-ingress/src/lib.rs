@@ -10,6 +10,7 @@
 #![forbid(unsafe_code)]
 
 mod frame;
+pub mod preview;
 pub use frame::{FrameError, MAX_BYTES, MAX_RECORDS, SCHEMA, VERSION};
 
 /// New v1 policy, not a timeout inherited from TianXuan v0.46.0.
@@ -131,16 +132,17 @@ impl Receiver {
     /// of the current binding consumes a slot; then *all* outcomes consume
     /// it, including declines, expired decisions and invalid frames.
     pub fn ingest(&mut self, delivery: Delivery<'_>) -> Result<Summary, Reject> {
+        let prior_ms = self.reserve(delivery.binding, delivery.round, delivery.now_ms)?;
+        self.resolve(delivery.decision, delivery.payload, prior_ms)
+            .map(|(summary, _)| summary)
+    }
+
+    // Each turn is consumed before any decision. The delayed variant
+    // reserves it even when no payload ever arrives.
+    fn reserve(&mut self, binding: u32, round: u16, now_ms: i64) -> Result<i64, Reject> {
         if self.closed {
             return Err(Reject::Closed);
         }
-        let Delivery {
-            binding,
-            round,
-            now_ms,
-            decision,
-            payload,
-        } = delivery;
         if binding != self.binding {
             return Err(Reject::WrongBinding);
         }
@@ -155,7 +157,19 @@ impl Receiver {
             return Err(Reject::Clock);
         }
         self.clock_ms = now_ms;
-        let reviewed = match decision {
+        Ok(prior_ms)
+    }
+
+    // Private, for a reserved turn only. The caller has sampled the current
+    // monotonic clock. Return the validated expiry internally, never a grant.
+    fn resolve(
+        &mut self,
+        decision: Decision<'_>,
+        payload: &[u8],
+        prior_ms: i64,
+    ) -> Result<(Summary, i64), Reject> {
+        let (binding, round, now_ms) = (self.binding, self.last, self.clock_ms);
+        let (reviewed, expires_ms) = match decision {
             Decision::Missing => return Err(Reject::Missing),
             Decision::Declined => return Err(Reject::Declined),
             Decision::Cancelled => return Err(Reject::Cancelled),
@@ -187,12 +201,12 @@ impl Receiver {
                 {
                     return Err(Reject::InvalidWindow);
                 }
-                // New confirmation must not predate the prior completed turn.
+                // Use the prior completed turn, or the delayed request start.
                 // Equal ticks are legitimate on a millisecond clock.
                 if confirmed_ms < prior_ms || now_ms < confirmed_ms || now_ms >= expires_ms {
                     return Err(Reject::OutsideWindow);
                 }
-                reviewed
+                (reviewed, expires_ms)
             }
         };
         if payload.len() > MAX_BYTES || reviewed.len() > MAX_BYTES {
@@ -201,6 +215,7 @@ impl Receiver {
         if reviewed != payload {
             return Err(Reject::Changed);
         }
-        frame::validate(payload, binding, round).map_err(Reject::Frame)
+        let summary = frame::validate(payload, binding, round).map_err(Reject::Frame)?;
+        Ok((summary, expires_ms))
     }
 }
