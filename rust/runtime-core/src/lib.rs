@@ -13,3 +13,5 @@ pub mod preview_report;
 pub mod preview_wire;
 
 pub mod registered_target;
+
+pub mod saved_modes;
