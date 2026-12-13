@@ -28,7 +28,8 @@ interface ChatPanelProps {
   unresolvedReason?: UnresolvedReason;
   awaitingApproval: boolean;
   offline: boolean;
-  onOpenConversations: () => void;
+  conversationsOpen?: boolean;
+  onOpenConversations: React.MouseEventHandler<HTMLButtonElement>;
   onDelete: () => void;
   onSend: (text: string, attachments: Attachment[]) => Promise<boolean>;
   onCancel: () => void;
@@ -321,6 +322,7 @@ export function ChatPanel({
   unresolvedReason,
   awaitingApproval,
   offline,
+  conversationsOpen = false,
   onOpenConversations,
   onDelete,
   onSend,
@@ -394,12 +396,14 @@ export function ChatPanel({
   }
 
   return (
-    <section className="chat-pane">
+    <section className="chat-pane" inert={conversationsOpen}>
       <header className="chat-app-bar">
         <button
           className="appbar-icon menu-trigger"
           type="button"
           aria-label="打开对话列表"
+          aria-controls="conversation-pane"
+          aria-expanded={conversationsOpen}
           onClick={onOpenConversations}
         >
           <Icon name="menu" size={20} />

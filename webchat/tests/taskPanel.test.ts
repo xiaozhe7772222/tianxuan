@@ -2227,3 +2227,24 @@ test("conversation filter: optional metadata, no match and a cleared query remai
   assert.match(render().html, /&lt;A&gt;/);
   assert.deepEqual(selections, []);
 });
+
+test("conversation drawer: only the open mobile layer owns focus; both real triggers identify its panel", () => {
+  const sidebar = renderToStaticMarkup(createElement(load("./ConversationSidebar").ConversationSidebar, {
+    conversations: [], selected: null, connectionStatus: "offline", onDrawerKeyDown: () => {},
+  }));
+  assert.match(sidebar, /<aside[^>]*id="conversation-pane"[^>]*tabindex="-1"/);
+  for (const conversationsOpen of [true, false]) {
+    const workspace = renderToStaticMarkup(createElement(load("./ContextPane").ContextPane, {
+      workspaceItems: [], workspaceContent: "", conversationsOpen,
+    }));
+    for (const markup of [workspace, render({ conversationsOpen })]) {
+      const button = markup.match(/<button[^>]*aria-label="打开对话列表"[^>]*>/)?.[0] ?? "";
+      assert.match(button, /aria-controls="conversation-pane"/);
+      assert.ok(button.includes('aria-expanded="' + conversationsOpen + '"'));
+      assert.equal(/<(aside|section)[^>]* inert=/.test(markup), conversationsOpen);
+    }
+  }
+  const selector = ".app-view:not(.conversations-open) .conversation-pane";
+  assert.equal(workspaceDeclarations(1100, 768)(selector, "visibility"), "hidden");
+  assert.equal(workspaceDeclarations(1101, 768)(selector, "visibility"), undefined);
+});

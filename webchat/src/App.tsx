@@ -133,7 +133,12 @@ export default function App() {
   );
   const [quickPhrases, setQuickPhrases] = useState<QuickPhrase[]>([]);
   const [mobileSection, setMobileSectionState] = useState<MobileSection>("chat");
-  const [conversationsOpen, setConversationsOpen] = useState(false);
+  const [drawer, setDrawer] = useState<{ opener: HTMLButtonElement } | null>(null);
+  const liveDrawer = useRef<typeof drawer>(null);
+  const returnFocus = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const scrimRef = useRef<HTMLButtonElement>(null);
+  const conversationsOpen = drawer !== null;
   const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(false);
   const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState(false);
   const [toast, setToast] = useState("");
@@ -414,6 +419,68 @@ export default function App() {
     }
   }
 
+  function openConversations(event: React.MouseEvent<HTMLButtonElement>) {
+    const opener = event.currentTarget;
+    if (liveDrawer.current || !opener.isConnected || opener.disabled) return;
+    returnFocus.current = null;
+    const visit = { opener };
+    liveDrawer.current = visit;
+    setDrawer(visit);
+  }
+
+  function closeConversations(restore = true) {
+    if (!drawer || liveDrawer.current !== drawer) return;
+    liveDrawer.current = null;
+    returnFocus.current = restore ? drawer.opener : null;
+    setDrawer(null);
+  }
+
+  function onDrawerKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+    if (!drawer || liveDrawer.current !== drawer || event.key !== "Escape" || event.defaultPrevented ||
+        event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+    const doc = event.currentTarget.ownerDocument;
+    const active = doc.activeElement;
+    if (!active || active !== event.target || !event.currentTarget.contains(active) || doc.hidden || !doc.hasFocus()) return;
+    // The first Escape in a populated search field belongs to its native clear action.
+    const field = active as HTMLInputElement;
+    if (field.type === "search" && field.value) {
+      event.stopPropagation();
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    closeConversations();
+  }
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!drawer) {
+      // Wait for React to remove inert before restoring the exact opening button.
+      const trigger = returnFocus.current;
+      returnFocus.current = null;
+      if (!trigger || !panel || !trigger.isConnected || trigger.disabled || !trigger.getClientRects().length) return;
+      const doc = trigger.ownerDocument;
+      const active = doc.activeElement;
+      if (!doc.hidden && doc.hasFocus() && (active === doc.body || panel.contains(active) || active === scrimRef.current)) {
+        trigger.focus({ preventScroll: true });
+      }
+      return;
+    }
+    const doc = drawer.opener.ownerDocument;
+    const narrow = doc.defaultView?.matchMedia("(max-width: 1100px)");
+    if (!narrow?.matches) {
+      closeConversations(false);
+      return;
+    }
+    if (!doc.hidden && doc.hasFocus() && (doc.activeElement === drawer.opener || doc.activeElement === doc.body)) {
+      panel?.focus({ preventScroll: true });
+    }
+    const resize = () => { if (!narrow.matches) closeConversations(false); };
+    narrow.addEventListener("change", resize);
+    return () => narrow.removeEventListener("change", resize);
+  }, [drawer]);
+
   function createConversation(target: ConversationCreateTarget) {
     setGlobalError("");
     const draftConversation = createConversationDraft(
@@ -424,7 +491,7 @@ export default function App() {
     setSelectedConversation(draftConversation);
     setMessages([]);
     setApprovals([]);
-    setConversationsOpen(false);
+    closeConversations();
   }
 
   async function selectConversation(conversation: Conversation) {
@@ -433,7 +500,7 @@ export default function App() {
     setMessages([]);
     setApprovals([]);
     recordConversationNavigation(conversation);
-    setConversationsOpen(false);
+    closeConversations();
     await Promise.all([
       loadMessages(conversation),
       loadApprovals(conversation),
@@ -874,6 +941,8 @@ export default function App() {
           </div>
         </header>
         <ConversationSidebar
+          panelRef={panelRef}
+          onDrawerKeyDown={conversationsOpen ? onDrawerKeyDown : undefined}
           conversations={conversations}
           selected={selectedConversation}
           connectionStatus={connectionStatus}
@@ -892,7 +961,8 @@ export default function App() {
           unresolvedReason={visibleRun?.unresolvedReason}
           awaitingApproval={visibleRun?.renderId === null && visibleRun.unresolvedSince === undefined}
           offline={connectionStatus === "offline"}
-          onOpenConversations={() => setConversationsOpen(true)}
+          conversationsOpen={conversationsOpen}
+          onOpenConversations={openConversations}
           onDelete={() => void deleteConversation()}
           onSend={sendMessage}
           onCancel={() => void cancelRun()}
@@ -913,7 +983,8 @@ export default function App() {
           workspaceWriteUsage={workspaceWrite?.usage ?? null}
           workspaceFileIssue={workspaceFileIssue}
           workspaceSaveStatus={workspaceSaveStatus}
-          onOpenConversations={() => setConversationsOpen(true)}
+          conversationsOpen={conversationsOpen}
+          onOpenConversations={openConversations}
           onWorkspacePath={() => {
             const parent = workspaceParentPath();
             if (parent && parent !== workspacePathRef.current) void loadWorkspace(parent);
@@ -934,7 +1005,7 @@ export default function App() {
           onWorkspaceSave={() => void saveWorkspaceFile()}
         />
 
-        <nav className="mobile-nav" aria-label="Web Chat 区域">
+        <nav className="mobile-nav" aria-label="Web Chat 区域" inert={conversationsOpen}>
           {(["chat", "workspace"] as MobileSection[]).map((section) => (
             <button
               className={mobileSection === section ? "active" : ""}
@@ -951,7 +1022,9 @@ export default function App() {
           className="conversation-scrim"
           type="button"
           aria-label="关闭对话列表"
-          onClick={() => setConversationsOpen(false)}
+          ref={scrimRef}
+          onKeyDown={conversationsOpen ? onDrawerKeyDown : undefined}
+          onClick={() => closeConversations()}
         />
       </div>
       {toast && <div className="toast" role="status">{toast}</div>}

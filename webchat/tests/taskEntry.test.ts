@@ -2970,3 +2970,132 @@ test("workspace overwrite notice: unrelated paths or malformed payloads never de
   await flush();
   assert.equal(pane(ui).workspaceSaveStatus, "saved");
 });
+
+// Only App callbacks, synthetic elements and explicit render passes, not a browser focus test.
+// node --experimental-strip-types --test --test-name-pattern='^conversation drawer:' tests/task{Entry,Panel}.test.ts
+async function drawerFixture(source = "ChatPanel") {
+  const ui = fixture();
+  await ui.login();
+  const media = new EventTarget() as EventTarget & { matches: boolean };
+  media.matches = true;
+  const page = { body: {}, activeElement: null as any, hidden: false, hasFocus: () => true,
+    defaultView: { matchMedia: (query: string) => { assert.equal(query, "(max-width: 1100px)"); return media; } } };
+  function node() {
+    return { ownerDocument: page, isConnected: true, disabled: false, getClientRects: () => [{}],
+      focus() { page.activeElement = this; }, contains(target: unknown) { return target === this; } };
+  }
+  const opener = node(), scrim = node(), outside = node(), search = { ...node(), type: "search", value: "demo" };
+  const panel = { ...node(), contains: (target: unknown): boolean => target === panel || target === search };
+  const sidebar = () => ui.render("ConversationSidebar");
+  const mask = () => { const button = ui.render("button"); assert.equal(button.className, "conversation-scrim"); return button; };
+  if (sidebar().panelRef) sidebar().panelRef.current = panel;
+  if (mask().ref) mask().ref.current = scrim;
+  const open = () => {
+    opener.focus();
+    ui.render(source).onOpenConversations({ currentTarget: opener });
+    return sidebar();
+  };
+  const shown = () => ui.render("div").className.includes("conversations-open");
+  function escape(handler: any, currentTarget: any, props: object = {}) {
+    const calls: string[] = [];
+    handler?.({ key: "Escape", currentTarget, target: page.activeElement, nativeEvent: {},
+      preventDefault() { calls.push("prevent"); }, stopPropagation() { calls.push("stop"); }, ...props });
+    return calls;
+  }
+  return { ui, page, media, opener, panel, search, outside, scrim, sidebar, mask, open, shown, escape };
+}
+
+for (const source of ["ChatPanel", "ContextPane"]) {
+  test("conversation drawer: the backdrop returns focus to its actual " + source + " opener", async () => {
+    const d = await drawerFixture(source);
+    const before = d.ui.calls.length;
+    d.open();
+    assert.equal(d.shown(), true);
+    d.scrim.focus();
+    d.mask().onClick();
+    assert.equal(d.shown(), false);
+    assert.equal(d.page.activeElement, d.opener);
+    assert.equal(d.ui.calls.length, before);
+  });
+}
+
+test("conversation drawer: focus enters the panel, Escape dismisses once without any request", async () => {
+  const d = await drawerFixture();
+  const before = d.ui.calls.length;
+  const side = d.open();
+  assert.equal(d.page.activeElement, d.panel);
+  assert.deepEqual(d.escape(side.onDrawerKeyDown, d.panel), ["prevent", "stop"]);
+  assert.equal(d.shown(), false);
+  assert.equal(d.page.activeElement, d.opener);
+  assert.equal(d.sidebar().onDrawerKeyDown, undefined);
+  assert.equal(d.ui.calls.length, before);
+});
+
+test("conversation drawer: native search, composition, repeats, handled keys and foreign focus keep their layer", async () => {
+  const d = await drawerFixture();
+  const handler = d.open().onDrawerKeyDown;
+  d.search.focus();
+  assert.deepEqual(d.escape(handler, d.panel), ["stop"]); // retain native search handling; no outer dismissal
+  d.search.value = "";
+  for (const props of [{ repeat: true }, { key: "Enter" }, { defaultPrevented: true }, { ctrlKey: true },
+    { metaKey: true }, { shiftKey: true }, { altKey: true }, { nativeEvent: { isComposing: true } },
+    { nativeEvent: { keyCode: 229 } }, { target: d.panel }]) {
+    assert.deepEqual(d.escape(handler, d.panel, props), []);
+  }
+  d.outside.focus();
+  assert.deepEqual(d.escape(handler, d.panel), []);
+  assert.equal(d.shown(), true);
+  d.search.focus();
+  assert.deepEqual(d.escape(handler, d.panel), ["prevent", "stop"]);
+  assert.equal(d.shown(), false);
+  assert.equal(d.page.activeElement, d.opener);
+});
+
+test("conversation drawer: create and select keep their original actions and restore the opener", async () => {
+  const d = await drawerFixture("ContextPane");
+  const before = d.ui.calls.length;
+  const first = d.open();
+  d.panel.focus();
+  first.onCreate({ mode: "normal" });
+  assert.equal(d.shown(), false);
+  assert.equal(d.page.activeElement, d.opener);
+  assert.equal(d.ui.calls.length, before);
+  const next = d.open();
+  d.panel.focus();
+  next.onSelect({ id: "B" });
+  assert.equal(d.shown(), false);
+  assert.equal(d.page.activeElement, d.opener);
+  assert.deepEqual(d.ui.calls.slice(before), ["/conversations/B/messages", "/conversations/B/approvals"]);
+});
+
+test("conversation drawer: a stale close cannot affect a later visit; resizing drops the overlay without refocusing", async () => {
+  const d = await drawerFixture();
+  const old = d.open();
+  const staleClick = d.mask().onClick;
+  staleClick();
+  assert.equal(d.shown(), false);
+  d.open();
+  staleClick();
+  assert.deepEqual(d.escape(old.onDrawerKeyDown, d.panel), []);
+  assert.equal(d.shown(), true);
+  d.media.matches = false;
+  d.media.dispatchEvent(new Event("change"));
+  assert.equal(d.shown(), false);
+  assert.notEqual(d.page.activeElement, d.opener);
+});
+
+test("conversation drawer: Escape on the mask works, but detached triggers and moved focus are never reclaimed", async () => {
+  const d = await drawerFixture();
+  d.open();
+  d.scrim.focus();
+  d.opener.isConnected = false;
+  assert.deepEqual(d.escape(d.mask().onKeyDown, d.scrim), ["prevent", "stop"]);
+  assert.equal(d.shown(), false);
+  assert.notEqual(d.page.activeElement, d.opener);
+  d.opener.isConnected = true;
+  d.open();
+  d.mask().onClick();
+  d.outside.focus();
+  assert.equal(d.shown(), false);
+  assert.equal(d.page.activeElement, d.outside);
+});

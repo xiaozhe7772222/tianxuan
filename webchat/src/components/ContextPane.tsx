@@ -30,7 +30,8 @@ interface ContextPaneProps {
   workspaceWriteUsage: WorkspaceWriteUsage | null;
   workspaceFileIssue: string;
   workspaceSaveStatus: WorkspaceSaveStatus;
-  onOpenConversations: () => void;
+  conversationsOpen?: boolean;
+  onOpenConversations: React.MouseEventHandler<HTMLButtonElement>;
   onWorkspacePath: () => void;
   onWorkspaceItem: (item: WorkspaceListItem) => void;
   onWorkspaceRefresh: () => void;
@@ -84,6 +85,7 @@ export function ContextPane({
   workspaceWriteUsage,
   workspaceFileIssue,
   workspaceSaveStatus = "idle",
+  conversationsOpen = false,
   onOpenConversations,
   onWorkspacePath,
   onWorkspaceItem,
@@ -109,10 +111,17 @@ export function ContextPane({
     workspaceWriteUsage && "workspace-save-usage",
   ].filter(Boolean).join(" ") || undefined;
   return (
-    <aside className="context-pane">
+    <aside className="context-pane" inert={conversationsOpen}>
       <div className="mobile-context-header">
         {workspacePreview ? <span aria-hidden="true" /> : (
-          <button className="appbar-icon" type="button" aria-label="打开对话列表" onClick={onOpenConversations}>
+          <button
+            className="appbar-icon"
+            type="button"
+            aria-label="打开对话列表"
+            aria-controls="conversation-pane"
+            aria-expanded={conversationsOpen}
+            onClick={onOpenConversations}
+          >
             <Icon name="menu" size={20} />
           </button>
         )}

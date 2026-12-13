@@ -4,6 +4,8 @@ import type { ConnectionStatus, Conversation, ConversationCreateTarget } from ".
 import { Icon } from "./Icon";
 
 interface ConversationSidebarProps {
+  panelRef?: React.Ref<HTMLElement>;
+  onDrawerKeyDown?: React.KeyboardEventHandler<HTMLElement>;
   conversations: Conversation[];
   selected: Conversation | null;
   connectionStatus: ConnectionStatus;
@@ -23,6 +25,8 @@ function displayTitle({ title }: Conversation): string {
 }
 
 export function ConversationSidebar({
+  panelRef,
+  onDrawerKeyDown,
   conversations,
   selected,
   connectionStatus,
@@ -39,7 +43,14 @@ export function ConversationSidebar({
   )), [conversations, query]);
 
   return (
-    <aside className="conversation-pane">
+    <aside
+      className="conversation-pane"
+      id="conversation-pane"
+      ref={panelRef}
+      tabIndex={onDrawerKeyDown ? -1 : undefined}
+      aria-label="智枢会话"
+      onKeyDown={onDrawerKeyDown}
+    >
       <div className="conversation-toolbar">
         <div className="search-field">
           <Icon name="search" size={17} />

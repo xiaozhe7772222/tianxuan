@@ -2066,8 +2066,18 @@ button.conversation-section-header:hover {
     }
   }
 
+  /* Translation alone leaves closed drawer controls in the keyboard order. */
+  .app-view:not(.conversations-open) .conversation-pane {
+    visibility: hidden;
+  }
+
   .app-view.conversations-open .conversation-pane {
     transform: translateX(0);
+  }
+
+  .app-view.conversations-open .conversation-pane:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: -2px;
   }
 
   .conversation-scrim {
