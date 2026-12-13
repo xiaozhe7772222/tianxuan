@@ -75,6 +75,7 @@ import top.wkbin.tianxuan.harness.QueuedPrompt
  */
 @Composable
 internal fun ChatComposer(
+    sessionId: String,
     running: Boolean,
     initializing: Boolean,
     status: String?,
@@ -92,7 +93,7 @@ internal fun ChatComposer(
     onApplyMention: (MentionItem) -> Unit,
     attachments: List<ChatAttachment>,
     attachmentsProcessing: Boolean,
-    onAttachmentsPicked: (List<Uri>, Boolean) -> Unit,
+    onAttachmentsPicked: (List<Uri>, Boolean, String) -> Unit,
     onRemoveAttachment: (ChatAttachment) -> Unit,
     queuedPrompts: List<QueuedPrompt>,
     onEditQueuedPrompt: (QueuedPrompt) -> Unit,
@@ -123,11 +124,11 @@ internal fun ChatComposer(
     )
 
     val focusRequester = remember { FocusRequester() }
-    var textFieldValue by remember {
+    var textFieldValue by remember(sessionId) {
         mutableStateOf(TextFieldValue(input, TextRange(input.length)))
     }
 
-    LaunchedEffect(input) {
+    LaunchedEffect(input, sessionId) {
         if (textFieldValue.text != input) {
             textFieldValue = TextFieldValue(
                 text = input,
@@ -139,24 +140,22 @@ internal fun ChatComposer(
         }
     }
 
+    var imageOwner by rememberSaveable { mutableStateOf<String?>(null) }
+    var fileOwner by rememberSaveable { mutableStateOf<String?>(null) }
     val imagePickerLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         contract = androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents(),
     ) { uris ->
-        onAttachmentsPicked(uris.toList(), true)
+        imageOwner?.let { onAttachmentsPicked(uris.toList(), true, it) }; imageOwner = null
     }
 
     val filePickerLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         contract = androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents(),
     ) { uris ->
-        onAttachmentsPicked(uris.toList(), false)
+        fileOwner?.let { onAttachmentsPicked(uris.toList(), false, it) }; fileOwner = null
     }
 
-    val doSend = {
-        // 初始化（会话尚未恢复）期间发送目标未定，禁止误发
-        if (!initializing && (input.isNotBlank() || attachments.isNotEmpty())) {
-            onSend()
-        }
-    }
+    val canSend = !initializing && !attachmentsProcessing && (input.isNotBlank() || attachments.isNotEmpty())
+    val doSend = { if (canSend) onSend() }
 
     // 斜杠指令快捷提示弹窗
     if (matchingCommands.isNotEmpty()) {
@@ -473,18 +472,22 @@ internal fun ChatComposer(
                             onDismissRequest = { showPlusMenu = false },
                         ) {
                             DropdownMenuItem(
+                                enabled = !initializing && imageOwner == null,
                                 text = { Text(stringResource(R.string.chat_send_image), fontSize = 13.sp) },
                                 leadingIcon = { RuntimeIcon(RuntimeIconName.Image, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary) },
                                 onClick = {
                                     showPlusMenu = false
+                                    imageOwner = sessionId
                                     imagePickerLauncher.launch("image/*")
                                 },
                             )
                             DropdownMenuItem(
+                                enabled = !initializing && fileOwner == null,
                                 text = { Text(stringResource(R.string.chat_send_file), fontSize = 13.sp) },
                                 leadingIcon = { RuntimeIcon(RuntimeIconName.Document, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.secondary) },
                                 onClick = {
                                     showPlusMenu = false
+                                    fileOwner = sessionId
                                     filePickerLauncher.launch("*/*")
                                 },
                             )
@@ -558,7 +561,6 @@ internal fun ChatComposer(
                 }
 
                 // 右侧发送 / 停止控制区（圆形灵动按钮）
-                val canSend = !initializing && (input.isNotBlank() || attachments.isNotEmpty())
                 if (running) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

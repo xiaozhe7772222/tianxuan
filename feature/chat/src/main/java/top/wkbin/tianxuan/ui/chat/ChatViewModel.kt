@@ -75,7 +75,6 @@ import top.wkbin.tianxuan.runtime.terminal.TerminalSessionManager
 
 private const val MAX_RUNTIME_EVENTS = 160
 private const val TAG = "ChatViewModel"
-private const val KEY_INPUT_DRAFT = "chat_input_draft"
 
 data class SubagentResultUiState(
     val sessionId: String,
@@ -195,8 +194,16 @@ class ChatViewModel(
     fun switchDistro(distroId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             // 先关闭所有旧系统 PTY 会话，再切换发行版
-            terminalSessionManager.closeAllSessions()
-            linuxRuntime.switchActiveDistro(distroId)
+            try {
+                terminalSessionManager.closeAllSessions()
+                if (linuxRuntime.switchActiveDistro(distroId).isFailure) {
+                    _notice.value = context.getString(R.string.chat_distro_switch_failed)
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _notice.value = context.getString(R.string.chat_distro_switch_failed)
+            }
         }
     }
 
@@ -509,15 +516,20 @@ class ChatViewModel(
         globalNavigationBus?.navigateTo(top.wkbin.tianxuan.core.common.navigation.AppNavigationTarget.AgentSettings)
     }
 
-    // 输入草稿：同步写入 SavedStateHandle，进程重建 / 旋转后可恢复
-    private val _input = MutableStateFlow(savedStateHandle.get<String>(KEY_INPUT_DRAFT) ?: "")
-    val input: StateFlow<String> = _input.asStateFlow()
+    private val _notice = MutableStateFlow<String?>(null)
+    val notice: StateFlow<String?> = _notice.asStateFlow()
+    fun clearNotice() { _notice.value = null }
 
-    /** 统一输入写入入口：StateFlow 供组合使用，SavedStateHandle 供状态恢复使用 */
-    private fun setInput(value: String) {
-        _input.value = value
-        savedStateHandle[KEY_INPUT_DRAFT] = value
-    }
+    private val savedDrafts = SavedComposerDrafts(savedStateHandle)
+    private val drafts = SessionComposerDrafts<ChatAttachment>(
+        currentSessionId, viewModelScope, savedDrafts.restore(), savedDrafts::save,
+        release = { AttachmentHelper.release(context, it) },
+        onLimited = { _notice.value = context.getString(R.string.chat_draft_limit) },
+    )
+    internal val composerState = drafts.state
+    private val _input = composerState.map { it.content.text }.distinctUntilChanged()
+    private fun setInput(value: String) = drafts.input(value)
+    override fun onCleared() { drafts.close(); super.onCleared() }
 
     val activeSkills: StateFlow<List<top.wkbin.tianxuan.core.model.AgentSkill>> = agentSkillRepository.activeSkills
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -784,8 +796,7 @@ class ChatViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** 当前会话中明确被用户手动钉选常驻的技能与 MCP ID 集合（默认为空，不默认常驻）。 */
-    private val _pinnedMentionIds = MutableStateFlow<Set<String>>(emptySet())
-    val pinnedMentionIds: StateFlow<Set<String>> = _pinnedMentionIds.asStateFlow()
+    private val _pinnedMentionIds = composerState.map { it.content.pins }.distinctUntilChanged()
 
     /** 当前会话中已钉选常驻的技能与 MCP 列表（默认为空，仅在用户显式钉选后常驻展示并生效）。 */
     val pinnedCapabilities: StateFlow<List<MentionItem>> = kotlinx.coroutines.flow.combine(
@@ -805,7 +816,7 @@ class ChatViewModel(
 
     fun togglePinMention(id: String) {
         val target = id.trim().lowercase()
-        _pinnedMentionIds.update { current ->
+        drafts.updatePins(drafts.current().owner) { current ->
             if (target in current || current.any { it.equals(id, ignoreCase = true) }) {
                 current.filterNot { it.equals(id, ignoreCase = true) || it == target }.toSet()
             } else {
@@ -816,14 +827,14 @@ class ChatViewModel(
 
     fun unpinMention(id: String) {
         val target = id.trim().lowercase()
-        _pinnedMentionIds.update { current ->
+        drafts.updatePins(drafts.current().owner) { current ->
             current.filterNot { it.equals(id, ignoreCase = true) || it == target }.toSet()
         }
     }
 
     fun pinMention(id: String) {
         val target = id.trim().lowercase()
-        _pinnedMentionIds.update { it + target }
+        drafts.updatePins(drafts.current().owner) { it + target }
     }
 
     /** 当前输入框中已挂载的技能与 MCP 标签列表（用于输入框顶部展示高亮双排 Chips）。 */
@@ -856,30 +867,31 @@ class ChatViewModel(
         matchedSkills + matchedMcps
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    private val _initializing = MutableStateFlow(true)
-    val initializing: StateFlow<Boolean> = _initializing.asStateFlow()
+    private val navigation = ChatSessionNavigation(viewModelScope, currentSessionId) {
+        _notice.value = context.getString(R.string.chat_session_restore_failed)
+    }
+    val initializing = navigation.busy
 
     init {
-        viewModelScope.launch(Dispatchers.IO) {
-            // 恢复最近会话；没有则新建
-            val latest = sessionDao.observeAll().first().firstOrNull()
-            if (latest != null) {
-                harnessLoop.loadSession(latest.id)
-            } else {
-                harnessLoop.newSession(context.getString(R.string.chat_new_session))
-            }
-            _initializing.value = false
-        }
+        val preferredId = drafts.current().owner
+        navigation.restore(
+            find = {
+                val available = sessionDao.observeAll().first()
+                available.firstOrNull { it.id == preferredId }?.id ?: available.firstOrNull()?.id
+            },
+            load = { id ->
+                if (id == null) harnessLoop.newSession(context.getString(R.string.chat_new_session))
+                else harnessLoop.loadSession(id)
+            },
+        )
     }
 
-    fun onInputChanged(value: String) {
-        setInput(value)
-    }
+    fun onInputChanged(value: String, owner: String) = drafts.input(value, owner)
 
     fun applySlashCommand(command: SlashCommandItem) {
         if (command.command == "/clear") {
-            createSession(context.getString(R.string.chat_new_session))
             setInput("")
+            createSession(context.getString(R.string.chat_new_session))
             notifyNewSessionCreated()
         } else {
             setInput(command.template)
@@ -888,8 +900,8 @@ class ChatViewModel(
 
     fun applyQuickPhrase(phrase: top.wkbin.tianxuan.core.model.QuickPhrase) {
         if (phrase.content.trim() == "/clear") {
-            createSession(context.getString(R.string.chat_new_session))
             setInput("")
+            createSession(context.getString(R.string.chat_new_session))
             notifyNewSessionCreated()
         } else {
             setInput(phrase.content)
@@ -902,7 +914,7 @@ class ChatViewModel(
     }
 
     fun applyMention(item: MentionItem) {
-        val text = _input.value
+        val text = drafts.current().content.text
         val atIndex = text.lastIndexOf('@')
         val prefix = if (atIndex >= 0) text.substring(0, atIndex) else text
         // Persist the stable id so names containing spaces or punctuation cannot be
@@ -912,7 +924,7 @@ class ChatViewModel(
 
     /** 从输入框中整块移除某个已挂载的 @能力 标签 */
     fun removeMention(item: MentionItem) {
-        val current = _input.value
+        val current = drafts.current().content.text
         // 正则替换 @name 及其后可能跟随的空格
         val updated = current.replace(Regex("""@${Regex.escape(item.name)}\s*"""), "")
             .replace(Regex("""@${Regex.escape(item.id)}\s*"""), "")
@@ -921,7 +933,7 @@ class ChatViewModel(
     }
 
     fun triggerMentionInput() {
-        val current = _input.value
+        val current = drafts.current().content.text
         if (!current.endsWith("@")) {
             setInput(if (current.isBlank()) "@" else "$current @")
         }
@@ -931,46 +943,27 @@ class ChatViewModel(
         _sendMode.value = mode
     }
 
-    private val _pendingAttachments = MutableStateFlow<List<ChatAttachment>>(emptyList())
+    private val attachmentImports = AttachmentImports<Uri, ChatAttachment>(
+        viewModelScope, drafts,
+        size = { ImportSize(it.sizeBytes, it.base64DataUrl?.length ?: 0) },
+        copy = { uri, image, limit -> AttachmentHelper.processUri(context, uri, image, limit) },
+        release = { AttachmentHelper.release(context, it) },
+        notify = { summary ->
+            _notice.value = listOfNotNull(
+                if (summary.limited > 0) context.getString(R.string.chat_attachment_limit, summary.limited) else null,
+                if (summary.failed > 0) context.getString(R.string.chat_attachment_process_failed, summary.failed) else null,
+            ).joinToString("\n")
+        },
+    )
 
-    /** 待发送附件；处理（复制/压缩/编码）在 IO 线程完成 */
-    val pendingAttachments: StateFlow<List<ChatAttachment>> = _pendingAttachments.asStateFlow()
+    fun onAttachmentsPicked(uris: List<Uri>, image: Boolean, owner: String) = attachmentImports.picked(uris, image, owner)
+    fun removeAttachment(attachment: ChatAttachment, owner: String) = drafts.remove(owner, attachment)
 
-    /** 附件处理中（复制/压缩/编码期间为 true，UI 据此展示加载指示） */
-    private val _attachmentsProcessing = MutableStateFlow(false)
-    val attachmentsProcessing: StateFlow<Boolean> = _attachmentsProcessing.asStateFlow()
-
-    /** 需要以 Toast 提示用户的轻量通知（附件失败、模型档案已存在等），展示后调用 clearNotice() */
-    private val _notice = MutableStateFlow<String?>(null)
-    val notice: StateFlow<String?> = _notice.asStateFlow()
-
-    fun clearNotice() {
-        _notice.value = null
-    }
-
-    fun onAttachmentsPicked(uris: List<Uri>, isImage: Boolean) {
-        if (uris.isEmpty()) return
-        viewModelScope.launch(Dispatchers.IO) {
-            _attachmentsProcessing.value = true
-            val items = uris.mapNotNull { AttachmentHelper.processUri(context, it, isImage) }
-            val failed = uris.size - items.size
-            if (failed > 0) {
-                _notice.value = context.getString(R.string.chat_attachment_process_failed, failed)
-            }
-            _pendingAttachments.update { it + items }
-            _attachmentsProcessing.value = false
-        }
-    }
-
-    fun removeAttachment(attachment: ChatAttachment) {
-        _pendingAttachments.update { list -> list.filter { it.id != attachment.id } }
-    }
-
-    /** 组装附件挂载说明并委托 send() 发送；View 只需在输入框非空或有附件时触发 */
-    fun sendFromComposer() {
-        val trimmedInput = _input.value.trim()
-        val attachments = _pendingAttachments.value
-        if (trimmedInput.isBlank() && attachments.isEmpty()) return
+    fun sendFromComposer(owner: String) {
+        if (initializing.value) return
+        val submitted = drafts.takeForSend(owner) ?: return
+        val trimmedInput = submitted.text.trim()
+        val attachments = submitted.attachments
         val imageUrls = attachments.mapNotNull { it.base64DataUrl }
         val nonImageFiles = attachments.filter { !it.isImage }
         val fullMessage = buildString {
@@ -991,22 +984,13 @@ class ChatViewModel(
                 append(context.getString(R.string.chat_attachment_access_hint))
             }
         }
-        _pendingAttachments.value = emptyList()
-        send(fullMessage, imageUrls)
-    }
-
-    fun send(customText: String? = null, imageUrls: List<String> = emptyList()) {
-        val rawText = (customText ?: _input.value).trim()
-        if (rawText.isBlank() && imageUrls.isEmpty()) return
+        val rawText = fullMessage.trim()
         WORKFLOW_COMMAND.matchEntire(rawText)?.let { match ->
-            setInput("")
             val projectName = workspace.value.trim('/').removePrefix("workspace/").substringBefore('/').takeIf(String::isNotBlank).orEmpty()
             _workflowLaunchRequests.tryEmit(WorkflowLaunchRequest(match.groupValues[1].takeIf(String::isNotBlank), projectName))
             return
         }
-        setInput("")
-
-        val pinnedIds = _pinnedMentionIds.value
+        val pinnedIds = submitted.pins
         val effectiveText = if (pinnedIds.isNotEmpty()) {
             val existingMentions = top.wkbin.tianxuan.harness.MentionExtractor.parse(rawText)
             val missingPins = pinnedIds.filter { pin ->
@@ -1022,11 +1006,11 @@ class ChatViewModel(
         }
 
         if (!running.value) {
-            harnessLoop.send(effectiveText, imageUrls = imageUrls)
+            harnessLoop.send(effectiveText, targetSessionId = owner, imageUrls = imageUrls)
         } else {
             when (_sendMode.value) {
-                ComposerSendMode.STEER -> harnessLoop.steer(effectiveText, imageUrls = imageUrls)
-                ComposerSendMode.NEXT_RUN -> harnessLoop.send(effectiveText, imageUrls = imageUrls)
+                ComposerSendMode.STEER -> harnessLoop.steer(effectiveText, targetSessionId = owner, imageUrls = imageUrls)
+                ComposerSendMode.NEXT_RUN -> harnessLoop.send(effectiveText, targetSessionId = owner, imageUrls = imageUrls)
             }
         }
     }
@@ -1037,10 +1021,9 @@ class ChatViewModel(
 
     /** 创建针对工具安装或沙箱异常的专属自愈会话并立即启动诊断 */
     fun startHealingTask(title: String, prompt: String) {
-        viewModelScope.launch {
-            harnessLoop.newSession(title = title)
-            setInput("")
-            harnessLoop.send(prompt)
+        navigation.select {
+            val owner = harnessLoop.newSession(title = title)
+            harnessLoop.send(prompt, targetSessionId = owner)
         }
     }
 
@@ -1117,17 +1100,17 @@ class ChatViewModel(
 
     /** 新建会话（支持自定义标题并关联工作区）。 */
     fun createSession(title: String = "", workspace: String = "", projectType: String = "") {
-        viewModelScope.launch {
+        navigation.select {
             harnessLoop.newSession(title.trim().ifBlank { context.getString(R.string.chat_new_session) }, workspace, projectType)
         }
     }
 
     fun switchSession(id: String) {
-        viewModelScope.launch { harnessLoop.loadSession(id) }
+        navigation.select { harnessLoop.loadSession(id) }
     }
 
     fun deleteSession(id: String) {
-        viewModelScope.launch { harnessLoop.deleteSession(id) }
+        navigation.select { harnessLoop.deleteSession(id); drafts.discard(id) }
     }
 
     fun renameSession(id: String, title: String) {

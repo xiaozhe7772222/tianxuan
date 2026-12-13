@@ -137,8 +137,7 @@ fun ChatScreen(
     val messages by viewModel.messages.collectAsStateWithLifecycle()
     val running by viewModel.running.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
-    val input by viewModel.input.collectAsStateWithLifecycle()
-    val pendingAttachments by viewModel.pendingAttachments.collectAsStateWithLifecycle()
+    val draft by viewModel.composerState.collectAsStateWithLifecycle()
     val status by viewModel.status.collectAsStateWithLifecycle()
     val thinkingLive by viewModel.thinkingLive.collectAsStateWithLifecycle()
     val thinkingExpanded by viewModel.thinkingExpanded.collectAsStateWithLifecycle()
@@ -169,7 +168,10 @@ fun ChatScreen(
     val installedDistros by viewModel.installedDistros.collectAsStateWithLifecycle()
     val allSkills by viewModel.allSkills.collectAsStateWithLifecycle()
     val pinnedCapabilities by viewModel.pinnedCapabilities.collectAsStateWithLifecycle()
-    val pinnedMentionIds by viewModel.pinnedMentionIds.collectAsStateWithLifecycle()
+    // Capture a plain String. Reading a delegated Compose State inside a late callback
+    // would instead return the most recent owner, even if the old UI emitted it.
+    val renderedSession = currentSessionId
+    val visibleDraft = draft.takeIf { it.owner == renderedSession || renderedSession.isBlank() }
     val memories by viewModel.memories.collectAsStateWithLifecycle()
     val scratchpads by viewModel.scratchpads.collectAsStateWithLifecycle()
     val mcpServers by viewModel.mcpServers.collectAsStateWithLifecycle()
@@ -181,7 +183,6 @@ fun ChatScreen(
     val contextUsage by viewModel.contextUsage.collectAsStateWithLifecycle()
     val quickPhrases by viewModel.quickPhrases.collectAsStateWithLifecycle()
     val onboardingPrivilege by viewModel.privilegeOnboarding.collectAsStateWithLifecycle()
-    val attachmentsProcessing by viewModel.attachmentsProcessing.collectAsStateWithLifecycle()
     val notice by viewModel.notice.collectAsStateWithLifecycle()
     val subagentResult by viewModel.subagentResult.collectAsStateWithLifecycle()
 
@@ -437,25 +438,26 @@ fun ChatScreen(
                     onRemoveQueuedPrompt = viewModel::removeQueuedPrompt,
                     onConvertToSteer = viewModel::convertQueuedPromptToSteer,
                     sendMode = sendMode,
-                    input = input,
-                    onInputChanged = viewModel::onInputChanged,
-                    onApplyCommand = viewModel::applySlashCommand,
-                    onApplyMention = viewModel::applyMention,
-                    onRemoveMention = viewModel::removeMention,
-                    attachments = pendingAttachments,
-                    attachmentsProcessing = attachmentsProcessing,
+                    sessionId = currentSessionId,
+                    input = visibleDraft?.content?.text.orEmpty(),
+                    onInputChanged = { text -> visibleDraft?.let { viewModel.onInputChanged(text, it.owner) } },
+                    onApplyCommand = { if (viewModel.currentSessionId.value == renderedSession) viewModel.applySlashCommand(it) },
+                    onApplyMention = { if (viewModel.currentSessionId.value == renderedSession) viewModel.applyMention(it) },
+                    onRemoveMention = { if (viewModel.currentSessionId.value == renderedSession) viewModel.removeMention(it) },
+                    attachments = visibleDraft?.content?.attachments.orEmpty(),
+                    attachmentsProcessing = visibleDraft?.processing == true,
                     onAttachmentsPicked = viewModel::onAttachmentsPicked,
-                    onRemoveAttachment = viewModel::removeAttachment,
-                    onSend = viewModel::sendFromComposer,
+                    onRemoveAttachment = { viewModel.removeAttachment(it, renderedSession) },
+                    onSend = { viewModel.sendFromComposer(renderedSession) },
                     onStop = viewModel::stop,
                     lastAssistantMessageId = lastAssistantMessageId,
                     onRegenerate = viewModel::regenerateLast,
                     onCreateBranch = { branchFromMessageId = it },
                     onRetryTool = viewModel::retryToolCall,
-                    initializing = initializing,
+                    initializing = initializing || visibleDraft == null || currentSessionId.isBlank(),
                     pinnedCapabilities = pinnedCapabilities,
                     onOpenSkillsMcp = { showSkillsMcpSheet = true },
-                    onUnpinMention = viewModel::unpinMention,
+                    onUnpinMention = { if (viewModel.currentSessionId.value == renderedSession) viewModel.unpinMention(it) },
                     activePlan = activePlan,
                     pendingApprovals = pendingApprovals,
                     onResolveApproval = viewModel::resolveApproval,
@@ -464,7 +466,7 @@ fun ChatScreen(
                     activeModel = activeModel,
                     onUpdateReasoning = viewModel::updateActiveModelReasoning,
                     quickPhrases = quickPhrases,
-                    onSelectPhrase = viewModel::applyQuickPhrase,
+                    onSelectPhrase = { if (viewModel.currentSessionId.value == renderedSession) viewModel.applyQuickPhrase(it) },
                     activeCompaction = activeCompaction,
                     mcpRecommendations = mcpRecommendations,
                     onEnableMcpRecommendation = viewModel::enableMcpRecommendation,
@@ -731,7 +733,7 @@ fun ChatScreen(
             allSkills = allSkills,
             mcpServers = mcpServers,
             mcpConnectionStates = mcpConnectionStates,
-            pinnedMentionIds = pinnedMentionIds,
+            pinnedMentionIds = visibleDraft?.content?.pins.orEmpty(),
             onDismiss = { showSkillsMcpSheet = false },
             onToggleSkill = { id, enabled ->
                 viewModel.setSkillEnabled(id, enabled)
@@ -739,7 +741,7 @@ fun ChatScreen(
             onToggleMcpServer = { id, enabled ->
                 viewModel.setMcpServerEnabled(id, enabled)
             },
-            onTogglePin = viewModel::togglePinMention,
+            onTogglePin = { if (viewModel.currentSessionId.value == renderedSession) viewModel.togglePinMention(it) },
             onNavigateToSettings = {
                 showSkillsMcpSheet = false
                 onNavigate(MainDestination.Settings)
@@ -880,6 +882,7 @@ private fun ChatPaneContent(
     onRemoveQueuedPrompt: (QueuedPrompt) -> Unit,
     onConvertToSteer: (QueuedPrompt) -> Unit = {},
     sendMode: ComposerSendMode,
+    sessionId: String,
     input: String,
     onInputChanged: (String) -> Unit,
     onApplyCommand: (SlashCommandItem) -> Unit,
@@ -887,7 +890,7 @@ private fun ChatPaneContent(
     onRemoveMention: (MentionItem) -> Unit = {},
     attachments: List<ChatAttachment> = emptyList(),
     attachmentsProcessing: Boolean = false,
-    onAttachmentsPicked: (List<Uri>, Boolean) -> Unit = { _, _ -> },
+    onAttachmentsPicked: (List<Uri>, Boolean, String) -> Unit = { _, _, _ -> },
     onRemoveAttachment: (ChatAttachment) -> Unit = {},
     onSend: () -> Unit,
     onStop: () -> Unit,
@@ -1023,6 +1026,7 @@ private fun ChatPaneContent(
         )
 
         ChatComposer(
+            sessionId = sessionId,
             running = running,
             initializing = initializing,
             status = status,

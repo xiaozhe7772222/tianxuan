@@ -2,6 +2,13 @@ package top.wkbin.tianxuan.ui.chat
 
 import android.content.Context
 import android.net.Uri
+import android.graphics.Bitmap
+import android.graphics.ImageDecoder
+import android.util.Base64
+import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import androidx.compose.foundation.layout.widthIn
 import android.provider.OpenableColumns
 import top.wkbin.tianxuan.core.common.files.BoundedStreamCopy
 import androidx.compose.foundation.background
@@ -57,102 +64,84 @@ data class ChatAttachment(
 }
 
 object AttachmentHelper {
-    private const val TAG = "AttachmentHelper"
-
-    fun processUri(context: Context, uri: Uri, isImage: Boolean): ChatAttachment? {
-        val contentResolver = context.contentResolver
-        var name = if (isImage) "image_${System.currentTimeMillis()}.jpg" else "file_${System.currentTimeMillis()}"
-        var size = 0L
-
-        runCatching {
-            contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-                val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
-                if (cursor.moveToFirst()) {
-                    if (nameIndex != -1) name = cursor.getString(nameIndex) ?: name
-                    if (sizeIndex != -1) size = cursor.getLong(sizeIndex)
-                }
+    /** Use the provider only for metadata and a granted content stream, never for a path. */
+    internal suspend fun processUri(context: Context, uri: Uri, isImage: Boolean, limit: Long): ChatAttachment? {
+        if (uri.scheme != "content") return null
+        val resolver = context.contentResolver
+        val cancellation = currentCoroutineContext()
+        cancellation.ensureActive()
+        var name = if (isImage) "image.jpg" else "attachment"
+        var declared = 0L
+        try {
+            val columns = arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)
+            resolver.query(uri, columns, null, null, null)?.use { cursor ->
+                if (!cursor.moveToFirst()) return@use
+                val n = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                val b = cursor.getColumnIndex(OpenableColumns.SIZE)
+                if (n >= 0) name = cursor.getString(n) ?: name
+                if (b >= 0 && !cursor.isNull(b)) declared = cursor.getLong(b)
             }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Metadata is optional. The actual input stream remains strictly bounded.
         }
-
-        // 统一复制到所有发行版共用的 Runtime 目录，PRoot 固定挂载为 /attachments。
-        val attachmentsDir = File(context.filesDir, "linux-runtime/attachments").apply { mkdirs() }
-        val safeName = name.replace(Regex("[^a-zA-Z0-9._-]"), "_")
-        val targetFile = File(attachmentsDir, "${System.currentTimeMillis()}_$safeName")
-
-        return try {
-            contentResolver.openInputStream(uri)?.use { input ->
-                BoundedStreamCopy.copyToFile(
-                    input = input,
-                    targetFile = targetFile,
-                    maxBytes = BoundedStreamCopy.DEFAULT_MAX_ATTACHMENT_BYTES,
-                    policy = BoundedStreamCopy.OverflowPolicy.ABORT,
-                )
+        if (declared > limit) throw top.wkbin.tianxuan.core.common.files.PayloadTooLargeException(limit, declared)
+        name = name.takeLast(160).filterNot { it.isISOControl() }.ifBlank { "attachment" }
+        val suffix = name.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+        val dir = File(context.filesDir, "linux-runtime/attachments").apply { mkdirs() }
+        val id = UUID.randomUUID().toString()
+        val file = File(dir, "${id}_$suffix")
+        var ready = false
+        try {
+            resolver.openInputStream(uri)?.use { input ->
+                BoundedStreamCopy.copyToFile(input, file, maxBytes = limit, onProgress = { cancellation.ensureActive() })
             } ?: return null
-            if (size == 0L) size = targetFile.length()
-
-            val guestPath = "/attachments/${targetFile.name}"
-            val sourceMimeType = contentResolver.getType(uri)
-                ?.takeIf { it.startsWith("image/", ignoreCase = true) }
-                ?: "image/jpeg"
-            val base64 = if (isImage) {
-                runCatching {
-                    // 与 ImagePayloadCompressor 对齐：长边 1280、JPEG 80，避免相册原图把请求体顶到 413。
-                    val boundsOptions = android.graphics.BitmapFactory.Options().apply {
-                        inJustDecodeBounds = true
-                    }
-                    android.graphics.BitmapFactory.decodeFile(targetFile.absolutePath, boundsOptions)
-
-                    var inSampleSize = 1
-                    val maxDimension = 1280
-                    if (boundsOptions.outHeight > maxDimension || boundsOptions.outWidth > maxDimension) {
-                        val halfHeight = boundsOptions.outHeight / 2
-                        val halfWidth = boundsOptions.outWidth / 2
-                        while ((halfHeight / inSampleSize) >= maxDimension || (halfWidth / inSampleSize) >= maxDimension) {
-                            inSampleSize *= 2
-                        }
-                    }
-
-                    val decodeOptions = android.graphics.BitmapFactory.Options().apply {
-                        this.inSampleSize = inSampleSize
-                    }
-                    val bitmap = android.graphics.BitmapFactory.decodeFile(targetFile.absolutePath, decodeOptions)
-                    if (bitmap != null) {
-                        val baos = java.io.ByteArrayOutputStream()
-                        try {
-                            bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, baos)
-                        } finally {
-                            bitmap.recycle()
-                        }
-                        val bytes = baos.toByteArray()
-                        val encoded = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
-                        "data:image/jpeg;base64,$encoded"
-                    } else if (targetFile.length() <= 4L * 1024 * 1024) {
-                        val bytes = targetFile.readBytes()
-                        val encoded = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
-                        "data:$sourceMimeType;base64,$encoded"
-                    } else {
-                        null
-                    }
-                }.getOrNull()
-            } else null
-
-            ChatAttachment(
-                name = name,
-                isImage = isImage,
-                sizeBytes = size,
-                uri = uri,
-                hostFilePath = targetFile.absolutePath,
-                guestFilePath = guestPath,
-                base64DataUrl = base64,
+            cancellation.ensureActive()
+            val payload = if (isImage) encodeImage(file) ?: return null else null
+            cancellation.ensureActive()
+            val result = ChatAttachment(
+                id = id, name = name, isImage = isImage, sizeBytes = file.length(), uri = uri,
+                hostFilePath = file.absolutePath, guestFilePath = "/attachments/${file.name}", base64DataUrl = payload,
             )
-        } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e // 取消必须透传
-            } catch (e: Exception) {
-            // 失败不能静默：记录日志并由 ChatViewModel 统计后以 Toast 上抛给用户
-            android.util.Log.w(TAG, "附件处理失败 uri=$uri", e)
-            null
+            ready = true
+            return result
+        } finally {
+            if (!ready) file.delete()
         }
+    }
+
+    /** ImageDecoder applies camera EXIF orientation before encoding. Reject undecodable
+     * inputs rather than silently relabeling their original bytes as a JPEG. */
+    private fun encodeImage(file: File): String? {
+        val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
+            val width = info.size.width
+            val height = info.size.height
+            require(width > 0 && height > 0)
+            val edge = maxOf(width, height)
+            if (edge > 1280) {
+                decoder.setTargetSize(
+                    (width * 1280L / edge).toInt().coerceAtLeast(1),
+                    (height * 1280L / edge).toInt().coerceAtLeast(1),
+                )
+            }
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+        return try {
+            val output = ByteArrayOutputStream()
+            if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 80, output)) return null
+            "data:image/jpeg;base64," + Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP)
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    /** Only clear our own unsent temporary copy, never the provider's original. */
+    internal fun release(context: Context, item: ChatAttachment) {
+        val file = item.hostFilePath?.let(::File) ?: return
+        if (file.parentFile == File(context.filesDir, "linux-runtime/attachments") &&
+            file.name.startsWith("${item.id}_") && file.isFile
+        ) file.delete()
     }
 
     fun formatFileSize(bytes: Long): String {
@@ -210,7 +199,7 @@ fun AttachmentPreviewRow(
                         )
                     }
 
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(modifier = Modifier.widthIn(max = 172.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             text = item.name,
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),

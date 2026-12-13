@@ -463,4 +463,8 @@
     <string name="chat_floating_thinking">🧠 Thinking…</string>
     <string name="chat_floating_running">⚡ Executing…</string>
     <string name="chat_context_compaction_threshold">History compacts at %1$s (%2$d%%)</string>
+    <string name="chat_draft_limit">Some drafts are too long or numerous to restore after closing the app.</string>
+    <string name="chat_session_restore_failed">Session could not be opened. Try again or create a new session.</string>
+    <string name="chat_attachment_limit">Skipped %1$d attachments over the limit. Up to 9 per draft and 50 MB each. Send or remove existing attachments first.</string>
+    <string name="chat_distro_switch_failed">Could not switch systems. Check your terminals and installed distribution, then try again.</string>
 </resources>
