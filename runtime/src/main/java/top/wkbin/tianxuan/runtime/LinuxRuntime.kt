@@ -31,6 +31,12 @@ interface LinuxRuntime {
             top.wkbin.tianxuan.core.common.result.ErrorCode.INSTALLATION_FAILED,
             "当前运行时不支持导入 RootFS",
         ))
+    /** Register a user-selected existing rootfs without copying or modifying its files. */
+    suspend fun adoptExternalRootfs(distroId: String, absolutePath: String): AppResult<Unit> =
+        AppResult.Failure(top.wkbin.tianxuan.core.common.result.AppError(
+            top.wkbin.tianxuan.core.common.result.ErrorCode.INSTALLATION_FAILED,
+            "当前运行时不支持登记外部 RootFS",
+        ))
     suspend fun uninstallDistro(distroId: String): AppResult<Unit>
     /** Remove the active distro and its installed tools while preserving /workspace. */
     suspend fun resetSandbox(distroId: String? = null): AppResult<Unit>

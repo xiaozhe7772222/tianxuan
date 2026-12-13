@@ -118,7 +118,8 @@ val runtimeModule = module {
         )
     }
 
-    single<RuntimePathManager> { RuntimePathManager(context = get(), rootfsValidator = get()) }
+    single { top.wkbin.tianxuan.runtime.rootfs.ExternalRootfsRegistry(context = get()) }
+    single<RuntimePathManager> { RuntimePathManager(context = get(), rootfsValidator = get(), externalRootfsRegistry = get()) }
 
     single<SshServiceManager> {
         SshServiceManager(

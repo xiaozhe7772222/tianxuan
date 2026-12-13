@@ -1,12 +1,14 @@
 package top.wkbin.tianxuan.runtime
 
 import android.content.Context
+import top.wkbin.tianxuan.runtime.rootfs.ExternalRootfsRegistry
 import top.wkbin.tianxuan.runtime.rootfs.RootfsValidator
 import java.io.File
 
 class RuntimePathManager(
     context: Context,
     private val rootfsValidator: RootfsValidator,
+    private val externalRootfsRegistry: ExternalRootfsRegistry = ExternalRootfsRegistry(context),
 ) {
     private val appFilesDir: File = context.filesDir
     val bundledProotFile: File = File(context.applicationInfo.nativeLibraryDir, "libproot.so")
@@ -74,7 +76,10 @@ class RuntimePathManager(
     // ==================== 多系统发行版路径解析 ====================
 
     fun distroDir(distroId: String): File = File(distrosDir, distroId.lowercase().trim())
-    fun rootfsDir(distroId: String): File = File(distroDir(distroId), "rootfs")
+    fun rootfsDir(distroId: String): File = externalRootfsRegistry.path(distroId) ?: File(distroDir(distroId), "rootfs")
+    fun externalRootfsDir(distroId: String): File? = externalRootfsRegistry.path(distroId)
+    fun registerExternalRootfs(distroId: String, path: File) = externalRootfsRegistry.register(distroId, path)
+    fun unregisterExternalRootfs(distroId: String) = externalRootfsRegistry.unregister(distroId)
     fun homeDir(distroId: String): File = File(distroDir(distroId), "home")
     fun metadataDir(distroId: String): File = File(distroDir(distroId), "metadata")
     fun stagingRootfsDir(distroId: String): File = File(distroDir(distroId), "rootfs.staging")
@@ -83,8 +88,13 @@ class RuntimePathManager(
     fun rootfsUpdatePendingMarker(distroId: String): File = File(metadataDir(distroId), "rootfs.update.pending")
     fun distroLayersFile(distroId: String): File = File(metadataDir(distroId), "layers.txt")
 
-    fun isDistroInstalled(distroId: String): Boolean =
-        rootfsInstalledMarker(distroId).isFile && rootfsValidator.isValid(rootfsDir(distroId))
+    fun isDistroInstalled(distroId: String): Boolean {
+        if (!rootfsInstalledMarker(distroId).isFile) return false
+        // App UIDs cannot stat another app's private rootfs; authorization and validation
+        // are performed through the explicit root adoption flow instead.
+        if (externalRootfsRegistry.isRegistered(distroId)) return true
+        return rootfsValidator.isValid(rootfsDir(distroId))
+    }
 
     /**
      * 已安装发行版 ID 缓存。
