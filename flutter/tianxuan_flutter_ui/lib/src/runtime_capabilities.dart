@@ -116,6 +116,23 @@ final class RuntimeEvidence {
     }
     return engine;
   }
+
+  /// Reused by both the standalone panel and the workbench accessibility label.
+  String get effectivePrivilegeLabel {
+    if (expired) return '结果已过期';
+    final effective = confirmedPrivilege;
+    return switch (privilegeStatus) {
+      PrivilegeStatus.notChecked => '未检测',
+      PrivilegeStatus.checking => '检测中',
+      PrivilegeStatus.unavailable => '不可用',
+      PrivilegeStatus.failed => '检测失败',
+      PrivilegeStatus.active => effective?.label ?? '未确认',
+      PrivilegeStatus.degraded => '已降级 · ' + (effective?.label ?? '未确认'),
+    };
+  }
+
+  String get backendLabel =>
+      expired ? '结果已过期' : confirmedBackend?.label ?? '未确认';
 }
 
 const _ink = Color(0xff23262b);
@@ -130,19 +147,6 @@ const _accent = Color(0xff275483);
 class RuntimeCapabilitiesPanel extends StatelessWidget {
   const RuntimeCapabilitiesPanel({super.key, this.evidence});
   final RuntimeEvidence? evidence;
-
-  String _effectiveLabel(RuntimeEvidence result) {
-    if (result.expired) return '结果已过期';
-    final effective = result.confirmedPrivilege;
-    return switch (result.privilegeStatus) {
-      PrivilegeStatus.notChecked => '未检测',
-      PrivilegeStatus.checking => '检测中',
-      PrivilegeStatus.unavailable => '不可用',
-      PrivilegeStatus.failed => '检测失败',
-      PrivilegeStatus.active => effective?.label ?? '未确认',
-      PrivilegeStatus.degraded => '已降级 · ' + (effective?.label ?? '未确认'),
-    };
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -203,20 +207,19 @@ class RuntimeCapabilitiesPanel extends StatelessWidget {
                       vertical: 4,
                     ),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _Metric(
                           'preferred',
                           '首选权限',
                           report.preferredPrivilege?.label ?? '未提供',
                         ),
-                        _Metric('effective', '生效权限', _effectiveLabel(report)),
                         _Metric(
-                          'backend',
-                          '当前后端',
-                          report.expired
-                              ? '结果已过期'
-                              : report.confirmedBackend?.label ?? '未确认',
+                          'effective',
+                          '生效权限',
+                          report.effectivePrivilegeLabel,
                         ),
+                        _Metric('backend', '当前后端', report.backendLabel),
                       ],
                     ),
                   ),

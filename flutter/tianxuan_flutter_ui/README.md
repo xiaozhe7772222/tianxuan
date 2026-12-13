@@ -23,7 +23,7 @@ final shell = IdeShell(controller: controller);
 
 ## 运行环境证据
 
-可在宿主的滚动区域中单独嵌入 `RuntimeCapabilitiesPanel(evidence: snapshot)`。无 `RuntimeEvidence` 时只提示尚未收到检测结果。权限、后端、项目读写和 PTY 独立显示，不申请授权或安装环境。字段契约、引导与设置路由见 [运行环境证据矩阵](docs/runtime-evidence.md)。
+点 IDE 顶栏搜索旁的运行环境图标，可查看首选权限、生效权限、后端、项目读写与 PTY。默认没有检测结果和刷新按钮。宿主可传入按工作区绑定的 `IdeRuntimeStatus`，也可单独嵌入 `RuntimeCapabilitiesPanel(evidence: snapshot)`。查看不触发授权或安装；仅在宿主明确注入只读刷新回调时才允许手动请求新报告。接入示例、字段契约及旧版路由见 [运行环境证据矩阵](docs/runtime-evidence.md)。
 
 ## 验收
 
