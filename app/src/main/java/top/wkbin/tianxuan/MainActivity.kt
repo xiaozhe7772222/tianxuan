@@ -101,6 +101,7 @@ class MainActivity : AppCompatActivity() {
     /** 控制 SplashScreen 持续显示，直到 onboarding 偏好从 DataStore 加载完成，避免白屏空窗。 */
     private val keepSplashOnScreen: MutableState<Boolean> = mutableStateOf(true)
 
+    private val workflowLaunch = WorkflowLaunchReceipt { globalNavigationBus }
     private var createdUptimeMs: Long = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -109,6 +110,7 @@ class MainActivity : AppCompatActivity() {
         splashScreen.setKeepOnScreenCondition { keepSplashOnScreen.value }
         super.onCreate(savedInstanceState)
         handleNavigationIntent(intent)
+        workflowLaunch.create(intent, savedInstanceState)
         enableEdgeToEdge()
         setContent {
             val themeMode by settingsDataStore.themeMode.collectAsStateWithLifecycle(initialValue = "system")
@@ -329,10 +331,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        workflowLaunch.save(outState)
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         handleNavigationIntent(intent)
+        workflowLaunch.newIntent(intent)
     }
 
     private fun handleNavigationIntent(targetIntent: Intent?) {
@@ -357,14 +365,6 @@ class MainActivity : AppCompatActivity() {
         val isAdbLogcat = action == "top.wkbin.tianxuan.action.OPEN_ADB_LOGCAT" || navigateTo == "adb_logcat"
         if (isAdbLogcat) {
             globalNavigationBus.navigateTo(top.wkbin.tianxuan.core.common.navigation.AppNavigationTarget.AdbLogcat)
-        }
-        // 工作流通知点入：打开运行页并定位到对应执行
-        if (action == top.wkbin.tianxuan.service.WorkflowForegroundService.ACTION_OPEN_RUN) {
-            globalNavigationBus.navigateTo(
-                top.wkbin.tianxuan.core.common.navigation.AppNavigationTarget.WorkflowRun(
-                    intentToHandle.getStringExtra(top.wkbin.tianxuan.service.WorkflowForegroundService.EXTRA_EXECUTION_ID),
-                ),
-            )
         }
     }
 
