@@ -244,6 +244,9 @@ class OperationCoordinator(
 
     suspend fun operationExists(operationId: String): Boolean = repository.findOperation(operationId) != null
 
+    internal fun requiresReview(operation: HarnessOperationEntity?): Boolean =
+        operation != null && runCatching { decode(operation).requiresReview }.getOrDefault(true)
+
     internal fun matchesApproval(
         operation: HarnessOperationEntity?,
         request: AgentApprovalRequestEntity,

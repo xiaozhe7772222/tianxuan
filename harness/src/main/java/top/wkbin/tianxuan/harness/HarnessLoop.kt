@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +29,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import top.wkbin.tianxuan.core.database.AgentApprovalRepository
+import top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity
+import top.wkbin.tianxuan.core.database.task.AgentTaskStatus
+import top.wkbin.tianxuan.harness.approval.ApprovalVerdict
+import top.wkbin.tianxuan.harness.effects.ToolRecoveryNotice
 import top.wkbin.tianxuan.core.database.AiModelRepository
 import top.wkbin.tianxuan.harness.validation.ToolCallLoopDetector
 import top.wkbin.tianxuan.harness.metrics.RunMetrics
@@ -206,14 +211,22 @@ class HarnessLoop(
             cancellingSessions.contains(sessId) ||
             stateMirrors.isWaitingApproval(sessId)
 
+    private suspend fun pendingForOwner(sessionId: String): AgentApprovalRequestEntity? {
+        val active = operationCoordinator.active(sessionId) ?: return null
+        if (active.status != OperationStatus.WAITING_APPROVAL.id) return null
+        return approvalRepository.pendingNow(sessionId).singleOrNull { operationCoordinator.matchesApproval(active, it) }
+    }
+
     private fun scheduleApprovalTimeout(sessId: String) {
         approvalTimeoutJobs.schedule(loopScope, sessId) { claim ->
             val pending = try {
-                approvalRepository.pendingNow(sessId)
+                pendingForOwner(sessId)
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) { emptyList() }
-            pending.minOfOrNull { it.expiresAt }?.let { delay((it - now()).coerceAtLeast(0L)) }
+            } catch (_: Exception) { null }
+            pending?.let { delay((it.expiresAt - now()).coerceAtLeast(0L)) }
+            // The original job may still be releasing its slot. Never join while holding the session lock.
+            sessionJobs[sessId]?.join()
             val settled = turnCoordinator.withSessionMutex(sessId) {
                 if (!claim()) return@withSessionMutex false
                 val done = checkAndSettleExpiredApprovalsLocked(sessId, fromTimeout = true)
@@ -234,54 +247,40 @@ class HarnessLoop(
         if (sessionJobs[sessId]?.isActive == true) return false
         if (!stateMirrors.isWaitingApproval(sessId)) return false
 
+        val active = operationCoordinator.active(sessId)
         val swept = approvalRepository.sweepExpiredForSession(sessId)
-        val now = now()
-        for (expired in swept) {
-            val output = if (expired.toolName == AskUserQuestions.TOOL_NAME) {
-                "用户未在规定时间内回答提问（提问已超时），本次等待已结束。"
-            } else {
-                val ttlMinutes = ApprovalPolicyEngine.APPROVAL_TTL_MS / 60_000L
-                resumePolicy.invalidationResultMessage("该审批已过期（超过 $ttlMinutes 分钟未处理）")
-            }
-            val result = ToolResult(
-                id = newId(),
-                createdAt = now,
-                toolCallId = expired.toolCallId,
-                success = false,
-                output = output,
-            )
-            val active = operationCoordinator.active(sessId)
-            if (active != null && (expired.operationId == null || expired.operationId == active.id)) {
-                operationCoordinator.toolSettled(active.id, result, round = 0, toolName = expired.toolName)
-                messageProjector.publishPersisted(sessId, result)
-            } else {
-                messageProjector.append(sessId, result)
-            }
-        }
-
-        val remainingPending = approvalRepository.pendingNow(sessId)
-        if (remainingPending.isNotEmpty()) {
+        if (pendingForOwner(sessId) != null) {
             scheduleApprovalTimeout(sessId)
             return false
         }
-
-        // 到期任务已认领自身；不要取消它或后来登记的定时器，否则 Room 挂起时会中断收尾。
         if (!fromTimeout) approvalTimeoutJobs.cancel(sessId)
-        logger.i("Session $sessId had approvals expired or settled; resetting WAITING_APPROVAL to IDLE")
-
-        if (swept.isEmpty()) {
-            repairDanglingToolCalls(sessId, interrupted = true)
-        }
-
-        val activeOp = operationCoordinator.active(sessId)
-        if (activeOp != null && activeOp.status == OperationStatus.WAITING_APPROVAL.id) {
-            operationCoordinator.finish(sessId, "aborted", details = "审批或提问已过期")
-        }
-
-        agentTaskStateMachine.activeForSession(sessId)?.let { activeTask ->
-            if (activeTask.status == top.wkbin.tianxuan.core.database.task.AgentTaskStatus.WAITING_APPROVAL) {
-                agentTaskStateMachine.markFailed(activeTask.id, "审批或提问已过期")
+        if (active != null && active.status == OperationStatus.WAITING_APPROVAL.id) {
+            val expired = swept.singleOrNull { operationCoordinator.matchesApproval(active, it) }
+            if (expired != null) {
+                val output = if (expired.toolName == AskUserQuestions.TOOL_NAME) {
+                    "用户未在规定时间内回答提问（提问已超时），本次等待已结束。"
+                } else {
+                    val ttlMinutes = ApprovalPolicyEngine.APPROVAL_TTL_MS / 60_000L
+                    resumePolicy.invalidationResultMessage("该审批已过期（超过 $ttlMinutes 分钟未处理）")
+                }
+                val result = ToolResult(newId(), now(), expired.toolCallId, false, output)
+                operationCoordinator.toolSettled(active.id, result, round = 0, toolName = expired.toolName)
+                messageProjector.publishPersisted(sessId, result)
+            } else {
+                // The row may already have been swept or claimed before a restart.
+                val recovery = recoveryManager.recoverMainLane(sessId)
+                if (recovery == RecoveryOutcome.WaitingApproval) {
+                    scheduleApprovalTimeout(sessId)
+                    return false
+                }
+                if (recovery is RecoveryOutcome.Suspended && recovery.historyChanged) {
+                    messageProjector.replaceAll(sessId, messageProjector.loadHistory(sessId))
+                }
             }
+            operationCoordinator.finish(sessId, "aborted", details = "审批或提问已过期", expectedOperationId = active.id)
+            agentTaskStateMachine.activeForSession(sessId)?.takeIf {
+                it.status == AgentTaskStatus.WAITING_APPROVAL && (it.operationId == null || it.operationId == active.id)
+            }?.let { agentTaskStateMachine.markFailed(it.id, "审批或提问已过期") }
         }
 
         stateMirrors.setRunState(sessId, SessionRunState.IDLE)
@@ -352,27 +351,24 @@ class HarnessLoop(
         }
         refreshPendingProjection(id)
 
-        val hasPendingApprovals = withContext(Dispatchers.IO) { approvalRepository.pendingNow(id).isNotEmpty() }
         if (!isCurrentLoad(id, generation)) return
-        if (hasPendingApprovals) {
-            stateMirrors.setRunState(id, SessionRunState.WAITING_APPROVAL)
-            stateMirrors.setStatus(id, "等待用户批准")
-            scheduleApprovalTimeout(id)
-        } else {
-            val settled = turnCoordinator.withSessionMutex(id) {
-                val ok = checkAndSettleExpiredApprovalsLocked(id)
-                if (ok) {
-                    startNextQueuedLocked(id)
-                }
-                ok
-            }
-            if (settled) {
-                refreshPendingProjection(id)
-            }
-        }
-
         stateMirrors.recordThinkingModeFromHistory(id, liveFlow.value)
-        recoverSessionIfInterrupted(id, liveFlow)
+        recoverSessionIfInterrupted(id)
+        val settled = turnCoordinator.withSessionMutex(id) {
+            if (sessionJobs[id]?.isCompleted == false || id in tombstonedSessions || id in cancellingSessions) {
+                return@withSessionMutex false
+            }
+            if (pendingForOwner(id) != null) {
+                stateMirrors.setRunState(id, SessionRunState.WAITING_APPROVAL)
+                stateMirrors.setStatus(id, "等待用户批准")
+                scheduleApprovalTimeout(id)
+                return@withSessionMutex false
+            }
+            val done = checkAndSettleExpiredApprovalsLocked(id)
+            if (done) startNextQueuedLocked(id)
+            done
+        }
+        if (settled) refreshPendingProjection(id)
     }
 
     /**
@@ -396,7 +392,7 @@ class HarnessLoop(
             val hasActiveOperation = withContext(Dispatchers.IO) {
                 operationCoordinator.active(session.id) != null
             }
-            if (hasActiveOperation && recoverSessionIfInterrupted(session.id, null)) {
+            if (hasActiveOperation && recoverSessionIfInterrupted(session.id)) {
                 recovered++
             }
         }
@@ -430,27 +426,29 @@ class HarnessLoop(
                 agentTaskStateMachine.markSuspended(task.id, "关联会话不存在，无法恢复")
                 continue
             }
-            if (approvalRepository.pendingNow(sessionId).isNotEmpty()) {
-                agentTaskStateMachine.markWaitingApproval(task.id)
-                continue
-            }
-
-            val activeOperation = operationCoordinator.active(sessionId)
-            if (activeOperation == null && task.operationId != null) {
-                // Normal shutdown writes the task terminal state before it removes the operation.
-                // A recoverable task with no operation therefore has no trustworthy outcome.
-                // Fail closed: never replay a potentially side-effecting prompt and never invent
-                // a successful result that was not durably recorded.
-                val detail = "运行结果未知；关联操作已结束，为防止副作用重放，任务已终止"
-                agentTaskStateMachine.markFailed(task.id, detail)
-                agentEventLogger.log(sessionId, "DurableTaskRecovered", "taskId=${task.id}, outcome=unknown")
-                recovered++
-                continue
-            }
-
-            if (!agentTaskStateMachine.markRecovering(task.id, "应用进程重启，正在从持久化检查点恢复")) continue
+            if (sessionId.startsWith(WORKFLOW_SESSION_PREFIX)) continue
             turnCoordinator.withSessionMutex(sessionId) {
-                if (isSessionBusy(sessionId) || tombstonedSessions.contains(sessionId)) return@withSessionMutex
+                if (sessionId in tombstonedSessions || sessionId in cancellingSessions ||
+                    sessionJobs[sessionId]?.isCompleted == false
+                ) return@withSessionMutex
+                val activeOperation = operationCoordinator.active(sessionId)
+                if (activeOperation?.id != task.operationId) {
+                    val detail = "运行结果未知；关联操作已结束或变更，为防止副作用重放，任务已终止"
+                    agentTaskStateMachine.markFailed(task.id, detail)
+                    agentEventLogger.log(sessionId, "DurableTaskRecovered", "taskId=${task.id}, outcome=unknown")
+                    recovered++
+                    return@withSessionMutex
+                }
+                if (operationCoordinator.requiresReview(activeOperation)) {
+                    agentTaskStateMachine.markSuspended(task.id, "运行状态已变化，需先核验实际结果")
+                    return@withSessionMutex
+                }
+                if (pendingForOwner(sessionId) != null) {
+                    agentTaskStateMachine.markWaitingApproval(task.id)
+                    return@withSessionMutex
+                }
+                if (isSessionBusy(sessionId) || activeOperation?.status == OperationStatus.WAITING_APPROVAL.id) return@withSessionMutex
+                if (!agentTaskStateMachine.markRecovering(task.id, "应用进程重启，正在从持久化检查点恢复")) return@withSessionMutex
                 launchSessionJobLocked(
                     sessId = sessionId,
                     taskId = task.id,
@@ -474,52 +472,51 @@ class HarnessLoop(
         // A process can die after one operation finishes but before finishRun drains NEXT_RUN.
         // Restart the first durable queue item for otherwise-idle sessions.
         for (sessionId in agentTaskStateMachine.queued().map { it.sessionId }.filter { it.isNotBlank() }.distinct()) {
-            if (sessions.none { it.id == sessionId } || approvalRepository.pendingNow(sessionId).isNotEmpty()) continue
+            if (sessions.none { it.id == sessionId } || sessionId.startsWith(WORKFLOW_SESSION_PREFIX)) continue
             turnCoordinator.withSessionMutex(sessionId) {
-                if (!isSessionBusy(sessionId) && startNextQueuedLocked(sessionId)) recovered++
+                if (!isSessionBusy(sessionId) && sessionId !in tombstonedSessions &&
+                    operationCoordinator.active(sessionId) == null && startNextQueuedLocked(sessionId)
+                ) recovered++
             }
         }
         if (recovered > 0) startForegroundServiceSafe()
         return recovered
     }
 
-    /**
-     * 对单个会话执行中断恢复。从 loadSession 中提取，供批量恢复复用。
-     *
-     * @param id 会话 ID
-     * @param existingLiveFlow loadSession 中已初始化的消息流；批量恢复时传 null，内部按需创建
-     * @return 是否执行了非 Clean 的恢复处理
-     */
-    private suspend fun recoverSessionIfInterrupted(
-        id: String,
-        existingLiveFlow: MutableStateFlow<List<HarnessMessage>>?,
-    ): Boolean {
-        if (sessionJobs[id]?.isActive == true) return false
-        if (!recoveredSessions.add(id)) return false
-
-        val liveFlow = existingLiveFlow ?: messageProjector.preparedForLoad(id)
-
-        return when (val recovery = recoveryManager.recoverSession(id)) {
-            RecoveryOutcome.Clean -> false
+    /** Serialize cold recovery, new messages and approval clicks on the same session. */
+    private suspend fun recoverSessionIfInterrupted(id: String): Boolean = turnCoordinator.withSessionMutex(id) {
+        if (sessionJobs[id]?.isCompleted == false || id in cancellingSessions ||
+            id in tombstonedSessions || id in recoveredSessions
+        ) return@withSessionMutex false
+        val recovery = recoveryManager.recoverSession(id)
+        when (recovery) {
+            RecoveryOutcome.Clean -> Unit
             RecoveryOutcome.WaitingApproval -> {
                 stateMirrors.setRunState(id, SessionRunState.WAITING_APPROVAL)
                 stateMirrors.setStatus(id, "等待用户批准")
-                if (existingLiveFlow == null && !id.startsWith(WORKFLOW_SESSION_PREFIX)) scheduleApprovalTimeout(id)
-                true
+                if (!id.startsWith(WORKFLOW_SESSION_PREFIX)) scheduleApprovalTimeout(id)
             }
             is RecoveryOutcome.ToolInterrupted -> {
-                val restored = messageProjector.loadHistory(id)
-                messageProjector.replaceAll(id, restored)
+                messageProjector.replaceAll(id, messageProjector.loadHistory(id))
+                suspendMatchingTask(id, recovery.operationId, "工具结果未知，请先核验实际状态")
                 stateMirrors.setRunState(id, SessionRunState.IDLE)
-                stateMirrors.setStatus(id, "上次工具执行被中断，发送消息即可继续")
-                true
+                stateMirrors.setStatus(id, "上次工具执行被中断，请先核验实际状态")
             }
             is RecoveryOutcome.Suspended -> {
+                if (recovery.historyChanged) messageProjector.replaceAll(id, messageProjector.loadHistory(id))
+                if (recovery.requiresReview) suspendMatchingTask(id, recovery.operationId, recovery.reason)
                 stateMirrors.setRunState(id, SessionRunState.IDLE)
                 stateMirrors.setStatus(id, "上次运行已暂停（${recovery.reason}），发送消息即可重新开始")
-                true
             }
         }
+        recoveredSessions.add(id)
+        recovery != RecoveryOutcome.Clean
+    }
+
+    private suspend fun suspendMatchingTask(id: String, operationId: String, reason: String) {
+        agentTaskStateMachine.activeForSession(id)?.takeIf {
+            it.status != AgentTaskStatus.QUEUED && (it.operationId == null || it.operationId == operationId)
+        }?.let { agentTaskStateMachine.markSuspended(it.id, reason) }
     }
 
     suspend fun renameSession(id: String, title: String) {
@@ -551,6 +548,7 @@ class HarnessLoop(
         sessionLoopDetectors.remove(id)
         sessionCancelEpochs.remove(id)
         cancellingSessions.remove(id)
+        recoveredSessions.remove(id)
         tombstonedSessions.remove(id)
         if (sessionTracker.currentSessionId.value == id) {
             val remaining = sessionDao.observeAll().first()
@@ -733,13 +731,7 @@ class HarnessLoop(
                         )
                     }
                 }
-                is DanglingToolCallPlanner.Stubbed -> ToolResult(
-                    id = newId(),
-                    createdAt = now(),
-                    toolCallId = action.call.id,
-                    success = false,
-                    output = action.note,
-                )
+                is DanglingToolCallPlanner.Stubbed -> action.notice.result(newId(), now(), action.call.id)
             }
             messageProjector.append(sessId, result)
         }
@@ -782,7 +774,7 @@ class HarnessLoop(
             }
             refreshPendingProjection(sessId)
             if (!restarted) {
-                val stillWaiting = runCatching { approvalRepository.pendingNow(sessId).isNotEmpty() }
+                val stillWaiting = runCatching { pendingForOwner(sessId) != null }
                     .getOrDefault(true)
                 if (stillWaiting) {
                     stateMirrors.setRunState(sessId, SessionRunState.WAITING_APPROVAL)
@@ -812,7 +804,14 @@ class HarnessLoop(
                     sessionId in cancellingSessions || (toSteer && !isSessionBusy(sessionId))
                 ) return@withLock null
                 val removed = promptQueueManager.editById(sessionId, promptId, toSteer)
-                refreshPendingProjection(sessionId)
+                // A committed edit must still give its caller the draft if the later UI read fails.
+                try {
+                    refreshPendingProjection(sessionId)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    logger.e("Queue projection refresh failed for $sessionId", failure)
+                }
                 removed
             }
         }
@@ -863,10 +862,9 @@ class HarnessLoop(
         val userMessage = UserMessage(newId(), now(), next.text, next.imageUrls)
         val operationId = operationCoordinator.acceptQueuedRun(sessId, queueItemId, userMessage)
         messageProjector.publishPersisted(sessId, userMessage)
-        launchSessionJobLocked(sessId, taskId, operationId = operationId) {
+        return launchSessionJobLocked(sessId, taskId, operationId = operationId) {
             runLoopInternal(sessId, now(), operationId, taskId)
         }
-        return true
     }
 
     /** Caller holds the session mutex. A lazy Job counts as busy as soon as it enters the map. */
@@ -877,17 +875,14 @@ class HarnessLoop(
         incrementTaskAttempt: Boolean = true,
         priority: TurnPriority = TurnPriority.NORMAL,
         block: suspend () -> RunResult,
-    ) {
-        // 占用护栏：已有活跃 Job 时拒绝再启动。审批恢复（startClaimedSessionRun）在
-        // claimPending 与拿会话锁之间留有窗口——用户同时点「批准」与「停止」时，
-        // cancel 的 startNextQueuedLocked 先启动了新 run，这里若再无条件覆盖
-        // sessionJobs[sessId]，两个 run 会并发写同一 lane（历史交错损坏 + 双倍消耗）。
-        sessionJobs[sessId]?.takeIf { it.isActive }?.let { active ->
+    ): Boolean {
+        // A lazy or cancelling predecessor still owns the lane until finishRun releases it.
+        sessionJobs[sessId]?.takeUnless { it.isCompleted }?.let {
             logger.w(
                 "Session $sessId already has an active run; skipping duplicate launch " +
                     "(taskId=$taskId). This indicates an approval/cancel race — the earlier run wins.",
             )
-            return
+            return false
         }
         if (taskId != null && !agentTaskStateMachine.markRunning(
                 id = taskId,
@@ -896,14 +891,14 @@ class HarnessLoop(
             )
         ) {
             logger.w("Durable task $taskId could not claim RUNNING; session launch skipped")
-            return
+            return false
         }
         val epoch = sessionCancelEpochs.computeIfAbsent(sessId) { AtomicLong() }.get()
         val job = loopScope.launch(start = CoroutineStart.LAZY) {
             executeSessionRun(sessId, epoch, taskId, priority, block)
         }
         sessionJobs[sessId] = job
-        job.start()
+        return job.start()
     }
 
     fun clearError(targetSessionId: String? = null) {
@@ -958,27 +953,35 @@ class HarnessLoop(
         }
     }
 
-    /**
-     * Claim the session slot unconditionally. Used by approval resumption, which
-     * already holds an exclusive claim via claimPending() and is the legitimate
-     * successor to a WAITING_APPROVAL run (which still reports busy).
-     */
-    private fun startClaimedSessionRun(
-        sessId: String,
-        taskId: String? = null,
-        block: suspend () -> RunResult,
+    /** Join outside the lock. Revalidate ownership, claim and occupy the slot under one lock. */
+    private suspend fun startClaimedSessionRun(
+        request: AgentApprovalRequestEntity,
+        approved: Boolean,
+        block: suspend (ApprovalVerdict, String, String?) -> RunResult,
     ) {
-        if (tombstonedSessions.contains(sessId)) return
-        loopScope.launch {
-            turnCoordinator.withSessionMutex(sessId) {
-                if (tombstonedSessions.contains(sessId)) return@withSessionMutex
-                launchSessionJobLocked(
-                    sessId = sessId,
-                    taskId = taskId,
-                    incrementTaskAttempt = false,
-                    priority = TurnPriority.HIGH,
-                    block = block,
-                )
+        val id = request.sessionId
+        sessionJobs[id]?.join()
+        turnCoordinator.withSessionMutex(id) {
+            if (id in tombstonedSessions || id in cancellingSessions || sessionJobs[id]?.isCompleted == false) {
+                return@withSessionMutex
+            }
+            val active = operationCoordinator.active(id) ?: return@withSessionMutex
+            if (approvalRepository.find(request.id) != request || !operationCoordinator.matchesApproval(active, request)) {
+                return@withSessionMutex
+            }
+            val verdict = resumePolicy.evaluate(request, approved)
+            val taskId = agentTaskStateMachine.activeForSession(id)?.takeIf {
+                it.status == AgentTaskStatus.WAITING_APPROVAL && (it.operationId == null || it.operationId == active.id)
+            }?.id
+            if (!approvalRepository.claimPending(request.id, verdict.claimStatus)) return@withSessionMutex
+            approvalTimeoutJobs.cancel(id)
+            val launched = launchSessionJobLocked(
+                sessId = id, taskId = taskId, operationId = active.id,
+                incrementTaskAttempt = false, priority = TurnPriority.HIGH,
+            ) { block(verdict, active.id, taskId) }
+            if (!launched) {
+                if (!verdict.isInvalid && approved) approvalRepository.mark(request.id, AgentApprovalRequestEntity.STATUS_FAILED)
+                checkAndSettleExpiredApprovalsLocked(id)
             }
         }
     }
@@ -997,33 +1000,17 @@ class HarnessLoop(
 
     /** Resolve a waiting approval as a cancelled tool call before allowing a new run. */
     private suspend fun rejectPendingApprovalsForCancel(sessId: String) {
-        val pending = approvalRepository.pendingNow(sessId)
-        if (pending.isEmpty()) return
-        val now = now()
-        for (request in pending) {
-            if (!approvalRepository.claimPending(
-                    request.id,
-                    top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity.STATUS_REJECTED,
-                )
-            ) {
-                continue
-            }
-            val result = ToolResult(
-                id = newId(),
-                createdAt = now,
-                toolCallId = request.toolCallId,
-                success = false,
-                output = "用户已停止本次运行，待审批工具未执行。",
-            )
-            val active = operationCoordinator.active(sessId)
-            if (active != null && (request.operationId == null || request.operationId == active.id)) {
-                operationCoordinator.toolSettled(active.id, result, round = 0, toolName = request.toolName)
-                messageProjector.publishPersisted(sessId, result)
-            } else {
-                messageProjector.append(sessId, result)
-            }
+        val active = operationCoordinator.active(sessId) ?: return
+        if (active.status != OperationStatus.WAITING_APPROVAL.id) return
+        val request = pendingForOwner(sessId)
+        if (request != null && approvalRepository.claimPending(request.id, AgentApprovalRequestEntity.STATUS_REJECTED)) {
+            val result = ToolResult(newId(), now(), request.toolCallId, false, "用户已停止本次运行，待审批工具未执行。")
+            operationCoordinator.toolSettled(active.id, result, round = 0, toolName = request.toolName)
+            messageProjector.publishPersisted(sessId, result)
+        } else {
+            checkAndSettleExpiredApprovalsLocked(sessId)
         }
-        operationCoordinator.finish(sessId, "aborted")
+        operationCoordinator.finish(sessId, "aborted", expectedOperationId = active.id)
     }
 
     private fun isCurrentLoad(sessionId: String, generation: Long): Boolean =
@@ -1490,215 +1477,95 @@ class HarnessLoop(
 
     /** Approve or reject a frozen tool call, then resume the same Agent session. */
     fun resolveApproval(requestId: String, approved: Boolean, rememberForSession: Boolean = false) {
-        logger.i("resolveApproval called: requestId=$requestId approved=$approved remember=$rememberForSession")
+        resolvePending(requestId, approved, rememberForSession, answersJson = null)
+    }
+
+    /** Answers can settle ask_user only; they never authorize a tool execution. */
+    fun resolveQuestion(requestId: String, answersJson: String) {
+        resolvePending(requestId, approved = true, rememberForSession = false, answersJson = answersJson)
+    }
+
+    private fun resolvePending(requestId: String, approved: Boolean, rememberForSession: Boolean, answersJson: String?) {
         loopScope.launch {
-            val request = approvalRepository.find(requestId)
-            if (request == null) {
-                logger.w("resolveApproval: request not found: $requestId")
-                return@launch
-            }
-            val sessId = request.sessionId
-            if (request.status != top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity.STATUS_PENDING) {
-                logger.w("resolveApproval: request not pending (status=${request.status}), ignoring: $requestId")
-                return@launch
-            }
-            approvalTimeoutJobs.cancel(sessId)
-            logger.i("resolveApproval: waiting for prior session job, sessId=$sessId")
-            // The original loop may still be unwinding after it persisted the request.
-            // Wait for it before claiming the session slot.
-            sessionJobs[sessId]?.takeIf { it.isActive }?.join()
-
-            // —— 审批有效性校验：过期 / 参数摘要 / 工作区 / operation 归属 ——
-            // 防止“用户批准的是旧参数、旧环境下的请求，实际执行的却是别的东西”。
-            val verdict = resumePolicy.evaluate(request, approved)
-            if (!approvalRepository.claimPending(request.id, verdict.claimStatus)) return@launch
-            val durableTaskId = agentTaskStateMachine.activeForSession(sessId)
-                ?.takeIf { it.status == top.wkbin.tianxuan.core.database.task.AgentTaskStatus.WAITING_APPROVAL }
-                ?.id
-
-            // Approval resumption is the legitimate successor to a WAITING_APPROVAL run;
-            // claim the slot unconditionally (that state still reports busy to senders).
-            startClaimedSessionRun(sessId, durableTaskId) {
-                var approvalResultPersisted = false
+            val request = approvalRepository.find(requestId) ?: return@launch
+            if (request.status != AgentApprovalRequestEntity.STATUS_PENDING) return@launch
+            if (approved && (answersJson != null) != (request.toolName == AskUserQuestions.TOOL_NAME)) return@launch
+            val id = request.sessionId
+            startClaimedSessionRun(request, approved) { verdict, owner, taskId ->
+                var persisted = false
                 try {
-                    val result = if (verdict.isInvalid) {
-                        ToolResult(
-                            id = newId(),
-                            createdAt = now(),
-                            toolCallId = request.toolCallId,
-                            success = false,
-                            output = resumePolicy.invalidationResultMessage(verdict.invalidationReason.orEmpty()),
+                    val result = when {
+                        verdict.isInvalid -> request.failure(resumePolicy.invalidationResultMessage(verdict.invalidationReason.orEmpty()))
+                        !approved -> request.failure(resumePolicy.rejectionResultMessage())
+                        answersJson != null -> ToolResult(
+                            newId(), now(), request.toolCallId, true,
+                            AskUserQuestions.formatAnswers(request.argumentsJson, answersJson),
                         )
-                    } else if (approved) {
-                        // 「本会话内记住」：用户显式勾选时把该操作的规范化类别写入会话授权表。
-                        // critical 风险永不记忆；表纯内存、随会话删除/进程退出销毁（无永久授权）。
-                        if (rememberForSession && !request.riskLevel.equals("critical", ignoreCase = true)) {
-                            sessionApprovalGrants.grant(
-                                request.sessionId,
-                                request.toolName,
-                                request.argumentsJson,
-                                request.riskLevel,
-                            )
-                        }
-                        val args = json.parseToJsonElement(request.argumentsJson) as? JsonObject
-                            ?: error("审批参数不是 JSON 对象")
-                        val tool = HarnessApiMapper.toolByName(request.toolName)
-                        // 被批准的通常是 write/base/mcp 等变更类工具：必须与 ToolRoundDispatcher
-                        // 走同一把（按工作区分片的）变更互斥锁，否则用户批准的写入会与并发
-                        // 会话的同工作区命令并发执行，正是互斥锁要防的写踩踏。
-                        toolRoundDispatcher.withMutationLock(request.workspace) {
-                            toolExecutor.execute(
-                                ToolCall(request.toolCallId, request.createdAt, tool, args, rawToolName = request.toolName),
-                                sessId,
-                                request.workspace,
-                                bypassApproval = true,
-                                operationId = request.operationId,
-                            )
-                        }
-                    } else {
-                        ToolResult(
-                            id = newId(),
-                            createdAt = now(),
-                            toolCallId = request.toolCallId,
-                            success = false,
-                            output = resumePolicy.rejectionResultMessage(),
-                        )
+                        else -> executeApprovedRequest(request, owner)
                     }
-                    val activeOperation = operationCoordinator.active(sessId)
-                    if (activeOperation != null) {
-                        operationCoordinator.toolSettled(activeOperation.id, result, round = 0, toolName = request.toolName)
-                        messageProjector.publishPersisted(sessId, result)
-                    } else {
-                        messageProjector.append(sessId, result)
-                    }
+                    // Mark committed immediately: a subsequent projection failure must not create a second result.
+                    operationCoordinator.toolSettled(owner, result, round = 0, toolName = request.toolName)
+                    persisted = true
                     if (!verdict.isInvalid) {
-                        approvalRepository.mark(
-                            request.id,
-                            resumePolicy.finalStatus(approved, result.success),
-                        )
-                    }
-                    approvalResultPersisted = true
-                    runLoopInternal(sessId, startedAt = now(), taskId = durableTaskId)
-                } catch (cancellation: CancellationException) {
-                    if (!approvalResultPersisted) {
-                        withContext(NonCancellable) {
-                            approvalRepository.mark(
-                                request.id,
-                                if (approved) top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity.STATUS_FAILED
-                                else top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity.STATUS_REJECTED,
-                            )
-                            repairDanglingToolCalls(sessId, interrupted = true)
+                        approvalRepository.mark(request.id, resumePolicy.finalStatus(approved, result.success))
+                        if (approved && result.success && answersJson == null && rememberForSession &&
+                            !request.riskLevel.equals("critical", ignoreCase = true)
+                        ) {
+                            sessionApprovalGrants.grant(id, request.toolName, request.argumentsJson, request.riskLevel)
                         }
                     }
-                    throw cancellation
-                } catch (_: ApprovalPauseException) {
-                    // 批准后继续循环，下一个工具又触发了审批门控——这是正常流程，不是失败。
-                    // 外层 executeSessionRun 会把状态置为 WAITING_APPROVAL，等待用户下一次批准。
-                    RunResult.WaitingApproval
-                } catch (throwable: Throwable) {
-                    logger.e("Approval resolution failed for request ${request.id}", throwable)
-                    if (!approvalResultPersisted) {
-                        approvalRepository.mark(request.id, top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity.STATUS_FAILED)
-                        messageProjector.append(
-                            sessId,
-                            ToolResult(
-                                id = newId(),
-                                createdAt = now(),
-                                toolCallId = request.toolCallId,
-                                success = false,
-                                output = "批准操作执行失败：${friendly(throwable)}",
-                            ),
-                        )
+                    messageProjector.publishPersisted(id, result)
+                    runLoopInternal(id, startedAt = now(), operationId = owner, taskId = taskId)
+                } catch (cancelled: CancellationException) {
+                    if (!persisted) withContext(NonCancellable) {
+                        closeInterruptedRequest(request, owner, approved, verdict)
                     }
-                    RunResult.Failed(throwable.message ?: "审批操作执行失败：${throwable::class.simpleName}")
+                    throw cancelled
+                } catch (_: ApprovalPauseException) {
+                    RunResult.WaitingApproval
+                } catch (failure: Throwable) {
+                    logger.e("Approval resolution failed for request ${request.id}", failure)
+                    if (!persisted) closeInterruptedRequest(request, owner, approved, verdict)
+                    RunResult.Failed(failure.message ?: "审批操作执行失败")
                 }
             }
         }
     }
 
-    /**
-     * 用户回答 ask_user 提问（answersJson = `[{"index":0,"answer":"..."}]`）：
-     * 与 resolveApproval 同轨（认领 → 占位启动 → 续跑），但无需重执行工具——
-     * 答案经 [AskUserQuestions.formatAnswers] 直接作为该 toolCall 的结果落库。
-     */
-    fun resolveQuestion(requestId: String, answersJson: String) {
-        logger.i("resolveQuestion called: requestId=$requestId")
-        loopScope.launch {
-            val request = approvalRepository.find(requestId)
-            if (request == null) {
-                logger.w("resolveQuestion: request not found: $requestId")
-                return@launch
-            }
-            val sessId = request.sessionId
-            if (request.status != top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity.STATUS_PENDING) {
-                logger.w("resolveQuestion: request not pending (status=${request.status}), ignoring: $requestId")
-                return@launch
-            }
-            approvalTimeoutJobs.cancel(sessId)
-            sessionJobs[sessId]?.takeIf { it.isActive }?.join()
-            val verdict = resumePolicy.evaluate(request, approved = true)
-            if (!approvalRepository.claimPending(request.id, verdict.claimStatus)) {
-                return@launch
-            }
-            if (verdict.isInvalid) {
-                val durableTaskId = agentTaskStateMachine.activeForSession(sessId)
-                    ?.takeIf { it.status == top.wkbin.tianxuan.core.database.task.AgentTaskStatus.WAITING_APPROVAL }
-                    ?.id
-                startClaimedSessionRun(sessId, durableTaskId) {
-                    val result = ToolResult(
-                        id = newId(), createdAt = now(), toolCallId = request.toolCallId,
-                        success = false,
-                        output = resumePolicy.invalidationResultMessage(verdict.invalidationReason.orEmpty()),
-                    )
-                    messageProjector.append(sessId, result)
-                    approvalRepository.mark(request.id, verdict.claimStatus)
-                    runLoopInternal(sessId, startedAt = now(), taskId = durableTaskId)
-                }
-                return@launch
-            }
-            val durableTaskId = agentTaskStateMachine.activeForSession(sessId)
-                ?.takeIf { it.status == top.wkbin.tianxuan.core.database.task.AgentTaskStatus.WAITING_APPROVAL }
-                ?.id
-            startClaimedSessionRun(sessId, durableTaskId) {
-                var resultPersisted = false
-                try {
-                    val result = ToolResult(
-                        id = newId(),
-                        createdAt = now(),
-                        toolCallId = request.toolCallId,
-                        success = true,
-                        output = AskUserQuestions.formatAnswers(request.argumentsJson, answersJson),
-                    )
-                    val activeOperation = operationCoordinator.active(sessId)
-                    if (activeOperation != null) {
-                        operationCoordinator.toolSettled(activeOperation.id, result, round = 0, toolName = request.toolName)
-                        messageProjector.publishPersisted(sessId, result)
-                    } else {
-                        messageProjector.append(sessId, result)
-                    }
-                    approvalRepository.mark(request.id, top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity.STATUS_EXECUTED)
-                    resultPersisted = true
-                    runLoopInternal(sessId, startedAt = now(), taskId = durableTaskId)
-                } catch (cancellation: CancellationException) {
-                    if (!resultPersisted) {
-                        withContext(NonCancellable) {
-                            approvalRepository.mark(request.id, top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity.STATUS_FAILED)
-                            repairDanglingToolCalls(sessId, interrupted = true)
-                        }
-                    }
-                    throw cancellation
-                } catch (_: ApprovalPauseException) {
-                    // 答案落库后继续循环，下一个工具又触发审批门控——正常流程。
-                    RunResult.WaitingApproval
-                } catch (throwable: Throwable) {
-                    logger.e("Question resolution failed for request ${request.id}", throwable)
-                    if (!resultPersisted) {
-                        approvalRepository.mark(request.id, top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity.STATUS_FAILED)
-                    }
-                    RunResult.Failed(throwable.message ?: "提交回答失败：${throwable::class.simpleName}")
-                }
-            }
+    private fun AgentApprovalRequestEntity.failure(reason: String) =
+        ToolResult(newId(), now(), toolCallId, false, reason)
+
+    /** The workspace or deadline can change while waiting for the shared mutation slot. */
+    private suspend fun executeApprovedRequest(request: AgentApprovalRequestEntity, owner: String): ToolResult =
+        toolRoundDispatcher.withMutationLock(request.workspace) {
+            val invalid = resumePolicy.invalidationOf(request)
+            if (invalid != null) return@withMutationLock request.failure(resumePolicy.invalidationResultMessage(invalid))
+            val claimed = approvalRepository.find(request.id)
+            if (claimed?.status != AgentApprovalRequestEntity.STATUS_APPROVED ||
+                claimed.copy(status = request.status, resolvedAt = request.resolvedAt) != request
+            ) return@withMutationLock request.failure("审批记录已变化，本次工具调用未执行。")
+            val args = json.parseToJsonElement(request.argumentsJson) as? JsonObject ?: error("审批参数不是 JSON 对象")
+            val tool = HarnessApiMapper.toolByName(request.toolName)
+            operationCoordinator.recordApprovedExecution(owner, request.toolCallId, request.id)
+            currentCoroutineContext().ensureActive()
+            toolExecutor.execute(
+                ToolCall(request.toolCallId, request.createdAt, tool, args, rawToolName = request.toolName),
+                request.sessionId, request.workspace, bypassApproval = true, operationId = owner,
+            )
         }
+
+    private suspend fun closeInterruptedRequest(
+        request: AgentApprovalRequestEntity,
+        owner: String,
+        approved: Boolean,
+        verdict: ApprovalVerdict,
+    ) {
+        if (approved && !verdict.isInvalid) approvalRepository.mark(request.id, AgentApprovalRequestEntity.STATUS_FAILED)
+        val active = operationCoordinator.active(request.sessionId) ?: return
+        if (active.id != owner || active.pendingEffectId != request.toolCallId || request.sessionId in tombstonedSessions) return
+        val result = ToolRecoveryNotice.OUTCOME_UNKNOWN.result(newId(), now(), request.toolCallId)
+        operationCoordinator.recordInterruption(owner, result, round = 0, reason = "审批处理已中断，需核验实际状态")
+        messageProjector.publishPersisted(request.sessionId, result)
     }
 
     companion object {

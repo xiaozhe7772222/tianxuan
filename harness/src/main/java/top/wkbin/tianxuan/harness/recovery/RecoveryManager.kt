@@ -73,6 +73,10 @@ class RecoveryManager(
         return mainOutcome
     }
 
+    /** Timeout reconciliation must never inspect or suspend a sibling agent's active lane. */
+    internal suspend fun recoverMainLane(sessionId: String): RecoveryOutcome =
+        recoverSessionInternal(sessionId, SessionTreeStore.MAIN_LANE)
+
     private suspend fun recoverSessionInternal(sessionId: String, laneName: String): RecoveryOutcome {
         val operation = coordinator.active(sessionId, laneName) ?: return RecoveryOutcome.Clean
         val snapshot = runCatching {
