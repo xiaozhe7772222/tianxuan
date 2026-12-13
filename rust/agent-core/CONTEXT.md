@@ -268,3 +268,24 @@ node tools/api-limit-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u
 ```
 
 固定 14 个 Kotlin blob、8 个本地 jar。7 项 Rust 测试对照 [22 个合成 API 向量、392 个历史/限额组合](tests/fixtures/api-limit.tsv) 的行数、复用、改动位置、保留图片数、UTF-16 长度与摘要、估算字节。150 个有改动；非空且上限为正时 135 个结束后仍超线。若对提前返回的空表也独立估算，另有 1 和 63 两个上限小于 64 的情况。数据只描述合成夹具，非线上发生率。
+
+## R38 · 机械摘要的候选文字与来源
+
+`ContextWindowPolicy.kt:982–1009、1072–1076`。原算法从用户和助手两类行中提取候选。**助手文字也会命中原版称作“用户硬约束”的类别，不能据此推断授权或用户意图。** `collect_signals_v0460` 保留原候选文字与顺序，另给首个匹配项的历史角色、原始消息索引与投影后行号或 UTF-16 偏移（均从 0 起）。这些来源是本地诊断，非角色升级或执行能力。
+
+| 类别 | 精确规则 |
+| --- | --- |
+| 输入 | 仅 UserMessage.text、AssistantText.text。助手只替换生成图二进制，不剥离 think，不读 reasoning、工具结果、UI 建议或图片。 |
+| 约束与决定 | 按 CR、LF、CRLF 分行，先按原 9/8 个关键词忽略大小写查**子串**，再用 JVM 空白修剪、正则 `\s+` 合为 ASCII 空格、取前 220 码元并去空。例：because 也含 use；先检查再规范化，双空格的 should  not 不等于单空格关键词。 |
+| 文件线索 | 每行消息只考虑前 4,000 个 UTF-16 码元，依原正则匹配区分大小写的 /workspace、/sdcard 或盘符前缀，后面至少一个未排除的字符。非重叠贪心匹配后取 180 码元，不附加实际路径存在性或权限判断。 |
+| 顺序 | 各组先按截后文字全局去重、保留首次出现，再分别取末 16、16、24。首次匹配已离开尾窗也不能用重复项重新入窗。多次出现的“采用”保留其原始声明。 |
+
+核对消费点 `ContextWindowPolicy.kt:445–448`、`compaction/CompactionManager.kt:209–214`、`compaction/BranchSummarizer.kt:113–116`；未启动摘要、分支、服务或持久层。候选只是合成文本上的静态匹配；不访问路径，不重放对话，不把用户/助手历史变成工具指令。
+
+```sh
+cargo test --locked --offline --lib context::signals
+cargo test --locked --offline --test signals
+node tools/signals-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/signals.tsv -
+```
+
+固定 15 个 Kotlin blob、8 个本地 jar。2 项内部测试逐个核对 35 种标记字符在全部 65,536 个 UTF-16 码元中的大小写等价集合，以及同范围的正则空白和路径尾排除集合。7 项集成测试对照 [56 个合成向量、1,111 条短序列、67 组显式历史](tests/fixtures/signals.tsv) 的分组顺序、数量与精确码元摘要，并检查来源和 3 类截断边界。正则口径为固定 OpenJDK 21 的实测值，不是 Android 运行实测。

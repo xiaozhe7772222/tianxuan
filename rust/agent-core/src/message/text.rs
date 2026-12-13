@@ -10,9 +10,9 @@ const DATA: &str = "data:image/";
 const JSON_KEY: &str = r#""b64_json""#;
 const HTML: &str = "<img";
 
-// For the specific marker alphabet only. Kotlin Char.equals(ignoreCase)
+// For the tested marker alphabets only. Kotlin Char.equals(ignoreCase)
 // admits three non-ASCII equivalents. Not a general Unicode case fold.
-fn marker_char(ch: char) -> char {
+pub(crate) fn marker_char(ch: char) -> char {
     match ch {
         '\u{130}' | '\u{131}' => 'i',
         '\u{17f}' => 's',

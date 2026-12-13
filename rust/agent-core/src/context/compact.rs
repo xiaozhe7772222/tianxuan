@@ -43,7 +43,7 @@ pub fn compact_threshold_for_v0460(name: Option<&str>) -> usize {
 
 // Kotlin String.lines() recognizes CR, LF and CRLF, including a final empty
 // row. Avoid allocating a vector of every row of a large historical result.
-fn kotlin_lines(text: &str) -> impl Iterator<Item = &str> {
+pub(super) fn kotlin_lines(text: &str) -> impl Iterator<Item = &str> {
     let mut remaining = Some(text);
     std::iter::from_fn(move || {
         let rest = remaining.take()?;

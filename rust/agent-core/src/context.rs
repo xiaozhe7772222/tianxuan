@@ -11,6 +11,7 @@ pub mod limit;
 pub mod pre_fold;
 pub mod prompt;
 pub mod schema;
+pub mod signals;
 pub mod stale;
 pub mod tokens;
 use crate::task::jvm_whitespace;
