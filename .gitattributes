@@ -8,3 +8,6 @@ app/src/main/assets/templates/** text eol=lf
 app/src/main/assets/scripts/*.sh text eol=lf
 *.txplugin binary
 assets/plugins/**/payload/bin/* binary
+
+# Preserve the exact upstream notice bytes.
+app/src/main/assets/licenses/jgit-6.10.1-about.html whitespace=-blank-at-eol,-space-before-tab
