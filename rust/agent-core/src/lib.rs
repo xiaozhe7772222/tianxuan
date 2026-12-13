@@ -5,6 +5,7 @@ pub mod approval;
 pub mod event;
 pub mod event_bus;
 pub mod grants;
+pub mod message;
 pub mod operation;
 pub mod provider_http;
 pub mod provider_pool;

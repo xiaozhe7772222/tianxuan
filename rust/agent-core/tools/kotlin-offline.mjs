@@ -21,7 +21,11 @@ const jars = {
 
 export function pinned(root, name, oid) {
   const scope = name.endsWith('Test') ? 'test' : 'main';
-  const path = join(root, 'harness/src', scope, 'java/top/wkbin/tianxuan/harness', name + '.kt');
+  return pinnedAt(root, join('harness/src', scope, 'java/top/wkbin/tianxuan/harness', name + '.kt'), oid);
+}
+
+export function pinnedAt(root, name, oid) {
+  const path = join(root, name);
   const src = readFileSync(path);
   const digest = createHash('sha1').update('blob ' + src.length + '\0').update(src).digest('hex');
   assert.equal(digest, oid, name + ' is not the expected v0.46.0 blob');
