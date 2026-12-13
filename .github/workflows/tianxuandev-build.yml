@@ -83,11 +83,19 @@ jobs:
           retention-days: 7
 
       - name: Create GitHub Release (Optional)
-        if: "${{ github.event.inputs.release_tag != '' }}"
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: "${{ github.event.inputs.release_tag }}"
-          name: "TianXuanDev Preview ${{ github.event.inputs.release_tag }}"
-          files: output/*
-          draft: false
-          prerelease: true
+        if: ${{ inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REQUESTED_TAG: ${{ inputs.release_tag }}
+          BUILD_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # Reserve a new tag at the commit that actually built this APK.
+          # GitHub rejects an existing ref; never reuse or retarget a previous release's tag.
+          gh api "repos/$GH_REPO/git/refs" \
+            -f ref="refs/tags/$REQUESTED_TAG" -f sha="$BUILD_COMMIT" --jq '.ref'
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$REQUESTED_TAG" --jq '.object.sha')" = "$BUILD_COMMIT"
+          gh release create "$REQUESTED_TAG" output/* --verify-tag --prerelease --latest=false \
+            --title "TianXuanDev Preview $REQUESTED_TAG" \
+            --notes "Android ARM64 development preview built from commit $BUILD_COMMIT. Not an upgrade for the stable app."
