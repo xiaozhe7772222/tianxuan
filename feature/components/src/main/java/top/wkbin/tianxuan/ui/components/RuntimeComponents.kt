@@ -41,6 +41,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.Canvas
@@ -184,6 +186,8 @@ fun RuntimeBottomBar(
     onNavigate: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 根页面也渲染标准底栏；常驻侧栏已接管导航，不再重复占位。
+    if (rememberWidthClass().usesPermanentNav) return
     val backdrop = LocalLiquidGlassBackdrop.current
     if (backdrop != null) {
         Box(
@@ -224,6 +228,7 @@ private fun StandardBottomBar(
         MainDestination.entries.forEach { destination ->
             val isSelected = destination == selected
             NavigationBarItem(
+                modifier = Modifier.navDescription(destination),
                 selected = isSelected,
                 onClick = {
                     if (!isSelected) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -233,6 +238,8 @@ private fun StandardBottomBar(
                 label = {
                     Text(
                         text = stringResource(destination.labelRes),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         ),
@@ -394,6 +401,7 @@ private fun LiquidGlassBottomBar(
                 .then(interactiveHighlight.modifier)
                 .height(64.dp)
                 .fillMaxWidth()
+                .selectableGroup()
                 .padding(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -401,13 +409,14 @@ private fun LiquidGlassBottomBar(
                 Column(
                     Modifier
                         .clip(capsuleShape)
-                        .clickable(
+                        .navDescription(destination)
+                        .selectable(
+                            selected = destination == selected,
                             interactionSource = null,
                             indication = null,
                             role = Role.Tab,
-                        ) {
-                            selectDestination(index)
-                        }
+                            onClick = { selectDestination(index) },
+                        )
                         .fillMaxHeight()
                         .weight(1f)
                         .graphicsLayer {
@@ -424,14 +433,7 @@ private fun LiquidGlassBottomBar(
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    RuntimeIcon(destination.icon, Modifier.size(22.dp), tint = contentColor)
-                    Text(
-                        stringResource(destination.labelRes),
-                        color = contentColor,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                    )
+                    GlassTabLabel(destination, contentColor)
                 }
             }
         }
@@ -483,14 +485,7 @@ private fun LiquidGlassBottomBar(
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    RuntimeIcon(destination.icon, Modifier.size(22.dp), tint = accentColor)
-                    Text(
-                        stringResource(destination.labelRes),
-                        color = accentColor,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                    )
+                    GlassTabLabel(destination, accentColor)
                 }
             }
         }

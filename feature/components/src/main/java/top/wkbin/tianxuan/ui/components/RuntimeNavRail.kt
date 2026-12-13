@@ -3,24 +3,41 @@ package top.wkbin.tianxuan.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * 天玄 · 宽屏常驻导航侧栏。
@@ -64,9 +81,12 @@ fun RuntimeNavRail(
 
     Column(
         modifier = modifier
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))
             .width(railWidth)
             .fillMaxHeight()
-            .padding(vertical = 8.dp),
+            .verticalScroll(rememberScrollState())
+            .selectableGroup()
+            .padding(vertical = 8.dp, horizontal = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         MainDestination.entries.forEach { destination ->
@@ -93,7 +113,6 @@ private fun NavRailItem(
     showLabel: Boolean,
     onClick: () -> Unit,
 ) {
-    val label = stringResource(destination.labelRes)
     val container = if (selected) {
         MaterialTheme.colorScheme.secondaryContainer
     } else {
@@ -105,37 +124,63 @@ private fun NavRailItem(
         MaterialTheme.colorScheme.onSurfaceVariant
     }
 
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            // testTag 供自适应外壳的渲染测试定位。
-            // 不用中文文案做断言：星象体系改名会让测试因无关原因失败。
             .testTag(NAV_ITEM_TEST_TAG)
-            // 容器底色承担「选中」的可视提示：平板上导航项离拇指远，
-            // 只靠图标颜色变化不足以让人一眼看出当前在哪一门。
-            .background(container, MaterialTheme.shapes.large)
-            .padding(vertical = 10.dp, horizontal = if (showLabel) 12.dp else 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .clip(MaterialTheme.shapes.large)
+            .background(container)
+            .navDescription(destination)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(vertical = 10.dp, horizontal = if (showLabel) 16.dp else 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = if (showLabel) Arrangement.spacedBy(12.dp) else Arrangement.Center,
     ) {
-        RuntimeIconButton(
-            onClick = onClick,
-            contentDescription = label,
-        ) {
-            RuntimeIcon(name = destination.icon, tint = content)
-        }
+        RuntimeIcon(name = destination.icon, modifier = Modifier.size(24.dp), tint = content)
         if (showLabel) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = content,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(destination.labelRes),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = content,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = stringResource(destination.subtitleRes),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = content,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
+}
+
+/** 窄侧栏只有图标；底栏只有星名。读屏始终能读到完整的星名和功能。 */
+@Composable
+internal fun Modifier.navDescription(destination: MainDestination): Modifier {
+    val label = stringResource(destination.labelRes)
+    val purpose = stringResource(destination.subtitleRes)
+    return semantics { contentDescription = "$label · $purpose" }
+}
+
+/** 玻璃底栏的显示层和折射层共用排版，避免大字号下两层错位。 */
+@Composable
+internal fun GlassTabLabel(destination: MainDestination, tint: Color) {
+    RuntimeIcon(destination.icon, Modifier.size(22.dp), tint = tint)
+    Text(
+        text = stringResource(destination.labelRes),
+        color = tint,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+        fontWeight = FontWeight.Medium,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 /** 导航项的语义标记，供自适应外壳渲染测试定位节点。 */

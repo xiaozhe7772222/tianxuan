@@ -8,9 +8,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.zIndex
 import top.wkbin.tianxuan.ui.components.MainDestination
 import top.wkbin.tianxuan.ui.components.RuntimeBottomBar
@@ -88,9 +93,15 @@ fun AdaptiveNavigationScaffold(
             content = content,
         )
         if (hasLiquidBackdrop && !usePermanentNav) {
+            // 移出屏幕只挡住了触摸命中；还要撤下读屏、键盘焦点和过期手势的导航。
+            val isVisible by rememberUpdatedState(bottomBarVisible)
+            val interaction = if (bottomBarVisible) Modifier else Modifier
+                .focusProperties { canFocus = false }
+                .clearAndSetSemantics { hideFromAccessibility() }
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .then(interaction)
                     .fillMaxWidth()
                     .zIndex(if (bottomBarVisible) 1f else -1f)
                     .graphicsLayer {
@@ -98,7 +109,10 @@ fun AdaptiveNavigationScaffold(
                         translationY = if (bottomBarVisible) 0f else size.height
                     },
             ) {
-                RuntimeBottomBar(selected = selected, onNavigate = onNavigate)
+                RuntimeBottomBar(
+                    selected = selected,
+                    onNavigate = { destination -> if (isVisible) onNavigate(destination) },
+                )
             }
         }
     }
