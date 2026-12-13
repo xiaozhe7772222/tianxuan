@@ -473,7 +473,7 @@
     <string name="chat_queue_failed">The queue action failed. Refresh and try again.</string>
     <string name="chat_attachment_publish_failed">Unable to mount attachments. Your draft was kept. Retry or remove and reattach the files.</string>
     <string name="chat_picker_unavailable">Cannot open the file picker. Check the Files app and its permissions.</string>
-    <string name="chat_start_brand">TianXuan · Dubhe</string>
+    <string name="chat_start_brand">TianXuan · Tiānshū</string>
     <string name="chat_start_hint">Describe your goal, paste some code, or share an error.</string>
     <string name="chat_start_project">Project: %1$s</string>
     <string name="chat_start_choose_model">Choose or add a model</string>

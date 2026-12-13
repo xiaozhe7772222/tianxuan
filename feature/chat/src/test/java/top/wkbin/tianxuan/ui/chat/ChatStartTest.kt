@@ -94,7 +94,7 @@ class ChatStartTest {
     @Test fun setupOpensOnlyWhenSelectedAndClearIsEditableTextEvenWithAnExistingDraft() {
         drafts.input("keep this")
         render(listOf(QuickPhrase("mine", "My shortcut", "/clear")))
-        compose.onNodeWithText("TianXuan · Dubhe").assertIsDisplayed()
+        compose.onNodeWithText("TianXuan · Tiānshū").assertIsDisplayed()
         compose.onNodeWithText("Project: Lyra").assertExists()
         compose.onNodeWithText("Choose or add a model").performScrollTo().performClick()
         compose.runOnIdle {
@@ -111,7 +111,7 @@ class ChatStartTest {
         compose.runOnIdle { owners.value = "a" }
         assertEditor("keep this\n\n/clear")
         compose.runOnIdle { messages = listOf(UserMessage("first", 1L, "hello")) }
-        compose.onNodeWithText("TianXuan · Dubhe").assertDoesNotExist()
+        compose.onNodeWithText("TianXuan · Tiānshū").assertDoesNotExist()
         compose.onNodeWithText("My shortcut").assertDoesNotExist()
     }
 
