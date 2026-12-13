@@ -66,6 +66,14 @@ class _DisplayMenu extends StatelessWidget {
           child: Text('跳转到行…'),
         ),
         const PopupMenuItem(value: _DisplayAction.copy, child: Text('复制全文')),
+        if (buffer.text case final SyntaxEditingController code)
+          PopupMenuItem<_DisplayAction>(
+            enabled: false,
+            child: ValueListenableBuilder(
+              valueListenable: code.status,
+              builder: (context, status, _) => Text(status.label),
+            ),
+          ),
       ],
     );
   }
@@ -121,6 +129,19 @@ class _EditorViewportState extends State<_EditorViewport> {
     _horizontal = _controller(_offsets.x);
     _vertical = _controller(_offsets.y);
     widget.search.addListener(_revealHit);
+    _syntax?.status.addListener(_recolor);
+  }
+
+  SyntaxEditingController? get _syntax => switch (widget.buffer.text) {
+    final SyntaxEditingController editor => editor,
+    _ => null,
+  };
+
+  void _recolor() {
+    if (!mounted) return;
+    // A visual update only. Keep the editable element, focus and IME intact.
+    setState(() {});
+    _revealHit();
   }
 
   ScrollController _controller(_ScrollAnchor anchor) {
@@ -185,6 +206,7 @@ class _EditorViewportState extends State<_EditorViewport> {
 
   @override
   void dispose() {
+    _syntax?.status.removeListener(_recolor);
     widget.search.removeListener(_revealHit);
     _horizontal.dispose();
     _vertical.dispose();
@@ -347,7 +369,7 @@ class _EditorViewportState extends State<_EditorViewport> {
                     fontFamilyFallback: const ['Roboto', 'sans-serif'],
                     fontSize: active.font,
                     height: 1.54,
-                    color: _ink,
+                    color: SyntaxEditingController.baseColor,
                   ),
                 ),
               ),

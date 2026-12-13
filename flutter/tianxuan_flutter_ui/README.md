@@ -29,9 +29,9 @@ final shell = IdeShell(controller: controller);
 
 点 IDE 工具栏搜索旁的运行环境图标，可查看首选权限、生效权限、后端、项目读写与 PTY。默认没有检测结果和刷新按钮。宿主可传入按工作区绑定的 `IdeRuntimeStatus`，也可单独嵌入 `RuntimeCapabilitiesPanel(evidence: snapshot)`。查看不触发授权或安装；仅在宿主明确注入只读刷新回调时才允许手动请求新报告。接入示例、字段契约及旧版路由见 [运行环境证据矩阵](docs/runtime-evidence.md)。
 
-## 词法对照（未接入界面）
+## 编辑器着色
 
-仅在包内实现 v0.46.0 的通用、JSON 和 Markdown 词法区间与深浅配色，未改当前纯文本编辑器。按 UTF-16 单元限制长度，超过 512,000 后只保留默认色。详见[字段、差分证据和离线复验](docs/syntax.md)。
+当前文件使用明亮配色，支持通用代码、JSON 与 Markdown。首次打开非空稿即在后台解析；修改正文后停顿 500 毫秒再着色。组合输入使用 Flutter 原有下划线。点“编辑器选项”可查看状态。超过 512,000 个 UTF-16 单元、超过 1,024 个着色区间或解析不可用时整稿显示纯文本，不截断内容，不影响手动保存。详见[编辑与降级验证](docs/syntax-editor.md)和[原版词法对照](docs/syntax.md)。
 
 ## 验收
 
