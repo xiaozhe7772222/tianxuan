@@ -2,3 +2,4 @@
 library;
 
 export 'src/destinations.dart';
+export 'src/workspace.dart';
