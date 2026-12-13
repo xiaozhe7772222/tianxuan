@@ -1,6 +1,6 @@
 # TianXuan runtime-core
 
-本目录已包含原生 PTY 的增量 UTF-8 解码、受控提示语约定、终端文本净化、就绪判定和内部 PTY 读流编排，不是 Linux 进程或终端的完整迁移。无第三方 Rust 依赖。
+本目录已包含原生 PTY 的增量 UTF-8 解码、受控提示语约定、终端文本净化、就绪判定、内部 PTY 读流编排和有界文本缓冲区，不是 Linux 进程或终端的完整迁移。无第三方 Rust 依赖。
 
 ## 版本与逐项对应
 
@@ -88,3 +88,17 @@ cargo build --release --offline
 | `decodeUtf8End`、读循环退出 | 明确区分暂无输出与 EOF。EOF 至多返回一次尾部输出；原版只刷新 UTF-8，这里还会先刷新净化器的待处理 CR，避免末尾换行丢失。 |
 
 `tests/pty_native_text.rs` 验证联合链路，包括对中文、emoji、CRLF、CSI、OSC、提示语的混合输入枚举全部两个切分点。这里只移植读流，不声称移植 `LinuxSession` 的启动、写入、调整窗口、打断、关闭及回收。兼容后端的 `ProcessLinuxSession` 保留 ANSI；面向用户的 Termux 也需要真实 VT 序列；二者不能使用此净化路径替换。
+
+## 有界文本缓冲区
+
+完整核对 `pty/BoundedTextBuffer.kt`（Git blob `0201240d7deff001dc0fbfdc67f4e8675a0ccde6`）。该类独立使用，不擅自把队列输出、回滚文本和 VT 屏幕合并成同一个缓冲区。
+
+| 原字段或操作 | Rust 对应与边界 |
+| --- | --- |
+| `maxBytes`、`maxLines` | 默认 4 MiB、10,000 逻辑行，允许无行数限制。换行后的空行也占一行，因此换行计数达到行上限时即从头驱逐。 |
+| `TextChunk.text/start/next`、`head/tail` | 双端队列维护顺序。每个块记录有效起始字节及 UTF-16 单元计数；非首块的尾部仍按 4096 UTF-16 单元合并。 |
+| `bytes`、`newlines`、`lastCodeUnit`、`advance` | 用实际 UTF-8 长度和 LF 计数，按完整 Unicode 标量淘汰。Rust 字符串不允许单独输入 UTF-16 代理半部，跨字节读的残片由解码器处理，因此不再保存上一半代理项。 |
+| `append`、`dropped/truncated`、`isEmpty` | 从前端淘汰超限文本，截断标志保留到消费。单次巨大输入先定位可保留的合法 UTF-8 后缀再复制，避免整块临时复制。 |
+| `snapshot`、`consume` | 均按顺序返回文本及是否截断；只有 consume 清空内容、计数和截断标志。 |
+
+`tests/pty_bounded_text.rs` 覆盖默认上限、超长输入、跨块小片段、重复读取、清空、空行及 UTF-8 边界。还将六种输入符号组成的所有四片段序列，在 17 种字节上限和 5 种行数设置下，每次追加后与直接搜索最大合法后缀的独立实现比对。

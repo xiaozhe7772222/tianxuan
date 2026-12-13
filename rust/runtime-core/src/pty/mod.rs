@@ -21,3 +21,7 @@ pub use readiness::{
 mod native_text;
 
 pub use native_text::{NativePtyTextReader, NativeRead, NATIVE_OUTPUT_CAPACITY, NATIVE_READ_BYTES};
+
+mod bounded_text;
+
+pub use bounded_text::BoundedTextBuffer;
