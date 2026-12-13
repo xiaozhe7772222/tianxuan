@@ -18,6 +18,7 @@ import top.wkbin.tianxuan.runtime.terminal.TerminalSessionHandle
 import top.wkbin.tianxuan.runtime.terminal.TerminalSessionManager
 import android.content.Context
 import top.wkbin.tianxuan.feature.terminal.R
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,7 +39,7 @@ class TerminalViewModel(
     private val firstUseGuidePreferences: top.wkbin.tianxuan.core.datastore.FirstUseGuidePreferences,
     private val linuxRuntime: top.wkbin.tianxuan.runtime.LinuxRuntime,
 ) : ViewModel() {
-    private var initialized = false
+    val restoreFailures = terminalManager.restoreFailures
 
     val firstUseGuidesShown: StateFlow<Set<String>> = firstUseGuidePreferences.firstUseGuidesShown
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
@@ -74,30 +75,34 @@ class TerminalViewModel(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
-    fun initialize(project: String) {
-        initializeInternal(project, force = false)
-    }
-
-    fun retryInitialize(project: String) {
-        initializeInternal(project, force = true)
-    }
-
-    private fun initializeInternal(project: String, force: Boolean) {
-        if (initialized && !force) return
-        initialized = true
-        _error.value = null
-        viewModelScope.launch {
-            if (project.isNotBlank()) {
-                val workingDirectory = runCatching { workspaceManager.linuxWorkingDirectory(project) }.getOrNull() ?: "/root"
-                runCatching {
-                    terminalManager.openOrSwitchToProject(project, workingDirectory)
-                }.onFailure { _error.value = it.message ?: context.getString(R.string.terminal_error_workspace_start) }
-            } else {
-                runCatching {
-                    terminalManager.ensureActive("/root")
-                }.onFailure { _error.value = it.message ?: context.getString(R.string.terminal_error_start) }
-            }
+    /** The screen owns cancellation: a later tablet split-view route supersedes this one. */
+    suspend fun initialize(project: String, distro: String): Boolean {
+        val fallback = if (project.isBlank()) R.string.terminal_error_start else R.string.terminal_error_workspace_start
+        return runAction(fallback) {
+            if (project.isBlank()) terminalManager.ensureActive()
+            else terminalManager.openOrSwitchToProject(project, distributionId = distro)
         }
+    }
+
+    private suspend fun runAction(fallback: Int, action: suspend () -> Unit): Boolean {
+        _error.value = null
+        return try {
+            action()
+            true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            _error.value = failure.message ?: context.getString(fallback)
+            false
+        }
+    }
+
+    fun retryFailedRestorations() {
+        viewModelScope.launch { runAction(R.string.terminal_error_start) { terminalManager.retryFailedRestorations() } }
+    }
+
+    fun forgetFailedRestoration(id: String) {
+        viewModelScope.launch { runAction(R.string.terminal_error_close_session) { terminalManager.removeFailedRestoration(id) } }
     }
 
     private fun activeIdOrNull(): String? = terminalManager.activeId.value?.takeIf { id ->
@@ -162,26 +167,26 @@ class TerminalViewModel(
 
     fun createSession(label: String = "", workingDirectory: String = "/root", distroId: String? = null) {
         viewModelScope.launch {
-            runCatching {
+            runAction(R.string.terminal_error_create_session) {
                 val targetDistro = distroId?.takeIf { it.isNotBlank() } ?: activeDistroId.value
                 val distroShortName = DistributionCatalog.require(targetDistro).id.replaceFirstChar { it.uppercase() }
                 val finalLabel = label.trim().ifBlank { "$distroShortName ${handles.value.size + 1}" }
                 terminalManager.createSession(
                     label = finalLabel,
-                    workingDirectory = workingDirectory.trim().ifBlank { "/root" },
+                    workingDirectory = workingDirectory,
                     distributionId = targetDistro,
                 )
-            }.onFailure { _error.value = it.message ?: context.getString(R.string.terminal_error_create_session) }
+            }
         }
     }
 
-    fun switchSession(id: String) = terminalManager.switchTo(id)
+    fun switchSession(id: String) {
+        viewModelScope.launch { runAction(R.string.terminal_error_start) { terminalManager.switchTo(id) } }
+    }
 
     fun closeSession(id: String, onResult: ((Boolean) -> Unit)? = null) {
         viewModelScope.launch {
-            val success = runCatching { terminalManager.closeSession(id) }
-                .onFailure { _error.value = it.message ?: context.getString(R.string.terminal_error_close_session) }
-                .isSuccess
+            val success = runAction(R.string.terminal_error_close_session) { terminalManager.closeSession(id) }
             onResult?.invoke(success)
         }
     }

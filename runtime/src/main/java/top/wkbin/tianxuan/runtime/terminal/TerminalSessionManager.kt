@@ -1,86 +1,166 @@
 package top.wkbin.tianxuan.runtime.terminal
 
 import com.termux.terminal.TerminalSession
-import top.wkbin.tianxuan.core.database.TerminalSessionEntity
-import top.wkbin.tianxuan.core.database.TerminalSessionRepository
-import top.wkbin.tianxuan.runtime.LinuxRuntime
-import top.wkbin.tianxuan.runtime.shell.SessionConfig
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import top.wkbin.tianxuan.core.database.TerminalSessionEntity
+import top.wkbin.tianxuan.core.database.TerminalSessionRepository
+import top.wkbin.tianxuan.core.database.WorkspaceRepository
+import top.wkbin.tianxuan.runtime.LinuxRuntime
+import top.wkbin.tianxuan.runtime.WorkspaceManager
+import top.wkbin.tianxuan.runtime.shell.SessionConfig
 
-/**
- * Multi-session console manager.
- *
- * Each session is a Termux [TerminalSession] whose subprocess is our PRoot
- * interactive shell (same argv as NativePty). VT rendering / IME / resize are
- * owned by Termux [com.termux.view.TerminalView] in the UI layer.
- */
 class TerminalSessionHandle internal constructor(
     val id: String,
     val label: String,
     val workingDirectory: String,
-    val distributionId: String = "ubuntu",
-    val termuxSession: TerminalSession,
+    val distributionId: String,
+    internal val process: TerminalProcess,
 ) {
-    val isAlive: Boolean get() = termuxSession.isRunning
+    val termuxSession: TerminalSession get() = process.session
+    val isAlive: Boolean get() = process.isAlive
 }
 
-class TerminalSessionManager(
-    private val linuxRuntime: LinuxRuntime,
-    private val terminalSessionDao: TerminalSessionRepository,
-    private val sessionClientRouter: TerminalSessionClientRouter,
-) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+data class TerminalRestoreFailure(val id: String, val label: String, val message: String)
 
+/**
+ * Local session lifecycle, adapting TaiXu v1.18.0's recovery and process ownership model.
+ * The mutex covers lookup, launch, persistence and publication as one operation. No shell
+ * is silently substituted for a failed project lookup or an unavailable distribution.
+ */
+class TerminalSessionManager internal constructor(
+    private val terminalSessionDao: TerminalSessionRepository,
+    private val activeDistro: () -> String,
+    private val installed: (String) -> Boolean,
+    private val resolveProject: suspend (String) -> String,
+    private val launch: suspend (SessionConfig, String) -> TerminalProcess,
+) {
+    constructor(
+        linuxRuntime: LinuxRuntime,
+        terminalSessionDao: TerminalSessionRepository,
+        sessionClientRouter: TerminalSessionClientRouter,
+        workspaceRepository: WorkspaceRepository,
+    ) : this(
+        terminalSessionDao = terminalSessionDao,
+        activeDistro = { linuxRuntime.activeDistroId.value },
+        installed = { distro -> linuxRuntime.installedDistros.value.any { it.id.equals(distro, ignoreCase = true) } },
+        resolveProject = { reference ->
+            withContext(Dispatchers.IO) {
+                TerminalWorkspace(linuxRuntime.workspacePath(), WorkspaceManager.SHARED_STORAGE_ROOT)
+                    .resolve(reference, workspaceRepository.listAll())
+            }
+        },
+        launch = { config, distro ->
+            val spec = linuxRuntime.buildInteractiveLaunch(config, distro)
+            withContext(Dispatchers.IO) {
+                TerminalWorkspace(linuxRuntime.workspacePath(), WorkspaceManager.SHARED_STORAGE_ROOT)
+                    .verifySharedMount(config.workingDirectory, spec.arguments)
+            }
+            LocalTerminalProcess(spec, sessionClientRouter)
+        },
+    )
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val lifecycle = Mutex()
+    private var restoredOnce = false
     private val _handles = MutableStateFlow<List<TerminalSessionHandle>>(emptyList())
     val handles: StateFlow<List<TerminalSessionHandle>> = _handles.asStateFlow()
-
     private val _activeId = MutableStateFlow<String?>(null)
     val activeId: StateFlow<String?> = _activeId.asStateFlow()
+    private val _restoreFailures = MutableStateFlow<List<TerminalRestoreFailure>>(emptyList())
+    val restoreFailures: StateFlow<List<TerminalRestoreFailure>> = _restoreFailures.asStateFlow()
 
     val activeHandle: StateFlow<TerminalSessionHandle?> =
         combine(_handles, _activeId) { handles, id -> handles.firstOrNull { it.id == id } }
             .stateIn(scope, SharingStarted.Eagerly, null)
 
-    @Volatile
-    private var restoredOnce = false
+    private fun targetDistro(request: String?): String {
+        val distro = (request?.takeIf { it.isNotBlank() } ?: activeDistro()).trim().lowercase()
+        check(distro.isNotEmpty() && installed(distro)) { "终端发行版未安装或不可用：$distro" }
+        return distro
+    }
 
-    suspend fun ensureActive(initialWorkingDirectory: String = DEFAULT_CWD) {
-        val aliveHandles = _handles.value.filter { it.isAlive }
-        if (aliveHandles.size != _handles.value.size) {
-            _handles.value.filterNot { it.isAlive }.forEach { dead ->
-                runCatching { dead.termuxSession.finishIfRunning() }
-            }
-            _handles.value = aliveHandles
-            _activeId.value = _activeId.value?.takeIf { id -> aliveHandles.any { it.id == id } }
-            if (aliveHandles.isEmpty()) restoredOnce = false
+    private suspend fun validateDirectory(directory: String) {
+        if (directory == DEFAULT_CWD) return
+        check(directory.startsWith('/') && resolveProject(directory) == directory) { "终端工作区目录已变化" }
+    }
+
+    private suspend fun restoreLocked() {
+        val survivors = _handles.value.filter { it.isAlive }
+        if (survivors.size != _handles.value.size) {
+            _handles.value = survivors
+            if (survivors.none { it.id == _activeId.value }) _activeId.value = survivors.firstOrNull()?.id
+            restoredOnce = false
         }
-        if (!restoredOnce) {
-            restoredOnce = true
-            val rows = terminalSessionDao.listAll()
-            if (rows.isNotEmpty()) {
-                rows.forEach { row ->
-                    createSession(
-                        id = row.id,
-                        label = row.label,
-                        workingDirectory = row.workingDirectory,
-                        distributionId = row.distributionId,
-                    )
-                }
-                _activeId.value = _handles.value.firstOrNull()?.id ?: _activeId.value
-                return
+        if (restoredOnce) return
+        val failures = mutableListOf<TerminalRestoreFailure>()
+        for (row in terminalSessionDao.listAll()) {
+            if (_handles.value.any { it.id == row.id }) continue
+            try {
+                require(row.distributionId.isNotBlank()) { "终端未记录发行版" }
+                val distro = targetDistro(row.distributionId)
+                validateDirectory(row.workingDirectory)
+                // Restore never rewrites creation time, order or a failed user's saved record.
+                publishLocked(row.copy(distributionId = distro), persist = false)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                failures += TerminalRestoreFailure(row.id, row.label, failure.message?.take(180) ?: "恢复失败")
             }
         }
-        if (_handles.value.isEmpty()) {
-            createSession(workingDirectory = initialWorkingDirectory)
+        _restoreFailures.value = failures
+        restoredOnce = true
+    }
+
+    suspend fun ensureActive(initialWorkingDirectory: String = DEFAULT_CWD) = lifecycle.withLock {
+        val target = targetDistro(null)
+        restoreLocked()
+        val active = _handles.value.firstOrNull { it.id == _activeId.value && it.distributionId == target }
+            ?: _handles.value.firstOrNull { it.distributionId == target }
+        if (active != null) {
+            _activeId.value = active.id
+        } else {
+            createLocked("会话 ${_handles.value.size + 1}", initialWorkingDirectory, target)
+        }
+        Unit
+    }
+
+    suspend fun openOrSwitchToProject(
+        project: String,
+        workingDirectory: String? = null,
+        distributionId: String? = null,
+    ): TerminalSessionHandle = lifecycle.withLock {
+        val target = targetDistro(distributionId)
+        val directory = resolveProject(project)
+        check(directory != DEFAULT_CWD && (workingDirectory == null || directory == workingDirectory)) {
+            "项目与终端目录不匹配"
+        }
+        restoreLocked()
+        validateDirectory(directory)
+        currentCoroutineContext().ensureActive()
+        val existing = _handles.value.firstOrNull {
+            it.isAlive && it.distributionId == target && it.workingDirectory == directory
+        }
+        if (existing != null) {
+            _activeId.value = existing.id
+            existing
+        } else {
+            createLocked(project, directory, target)
         }
     }
 
@@ -88,117 +168,105 @@ class TerminalSessionManager(
         label: String = "会话 ${_handles.value.size + 1}",
         workingDirectory: String = DEFAULT_CWD,
         distributionId: String? = null,
-        id: String = UUID.randomUUID().toString(),
-    ): TerminalSessionHandle {
-        val targetDistro = distributionId?.trim()?.takeIf { it.isNotBlank() } ?: linuxRuntime.activeDistroId.value
-        val launch = linuxRuntime.buildInteractiveLaunch(
-            config = SessionConfig(workingDirectory = workingDirectory, showBanner = true),
-            distroId = targetDistro,
-        )
-        android.util.Log.i(
-            "TianXuanTerminal",
-            "createSession distro=$targetDistro cwd=${launch.workingDirectory} " +
-                "argv0=${launch.executable} argc=${launch.arguments.size} env=${launch.environment.size}",
-        )
-        val termux = try {
-            TerminalSession(
-                launch.executable,
-                launch.workingDirectory,
-                launch.arguments,
-                launch.environment,
-                TRANSCRIPT_ROWS,
-                sessionClientRouter,
-            )
-        } catch (t: Throwable) {
-            android.util.Log.e("TianXuanTerminal", "TerminalSession construct failed", t)
-            throw t
-        }
-        val handle = TerminalSessionHandle(
-            id = id,
-            label = label,
-            workingDirectory = workingDirectory,
-            distributionId = targetDistro,
-            termuxSession = termux,
-        )
-        terminalSessionDao.upsert(
-            TerminalSessionEntity(
-                id = id,
-                label = label,
-                workingDirectory = workingDirectory,
-                distributionId = targetDistro,
-                createdAt = System.currentTimeMillis(),
-                sortOrder = terminalSessionDao.nextOrder(),
-            ),
-        )
-        _handles.value = _handles.value + handle
-        _activeId.value = handle.id
-        return handle
+    ): TerminalSessionHandle = lifecycle.withLock {
+        createLocked(label, workingDirectory, targetDistro(distributionId))
     }
 
-    suspend fun openOrSwitchToProject(
-        project: String,
-        workingDirectory: String,
-        distributionId: String? = null,
-    ): TerminalSessionHandle {
-        ensureActive()
-        val existing = _handles.value.firstOrNull { it.workingDirectory == workingDirectory }
-        if (existing != null) {
-            _activeId.value = existing.id
-            return existing
-        }
-        return createSession(
-            label = project.ifBlank { "工作区" },
-            workingDirectory = workingDirectory,
-            distributionId = distributionId,
+    private suspend fun createLocked(label: String, directory: String, distro: String): TerminalSessionHandle {
+        validateDirectory(directory)
+        val row = TerminalSessionEntity(
+            id = UUID.randomUUID().toString(), label = label, workingDirectory = directory,
+            distributionId = distro, createdAt = System.currentTimeMillis(), sortOrder = terminalSessionDao.nextOrder(),
         )
+        return publishLocked(row, persist = true).also { _activeId.value = it.id }
     }
 
-    fun switchTo(id: String) {
-        if (_handles.value.any { it.id == id }) {
-            _activeId.value = id
+    private suspend fun publishLocked(row: TerminalSessionEntity, persist: Boolean): TerminalSessionHandle {
+        val process = launch(SessionConfig(workingDirectory = row.workingDirectory, showBanner = true), row.distributionId)
+        var attemptedInsert = false
+        try {
+            currentCoroutineContext().ensureActive()
+            if (persist) {
+                attemptedInsert = true
+                terminalSessionDao.upsert(row)
+            }
+            currentCoroutineContext().ensureActive()
+            val handle = TerminalSessionHandle(row.id, row.label, row.workingDirectory, row.distributionId, process)
+            _handles.value = _handles.value + handle
+            return handle
+        } catch (failure: Throwable) {
+            withContext(NonCancellable) {
+                runCatching { process.finish() }.exceptionOrNull()?.let(failure::addSuppressed)
+                if (attemptedInsert) runCatching { terminalSessionDao.delete(row.id) }
+                    .exceptionOrNull()?.let(failure::addSuppressed)
+            }
+            throw failure
         }
     }
 
-    suspend fun closeSession(id: String) {
-        val handle = _handles.value.find { it.id == id } ?: return
-        runCatching { handle.termuxSession.finishIfRunning() }
-        terminalSessionDao.delete(id)
-        val remaining = _handles.value.filterNot { it.id == id }
-        _handles.value = remaining
-        if (remaining.isEmpty()) {
-            val fallback = createSession(label = "主终端", workingDirectory = DEFAULT_CWD)
-            _activeId.value = fallback.id
-        } else if (_activeId.value == id) {
-            _activeId.value = remaining.lastOrNull()?.id ?: remaining.firstOrNull()?.id
-        }
+    suspend fun switchTo(id: String) = lifecycle.withLock {
+        val target = _handles.value.firstOrNull { it.id == id && it.isAlive } ?: return@withLock
+        validateDirectory(target.workingDirectory)
+        targetDistro(target.distributionId)
+        _activeId.value = id
     }
 
-    suspend fun closeAllSessions() {
-        val snapshot = _handles.value.toList()
-        snapshot.forEach { handle ->
-            runCatching { handle.termuxSession.finishIfRunning() }
-        }
-        terminalSessionDao.deleteAll()
-        _handles.value = emptyList()
-        _activeId.value = null
+    suspend fun retryFailedRestorations() = lifecycle.withLock {
         restoredOnce = false
+        restoreLocked()
+        if (_activeId.value == null) _activeId.value = _handles.value.firstOrNull()?.id
+    }
+
+    suspend fun removeFailedRestoration(id: String) = lifecycle.withLock {
+        check(_restoreFailures.value.any { it.id == id } && _handles.value.none { it.id == id }) {
+            "只能移除未恢复的终端记录"
+        }
+        terminalSessionDao.delete(id)
+        _restoreFailures.value = _restoreFailures.value.filterNot { it.id == id }
+    }
+
+    private suspend fun releaseLocked(handle: TerminalSessionHandle) {
+        handle.process.finish()
+        terminalSessionDao.delete(handle.id)
+        _handles.value = _handles.value.filterNot { it.id == handle.id }
+        if (_activeId.value == handle.id) _activeId.value = _handles.value.lastOrNull()?.id
+    }
+
+    suspend fun closeSession(id: String) = lifecycle.withLock {
+        val handle = _handles.value.find { it.id == id } ?: return@withLock
+        withContext(NonCancellable) { releaseLocked(handle) }
+        if (_handles.value.isEmpty()) {
+            createLocked(handle.label, handle.workingDirectory, targetDistro(handle.distributionId))
+        }
+        Unit
+    }
+
+    suspend fun closeAllSessions() = lifecycle.withLock {
+        withContext(NonCancellable) {
+            val failures = mutableListOf<Exception>()
+            for (handle in _handles.value) {
+                try { releaseLocked(handle) } catch (failure: Exception) { failures += failure }
+            }
+            if (failures.isNotEmpty()) {
+                val first = failures.first()
+                failures.drop(1).forEach(first::addSuppressed)
+                throw first
+            }
+            terminalSessionDao.deleteAll()
+            _restoreFailures.value = emptyList()
+            _activeId.value = null
+            restoredOnce = false
+        }
     }
 
     fun write(id: String, data: ByteArray) {
-        val handle = _handles.value.find { it.id == id } ?: return
-        handle.termuxSession.write(data, 0, data.size)
+        _handles.value.firstOrNull { it.id == id && it.isAlive }?.process?.write(data)
     }
 
-    fun paste(id: String, text: String) {
-        write(id, text.toByteArray(Charsets.UTF_8))
-    }
-
-    fun interrupt(id: String) {
-        write(id, byteArrayOf(3))
-    }
+    fun paste(id: String, text: String) = write(id, text.toByteArray(Charsets.UTF_8))
+    fun interrupt(id: String) = write(id, byteArrayOf(3))
 
     private companion object {
         const val DEFAULT_CWD = "/root"
-        const val TRANSCRIPT_ROWS = 2000
     }
 }

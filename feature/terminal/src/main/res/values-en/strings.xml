@@ -45,4 +45,7 @@
     <string name="terminal_close_confirm_countdown">Confirm close (%1$d s)</string>
     <string name="terminal_guide_title">Multi-session parallel terminal</string>
     <string name="terminal_guide_message">Tap the list button in the top bar to manage multiple terminal sessions: keep building while running commands, or work on several projects at once without interference.</string>
+    <string name="terminal_restore_failed">%1$d sessions could not be restored</string>
+    <string name="terminal_forget_record">Forget session</string>
+    <string name="terminal_forget_record_hint">Only the terminal record for “%1$s” will be removed. Workspace files will not be deleted.</string>
 </resources>

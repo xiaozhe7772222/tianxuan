@@ -23,12 +23,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,14 +57,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import top.wkbin.tianxuan.feature.terminal.R
-import top.wkbin.tianxuan.runtime.terminal.TerminalSessionHandle
 import top.wkbin.tianxuan.ui.components.RuntimeIcon
 import top.wkbin.tianxuan.ui.components.RuntimeIconName
 import top.wkbin.tianxuan.ui.components.RuntimeTopBar
@@ -91,6 +87,8 @@ fun TerminalScreen(
 ) {
     val error by viewModel.error.collectAsStateWithLifecycle()
     val handles by viewModel.handles.collectAsStateWithLifecycle()
+    val failures by viewModel.restoreFailures.collectAsStateWithLifecycle()
+    val activeDistro by viewModel.activeDistroId.collectAsStateWithLifecycle()
     val activeId by viewModel.activeId.collectAsStateWithLifecycle()
     val workspaces by viewModel.workspaces.collectAsStateWithLifecycle()
     val distributionName by viewModel.distributionName.collectAsStateWithLifecycle()
@@ -103,7 +101,7 @@ fun TerminalScreen(
     val density = LocalDensity.current
 
     var fontSizeSp by remember { mutableFloatStateOf(configuredFontSize.toFloat()) }
-    var sessionToClose by remember { mutableStateOf<String?>(null) }
+    var sessionToClose by remember(project, activeDistro) { mutableStateOf<String?>(null) }
 
     val sysSurfaceLowest = MaterialTheme.colorScheme.surfaceContainerLowest
     val sysSurfaceHigh = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -121,7 +119,11 @@ fun TerminalScreen(
         }
     }
 
-    val bridge = remember(context) {
+    var retryCount by remember { mutableStateOf(0) }
+    var ready by remember(viewModel, project, activeDistro, retryCount) { mutableStateOf(false) }
+    val activeHandle = handles.firstOrNull { ready && error == null && it.id == activeId && it.id == viewModel.activeId.value }
+    // Detach old input and clipboard callbacks while resolving the next project, even on failure.
+    val bridge = remember(context, viewModel, activeHandle) {
         TianXuanTerminalBridge(context, viewModel.sessionClientRouter)
     }
     DisposableEffect(bridge) {
@@ -152,8 +154,6 @@ fun TerminalScreen(
         }
     }
 
-    val activeHandle = handles.firstOrNull { it.id == activeId }
-
     val copyScreen = {
         val session = bridge.currentSession() ?: activeHandle?.termuxSession
         val text = session?.emulator?.screen?.transcriptText?.trim().orEmpty()
@@ -171,13 +171,13 @@ fun TerminalScreen(
     }
 
     var isLeaving by remember { mutableStateOf(false) }
-    var showSessions by remember { mutableStateOf(false) }
+    var showSessions by remember(project, activeDistro) { mutableStateOf(false) }
     val firstUseGuidesShown by viewModel.firstUseGuidesShown.collectAsStateWithLifecycle()
     val sessionsAnchor = rememberSpotlightAnchor()
-    var showCreateSession by remember { mutableStateOf(false) }
+    var showCreateSession by remember(project, activeDistro) { mutableStateOf(false) }
 
-    LaunchedEffect(project) {
-        viewModel.initialize(project)
+    LaunchedEffect(viewModel, project, activeDistro, retryCount) {
+        ready = viewModel.initialize(project, activeDistro)
     }
 
     LaunchedEffect(configuredFontSize) {
@@ -196,12 +196,15 @@ fun TerminalScreen(
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 RuntimeTopBar(
-                    title = if (project.isNotBlank()) stringResource(R.string.terminal_project_title, project) else stringResource(R.string.terminal_console_title),
+                    title = if (project.isNotBlank()) {
+                        stringResource(R.string.terminal_project_title, activeHandle?.workingDirectory ?: project)
+                    } else stringResource(R.string.terminal_console_title),
                     onBack = if (showBackButton) navigateBack else null,
                     statusText = stringResource(R.string.terminal_engine_status, distributionName),
                 ) {
                     IconButton(
                         onClick = { showSessions = true },
+                        enabled = ready && error == null,
                         modifier = Modifier.spotlightAnchor(sessionsAnchor),
                         contentDescription = stringResource(R.string.terminal_sessions_desc),
                     ) {
@@ -259,7 +262,7 @@ fun TerminalScreen(
                                     stringResource(R.string.terminal_copy),
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(4.dp))
-                                        .clickable(onClick = copyScreen)
+                                        .clickable(enabled = activeHandle != null, onClick = copyScreen)
                                         .padding(horizontal = 6.dp, vertical = 2.dp),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = termTextDefault.copy(alpha = 0.6f),
@@ -268,7 +271,7 @@ fun TerminalScreen(
                                     stringResource(R.string.terminal_paste),
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(4.dp))
-                                        .clickable(onClick = pasteToTerminal)
+                                        .clickable(enabled = activeHandle != null, onClick = pasteToTerminal)
                                         .padding(horizontal = 6.dp, vertical = 2.dp),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = termTextDefault.copy(alpha = 0.6f),
@@ -295,7 +298,7 @@ fun TerminalScreen(
                                         fontFamily = FontFamily.Monospace,
                                     )
                                     Button(
-                                        onClick = { viewModel.retryInitialize(project) },
+                                        onClick = { retryCount++ },
                                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                                     ) {
                                         RuntimeIcon(RuntimeIconName.Refresh, Modifier.size(14.dp))
@@ -314,7 +317,7 @@ fun TerminalScreen(
                                     val fontPx = with(density) { fontSizeSp.sp.toPx().roundToInt().coerceAtLeast(8) }
                                     // key(session): recreate view only on session switch — avoids
                                     // Compose update{} calling updateSize every frame (that resets mTopRow).
-                                    key(activeHandle.id) {
+                                    key(session) {
                                         var appliedFontPx by remember { mutableStateOf(fontPx) }
                                         AndroidView(
                                             factory = { ctx ->
@@ -348,8 +351,8 @@ fun TerminalScreen(
                 // PC-standard two-row ExtraKeys (Android-PRoot-Engine):
                 // Row1: ESC TAB / - ~ HOME ▲ END
                 // Row2: CTRL ALT | ^C ^D ◀ ▼ ▶
-                var ctrlActive by remember { mutableStateOf(false) }
-                var altActive by remember { mutableStateOf(false) }
+                var ctrlActive by remember(bridge) { mutableStateOf(false) }
+                var altActive by remember(bridge) { mutableStateOf(false) }
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -429,7 +432,7 @@ fun TerminalScreen(
             }
         }
 
-        if ("terminal_sessions" !in firstUseGuidesShown) {
+        if (ready && error == null && "terminal_sessions" !in firstUseGuidesShown) {
             SpotlightGuideOverlay(
                 anchor = sessionsAnchor,
                 title = stringResource(R.string.terminal_guide_title),
@@ -439,10 +442,13 @@ fun TerminalScreen(
         }
     }
 
-    if (showSessions) {
+    if (showSessions && ready && error == null) {
         SessionListDialog(
             handles = handles,
             activeId = activeId,
+            failures = failures,
+            onRetry = viewModel::retryFailedRestorations,
+            onForget = viewModel::forgetFailedRestoration,
             onDismiss = { showSessions = false },
             onSwitch = { id -> viewModel.switchSession(id); showSessions = false },
             onCreate = {
@@ -493,7 +499,9 @@ private fun CreateTerminalDialog(
     val defaultLabel = stringResource(R.string.terminal_default_label, nextSessionIndex)
     var label by remember(nextSessionIndex) { mutableStateOf(defaultLabel) }
     var selectedDir by remember { mutableStateOf("/root") }
-    var selectedDistroId by remember { mutableStateOf(installedDistros.firstOrNull { it.isActive }?.id ?: installedDistros.firstOrNull()?.id ?: "ubuntu") }
+    var selectedDistroId by remember(installedDistros) {
+        mutableStateOf(installedDistros.firstOrNull { it.isActive }?.id ?: installedDistros.firstOrNull()?.id)
+    }
     val quickLabels = listOf(
         stringResource(R.string.terminal_quick_main),
         stringResource(R.string.terminal_quick_build),
@@ -557,7 +565,7 @@ private fun CreateTerminalDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                // å¿«æ·é¢„è®¾æ ‡ç­¾
+                // 快捷预设标签
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -588,33 +596,27 @@ private fun CreateTerminalDialog(
 
                 Text(stringResource(R.string.terminal_initial_cwd), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
 
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    item {
-                        TerminalDirOption(
-                            name = stringResource(R.string.terminal_root_directory),
-                            path = "/root",
-                            selected = selectedDir == "/root",
-                            onSelect = { selectedDir = "/root" },
-                        )
-                    }
-                    items(workspaces.size) { index ->
-                        val ws = workspaces[index]
-                        TerminalDirOption(
-                            name = ws.name,
-                            path = ws.linuxPath,
-                            selected = selectedDir == ws.linuxPath,
-                            onSelect = { selectedDir = ws.linuxPath },
-                        )
-                    }
+                // The outer column is already scrollable. Nested lazy lists have unbounded height.
+                TerminalDirOption(
+                    name = stringResource(R.string.terminal_root_directory),
+                    path = "/root",
+                    selected = selectedDir == "/root",
+                    onSelect = { selectedDir = "/root" },
+                )
+                workspaces.forEach { ws ->
+                    TerminalDirOption(
+                        name = ws.name,
+                        path = ws.linuxPath,
+                        selected = selectedDir == ws.linuxPath,
+                        onSelect = { selectedDir = ws.linuxPath },
+                    )
                 }
             }
         },
         confirmButton = {
             Button(
                 onClick = { onCreate(label.ifBlank { defaultLabel }, selectedDir, selectedDistroId) },
+                enabled = selectedDistroId != null && (selectedDir == "/root" || workspaces.any { it.linuxPath == selectedDir }),
                 shape = RoundedCornerShape(8.dp),
             ) {
                 Text(stringResource(R.string.terminal_create))
@@ -662,185 +664,7 @@ private fun TerminalDirOption(
     }
 }
 
-@Composable
-private fun SessionListDialog(
-    handles: List<TerminalSessionHandle>,
-    activeId: String?,
-    onDismiss: () -> Unit,
-    onSwitch: (String) -> Unit,
-    onCreate: () -> Unit,
-    onClose: (String) -> Unit,
-) {
-    RuntimeAlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RuntimeIcon(RuntimeIconName.Terminal, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
-                    Text(stringResource(R.string.terminal_sessions), fontWeight = FontWeight.Bold)
-                }
-                Surface(
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(6.dp),
-                ) {
-                    Text(
-                        stringResource(R.string.terminal_active_sessions, handles.size),
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                    )
-                }
-            }
-        },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 380.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (handles.size == 1) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            RuntimeIcon(RuntimeIconName.Alert, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
-                            Text(
-                                stringResource(R.string.terminal_only_session_hint),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    items(handles.size) { index ->
-                        val handle = handles[index]
-                        val active = handle.id == activeId
-                        val distroName = runCatching {
-                            top.wkbin.tianxuan.runtime.DistributionCatalog.require(handle.distributionId).displayName
-                        }.getOrDefault(handle.distributionId)
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (active) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLowest,
-                            border = BorderStroke(
-                                1.dp,
-                                if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                            ),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { onSwitch(handle.id) }
-                                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Box(
-                                    Modifier.size(8.dp).clip(CircleShape).background(
-                                        if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    ),
-                                )
-                                Column(Modifier.weight(1f)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Text(
-                                            handle.label,
-                                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                            modifier = Modifier.weight(1f, fill = false),
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        Surface(
-                                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                            shape = RoundedCornerShape(4.dp),
-                                        ) {
-                                            Text(
-                                                distroName,
-                                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                                color = MaterialTheme.colorScheme.primary,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                                            )
-                                        }
-                                        if (active) {
-                                            Surface(
-                                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                                                shape = RoundedCornerShape(4.dp),
-                                            ) {
-                                                Text(
-                                                    stringResource(R.string.terminal_current),
-                                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    maxLines = 1,
-                                                    softWrap = false,
-                                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                                                )
-                                            }
-                                        }
-                                    }
-                                    Text(
-                                        handle.workingDirectory,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                                if (handles.size == 1) {
-                                    IconButton(
-                                        onClick = { onClose(handle.id) },
-                                        contentDescription = stringResource(R.string.terminal_reset_session_desc),
-                                    ) {
-                                        RuntimeIcon(RuntimeIconName.PowerSettingsNew, Modifier.size(18.dp), MaterialTheme.colorScheme.primary)
-                                    }
-                                } else {
-                                    IconButton(
-                                        onClick = { onClose(handle.id) },
-                                        contentDescription = stringResource(R.string.terminal_close_session_desc),
-                                    ) {
-                                        RuntimeIcon(RuntimeIconName.Close, Modifier.size(16.dp), MaterialTheme.colorScheme.error)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            Button(onClick = onCreate, shape = RoundedCornerShape(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    RuntimeIcon(RuntimeIconName.Plus, Modifier.size(16.dp), MaterialTheme.colorScheme.onPrimary)
-                    Text(stringResource(R.string.terminal_new))
-                }
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.terminal_close)) }
-        },
-    )
-}
-
-/**
- * å…³é—­ç»ˆç«¯ä¼šè¯äºŒæ¬¡ç¡®è®¤å¼¹çª—ï¼ˆæ ·å¼å¯¹é½ DistroManagementScreen çš„å€’è®¡æ—¶ç¡®è®¤å¼¹çª—ï¼‰ï¼š
- * å…³é—­ä¼šæ€æ­»ä¼šè¯ä¸­è¿è¡Œçš„æ‰€æœ‰è¿›ç¨‹ï¼Œå±žç ´åæ€§æ“ä½œã€‚
- */
+/** Reset requires explicit confirmation because the old process cannot be recovered. */
 @Composable
 private fun CloseSessionConfirmDialog(
     onConfirm: () -> Unit,

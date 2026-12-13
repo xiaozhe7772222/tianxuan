@@ -300,6 +300,7 @@ val runtimeModule = module {
             linuxRuntime = get(),
             terminalSessionDao = get(),
             sessionClientRouter = get(),
+            workspaceRepository = get(),
         )
     }
 

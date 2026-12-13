@@ -17,6 +17,10 @@ class TerminalSessionClientRouter() : TerminalSessionClient {
         delegate.set(client)
     }
 
+    fun detach(client: TerminalSessionClient) {
+        delegate.compareAndSet(client, null)
+    }
+
     private inline fun withDelegate(block: TerminalSessionClient.() -> Unit) {
         delegate.get()?.block()
     }

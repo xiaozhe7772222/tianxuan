@@ -83,6 +83,7 @@ class TianXuanTerminalHost(context: Context) : FrameLayout(context) {
             }
 
             override fun sendKeyEvent(event: KeyEvent): Boolean {
+                if (!isAttachedToWindow) return false
                 return when (event.keyCode) {
                     KeyEvent.KEYCODE_DEL -> {
                         if (event.action == KeyEvent.ACTION_DOWN) emitBackspaces(1)
@@ -119,7 +120,7 @@ class TianXuanTerminalHost(context: Context) : FrameLayout(context) {
 
             private fun writeBytes(bytes: ByteArray) {
                 val session = terminalView.currentSession ?: return
-                if (!session.isRunning || bytes.isEmpty()) return
+                if (!isAttachedToWindow || !session.isRunning || bytes.isEmpty()) return
                 session.write(bytes, 0, bytes.size)
             }
         }

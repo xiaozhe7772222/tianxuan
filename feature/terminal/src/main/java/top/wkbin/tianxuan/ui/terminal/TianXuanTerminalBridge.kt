@@ -43,7 +43,7 @@ class TianXuanTerminalBridge(
     fun attachToRouter() = router.attach(this)
 
     fun detachFromRouter() {
-        router.attach(null)
+        router.detach(this)
         terminalView = null
     }
 
@@ -108,6 +108,7 @@ class TianXuanTerminalBridge(
     // region TerminalSessionClient — mirror TerminalBridge.java
     override fun onTextChanged(changedSession: TerminalSession) {
         val view = terminalView ?: return
+        if (view.currentSession !== changedSession) return
         // Our terminal-view AAR exposes only onScreenUpdated() (no skipScrolling overload).
         // Termux still jumps to bottom (mTopRow=0) on every update; restore the user's
         // scrollback offset so live output does not yank the viewport while reading history.
@@ -127,14 +128,14 @@ class TianXuanTerminalBridge(
     }
 
     override fun onCopyTextToClipboard(session: TerminalSession, text: String?) {
-        if (text.isNullOrEmpty()) return
+        if (session !== currentSession() || text.isNullOrEmpty()) return
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
         cm.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.terminal_clipboard_label), text))
         Toast.makeText(context, context.getString(R.string.terminal_copied), Toast.LENGTH_SHORT).show()
     }
 
     override fun onPasteTextFromClipboard(session: TerminalSession) {
-        if (!session.isRunning) return
+        if (session !== currentSession() || !session.isRunning) return
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
         val text = cm.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
         if (text.isNotEmpty()) {
@@ -145,7 +146,7 @@ class TianXuanTerminalBridge(
     override fun onBell(session: TerminalSession) = Unit
 
     override fun onColorsChanged(session: TerminalSession) {
-        terminalView?.onScreenUpdated()
+        if (session === currentSession()) terminalView?.onScreenUpdated()
     }
 
     override fun onTerminalCursorStateChange(state: Boolean) = Unit

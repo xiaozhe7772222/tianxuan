@@ -45,4 +45,7 @@
     <string name="terminal_close_confirm_countdown">确认关闭 (%1$d 秒)</string>
     <string name="terminal_guide_title">多会话并行终端</string>
     <string name="terminal_guide_message">点击顶栏的列表按钮即可管理多个终端会话：一边编译一边继续敲命令，或同时操作多个项目，互不干扰。</string>
+    <string name="terminal_restore_failed">%1$d 个会话未恢复</string>
+    <string name="terminal_forget_record">移除记录</string>
+    <string name="terminal_forget_record_hint">仅移除“%1$s”的终端记录，不会删除工作区文件。</string>
 </resources>
