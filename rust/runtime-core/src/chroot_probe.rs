@@ -193,6 +193,7 @@ fn verify_release<'a>(registration: Registration<'a>, data: &[u8]) -> Report<'a>
 #[cfg(unix)]
 mod unix {
     use super::*;
+    use crate::registered_target::Revision;
     use std::fs::{File, Metadata};
     use std::os::unix::fs::{FileExt, MetadataExt};
 
@@ -211,8 +212,38 @@ mod unix {
         Denied,
     }
 
+    pub(super) fn object_id(meta: &Metadata) -> Option<ObjectId> {
+        Some(ObjectId {
+            device: meta.dev(),
+            inode: NonZeroU64::new(meta.ino())?,
+        })
+    }
+
+    pub(super) fn revision(meta: &Metadata) -> Revision {
+        Revision {
+            bytes: meta.len(),
+            modified: (meta.mtime(), meta.mtime_nsec()),
+            changed: (meta.ctime(), meta.ctime_nsec()),
+        }
+    }
+
     fn matches(meta: &Metadata, expected: ObjectId) -> bool {
-        meta.nlink() > 0 && meta.dev() == expected.device && meta.ino() == expected.inode.get()
+        meta.nlink() > 0 && object_id(meta) == Some(expected)
+    }
+
+    // Internal to the metadata probes. Only call after checking this exact
+    // borrowed file and its revision. Never loop or change the shared cursor.
+    pub(super) fn read_once<'b>(
+        file: &File,
+        length: u64,
+        data: &'b mut [u8; MAX_OS_RELEASE_BYTES],
+    ) -> Result<&'b [u8], Denied> {
+        let length = usize::try_from(length).map_err(|_| Denied::Oversized)?;
+        let buf = data.get_mut(..length).ok_or(Denied::Oversized)?;
+        match file.read_at(buf, 0) {
+            Ok(n) if n == length => Ok(buf),
+            _ => Err(Denied::Unreadable),
+        }
     }
 
     fn inspect<'a>(registration: Registration<'a>, handles: Handles<'_>) -> Report<'a> {
@@ -229,37 +260,24 @@ mod unix {
         if !before.is_file() || !matches(&before, registration.release) {
             return Report::Denied(Denied::WrongReleaseFile);
         }
-        if before.len() > MAX_OS_RELEASE_BYTES as u64 {
-            return Report::Denied(Denied::Oversized);
-        }
-        let length = before.len() as usize;
         let mut data = [0u8; MAX_OS_RELEASE_BYTES];
-        // One bounded positional read: no looping, no shared cursor movement.
-        if !matches!(file.read_at(&mut data[..length], 0), Ok(n) if n == length) {
-            return Report::Denied(Denied::Unreadable);
-        }
+        let bytes = match read_once(file, before.len(), &mut data) {
+            Ok(bytes) => bytes,
+            Err(why) => return Report::Denied(why),
+        };
         let Ok(after) = file.metadata() else {
             return Report::Denied(Denied::MetadataUnavailable);
         };
         let Ok(directory_after) = handles.directory.metadata() else {
             return Report::Denied(Denied::MetadataUnavailable);
         };
-        let stamp = |m: &Metadata| {
-            (
-                m.len(),
-                m.mtime(),
-                m.mtime_nsec(),
-                m.ctime(),
-                m.ctime_nsec(),
-            )
-        };
         if !matches(&directory_after, registration.rootfs)
             || !matches(&after, registration.release)
-            || stamp(&before) != stamp(&after)
+            || revision(&before) != revision(&after)
         {
             return Report::Denied(Denied::ChangedDuringRead);
         }
-        verify_release(registration, &data[..length])
+        verify_release(registration, bytes)
     }
 
     /// Host callback returns current authority (not a cached preference). It is
@@ -440,3 +458,7 @@ pub use receipt::{MAX_RECEIPT_BYTES, RECEIPT_SCHEMA};
 
 /// Transaction-scoped v1 receipts from host-supplied observations only.
 pub mod gated_receipt;
+
+/// Synchronous receipt adapter for preselected, borrowed read-only handles.
+#[cfg(any(target_os = "linux", target_os = "android"))]
+pub mod registered_reader;

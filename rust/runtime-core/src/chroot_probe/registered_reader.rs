@@ -1,25 +1,35 @@
-//! Tests-only bridge from an owner's current observations and borrowed, already
-//! approved read-only handles to the receipt gate. No path lookup or grant.
-//! The caller supplies all scope decisions and current-entry metadata.
+//! Synchronous Linux/Android adapter for one registered release ID.
+//!
+//! The trusted owner already holds both read-only handles, validates containment
+//! and source in the current namespace, and serializes changes during each
+//! observation. No path, FD number, arbitrary bytes, receipt or command input.
+//! This module cannot authenticate the owner, grant access or enter a guest.
+//! A valid receipt says nothing about other runtime or directory attributes.
 
+use super::{
+    gated_receipt::{Error, Gate, Read},
+    unix::{object_id, read_once, revision},
+    Access, Handles, Registration, ReleaseSource, MAX_OS_RELEASE_BYTES,
+};
+use crate::registered_target::{Generation, Object, Pair, Revision, Snapshot, Stop};
 use std::fs::Metadata;
 use std::io::{self, ErrorKind};
 use std::num::NonZeroU64;
-use std::os::unix::fs::{FileExt, MetadataExt};
-use tianxuan_runtime_core::chroot_probe::{
-    gated_receipt::{Error, Gate, Read},
-    Access, Handles, ObjectId, Registration, MAX_OS_RELEASE_BYTES,
-};
-use tianxuan_runtime_core::registered_target::{Generation, Object, Pair, Revision, Snapshot};
+use std::os::unix::fs::MetadataExt;
 
-pub(super) struct Current {
+/// Independent, fresh metadata for the two selected entries, never copied
+/// from the retained handles. Do not follow unverified links. The source is
+/// the actual entry the owner observed, not a default from the registration.
+pub struct Current {
+    pub source: ReleaseSource,
     pub root: io::Result<Metadata>,
     pub release: io::Result<Metadata>,
 }
 
-/// The trusted owner only supplies Current while these handles are in scope.
-/// Without it no descriptor is inspected. The gate checks the typed facts.
-pub(super) struct Frame<'a> {
+/// The owner provides a strictly increasing serial and a monotonic timestamp
+/// in the deadline's clock domain. Supply no current entries if scope, source
+/// or provenance is uncertain. The adapter neither discovers nor grants them.
+pub struct Frame<'a> {
     pub generation: &'a Generation,
     pub serial: NonZeroU64,
     pub at_ms: u64,
@@ -28,8 +38,9 @@ pub(super) struct Frame<'a> {
     pub current: Option<Current>,
 }
 
+/// Each stage requires a new independent observation, even at equal times.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Stage {
+pub enum Stage {
     Begin,
     BeforeRead,
     AfterRead,
@@ -47,24 +58,13 @@ fn identify(result: io::Result<Metadata>) -> (Object, Option<Revision>) {
     if meta.is_symlink() {
         return (Object::Indirect, None);
     }
-    let Some(inode) = NonZeroU64::new(meta.ino()) else {
+    let Some(id) = object_id(&meta) else {
         return (Object::Unverified, None);
-    };
-    let id = ObjectId {
-        device: meta.dev(),
-        inode,
     };
     if meta.is_dir() {
         (Object::Directory(id), None)
     } else if meta.is_file() {
-        (
-            Object::File(id),
-            Some(Revision {
-                bytes: meta.len(),
-                modified: (meta.mtime(), meta.mtime_nsec()),
-                changed: (meta.ctime(), meta.ctime_nsec()),
-            }),
-        )
+        (Object::File(id), Some(revision(&meta)))
     } else {
         (Object::Other, None)
     }
@@ -85,7 +85,15 @@ impl<'a> Frame<'a> {
             release: unknown,
             revision: None,
         };
-        if let Some(entries) = self.current {
+        // Do not inspect held handles for absent or contradictory scope.
+        // Gate independently checks the registration, generation, epoch,
+        // serial, deadline, objects and version before any content read.
+        let entries = self.current.filter(|entries| {
+            matches!(self.access, Access::RegisteredChrootRead { registration, .. }
+                if self.selection == Some(registration)
+                    && registration.source() == entries.source)
+        });
+        if let Some(entries) = entries {
             snapshot.rootfs = Pair {
                 retained: identify(held.directory.metadata()).0,
                 selected: identify(entries.root).0,
@@ -103,7 +111,7 @@ impl<'a> Frame<'a> {
 
 /// The owner keeps one fixed pair alive. This synchronous adapter has no way
 /// to import a ticket or a response from outside its own refresh.
-pub(super) struct Reader<'r, 'f> {
+pub struct Reader<'r, 'f> {
     gate: Gate<'r>,
     held: Handles<'f>,
     closed: Option<Error>,
@@ -111,7 +119,9 @@ pub(super) struct Reader<'r, 'f> {
 }
 
 impl<'r, 'f> Reader<'r, 'f> {
-    pub(super) fn bind(
+    /// Bind exactly one fresh generation to independently expected objects.
+    /// The owner keeps the same preselected pair alive for this reader.
+    pub fn bind(
         registration: Registration<'r>,
         generation: &Generation,
         held: Handles<'f>,
@@ -128,11 +138,15 @@ impl<'r, 'f> Reader<'r, 'f> {
         })
     }
 
-    pub(super) fn read_calls(&self) -> usize {
+    /// Saturating diagnostic count of bounded content-read attempts only.
+    /// This is not evidence of a successful read or of kernel syscall counts.
+    pub fn read_calls(&self) -> usize {
         self.reads
     }
 
-    pub(super) fn refresh<'a>(
+    /// Clear prior display on entry. Ok means processed, not supported.
+    /// The owner must recheck before display and stop on external changes.
+    pub fn refresh<'a>(
         &mut self,
         mut observe: impl FnMut(Stage) -> Frame<'a>,
         delivery_ms: impl FnOnce() -> u64,
@@ -156,26 +170,25 @@ impl<'r, 'f> Reader<'r, 'f> {
         let (before, when) = observe(Stage::BeforeRead).sample(&self.held);
         self.gate.observe(&before, when)?;
 
-        // Exactly one bounded positional read. Never use a path or advance the
-        // caller's cursor. A short read is not a valid prefix.
         let mut data = [0; MAX_OS_RELEASE_BYTES];
-        let size = before.revision.and_then(|r| usize::try_from(r.bytes).ok());
-        let read = match size.and_then(|n| data.get_mut(..n)) {
-            Some(buf) => {
-                self.reads += 1;
-                match self.held.os_release.read_at(buf, 0) {
-                    Ok(n) if n == buf.len() => Read::Bytes(buf),
-                    _ => Read::Unreadable,
-                }
+        let read = if let Some(version) = before.revision {
+            self.reads = self.reads.saturating_add(1);
+            match read_once(self.held.os_release, version.bytes, &mut data) {
+                Ok(bytes) => Read::Bytes(bytes),
+                Err(_) => Read::Unreadable,
             }
-            None => Read::Unreadable,
+        } else {
+            // The gate normally rejects a missing revision before this point.
+            Read::Unreadable
         };
         let (after, when) = observe(Stage::AfterRead).sample(&self.held);
         self.gate
             .accept(request.observed(after, when, read), delivery_ms())
     }
 
-    pub(super) fn current<'a>(
+    /// Borrow only a freshly rechecked v1 receipt. Clear on None or error;
+    /// never reuse a detached copy. Does not read file contents again.
+    pub fn current<'a>(
         &mut self,
         inspect: impl FnOnce() -> Frame<'a>,
     ) -> Result<Option<&str>, Error> {
@@ -188,5 +201,20 @@ impl<'r, 'f> Reader<'r, 'f> {
             self.closed = Some(reason);
         }
         result
+    }
+
+    /// Retire this reader on any unobserved change, suspension or disposal.
+    /// Does not change authority or close the owner's files.
+    ///
+    /// ```compile_fail,E0382
+    /// use tianxuan_runtime_core::chroot_probe::registered_reader::Reader;
+    /// use tianxuan_runtime_core::registered_target::Stop;
+    /// fn reuse(mut reader: Reader<'_, '_>) {
+    ///     reader.stop(Stop::Disposed);
+    ///     let _ = reader.current(|| panic!());
+    /// }
+    /// ```
+    pub fn stop(mut self, why: Stop) {
+        self.gate.stop(why);
     }
 }

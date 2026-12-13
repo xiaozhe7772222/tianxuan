@@ -1,14 +1,15 @@
-# 只读宿主适配试验：活句柄与当前入口
+# 已登记发行版 ID：借用只读句柄
 
-**只在 Unix 集成测试中编译，不进入预览或生产库。** 本次把已打开的合成文件句柄与宿主独立提供的当前入口元数据送入[限时回执](GATED_RECEIPT.zh-CN.md)。核心反例：把已打开的目录或文件改名，再在原位置放同内容的新对象。原句柄仍能指向旧对象，光凭相同发行版 ID 不能确认当前入口。
+[registered_reader](src/chroot_probe/registered_reader.rs) 是**只在 Linux 和 Android 编译**的 Rust 库入口，未接入预览、真实登记服务或设备。它只接受可信宿主预先选定且已打开的只读句柄、独立观察和单调时刻。不能通过路径、原始 FD 数字、脚本、旧回执或自报 ID 发起查询。只核对已登记来源中的单个 ID，不能推断应用授权、chroot 执行、PRoot、架构、目录内容、可写性或 PTY。
 
-基线 `93b06c34946f273198b208d25fdc497077730eb5` 的 runtime-core 树 `0798cc7c5cffb79ee626b543f0cfacdc5c1e756b`。原 45 个文件不改。已有 `chroot_probe::probe` 对借用句柄读数，返回独立 Report；`registered_target::Guard` 只比观察；`gated_receipt::Gate` 接受同轮响应，但没有负责取得真实句柄的字节。这里使用原 `Handles` 和 Gate，不调旧 probe、不把 Report 当输入，也不做第二次内容读。
+## 复用与边界
 
-## 路径与接线边界
+基线 `6374b2aca0274c03341e0c80bf1fcaa9979e8320`，runtime-core 树 `298ed52f12782ef79dcbac27162cf321fcfd3961`。从测试移入库，移除原测试专用适配器，集成测试直接调用正式入口。
 
-- [测试适配器](tests/support/registered_host_adapter.rs)只借用固定目录和文件的 `&File`，接收宿主 `Frame` 并产生 Gate 的 `Snapshot`。没有路径参数、查找、另开文件、写入、命令、授权申请、授权策略或系统设置。
+- [原 probe](src/chroot_probe.rs) 已有 Unix 句柄检查和定位读，但独立 Report 不可交给[限时回执](GATED_RECEIPT.zh-CN.md)。两个入口共用私有 `object_id`、`revision` 和 `read_once`，整个库只有一处 `read_at`。原 probe 仍在 Unix 可用，保留自身的身份、前后版本与授权检查；新入口不调用 probe，不做第二次内容读。ID 解析、v1 编码、[目标保护](REGISTERED_TARGET.zh-CN.md)和 Gate 未改。
+- 生产模块只借用目录和文件的 `&File`，接收宿主 `Frame` 并生成 Gate 的 `Snapshot`。不提供路径查找、另开文件、目录遍历、任意字段查询、写入、命令、授权申请、授权策略或系统设置。
 - [夹具与测试](tests/registered_host_adapter.rs)只在 Cargo 为集成测试提供的 `CARGO_TARGET_TMPDIR` 下创建独占子目录，权限请求为 0700，重名跳过。固定自建的 guest、etc 或 usr/lib 和 os-release；不搜寻现有根目录或设备。仅夹具创建、写入、换名、制造内部链接和移除合成数据。退出时先比较测试目录与自己保留的目录句柄，类型或对象号不一致不删除；不清除整个 Cargo 临时目录。
-- 压测过程假设临时父目录可信且没有不受控的并发写者。固定路径逐级检查和清理前的身份比较**不是**生产环境的原子防替换机制。文件系统对象和定位读是真实主机操作，登记、授权状态、观察序号、时刻及文件内容全是合成值。
+- 测试过程假设临时父目录可信且没有不受控的并发写者。固定路径逐级检查和清理前的身份比较**不是**生产环境的原子防替换机制。文件系统对象和定位读是真实主机操作，登记、授权状态、观察序号、时刻及文件内容全是合成值。
 
 ## 一轮的检查点
 
@@ -20,23 +21,36 @@
 | 定位读 | 只对已持有的文件调用一次 `read_at(buf, 0)`，长度来自已核版本且不超过 8192；不改变调用方游标 | 短读或失败为 Unreadable，不以有效前缀表示通过；未模拟内核短读。 |
 | AfterRead 与交付 | 第三份帧和采集时刻、实际一次内容观察、单独的交付时刻，经原 Gate 接受 | 此时发生变化，即使读到预期 ID 也不能出示。 |
 | current | 每次出示再交一份独立新帧，借用 v1 文本，不再读取正文 | 入口变化、撤权或已知失效立即拒绝。本同步适配器只保留第一次失效原因，再次调用不重取帧、不重复读取。 |
+| stop | 宿主在重启、撤权、清理等变化时立即终止并清空显示 | 消耗 Reader，不能再调用它；所有权和关闭文件的责任仍属宿主。 |
 
-每帧的 `generation / serial / at_ms / selection / access` 由测试宿主提供，适配器不推断授权。宿主只在明确范围内提供 `current` 的目录与文件入口元数据；未提供时适配器也不查持有句柄。查不到或链接数为零视为 Missing，其他元数据错误或 inode 为零视为 Unverified，未解析链接为 Indirect。目录、普通文件及其他对象分别归类。两端文件身份与长度、mtime 秒和纳秒、ctime 秒和纳秒均一致才保留版本。入口元数据不从原句柄或登记复制。
+## 每一帧
 
-真实接入仍须可信宿主确认只读打开方式、实际授权、同一命名空间、规范归属及并发隔离，确保每帧和时间新鲜，在失效时主动清空显示；测试没有实现这些宿主保证。未进入 chroot，不代表设备已支持、应用已获授权或整个运行环境可用。
+- `generation / serial / at_ms / selection / access` 来自可信宿主。时间在同一单调时钟域，序号严格递增。只有 Gate 经 Guard 核对本次登记、代、授权轮次、序号、对象、版本及时间后才读正文。适配器不发放权限。
+- `current` 是独立的当前入口观察，含实际选择的 `source`（Etc 或 UsrLib）、目录及文件入口各自的元数据结果。不可从保留句柄复制，也不能把登记的来源当作当前观测。若来源、归属或范围不能确认，宿主必须传 None。无当前观察、来源与本帧授权不符、access 不是 RegisteredChrootRead 或本帧选择与授权不一致时，不取持有句柄的元数据。其他一致性与时序检查会使用本帧元数据，元数据采集本身不是授权判定。
+- 无来源或来源矛盾时整对观察为 Unverified。现有 Guard 按顺序返回第一处未确认（RetainedRoot），不是证明目录已丢失。即使两处是同一 inode 的硬链接也不回退。元数据错误中 NotFound 或零链接数为 Missing，其他错误及零 inode 为 Unverified，未解析链接为 Indirect。目录、普通文件及其他对象分别归类。两端文件身份与长度、mtime 秒和纳秒、ctime 秒和纳秒均一致才保留版本。
+- `refresh` 的 Ok 只表示已处理；`current` 的 Ok(None) 表示尚无回执，错误表示该实例失效，两种都应清空显示。只有新鲜复核后的 Ok(Some(...)) 提供借用的 v1 文本，且内容仍可能是 missing 或 denied。不要缓存副本。其他字段未测，保持未知，不填假值。
+
+可信宿主仍须保证只读打开方式、已限定授权、当前命名空间、规范归属、串行观察、时钟可靠和失效时清屏。适配器不会监控未报告的变化，也不能认证宿主提供的事实。没有上述保证不能接入实际目录。测试没有进入 chroot，不代表应用具有设备权限。
 
 ## 离线复现
 
-在此 crate 使用 Rust 1.85.1 和支持符号链接的 Unix 主机，指定独立、可丢弃的 Cargo 构建目录。Android 仅类型检查。
+在此 crate 使用 Rust 1.85.1 和支持硬链接、符号链接的 Linux 主机，指定独立、可丢弃的 Cargo 构建目录。Android 仅交叉编译，不在设备运行。
 
 ```sh
 export CARGO_TARGET_DIR="$(mktemp -d)"
 cargo fmt --check
 cargo test --locked --offline --test registered_host_adapter -- --test-threads=1
 cargo test --locked --offline --release --test registered_host_adapter -- --test-threads=4
+cargo test --locked --offline --doc registered_reader
+cargo test --locked --offline --lib chroot_probe
+cargo test --locked --offline --test gated_receipt --test registered_target
 cargo clippy --locked --offline --test registered_host_adapter -- -D warnings
+RUSTDOCFLAGS="-D warnings" cargo doc --locked --offline --no-deps
 cargo check --locked --offline --target aarch64-linux-android --test registered_host_adapter
+cargo build --locked --offline --release --target aarch64-linux-android --lib
 test -z "$(find "$CARGO_TARGET_DIR/tmp" -mindepth 1 -maxdepth 1 -name 'tx-metadata-*' -print -quit)"
 ```
 
-调试串行与发布四线程各 14/14，Clippy 和 ARM64 测试类型检查通过，测试后独占夹具目录零残留。覆盖两个指定来源、原游标不动、同名跨实例句柄、未提供当前入口、目录/文件在三个观察点和显示前替换、同 inode 改长度、撤权及换轮次、已出示后失效、缺失不回退、已删除但仍持有的文件、最终与中间链接、缺 ID/歧义/错误 ID、8192 与 8193 字节边界及读前过期。计数器记录适配器 API 定位读调用次数，不是系统调用跟踪。
+调试串行、发布四线程各 21/21；终止后复用的编译拒绝 1/1；ID 解析 5/5，回执门 16/16，目标保护 17/17。格式、Clippy、文档、ARM64 测试类型检查与 release 库交叉构建通过，独占夹具目录零残留。计数器记录适配器的定位读尝试，不是内核系统调用跟踪。
+
+原 14 项覆盖两种指定来源、游标不动、同名跨实例句柄、无当前入口、目录/文件改名后旧句柄仍存活、三个观察点与显示前替换、同 inode 改长度、撤权和换轮次、失效后不重复调用、缺失不回退、已删除仍持有的文件、最终与中间链接、缺 ID/歧义/错误 ID、8192/8193 字节及读前过期。新增 7 项分别覆盖未读无结果和消费式终止、同对象不同来源或未知来源、入口元数据错误、同文件独立版本冲突、完整元数据不能覆盖十种身份或授权错误、交付时钟倒退或过期、与旧 probe 的限定结果和游标对照。旧 probe 对 8193 字节返回 Oversized，新入口在绑定时已因 RevisionInvalid 截断。

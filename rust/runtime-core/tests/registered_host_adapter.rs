@@ -1,9 +1,6 @@
-#![cfg(unix)]
+#![cfg(any(target_os = "linux", target_os = "android"))]
 //! The only paths used here are inside exclusively created Cargo test folders.
-#[path = "support/registered_host_adapter.rs"]
-mod adapter;
 
-use adapter::{Current, Frame, Reader, Stage};
 use std::fs::{self, DirBuilder, File, Metadata};
 use std::io::{self, ErrorKind, Seek, SeekFrom};
 use std::num::NonZeroU64;
@@ -11,10 +8,13 @@ use std::os::unix::fs::{symlink, DirBuilderExt, MetadataExt};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use tianxuan_runtime_core::chroot_probe::{
-    gated_receipt::Error, Access, Denied, Handles, Missing, ObjectId, Registration, ReleaseSource,
-    Report, MAX_OS_RELEASE_BYTES,
+    gated_receipt::Error,
+    probe,
+    registered_reader::{Current, Frame, Reader, Stage},
+    Access, Denied, Handles, Missing, ObjectId, Registration, ReleaseSource, Report,
+    MAX_OS_RELEASE_BYTES,
 };
-use tianxuan_runtime_core::registered_target::{Closed, Fault, Generation, Slot};
+use tianxuan_runtime_core::registered_target::{Closed, Fault, Generation, Slot, Stop};
 
 const GOOD: &[u8] = b"NAME=private-synthetic-note\nID=fixture-local\n";
 const STAGES: [Stage; 3] = [Stage::Begin, Stage::BeforeRead, Stage::AfterRead];
@@ -139,12 +139,16 @@ impl Fixture {
 
     // This is not a general-purpose resolver. All names are fixed by the test;
     // no external writer is permitted inside the private fixture.
-    fn current_release(&self, root: &io::Result<Metadata>) -> io::Result<Metadata> {
+    fn current_release(
+        &self,
+        root: &io::Result<Metadata>,
+        source: ReleaseSource,
+    ) -> io::Result<Metadata> {
         if !root.as_ref().is_ok_and(Metadata::is_dir) {
             return Err(ErrorKind::InvalidInput.into());
         }
         let mut parent = self.guest();
-        for component in components(self.registration.source()) {
+        for component in components(source) {
             parent.push(component);
             if !fs::symlink_metadata(&parent)?.is_dir() {
                 return Err(ErrorKind::InvalidInput.into());
@@ -168,10 +172,18 @@ impl Fixture {
     }
 
     fn frame(&self, n: u64) -> Frame<'_> {
+        self.frame_for(n, self.registration.source())
+    }
+
+    fn frame_for(&self, n: u64, source: ReleaseSource) -> Frame<'_> {
         let root = fs::symlink_metadata(self.guest());
-        let release = self.current_release(&root);
+        let release = self.current_release(&root, source);
         Frame {
-            current: Some(Current { root, release }),
+            current: Some(Current {
+                source,
+                root,
+                release,
+            }),
             ..self.empty_frame(n)
         }
     }
@@ -556,4 +568,248 @@ fn held_objects_alone_without_current_owner_metadata_never_start_a_read() {
     assert_eq!(result, Err(why));
     assert_eq!(reader.read_calls(), 0);
     terminal(&mut reader, why);
+}
+
+#[test]
+fn a_bound_directory_is_not_a_receipt_and_stop_does_not_close_the_owners_files() {
+    let f = Fixture::good();
+    let mut reader = f.reader();
+    assert_eq!(reader.current(|| f.frame(2)), Ok(None));
+    assert_eq!(reader.read_calls(), 0);
+    reader.stop(Stop::Disposed);
+    assert_eq!(
+        identity(&f.root.metadata().unwrap()),
+        f.registration.rootfs()
+    );
+    assert_eq!(
+        identity(&f.file.metadata().unwrap()),
+        f.registration.release()
+    );
+    assert_eq!(
+        f.bind().err(),
+        Some(Error::InvalidTarget(Closed::GenerationConsumed))
+    );
+}
+
+#[test]
+fn unknown_or_other_source_is_not_substituted_even_with_the_exact_same_inode() {
+    for other in [false, true] {
+        for at in [1, 2, 3, 4, 6, 7] {
+            let f = Fixture::good();
+            // The same synthetic file is deliberately linked at both allowed
+            // locations before binding. Matching inode and version are not
+            // proof that the owner supplied the selected source.
+            let alias = release(&f.guest(), ReleaseSource::UsrLib);
+            fs::create_dir_all(alias.parent().unwrap()).unwrap();
+            fs::hard_link(f.release(), &alias).unwrap();
+            assert_eq!(
+                identity(&fs::symlink_metadata(alias).unwrap()),
+                f.registration.release()
+            );
+            let frame = |n| {
+                if n != at {
+                    f.frame(n)
+                } else if other {
+                    f.frame_for(n, ReleaseSource::UsrLib)
+                } else {
+                    f.empty_frame(n)
+                }
+            };
+            let why = Error::InvalidTarget(Closed::Object(Slot::RetainedRoot, Fault::Unverified));
+            let result = Reader::bind(f.registration, &f.generation, f.held(), frame(1), 50);
+            if at == 1 {
+                assert_eq!(result.err(), Some(why));
+                continue;
+            }
+            let mut reader = result.unwrap();
+            let refreshed = reader.refresh(|stage| frame(tick(stage)), || 5);
+            if at < 6 {
+                assert_eq!(refreshed, Err(why));
+            } else {
+                refreshed.unwrap();
+                if at == 7 {
+                    assert!(reader.current(|| frame(6)).unwrap().is_some());
+                }
+                assert_eq!(reader.current(|| frame(at)), Err(why));
+            }
+            assert_eq!(reader.read_calls(), usize::from(at >= 4));
+            terminal(&mut reader, why);
+        }
+    }
+}
+
+#[test]
+fn current_metadata_errors_are_unknown_not_an_inferred_denial_or_other_capability() {
+    for root in [true, false] {
+        let f = Fixture::good();
+        let mut reader = f.reader();
+        let result = reader.refresh(
+            |stage| {
+                let mut frame = f.frame(tick(stage));
+                if stage == Stage::BeforeRead {
+                    let entries = frame.current.as_mut().unwrap();
+                    let slot = if root {
+                        &mut entries.root
+                    } else {
+                        &mut entries.release
+                    };
+                    *slot = Err(ErrorKind::PermissionDenied.into());
+                }
+                frame
+            },
+            || panic!("no delivery"),
+        );
+        let slot = if root {
+            Slot::SelectedRoot
+        } else {
+            Slot::SelectedRelease
+        };
+        let why = Error::InvalidTarget(Closed::Object(slot, Fault::Unverified));
+        assert_eq!(result, Err(why));
+        assert_eq!(reader.read_calls(), 0);
+        terminal(&mut reader, why);
+    }
+}
+
+#[test]
+fn the_owner_cannot_supply_a_stale_revision_of_the_same_live_file() {
+    let f = Fixture::good();
+    let mut reader = f.reader();
+    let result = reader.refresh(
+        |stage| {
+            let frame = f.frame(tick(stage));
+            if stage == Stage::BeforeRead {
+                fs::write(f.release(), b"ID=fixture-local\n").unwrap();
+                assert_eq!(
+                    identity(&f.file.metadata().unwrap()),
+                    f.registration.release()
+                );
+            }
+            frame
+        },
+        || panic!("no delivery"),
+    );
+    let why = Error::InvalidTarget(Closed::RevisionMissing);
+    assert_eq!(result, Err(why));
+    assert_eq!(reader.read_calls(), 0);
+    terminal(&mut reader, why);
+}
+
+#[test]
+fn fresh_entries_alone_cannot_override_generation_selection_or_access() {
+    for reason in [
+        Closed::GenerationChanged,
+        Closed::ReplayedSnapshot,
+        Closed::NoSelection,
+        Closed::DifferentSelection,
+        Closed::DifferentGrant,
+        Closed::OtherBackend,
+        Closed::Checking,
+        Closed::Denied,
+        Closed::Revoked,
+        Closed::EpochChanged,
+    ] {
+        let f = Fixture::good();
+        let other = Fixture::good();
+        let mut reader = f.reader();
+        let result = reader.refresh(
+            |stage| {
+                let mut frame = f.frame(tick(stage));
+                if stage == Stage::BeforeRead {
+                    match reason {
+                        Closed::GenerationChanged => frame.generation = &other.generation,
+                        Closed::ReplayedSnapshot => frame.serial = nz(2),
+                        Closed::NoSelection => frame.selection = None,
+                        Closed::DifferentSelection => frame.selection = Some(other.registration),
+                        Closed::DifferentGrant => frame.access = other.empty_frame(3).access,
+                        Closed::OtherBackend => frame.access = Access::OtherBackend,
+                        Closed::Checking => frame.access = Access::Checking,
+                        Closed::Denied => frame.access = Access::Denied,
+                        Closed::Revoked => frame.access = Access::Revoked,
+                        Closed::EpochChanged => {
+                            frame.access = Access::RegisteredChrootRead {
+                                registration: f.registration,
+                                epoch: nz(2),
+                            }
+                        }
+                        _ => unreachable!(),
+                    }
+                }
+                frame
+            },
+            || panic!("no delivery"),
+        );
+        let why = Error::InvalidTarget(reason);
+        assert_eq!(result, Err(why));
+        assert_eq!(reader.read_calls(), 0);
+        terminal(&mut reader, why);
+    }
+}
+
+#[test]
+fn expired_or_regressed_delivery_cannot_leave_an_earlier_display_ready() {
+    for (delivery, why) in [(8, Error::ClockRegressed), (50, Error::Expired)] {
+        let f = Fixture::good();
+        let mut reader = f.reader();
+        once(&mut reader, &f).unwrap();
+        assert!(reader.current(|| f.frame(6)).unwrap().is_some());
+        assert_eq!(
+            reader.refresh(|stage| f.frame(tick(stage) + 5), || delivery),
+            Err(why)
+        );
+        assert_eq!(reader.read_calls(), 2);
+        terminal(&mut reader, why);
+    }
+}
+
+#[test]
+fn shared_reader_preserves_the_legacy_probe_boundary_without_publishing_extra_facts() {
+    let mut full = GOOD.to_vec();
+    full.push(b'#');
+    full.resize(MAX_OS_RELEASE_BYTES, b'x');
+    let mut oversized = full.clone();
+    oversized.push(b'x');
+    for data in [
+        GOOD,
+        b"",
+        b"ID=unexpected\n",
+        b"ID=broken id\n",
+        &full,
+        &oversized,
+    ] {
+        let f = Fixture::new(ReleaseSource::UsrLib, data);
+        let mut cursor = f.file.try_clone().unwrap();
+        cursor.seek(SeekFrom::Start(3)).unwrap();
+        let old = probe(
+            Some(f.registration),
+            || f.empty_frame(1).access,
+            || Ok(f.held()),
+        );
+        assert_eq!(cursor.stream_position().unwrap(), 3);
+        if data.len() > MAX_OS_RELEASE_BYTES {
+            assert_eq!(old, Report::Denied(Denied::Oversized));
+            assert_eq!(
+                f.bind().err(),
+                Some(Error::InvalidTarget(Closed::RevisionInvalid))
+            );
+            continue;
+        }
+        let mut reader = f.reader();
+        once(&mut reader, &f).unwrap();
+        let json = reader.current(|| f.frame(6)).unwrap().unwrap();
+        assert_eq!(json, old.receipt_json());
+        for key in [
+            "architecture",
+            "workspaceWritable",
+            "osRelease",
+            "health",
+            "pty",
+            "granted",
+            "command",
+        ] {
+            assert!(!json.contains(&format!("\"{key}\":")));
+        }
+        assert_eq!(reader.read_calls(), 1);
+        assert_eq!(cursor.stream_position().unwrap(), 3);
+    }
 }

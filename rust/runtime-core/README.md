@@ -130,3 +130,7 @@ cargo build --release --offline
 ## 已登记发行版标识的限时回执
 
 `chroot_probe::gated_receipt` 复用 ID 解析、v1 编码与目标一致性检查，只有独立复核仍有效才能取出回执。没有真实宿主接入。详见[回调、期限与 17 种结果分流](GATED_RECEIPT.zh-CN.md)。
+
+## 已登记发行版标识的只读句柄适配器
+
+Linux/Android 的 `chroot_probe::registered_reader` 只借用可信宿主预选、已打开的只读句柄；在读取前后和每次出示时核对当前入口、来源、授权轮次与时间。来源不明则不返回回执。详见[字段与合成句柄验证](REGISTERED_HOST_ADAPTER.zh-CN.md)。没有接入预览或设备。
