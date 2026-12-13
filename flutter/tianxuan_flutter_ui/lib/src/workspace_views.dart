@@ -21,16 +21,27 @@ Widget _fileKeys(Key key, VoidCallback activate, Widget child) {
 class _DirectoryActivation {
   _DirectoryActivation(this.work)
     : directory = work.directory,
-      snapshot = work.snapshot;
+      snapshot = work.snapshot,
+      _loading = work.loading,
+      _fault = work.listFault;
   final WorkspaceController work;
   final String directory;
   final DirectorySnapshot? snapshot;
+  final bool _loading;
+  final WorkspaceFault? _fault;
   bool _retired = false;
   bool get current =>
       !_retired &&
       work.directory == directory &&
-      identical(work.snapshot, snapshot);
+      identical(work.snapshot, snapshot) &&
+      // Failed and pending listings both have no snapshot. A new attempt
+      // must still retire an old retry, even if it fails identically.
+      work.loading == _loading &&
+      work.listFault == _fault;
   void retire() => _retired = true;
+  VoidCallback guard(Future<void> Function() request) => () {
+    if (current) unawaited(request());
+  };
 }
 
 class _Files extends StatelessWidget {
@@ -61,9 +72,10 @@ class _Files extends StatelessWidget {
               children: [
                 if (work.directory.isNotEmpty)
                   IconButton(
+                    key: ValueKey((listing, 'up')),
                     tooltip: '上一级',
                     icon: const Icon(Icons.arrow_upward_rounded),
-                    onPressed: work.up,
+                    onPressed: listing.guard(work.up),
                   )
                 else
                   const SizedBox(width: 16),
@@ -85,9 +97,10 @@ class _Files extends StatelessWidget {
                   ),
                 ),
                 IconButton(
+                  key: ValueKey((listing, 'refresh')),
                   tooltip: '刷新目录',
                   icon: const Icon(Icons.refresh_rounded),
-                  onPressed: work.loading ? null : work.refresh,
+                  onPressed: work.loading ? null : listing.guard(work.refresh),
                 ),
               ],
             ),
@@ -112,8 +125,9 @@ class _Files extends StatelessWidget {
                               const _Notice(text: '目录列表受限，部分条目可能未显示。'),
                             if (work.listFault != null)
                               _Notice(
+                                key: ObjectKey(listing),
                                 text: work.listFault!.message,
-                                retry: work.refresh,
+                                retry: listing.guard(work.refresh),
                               )
                             else if (items.isEmpty && work.snapshot != null)
                               const Padding(
@@ -201,7 +215,7 @@ class _Files extends StatelessWidget {
 }
 
 class _Notice extends StatelessWidget {
-  const _Notice({required this.text, this.retry});
+  const _Notice({super.key, required this.text, this.retry});
   final String text;
   final VoidCallback? retry;
 
