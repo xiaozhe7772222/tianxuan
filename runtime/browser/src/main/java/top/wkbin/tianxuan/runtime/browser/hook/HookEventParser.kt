@@ -79,7 +79,10 @@ object HookEventParser {
 
     /** 解析失败返回 null（调用方静默丢弃并计数，不抛异常打爆日志）。 */
     fun parse(boundTabId: String, raw: String): HookBridgeEvent? {
-        if (raw.length > MAX_EVENT_BYTES || raw.toByteArray(Charsets.UTF_8).size > MAX_EVENT_BYTES) return null
+        if (raw.length > MAX_EVENT_BYTES) return null
+        // UTF-8 needs at most three bytes per UTF-16 code unit. Avoid an extra
+        // allocation for ordinary events, but check the exact byte count near the limit.
+        if (raw.length > MAX_EVENT_BYTES / 3 && raw.toByteArray(Charsets.UTF_8).size > MAX_EVENT_BYTES) return null
         val obj = runCatching { json.parseToJsonElement(raw) as? JsonObject }.getOrNull() ?: return null
         val v = obj.int("v") ?: return null
         if (v != 1) return null
