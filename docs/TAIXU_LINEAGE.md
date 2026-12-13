@@ -30,3 +30,10 @@
 - 保留天玄身份、包名、数据库及配置、更新源、知识库、审批与恢复行为。核对 d8f709d 的 `harness/src/main/assets/prompts` 原 22 个文件、`core/database/src/main/assets/agency_agents` 角色库、`PromptRouter` 的 ASTRONOMY 路由以及运行时最终组装的提示词。上游还增设 `harness/src/main/resources/prompts`，仅比较 assets 不能证明行为一致。
 - 两仓 [GPLv3](https://github.com/taixu-lab/taixu/blob/50bccfee5db6fda36a4547e7fea3037a788a80ee/LICENSE#L197-L291) 根许可证一致，保留 Copyright (C) 2026 王克斌、许可文本及已有声明。注明派生来源、修改和日期；提供 APK 对应源码、构建与安装脚本；保留许可入口并逐项核对[第三方组件](https://github.com/taixu-lab/taixu/blob/50bccfee5db6fda36a4547e7fea3037a788a80ee/docs/THIRD_PARTY_LICENSES.md)。
 - 两仓 ARM64 的 libtermux.so 内容相同，两段 ELF LOAD 均为 4 KiB 对齐，单独移植上游模拟器不会解决 16 KiB 页兼容性；需重新构建并验证，不以 ZIP 对齐代替 ELF 检查。
+
+
+## 天玄 0.38.0 的整合策略
+
+本轮在原架构内分模块移植，而非用太墟同名目录覆盖天玄：尤其不能直接替换数据库、Android 清单、提示词和权限策略。两仓 Room 迁移在版本 54 起使用不同结构；天玄保留既有版本 57 和原迁移链。太墟新增的完整 Bot、插件运行时、文档编辑器、远程终端、自动化服务与主题重构不属于此次已移植部分，不能据源码盘点认定功能等同。
+
+语言仍是 Kotlin / Compose，已有兼容 Java 和本地组件保留。编译工具升级至 Kotlin 2.4.21、Gradle 9.8.1；Gradle 下载保留官方 SHA-256 固定值。天玄的 Android SDK 37.1、AGP、KSP、Compose BOM 和 JVM 17 字节码目标不因这次依赖补丁而改变。
