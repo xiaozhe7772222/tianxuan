@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import 'workspace.dart';
 
 part 'workspace_views.dart';
 part 'quick_open.dart';
+part 'save_prompt.dart';
 part 'runtime_status.dart';
 part 'draft_panel.dart';
 part 'editor_viewport.dart';
@@ -330,28 +332,7 @@ class _WorkbenchState extends State<_Workbench> {
     if (!buffer.dirty) return work.close(buffer);
     final decision = await showDialog<_Decision>(
       context: context,
-      builder: (dialog) => AlertDialog(
-        title: const Text('保存修改？'),
-        content: Text(
-          buffer.path,
-          maxLines: 4,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog),
-            child: const Text('继续编辑'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, _Decision.discard),
-            child: const Text('放弃修改', style: TextStyle(color: Colors.red)),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialog, _Decision.save),
-            child: const Text('保存并关闭'),
-          ),
-        ],
-      ),
+      builder: (_) => _SavePrompt(path: buffer.path),
     );
     if (!mounted || decision == null) return false;
     if (decision == _Decision.discard) return work.close(buffer, discard: true);
