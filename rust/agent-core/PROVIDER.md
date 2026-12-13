@@ -45,3 +45,27 @@ node tools/retry-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/retry.ts
 ```
 
 固定 8 个 Kotlin 源码及测试 blob；核对 8 个 catch 顺序、7 处基线重置、3 处计数递增和指标、9 条去图匹配文案。[36 组预算和 80 组延时](tests/fixtures/retry.tsv)由 Node 整数算法独立生成。15 个 Rust 测试还覆盖环形异常链、错误混合顺序、折叠等待、取消、终止及晚到回调。未执行 JVM 集成测试。
+
+## R11 · HTTP 错误兼容路径（不是成功响应解析器）
+
+Rust、Cargo、rustfmt、Clippy 使用 1.85.1 工具链。固定 serde_json 1.0.145，启用对象插入顺序和原始值支持，传递依赖锁在 Cargo.lock。首次在干净环境使用 `cargo fetch --locked`，后续完全离线测试。没有真实凭证、HTTP 请求、模型调用或设备操作。
+
+| 入口 | 非流式 | 流式 | 其他异常的文案入口 |
+| --- | --- | --- | --- |
+| Chat | `ProviderClient.kt:73–102` 完整错误体 | `114–167` 前 512 个 UTF-16 单元 | 公共模板。含 stream_options 的普通拒绝允许在首次带 usage 的流请求中去掉该选项再试一次，已取消不可再试。 |
+| Responses | `ResponsesApi.kt:51–73` 完整错误体 | `76–107` 前 512 个 UTF-16 单元 | `472–490` 先取 error 对象，再找 response.error；没有可用 message 时取正文前 512 个单元。 |
+| Anthropic | `AnthropicApi.kt:48–70` 完整错误体 | `143–174` 完整错误体 | `618–634` 只读 error.message，缺失时取正文前 512 个单元。 |
+
+1. `ErrorResponse::classify_v0460` 对 2xx 不返回错误；其余先处理 429、500–599，再按 413、输入超限、输出参数错误、普通拒绝判定。6 条传输路径都在上游注册了取消时关闭 socket 的钩子；本步**没有**实现网络或替代关闭钩子。消费分类前仍须检查取消。
+2. `ProviderClient.kt:1251–1382`：首部只检查可选 BOM、前导空白和对象/数组首字符，不保证 JSON 可解析。公共模板区分 HTML、非 JSON、413、403 免费额度、鉴权、余额、限流、404、其他有/无细节。429 和 5xx 使用公共模板。先检测完整上下文溢出词组，再查输出字段和错误措辞的组合。
+3. Retry-After 数字按 1–300 秒钳制；仅 429 还允许未来的日期，RFC 1123 解码由受信宿主回调提供，向 Rust 返回 epoch 秒。5xx 保留数值，但 R10 的普通网络退避不使用该值。这里仅识别 ASCII 十进制；测试不替代平台日期解析。
+4. 与上游不同的边界：从 UTF-16 截断到半个代理对时用替换字符；serde_json 严格解析不承诺等价于所有 Kotlin 宽松解析行为。对外只返回类别、状态码、延时和匹配标记，不透传供应商错误正文、头或 URL 给日志和 UI。此处不代替其他出站 / 观测数据的脱敏。
+5. 特意保留的上游误判：普通 JSON 429 先拼接「API 额度已用尽或请求频率超限」，之后的耗尽判断又查找「额度已用尽」。因此一般临时限流也可能得到 quota_exhausted=true。兼容入口只用于固定原版行为，不代表此误判应成为新策略。密钥轮换、普通限流纠正以及成功响应解码均不属于此步。
+
+```sh
+cargo test --locked --offline --test provider_http
+node tools/provider-http-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/provider-http.tsv -
+node tools/retry-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/retry.tsv -
+```
+
+固定 7 个 Kotlin 文件，复核 3 个协议的 6 条传输入口及取消注册。[源表](tests/fixtures/provider-http.tsv)提取 18 条上下文标记、7 条耗尽标记、4 个字段和 8 种措辞、11 个原版正反例及 429 的模板前缀。11 个 Rust 测试另含全部 100 种 5xx 状态 × 6 条入口、传输体截断、内外重试顺序、取消和诊断不返显样本文本。没有运行 JVM 或真实网络。

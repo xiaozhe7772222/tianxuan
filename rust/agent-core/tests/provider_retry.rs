@@ -71,9 +71,12 @@ fn checks_retry_configuration_and_bounded_node_oracle() {
             "limit" => {
                 let p = RetryPolicy::new(true, parts[2].parse().unwrap(), 0).unwrap();
                 let limit = p.network_limit(parts[1].parse().unwrap());
-                assert_eq!(limit, parts[3].parse().unwrap());
+                assert_eq!(limit, parts[3].parse::<i32>().unwrap());
                 assert_eq!(effective_limit(limit, false), limit);
-                assert_eq!(effective_limit(limit, true), parts[4].parse().unwrap());
+                assert_eq!(
+                    effective_limit(limit, true),
+                    parts[4].parse::<i32>().unwrap()
+                );
                 counts.0 += 1;
             }
             "delay" => {
@@ -81,7 +84,7 @@ fn checks_retry_configuration_and_bounded_node_oracle() {
                     let p = RetryPolicy::new(enabled, 5, parts[1].parse().unwrap()).unwrap();
                     assert_eq!(
                         p.delay_for_retry(parts[2].parse().unwrap()).unwrap(),
-                        parts[index].parse().unwrap()
+                        parts[index].parse::<i64>().unwrap()
                     );
                 }
                 counts.1 += 1;

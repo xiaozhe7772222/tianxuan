@@ -114,6 +114,10 @@ pub enum Failure<'a> {
     Io(&'a [Cause]),
     /// Already-formatted exception message, only used to detect image rejection.
     Other(&'a str),
+    /// HTTP adapter has already inspected and discarded untrusted detail.
+    HttpRejected {
+        image_unsupported: bool,
+    },
 }
 
 #[derive(Clone, Copy)]
@@ -388,7 +392,13 @@ impl Round {
             Failure::Other(message) if image_rejected(message) => {
                 self.strip_or_stop(observed, false)
             }
-            Failure::Other(_) => self.settle(Exit::ModelError, observed),
+            Failure::HttpRejected {
+                image_unsupported: true,
+            } => self.strip_or_stop(observed, false),
+            Failure::HttpRejected {
+                image_unsupported: false,
+            }
+            | Failure::Other(_) => self.settle(Exit::ModelError, observed),
             Failure::RateLimited {
                 retry_after_seconds,
                 ..
@@ -446,7 +456,7 @@ impl Round {
     }
 }
 
-fn image_rejected(message: &str) -> bool {
+pub(crate) fn image_rejected(message: &str) -> bool {
     let lower = message.to_lowercase();
     [
         "do not support image",
