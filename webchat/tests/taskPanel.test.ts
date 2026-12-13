@@ -12,7 +12,7 @@ import ts from "typescript";
 import { limits } from "./contracts/workspaceBoundary.ts";
 import { syntheticUtf8File } from "./contracts/workspaceUtf8.ts";
 import { workspacePreviewController, type WorkspacePreviewEntry } from "../src/workspacePreview.ts";
-import { mountPreviewHost } from "./support/previewHost.ts";
+import { previewSurfaceEvents } from "./support/previewHost.ts";
 import { readonlyPreview } from "./support/workspacePreviewController.ts";
 import type { PreviewEntry } from "./contracts/workspacePreview.ts";
 
@@ -28,7 +28,7 @@ function load(name: string): any {
     target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX,
   } }).outputText;
   const exports = {};
-  runInNewContext(js, { exports, require: load });
+  runInNewContext(js, { exports, require: load, AbortController });
   modules.set(name, exports);
   return exports;
 }
@@ -1099,17 +1099,12 @@ test("preview host: closing while a receipt is checked suppresses even a valid r
 
 // A synthetic host owns the most recently painted ContextPane. Unlike a check
 // of controller.snapshot(), reading the screen never asks the controller again.
+const { default: SafeWorkspacePreview, mountPreviewHost } = load("./SafeWorkspacePreview");
 function previewSurface(entries: readonly WorkspacePreviewEntry[]) {
-  const page = new EventTarget();
-  const panel = new EventTarget();
-  const inside = new EventTarget();
-  let focused = true;
-  const document = Object.assign(new EventTarget(), { hidden: false, hasFocus: () => focused });
+  const events = previewSurfaceEvents();
   let paints = 0;
   let screen: { markup: string; rows: any[]; editor: any; save: any } | null = null;
-  const host = mountPreviewHost(previewDirectory, entries, {
-    page, document, panel, contains: target => target === inside || target === panel,
-  }, pane => {
+  const host = mountPreviewHost(previewDirectory, entries, events.surface, (pane: object | null) => {
     paints++;
     if (!pane) { screen = null; return; }
     const tree = load("./ContextPane").ContextPane(pane);
@@ -1117,19 +1112,8 @@ function previewSurface(entries: readonly WorkspacePreviewEntry[]) {
     screen = { markup: renderToStaticMarkup(tree), rows, editor, save };
   });
   return {
-    ...host, page, panel, document, inside,
+    ...host, ...events, ...events.surface,
     screen: () => screen, paints: () => paints,
-    focus(value: boolean) {
-      focused = value;
-      page.dispatchEvent(new Event(value ? "focus" : "blur"));
-    },
-    hide(hidden: boolean) {
-      document.hidden = hidden;
-      document.dispatchEvent(new Event("visibilitychange"));
-    },
-    leave(relatedTarget: EventTarget | null) {
-      panel.dispatchEvent(Object.assign(new Event("focusout"), { relatedTarget }));
-    },
   };
 }
 
@@ -1294,4 +1278,136 @@ test("preview surface: exiting during acquisition prevents re-entry and retireme
   assert.equal(source.opens(), 0);
   assert.equal(host.paints(), paints);
   assert.ok(!host.screen());
+});
+
+// Real class, event handlers, and render output. The memory fixture performs
+// synchronous state commits and lifecycle calls; it is not a browser renderer.
+function mountedPreview(entries: readonly WorkspacePreviewEntry[]) {
+  const events = previewSurfaceEvents();
+  const component = new SafeWorkspacePreview({ directory: previewDirectory, entries });
+  const ref = component.render().props.ref;
+  ref.current = events.surface.panel;
+  component.setState = (update: object) => { component.state = { ...component.state, ...update }; };
+  function render() {
+    const tree = component.render();
+    const [toggle, child] = tree.props.children;
+    const controls = child && workspaceControls(child.type(child.props));
+    return { toggle, controls, markup: renderToStaticMarkup(tree) };
+  }
+  return {
+    ...events, render,
+    replace(directory: string, entries: readonly WorkspacePreviewEntry[]) {
+      const prior = component.props;
+      component.props = { directory, entries };
+      const beforeCommit = render();
+      component.componentDidUpdate?.(prior);
+      return beforeCommit;
+    },
+    unmount() {
+      component.componentWillUnmount();
+      ref.current = null;
+    },
+  };
+}
+
+test("safe preview: server rendering is closed, with no directory, row, request or implicit access", () => {
+  let requests = 0;
+  const entries = [previewEntry("private-name", async () => { requests++; return { kind: "denied" }; })];
+  const markup = renderToStaticMarkup(createElement(SafeWorkspacePreview, { directory: previewDirectory, entries }));
+  assert.match(markup, /aria-expanded="false"[^>]*>进入只读预览/);
+  assert.doesNotMatch(markup, /private-name|workspace-panel|workspace-editor|\/workspace|href=/);
+  assert.equal(requests, 0);
+});
+
+test("safe preview: entering still requires a file click, internal focus survives, exit drops the pane", async () => {
+  const source = previewSource(new TextEncoder().encode("A\ufffdB"));
+  const instance = mountedPreview([previewEntry("sample", async () => source.access)]);
+  instance.render().toggle.props.onClick();
+  const list = instance.render();
+  assert.match(list.markup, /aria-expanded="true" aria-controls="workspace-panel"[^>]*>退出只读预览/);
+  assert.equal(source.opens(), 0);
+  const click = list.controls.rows[0].props.onClick();
+  assert.match(instance.render().markup, /正在打开只读预览/);
+  await click;
+  instance.leave(instance.inside);
+  const ready = instance.render();
+  assert.match(ready.markup, /A�B<\/textarea>/);
+  assert.doesNotMatch(ready.markup, /href=|workspace-save-usage|保存工作区文件/);
+  assert.equal(ready.controls.editor.props.readOnly, true);
+  assert.equal(ready.controls.editor.props.onChange, undefined);
+  ready.toggle.props.onClick();
+  assert.doesNotMatch(instance.render().markup, /A�B|sample|workspace-panel/);
+  assert.equal(getEventListeners(instance.surface.page, "blur").length, 0);
+  await list.controls.rows[0].props.onClick();
+  assert.equal(source.opens(), 1);
+  assert.equal(source.fixture.stages(), 0);
+  instance.unmount();
+});
+
+test("safe preview: new directory or entry identity suppresses the old pane even before lifecycle cleanup", async () => {
+  for (const switchDirectory of [false, true]) {
+    const source = previewSource(new TextEncoder().encode("retired body"));
+    const entries = [previewEntry("same", async () => source.access)];
+    const instance = mountedPreview(entries);
+    instance.render().toggle.props.onClick();
+    await instance.render().controls.rows[0].props.onClick();
+    const first = instance.render();
+    assert.match(first.markup, /retired body/);
+    const transition = instance.replace(switchDirectory ? "/other" : previewDirectory,
+      switchDirectory ? entries : entries.slice());
+    assert.doesNotMatch(transition.markup, /retired body|workspace-panel/);
+    assert.equal(getEventListeners(instance.surface.page, "blur").length, 0);
+    instance.replace(previewDirectory, entries);
+    assert.doesNotMatch(instance.render().markup, /retired body|workspace-panel/);
+    await first.controls.rows[0].props.onClick();
+    assert.equal(source.opens(), 1);
+    instance.unmount();
+  }
+});
+
+test("safe preview: blur and refocus do not resurrect a frame or re-enable an old toggle", async () => {
+  const source = previewSource(new TextEncoder().encode("private text"));
+  const instance = mountedPreview([previewEntry("a", async () => source.access)]);
+  const old = instance.render().toggle;
+  old.props.onClick();
+  await instance.render().controls.rows[0].props.onClick();
+  instance.focus(false);
+  instance.focus(true);
+  old.props.onClick();
+  assert.doesNotMatch(instance.render().markup, /private text|workspace-panel/);
+  instance.render().toggle.props.onClick();
+  assert.match(instance.render().markup, /请选择文件/);
+  assert.equal(source.opens(), 1);
+  instance.hide(true);
+  instance.render().toggle.props.onClick();
+  assert.doesNotMatch(instance.render().markup, /workspace-panel/);
+  assert.equal(getEventListeners(instance.surface.document, "visibilitychange").length, 0);
+  instance.unmount();
+});
+
+test("safe preview: replacing a source or unmounting disarms a pending reader and retires listeners", async () => {
+  for (const unmount of [false, true]) {
+    const source = previewSource(new TextEncoder().encode("never open"));
+    const delayed = Promise.withResolvers<PreviewAccess>();
+    const signals: AbortSignal[] = [];
+    const instance = mountedPreview([{
+      row: previewRow("same"), acquire(signal) { signals.push(signal); return delayed.promise; },
+    }]);
+    instance.render().toggle.props.onClick();
+    const action = instance.render().controls.rows[0].props.onClick();
+    if (unmount) instance.unmount();
+    else instance.replace(previewDirectory, []);
+    const { page, document, panel } = instance.surface;
+    assert.equal(signals[0].aborted, true);
+    assert.equal(getEventListeners(page, "pagehide").length, 0);
+    assert.equal(getEventListeners(document, "visibilitychange").length, 0);
+    assert.equal(getEventListeners(panel, "focusout").length, 0);
+    delayed.resolve(source.access);
+    await action;
+    assert.equal(source.opens(), 0);
+    if (!unmount) {
+      assert.doesNotMatch(instance.render().markup, /never open|workspace-panel/);
+      instance.unmount();
+    }
+  }
 });

@@ -1,0 +1,154 @@
+import { Component, createRef } from "react";
+import { ContextPane } from "./ContextPane";
+import { workspacePreviewController, type WorkspacePreviewEntry } from "../workspacePreview";
+
+export interface SafeWorkspacePreviewProps {
+  readonly directory: string;
+  readonly entries: readonly WorkspacePreviewEntry[];
+}
+
+type Pane = Parameters<typeof ContextPane>[0];
+
+type Surface = {
+  page: EventTarget;
+  document: EventTarget & { readonly hidden: boolean; hasFocus: () => boolean };
+  panel: EventTarget;
+  contains: (target: EventTarget) => boolean;
+};
+
+export function mountPreviewHost(
+  directory: string, entries: readonly WorkspacePreviewEntry[], surface: Surface,
+  paint: (pane: Pane | null) => void,
+) {
+  const { page, document, panel } = surface;
+  const lifetime = new AbortController();
+  const { signal } = lifetime;
+  let focused = document.hasFocus();
+  let retiring = false;
+  let current: ReturnType<typeof workspacePreviewController> | null = null;
+
+  const foreground = () => !signal.aborted && !retiring && focused && !document.hidden && document.hasFocus();
+
+  function withdraw() {
+    if (!current) return;
+    const old = current;
+    current = null;
+    retiring = true;
+    try {
+      old.close(); // invalidate row callbacks and reject delayed reads before unmount
+      paint(null); // close() alone does not remove a previously painted frame
+    } finally {
+      retiring = false;
+    }
+  }
+
+  function enter() {
+    if (current || !foreground()) return false;
+    const owner = workspacePreviewController(directory, entries, update);
+    function update() {
+      if (owner !== current) return;
+      if (!foreground()) return withdraw();
+      const frame = owner.snapshot();
+      if (owner !== current) return;
+      if (!frame || !foreground()) return withdraw();
+      paint(frame.pane);
+    }
+    current = owner;
+    update();
+    return current === owner;
+  }
+
+  function exit() {
+    lifetime.abort();
+    withdraw();
+  }
+
+  page.addEventListener("blur", event => {
+    if (event.target !== page) return;
+    focused = false;
+    withdraw();
+  }, { signal });
+  page.addEventListener("focus", event => {
+    if (event.target === page) focused = true; // no implicit re-entry
+  }, { signal });
+  document.addEventListener("visibilitychange", () => {
+    if (!foreground()) withdraw();
+  }, { signal });
+  panel.addEventListener("focusout", event => {
+    const next = (event as FocusEvent).relatedTarget;
+    if (!next || !surface.contains(next)) withdraw();
+  }, { signal });
+  page.addEventListener("pagehide", exit, { signal });
+
+  return Object.freeze({ enter, exit });
+}
+
+type Frame = SafeWorkspacePreviewProps & { pane: Pane };
+type PreviewState = { frame: Frame | null };
+
+function sameSource(a: SafeWorkspacePreviewProps, b: SafeWorkspacePreviewProps) {
+  return a.directory === b.directory && a.entries === b.entries;
+}
+
+/** An independent surface, never an overlay on an existing editing session. */
+export default class SafeWorkspacePreview extends Component<SafeWorkspacePreviewProps, PreviewState> {
+  state: PreviewState = { frame: null };
+  private readonly panel = createRef<HTMLElement>();
+  private owner: ReturnType<typeof mountPreviewHost> | null = null;
+
+  private detach() {
+    const old = this.owner;
+    this.owner = null;
+    old?.exit();
+  }
+
+  componentDidUpdate(previous: SafeWorkspacePreviewProps) {
+    if (sameSource(previous, this.props)) return;
+    this.detach();
+    this.setState({ frame: null });
+  }
+
+  componentWillUnmount() {
+    this.detach();
+  }
+
+  private enter() {
+    const panel = this.panel.current;
+    const page = panel?.ownerDocument.defaultView;
+    if (!panel || !page || this.owner) return;
+    const { directory, entries } = this.props;
+    const host = mountPreviewHost(directory, entries, {
+      panel, page, document: panel.ownerDocument,
+      contains: target => target instanceof page.Node && panel.contains(target),
+    }, pane => {
+      if (host !== this.owner) return;
+      if (!pane) this.detach();
+      this.setState({ frame: pane ? { directory, entries, pane } : null });
+    });
+    this.owner = host;
+    if (!host.enter()) this.detach();
+  }
+
+  render() {
+    const source = this.props;
+    const rendered = this.state;
+    // Hide stale text during render, before componentDidUpdate retires the owner.
+    const frame = rendered.frame && sameSource(rendered.frame, source) ? rendered.frame : null;
+    return (
+      <section ref={this.panel} aria-label="工作区只读预览">
+        <button
+          type="button"
+          className="quiet-button"
+          aria-expanded={Boolean(frame)}
+          aria-controls={frame ? "workspace-panel" : undefined}
+          onClick={() => {
+            if (this.state !== rendered || !sameSource(source, this.props)) return;
+            if (frame) this.owner?.exit();
+            else this.enter();
+          }}
+        >{frame ? "退出只读预览" : "进入只读预览"}</button>
+        {frame && <ContextPane {...frame.pane} />}
+      </section>
+    );
+  }
+}
