@@ -253,3 +253,55 @@ node tools/context-inventory.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u
 
 - 17 组中 8 组有观察返回、2 组使用初始窗口、7 组关闭 token 压缩。`protected` 的未投影估值为 4,206,256，而同时保留两种覆盖后为 4,191,945，不再触发额外缩短。`active` 同样有两种覆盖，A220 前仍有 4,196,445，缩短后估算 9,885。交换同 ID 的两条工具调用顺序后，最终估算分别为 7,952 与 7,953。均为本地估值。
 - 覆盖默认阈值前一字节、相等、后一字节，空列表、UTF-16 代理项切分、转义、返回摘要改变、无候选及候选停滞。5 组发生 A220 行变化，4 组最终仍超估算限额，两类可重叠。[6 项 Rust 测试](tests/payload.rs)另核验迭代次数与行数不同、缺层和取消、有媒体停止、先前诊断保持、临时输入释放、回绕与缺估值不作判断。R42 清单和 R49、R50 夹具独立重生比对，未启动 Android 或真实调用。
+
+## R56 · 默认消息流与工具回执状态（只读）
+
+基线仍是 `v0.46.0`。这是 **从同一份已知消息快照到展示计划** 的 Rust 纯函数，不是请求组装的下一步，也不是新的权限入口。`session::chat::project_flat(Observation<Snapshot>)` 返回 `Result<FlatChat, Stop>`。仅返回枚举、布尔值和原始列表的零基下标，没有任意字符串、引用、计时器、按钮回调或执行能力。它不把会话历史转换成 API 消息。没有连接桥、APK、Flutter、Room、模型、工具或设备。
+
+以下 `C` 指 `feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/`，`H` 指 `harness/src/main/java/top/wkbin/tianxuan/harness/`。源代码和测试在[离线对照脚本](tools/chat-fixture.mjs)中按 13 个 Git blob 固定。
+
+### 输入与归属
+
+| 原字段 / 来源 | 保留 | 未覆盖 |
+| --- | --- | --- |
+| `C/ChatViewModel.kt:204–205`、`C/ChatScreen.kt:139–140` 的 `messages`、`running` | 已观察的不可变消息切片和运行标记，保持列表顺序，重复行不去重。 | 不订阅 HarnessLoop，不启动或停掉任何任务。 |
+| `ChatViewModel.kt:871–874`、`ChatScreen.kt:181,927–929` 的 `initializing` | 初始化时只返回 `Initializing`，不显示旧的活动标记或列表。 | 不恢复会话、不查询导航状态。旧实现仍计算中间列表；这里仅比较其最终主列表分支，不复现隐藏计算。 |
+| `ChatViewModel.kt:348–355`、`ChatScreen.kt:182,927–929` 的 `pendingApprovals` | 只接受本快照已观察的 `toolCallId` 列表，转成 `waiting_call_ids` 集合。等待只是一种显示状态。 | 不接收请求对象。`core/database/.../AgentApprovalEntity.kt:15–41,59–65,112–117` 的 `sessionId`、`status`、`createdAt`、`expiresAt` 是上游筛选、排序和展示到期边界，原仓库在流发射时按 `expiresAt > now` 过滤。本函数不校验这些条件，也不接收 `id`、`toolName`、`argumentsJson`、`workspace`、`riskLevel`、`reason`、`summary`、`resolvedAt`、`operationId`、`argsHash`，不能据此认领或批准。 |
+| `ChatViewModel.kt:221–230`、`ChatScreen.kt:158,975` 的 `hiddenSkillSuggestions` | 只接收已观察的 `hidden_suggestion_ids` 列表，按 ID 判断隐藏。 | 不查询技能或设置，不计算、应用或持久化建议。 |
+| `ChatScreen.kt:244`、`C/ChatToolLifecycle.kt:13–19` 的 `toolResults` | 从同一切片重建 `toolCallId → (原下标, 结果)`，不另接一张可能过期的表。 | 不用 Compose 的 `remember` 缓存，不以输出长度、行数或末条 ID 代替重新观察。 |
+
+调用方必须保证消息、显示提示和运行状态来自同一会话、分支和版本，下标只能用于该快照。函数无共享缓存，不持有下一帧资源；这并不能验证调用者是否误拼了两个来源。`Observation::Unread / Failed / Cancelled` 分别停止，既不回退为空会话也不重试。这层显式停止是新增保护，不是 Kotlin 的异常处理逻辑。
+
+### 七类输入的 58 处构造字段
+
+源 `H/HarnessMessage.kt:45–195`，沿用 [R22 字段表](tests/fixtures/harness-message.tsv) 的顺序、类型、可空性和默认值。原对象全部借用，不修改、不重新序列化。下表“未读取”只指这次展示计划，不表示从消息 DTO 删除。除表中注明外，连 `id` 和 `createdAt` 都不读。
+
+| 类型 | 参与本步 | 未读取 / 不输出原值 |
+| --- | --- | --- |
+| SkillSuggestion (10) | `id` 只查隐藏集合。保留行和 `hidden`，不会将隐藏建议当作删除。 | `createdAt`、`action`、`skillName`、`description`、`systemPrompt`、`triggerCommand`、`targetSkillId`、`reason`、`status`。 |
+| CapabilityEvent (5) | 仅类型和下标。 | `id`、`createdAt`、`kind`、`name`、`details`。 |
+| ModelSwitchEvent (9) | 仅类型和下标。 | `id`、`createdAt`、`fromLabel`、`toLabel`、`fromContextTokens`、`toContextTokens`、`compacted`、`foldedMessageCount`、`compactionPending`。 |
+| UserMessage (4) | 类型和下标；倒序扫描的用户轮次边界。 | `id`、`createdAt`、`text`、`imageUrls`。 |
+| AssistantText (12) | `totalMs` 只看是否为 null。 | `id`、`createdAt`、`text`、`reasoning`、`modelId`、`providerId`、`promptTokens`、`completionTokens`、`cachedTokens`、`reasoningMs`、`knowledgeSources`。 |
+| ToolCall (6) | `id` 用于匹配活动、等待和结果；`tool` 只判断 `SUBAGENT` 卡片类型。 | `createdAt`、`args`、`reasoning`、`rawToolName`。 |
+| ToolResult (12) | `toolCallId` 关联，`awaitingApproval`、`success` 和 `metadata["errorCode"]` 选择状态；仅保留该回执的原下标。 | `id`、`createdAt`、`output`、`durationMs`、`approvalRequestId`、`approvalDeferred`、`imageAttachments`、`imageDataUrl` 及其余 metadata。 |
+
+嵌套的 `KnowledgeCitation`（`docId`、`name`、`source`、`chunkIndex`、`excerpt`）和 `ToolImageRef`（`id`、`uri`、`mime`、`width`、`height`、`caption`）仅作为既有 DTO 类型存在。不加载媒体，不查看正文、模型推理、参数、错误详情或真实历史。
+
+### 展示计划和兼容边界
+
+- `C/RoundCollapse.kt:14–40,66–83`、`C/ChatMessageList.kt:126–130,165–182,192–272`：只覆盖默认 `collapseEnabled=false`。原始空列表是 `Empty`；只有回执的非空列表是 `Rows` 且 `items` 为空。`MessageItem.message` 变为角色和 `rawIndex`，`stableKey=message.id` 不跨出函数。`ToolResult` 不生成独立气泡；其下标在工具卡的 `result_index`。`SUBAGENT` 单独标记，其他 30 类不按名称推断。角色不代表激活能力。`expandedOverrides`、`CollapseButtonItem` 的 `roundKey/hiddenSteps/totalSteps/hiddenDurationMs/isExpanded` 及折叠、展开逻辑不在本步。
+- `ChatToolLifecycle.kt:31–86`：`prompt` 和 `latest` 分别以 `prompt_index`、`latest_call_index` 表示。只在运行且未初始化时逆序找本轮；遇用户行时记录位置并停，遇 `totalMs` 非空（含 0 或负数）的助手行直接停。已看到的未答复且不等待的调用计入 `active`，第一个为 `latest`。不按时间戳重排。不运行不代表工具失败。
+- `active/waiting/results` 是临时表，按调用 ID 精确匹配，不按对象地址或最近距离。结果按列表最后一项胜出，哪怕该项时间更早，甚至位于调用前。不同轮重复同一个 ID 时，旧逻辑也会共用该 ID 的活动和回执状态；保留此显示行为，不将它当作操作所有权。新一轮不会仅因运行标记复活不同 ID 的历史调用，迟到结果仍能更新旧卡。等长替换在同一 ID、同一时间戳下也重算。
+- `ToolPhase` 的优先顺序：有 `awaitingApproval` 的回执先显示 `Waiting`，再判成功 `Success`；其余有回执的按 `H/effects/ToolRecoveryNotice.kt:9–34` 和旧界面约定，`TOOL_INTERRUPTED → Interrupted`、`TOOL_OUTCOME_UNKNOWN → Unknown`，其余 `Failure`。只有没有回执时才按等待集合、活动集合、无结果分别显示 `Waiting / Running / NoResult`。`approvalDeferred` 不等于待审批。`NoResult` 不等于 `Unknown`，也不表示可以重试。`label` 的 Android 资源、图标、颜色、计时、通知、复制、文件、重试、审批卡、事件时间线、流式调度均未实现。
+
+### 离线复验
+
+```sh
+cargo test --locked --offline --test chat
+node tools/chat-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/chat.tsv -
+```
+
+- [固定 JVM 差分](tools/chat-fixture.mjs) 用 `kotlin-offline.mjs` 的 8 个锁定 jar，编译上述消息记录、`ChatToolLifecycle.kt:15–86`、`RoundCollapse.kt:14–40,66–83`、`ChatScreen.kt:244,927–929` 和 `ChatMessageList.kt:127–130`。跨包 DTO 仅缩短限定名；`remember` 直接计算、资源编号为本地占位，关键信息来自原函数。初始化、空态、隐藏和子代理卡片的条件逐行核对后由纯代码记录结果。折叠入口为不可达哨兵。运行原 `ChatToolLifecycleTest` 6 个和 `RoundCollapseTest` 前 5 个默认分支测试体，使用本地断言，不冒充 JUnit、Compose 或 Robolectric 测试。`ChatToolLifecycleUiTest` 的 4 个原界面用例只核对源码，不宣称运行通过。
+- [结果表](tests/fixtures/chat.tsv) 前 960 行每行依次是 `case`、样本码、回执掩码、等待码、隐藏标记和 4 个状态列（停止、运行、初始化且停止、初始化且运行），共 3,840 个明确对照。32 个指定序列另加 48 种回执组合（成功、等待、延后各两值 × 缺失、中断、未知、失效、大小写错误、空串 6 种错误码），分别交叉 6 种等待列表和 2 种隐藏标记。`L/E` 表示初始化/空态；其他形式为“用户下标/最新调用下标 | 行列表”，`-` 表示无下标；每行带原下标和角色，普通卡 `T`、子代理卡 `B` 另带结果下标和阶段。
+- 另对 `UTFABKPMSEWIQR` 14 个符号、长度 0–3 的全部有序序列（包括重复）按固定顺序计算相同四列。各长度为 48、672、9,408、131,712 个组合，合计 141,840 个，按长度比较 SHA-256 摘要。这组和明细有重叠，不相加当作不同用例，也不代表任意长度或所有应用状态已覆盖。[Rust 测试](tests/chat.rs)另核对 31 个工具枚举的卡片归类、相等长度的回执替换、重复 ID、原始索引和失败关闭。没有任何真实数据或工具调用。
