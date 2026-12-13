@@ -1,5 +1,80 @@
 part of 'ide_shell.dart';
 
+/// One review belongs to a single workspace, buffer and draft revision.
+/// A host can replace text without flipping dirty, so watch the text itself
+/// as well as the active buffer. Invalidation sticks even after an undo.
+class _DraftReview {
+  _DraftReview(this._owner, this._buffer)
+    : _draft = _buffer.text.text,
+      _base = _buffer.savedText;
+
+  final WorkspaceController _owner;
+  final EditorBuffer _buffer;
+  final String _draft;
+  final String? _base;
+  DialogRoute<_Decision>? _route;
+  bool _cancelled = false;
+  bool _committing = false;
+
+  bool get _current =>
+      !_cancelled &&
+      identical(_owner.current, _buffer) &&
+      _buffer.text.text == _draft &&
+      (_committing ||
+          (_buffer.dirty && !_buffer.saving && _buffer.savedText == _base));
+
+  void _watch() {
+    if (!_current) cancel();
+  }
+
+  void cancel() {
+    if (_cancelled) return;
+    _cancelled = true;
+    final route = _route;
+    if (route == null) return;
+    // The notification can occur while the host is rebuilding. Revoke the
+    // decision synchronously, then remove only this route after the frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (identical(_route, route) && route.isActive) {
+        route.navigator?.removeRoute(route);
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  Future<bool> resolve(BuildContext context) async {
+    if (!_current) return false;
+    final nav = Navigator.of(context, rootNavigator: true);
+    final route = DialogRoute<_Decision>(
+      context: context,
+      themes: InheritedTheme.capture(from: context, to: nav.context),
+      builder: (_) => _cancelled
+          ? const SizedBox.shrink()
+          : _SavePrompt(path: _buffer.path),
+    );
+    _route = route;
+    final _Decision? decision;
+    _owner.addListener(_watch);
+    _buffer.text.addListener(_watch);
+    try {
+      decision = await nav.push(route);
+      _route = null;
+      if (decision == null || !_current) return false;
+      if (decision == _Decision.save) {
+        // A confirmed write owns its submitted snapshot. A new edit or tab
+        // change can still veto closing the tab, not cancel the write.
+        _committing = true;
+        if (!await _owner.save(_buffer) || !_current) return false;
+      }
+    } finally {
+      _route = null;
+      _owner.removeListener(_watch);
+      _buffer.text.removeListener(_watch);
+    }
+    return _owner.close(_buffer, discard: decision == _Decision.discard);
+  }
+}
+
 /// The title, full path and every decision share a single scrollable area.
 /// AlertDialog.scrollable would still reserve a fixed-height action bar,
 /// which can exceed the whole available window once the IME is visible.

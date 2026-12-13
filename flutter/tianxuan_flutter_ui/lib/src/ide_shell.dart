@@ -137,6 +137,7 @@ class _WorkbenchState extends State<_Workbench> {
   final _visited = <IdePanel>{};
   late IdePanel _selected;
   bool _closing = false;
+  _DraftReview? _review;
   bool _finderVisible = false;
   ModalRoute<dynamic>? _finderRoute;
   DialogRoute<void>? _runtimeRoute;
@@ -195,6 +196,7 @@ class _WorkbenchState extends State<_Workbench> {
         if (route.isActive) route.navigator?.removeRoute(route);
       });
     }
+    _review?.cancel();
     _dismissRuntime();
     _runtime.dispose();
     _area.dispose();
@@ -330,14 +332,13 @@ class _WorkbenchState extends State<_Workbench> {
   Future<bool> _resolve(EditorBuffer buffer) async {
     if (buffer.saving) return false;
     if (!buffer.dirty) return work.close(buffer);
-    final decision = await showDialog<_Decision>(
-      context: context,
-      builder: (_) => _SavePrompt(path: buffer.path),
-    );
-    if (!mounted || decision == null) return false;
-    if (decision == _Decision.discard) return work.close(buffer, discard: true);
-    if (!await work.save(buffer) || !mounted) return false;
-    return work.close(buffer);
+    final review = _DraftReview(work, buffer);
+    _review = review;
+    try {
+      return await review.resolve(context);
+    } finally {
+      if (identical(_review, review)) _review = null;
+    }
   }
 
   Future<void> _closeTab(EditorBuffer buffer) async {
