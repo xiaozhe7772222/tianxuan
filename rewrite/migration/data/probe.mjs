@@ -305,3 +305,6 @@ for (const [name, data] of [['baseline.json', baseline], ['replay-results.json',
 console.log(JSON.stringify({ revision: rev, sqlite, ...totals, literal, dynamic,
   sqlStatements: 121, startingPaths: 30, freshControls: 1,
   syntheticFieldsChecked: replay.syntheticFieldsChecked, sparse, status: 'ok' }));
+
+// Shared exclusively with the offline branch fixtures in acceptance.mjs.
+export { open, migrate };
