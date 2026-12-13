@@ -1,6 +1,6 @@
 # TianXuan runtime-core
 
-本目录已包含原生 PTY 的增量 UTF-8 解码、受控提示语约定和终端文本净化，不是 Linux 进程或终端的完整迁移。无第三方 Rust 依赖。
+本目录已包含原生 PTY 的增量 UTF-8 解码、受控提示语约定、终端文本净化和就绪判定，不是 Linux 进程或终端的完整迁移。无第三方 Rust 依赖。
 
 ## 版本与逐项对应
 
@@ -58,3 +58,19 @@ cargo build --release --offline
 两处边界处理明确不同于原版：若缓冲区恰在 ST 的 ESC 处超限，Rust 保留这一位状态，跨空块后仍能识别下一块开头的反斜杠，避免丢失后续正常输出。若短转义后是补充平面字符，原逻辑只吞掉一个 UTF-16 单元，Rust 将剩下的孤立低代理项转成 U+FFFD，不生成非法字符串。两处都有回归测试。
 
 `tests/pty_sanitizer.rs` 检查上述字段以及从 UTF-8 字节流到提示语的全部切分点。该链路面向旧版内部 PTY 的行文本，不是面向用户的完整 VT 模拟器，也不授权命令执行。协议标记可以出现在任意普通输出中，不能用作信任凭据。
+
+## PTY 就绪判定
+
+原版同目录 `PtyReadinessTracker.kt` 的 Git blob 为 `70f19aaf594f0f582c20bf7f1887fb61c8cdef61`。完整核对后移植至 `src/pty/readiness.rs`。时钟由调用方显式传入毫秒值，不实际休眠或访问其他进程。
+
+| 原字段或操作 | Rust 行为 |
+| --- | --- |
+| `ReadinessConfig` | 轮询间隔 50、精确探测等待 150、空闲静默 3000、前台交接宽限 500、提示语尾部宽限 0、保留超时参数 30000；均为有符号 64 位毫秒。 |
+| `promptSeen`、`promptTextSeen`、`promptTail` | 收到标记后开始累积，只有完整匹配受控提示语才成立。按 UTF-16 单元限制尾部长度，过长变为带 NUL 的哨兵，不保存原长文本。 |
+| `shellPgid`、`ForegroundState` | 标记后首次获得前台状态时记录进程组；PGID 与等待输入的布尔值分别判断。 |
+| `lastOutputAt`、`operationStartTime`、`initializing` | 标记或重置更新前者，普通输出不会更新时间；操作计时单独重置。初始化时，探测和降级判定还要求已有回滚输出。 |
+| `trackingPromptTail` | 原追踪器声明了未读写的私有字段；真正的跨块开关由净化器持有。Rust 只保留产生可观察行为的净化器状态。 |
+| `reset`、`resetOperationTimer`、`setInitializing`、`snapshot` | 重置提示证据不清除 shell PGID、初始化标记或操作时间；诊断快照复制全部六个原字段。 |
+| `onData`、`poll`、`SessionStatus`、`WaitReason` | 退出优先；然后依次判定提示语与前台匹配、明确等待输入、降级推断；否则返回空。保持超时枚举和配置，但原 `poll` 没有返回超时的分支。 |
+
+保留的是源码中的判定条件，不是把注释当作实现。特别是原版降级路径不要求前台 PGID，且原生会话的 `readinessState()` 传入的是空前台状态。推断空闲并不能证明进程已停、操作完成或允许输入；不能据此执行或重试副作用。测试在 `tests/pty_readiness.rs`，未声称 Android 前台进程探测已接通。
