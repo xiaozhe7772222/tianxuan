@@ -38,6 +38,18 @@ export function lines(src, start, end) {
 
 // The input is supplied only by the checked-in finite oracle scripts.
 export function kotlin(lib, source) {
+  return runKotlin(lib, source);
+}
+
+// The two pinned files are stdin data for a fixed PSI reader. Do not
+// compile or execute those files, load project plugins or invoke Gradle.
+export function contextPsi(lib, policy, tests) {
+  assert(!policy.includes('\0') && !tests.includes('\0'));
+  const program = readFileSync(new URL('./context-inventory.kt', import.meta.url), 'utf8');
+  return runKotlin(lib, program, policy + '\0' + tests);
+}
+
+function runKotlin(lib, source, inventory) {
   const paths = Object.entries(jars).map(([name, expected]) => {
     const path = resolve(lib, name);
     assert(!path.includes(delimiter));
@@ -45,17 +57,17 @@ export function kotlin(lib, source) {
     assert.equal(digest, expected, name + ' does not match the pinned local dependency');
     return path;
   });
-  const runtime = paths.filter(path => /(?:kotlin-stdlib-|kotlinx-serialization-)/.test(path));
+  const runtime = inventory === undefined ? paths.filter(path => /(?:kotlin-stdlib-|kotlinx-serialization-)/.test(path)) : paths;
   const dir = mkdtempSync(join(tmpdir(), 'tx-pure-kotlin-'));
   const env = { PATH: process.env.PATH, HOME: dir, LANG: 'C.UTF-8' };
-  const run = args => execFileSync('java', ['-Xmx320m', '-Dfile.encoding=UTF-8', '-Djava.io.tmpdir=' + dir, ...args],
-    { cwd: dir, env, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+  const run = (args, input) => execFileSync('java', ['-Xmx320m', '-Dfile.encoding=UTF-8', '-Djava.io.tmpdir=' + dir, ...args],
+    { cwd: dir, env, input, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
   try {
     writeFileSync(join(dir, 'Oracle.kt'), source);
     run(['-cp', paths.join(delimiter), 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler',
       '-no-stdlib', '-no-reflect', '-classpath', runtime.join(delimiter),
       '-d', 'classes', 'Oracle.kt']);
-    return run(['-cp', ['classes', ...runtime].join(delimiter), 'OracleKt']);
+    return run(['-cp', ['classes', ...runtime].join(delimiter), 'OracleKt'], inventory);
   } finally {
     // Only the newly created private compilation directory.
     rmSync(dir, { recursive: true, force: true });
