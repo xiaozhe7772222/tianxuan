@@ -161,6 +161,8 @@ internal fun ChatComposer(
         }
     }
 
+    if (running && !initializing) AgentNoticeWarning()
+
     // 工具执行状态与中止操作
     ToolActivityPill(
         running = running,

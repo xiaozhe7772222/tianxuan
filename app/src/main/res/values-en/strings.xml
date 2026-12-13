@@ -27,4 +27,7 @@
     <string name="tianxuan_agent_mcp_notification_channel">MCP Agent Server</string>
     <string name="tianxuan_agent_mcp_running_hint">External AI clients can connect at any time</string>
     <string name="tianxuan_gui_a11y_description">TianXuan GUI gesture service for taps/swipes/long-press. With Shizuku/Root it is auto-enabled; otherwise you can turn it on manually in Accessibility settings as a fallback.</string>
+    <string name="tianxuan_agent_notices_off">Notifications are off for this run. Stay in the app to check progress.</string>
+    <string name="tianxuan_agent_notices_failed">The background service could not start. Leaving the app may interrupt this task.</string>
+    <string name="tianxuan_agent_notices_expired">The background service timed out. Check task progress in the app.</string>
 </resources>

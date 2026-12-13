@@ -82,6 +82,8 @@ class TianXuanApplication : Application(), Configuration.Provider {
         // A PDF preview runs under an isolated UID. Never bootstrap agents, storage or
         // crash exports there; the worker needs only its binder and a read-only FD.
         if (android.os.Process.isIsolated()) return
+        // Recovery may leave all tasks suspended: no service would otherwise clear stale progress.
+        top.wkbin.tianxuan.service.AgentNoticeDelivery.clearOrphanedProgress(this)
         startKoin {
             allowOverride(false)
             androidContext(this@TianXuanApplication)

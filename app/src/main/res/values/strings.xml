@@ -27,4 +27,7 @@
     <string name="tianxuan_agent_mcp_notification_channel">MCP 被控端</string>
     <string name="tianxuan_agent_mcp_running_hint">外部 AI 客户端可随时连接</string>
     <string name="tianxuan_gui_a11y_description">天玄 GUI 手势服务：用于点击/滑动/长按等全局手势。已授权 Shizuku 或 Root 时会自动写入开启，无需手动进系统无障碍页；未授权时也可在系统设置中手动开启作为降级通路。</string>
+    <string name="tianxuan_agent_notices_off">本轮通知未开启，请留在应用内查看进度。</string>
+    <string name="tianxuan_agent_notices_failed">后台服务未能启动，切到后台后任务可能中断。</string>
+    <string name="tianxuan_agent_notices_expired">后台服务已超时，请在应用内核实任务进度。</string>
 </resources>

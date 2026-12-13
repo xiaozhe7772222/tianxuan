@@ -124,6 +124,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             CompositionLocalProvider(
+                top.wkbin.tianxuan.ui.chat.LocalAgentNoticeWarning provides agentNoticeWarningText(),
                 LocalDensity provides Density(
                     density = systemDensity.density * pageScale.coerceIn(0.8f, 1.3f),
                     fontScale = systemDensity.fontScale,

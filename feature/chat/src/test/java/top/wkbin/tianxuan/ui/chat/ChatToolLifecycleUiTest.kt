@@ -2,6 +2,7 @@
 package top.wkbin.tianxuan.ui.chat
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -35,24 +36,45 @@ class ChatToolLifecycleUiTest {
     private val read = ToolCall("call", 101L, HarnessTool.READ, buildJsonObject { put("path", "example.md") })
     private var transcript by mutableStateOf<List<HarnessMessage>>(listOf(prompt, read))
     private var running by mutableStateOf(true)
+    private var noticeWarning by mutableStateOf<String?>(null)
 
     private fun render() {
         compose.setContent {
-            TianXuanTheme(style = ThemeStyle.MATERIAL_YOU, darkTheme = false, dynamicColor = false) {
-                ChatPaneContent(
-                    modifier = Modifier.fillMaxSize(), messages = transcript, sessionId = "test",
-                    chatScroll = rememberChatScrollState("test"), running = running, status = "New response",
-                    thinkingExpanded = false, thinkingLive = false, liveThinkingMessageId = null,
-                    toolResults = rememberChatToolResults(transcript),
-                    workspace = "", onOpenFile = null, onEditMessage = {}, onDeleteMessage = {},
-                    error = null, onClearError = {}, matchingCommands = emptyList(), queuedPrompts = emptyList(),
-                    onEditQueuedPrompt = {}, onRemoveQueuedPrompt = {}, sendMode = ComposerSendMode.NEXT_RUN,
-                    input = "", onInputChanged = {}, onApplyCommand = {}, onSend = { error("no send") },
-                    onStop = { error("no stop") }, lastAssistantMessageId = null, onRegenerate = {},
-                    onCreateBranch = {}, onRetryTool = { error("no retry") }, onAddStarter = {}, onChooseModel = {},
-                )
+            CompositionLocalProvider(LocalAgentNoticeWarning provides noticeWarning) {
+                TianXuanTheme(style = ThemeStyle.MATERIAL_YOU, darkTheme = false, dynamicColor = false) {
+                    chatContent()
+                }
             }
         }
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun chatContent() {
+        ChatPaneContent(
+            modifier = Modifier.fillMaxSize(), messages = transcript, sessionId = "test",
+            chatScroll = rememberChatScrollState("test"), running = running, status = "New response",
+            thinkingExpanded = false, thinkingLive = false, liveThinkingMessageId = null,
+            toolResults = rememberChatToolResults(transcript),
+            workspace = "", onOpenFile = null, onEditMessage = {}, onDeleteMessage = {},
+            error = null, onClearError = {}, matchingCommands = emptyList(), queuedPrompts = emptyList(),
+            onEditQueuedPrompt = {}, onRemoveQueuedPrompt = {}, sendMode = ComposerSendMode.NEXT_RUN,
+            input = "", onInputChanged = {}, onApplyCommand = {}, onSend = { error("no send") },
+            onStop = { error("no stop") }, lastAssistantMessageId = null, onRegenerate = {},
+            onCreateBranch = {}, onRetryTool = { error("no retry") }, onAddStarter = {}, onChooseModel = {},
+        )
+    }
+
+    @Test fun aNoticeProblemDoesNotReplaceProgressOrFollowANonRunningChat() {
+        val warning = "Notifications are off for this run."
+        render()
+        compose.onNodeWithText(warning).assertDoesNotExist()
+        compose.runOnIdle { noticeWarning = warning }
+        compose.onNodeWithText(warning).assertIsDisplayed()
+        compose.onNodeWithText("read: example.md").assertIsDisplayed()
+        compose.runOnIdle { running = false }
+        compose.onNodeWithText(warning).assertDoesNotExist()
+        compose.runOnIdle { running = true; noticeWarning = null }
+        compose.onNodeWithText(warning).assertDoesNotExist()
     }
 
     @Test fun aNewPromptDoesNotRestartAnOldToolOrUseItsTimer() {

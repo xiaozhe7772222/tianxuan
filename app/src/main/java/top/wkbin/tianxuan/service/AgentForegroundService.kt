@@ -1,7 +1,6 @@
 package top.wkbin.tianxuan.service
 
 import org.koin.android.ext.android.inject
-import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -9,15 +8,18 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.RemoteInput
-import androidx.core.content.ContextCompat
 import top.wkbin.tianxuan.R
+import top.wkbin.tianxuan.service.AgentNoticeDelivery.CHANNEL_ID
+import top.wkbin.tianxuan.service.AgentNoticeDelivery.PRIMARY_NOTIFICATION_ID
+import top.wkbin.tianxuan.service.AgentNoticeDelivery.SESSION_NOTIFICATION_ID
+import top.wkbin.tianxuan.service.AgentNoticeDelivery.Problem
+import top.wkbin.tianxuan.service.AgentNoticeDelivery.sessionTag
 import top.wkbin.tianxuan.core.database.HarnessSessionRepository
 import top.wkbin.tianxuan.core.model.SessionRunState
 import top.wkbin.tianxuan.harness.HarnessLoop
@@ -54,7 +56,7 @@ class AgentForegroundService : Service() {
     private var collecting = false
     /** 当前向 RuntimeLifecycleSupervisor 持有的保活租约（任意会话运行时持有）。 */
     private var powerLease: ProcessingPowerLease? = null
-    private data class Display(val started: Long, val title: String, val status: String)
+    private data class Display(val started: Long, val title: String, val status: String, val stopId: String)
 
     // Main dispatcher only. The first running session owns the untagged foreground slot.
     private val displays = linkedMapOf<String, Display>()
@@ -62,6 +64,7 @@ class AgentForegroundService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        AgentNoticeDelivery.clearOrphanedProgress(this)
         runCatching {
             val manager = getSystemService(NotificationManager::class.java)
             val channel = NotificationChannel(
@@ -86,7 +89,7 @@ class AgentForegroundService : Service() {
         when (intent?.action) {
             ACTION_STOP -> {
                 runCatching {
-                    if (!targetSessionId.isNullOrBlank() &&
+                    if (!targetSessionId.isNullOrBlank() && ownsStop(intent) &&
                         harnessLoop.sessionRunStates.value[targetSessionId] == SessionRunState.RUNNING
                     ) harnessLoop.cancel(targetSessionId)
                 }.onFailure { Log.w(TAG, "取消 Agent 失败", it) }
@@ -95,7 +98,10 @@ class AgentForegroundService : Service() {
             }
             else -> {
                 if (!collecting) {
-                    safeStartForeground(PRIMARY_NOTIFICATION_ID, placeholderNotification(getString(R.string.tianxuan_agent_ready)))
+                    if (!AgentNoticeDelivery.canStart(this) || !promote()) {
+                        stopSelf()
+                        return START_NOT_STICKY
+                    }
                     acquireLease()
                     collecting = true
                     serviceScope.launch {
@@ -137,13 +143,30 @@ class AgentForegroundService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    internal fun ownsStop(intent: Intent): Boolean {
+        val owner = displays[intent.getStringExtra(EXTRA_SESSION_ID)] ?: return false
+        return intent.action == ACTION_STOP && intent.identifier == owner.stopId
+    }
+
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        // Android 15 dataSync timeout: stop the service, not the underlying user task.
+        AgentNoticeDelivery.report(Problem.TIMED_OUT)
+        stopForegroundSafely(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+        disposeProgress()
+    }
+
     override fun onDestroy() {
+        disposeProgress()
+        super.onDestroy()
+    }
+
+    private fun disposeProgress() {
         stopNotificationRefresh()
         displays.keys.forEach(::clearTagged)
         displays.clear()
         releaseLease()
         serviceScope.cancel()
-        super.onDestroy()
     }
 
     /** Remove an ended session immediately, without stopping another session's foreground slot. */
@@ -162,6 +185,7 @@ class AgentForegroundService : Service() {
                 displays[id]?.started ?: now,
                 titles[id] ?: getString(R.string.tianxuan_agent_default_title),
                 statuses[id]?.takeIf(String::isNotBlank) ?: getString(R.string.tianxuan_agent_thinking),
+                displays[id]?.stopId ?: java.util.UUID.randomUUID().toString(),
             )
         }
         // A promoted session already had a secondary slot. Remove only the tagged copy.
@@ -184,7 +208,7 @@ class AgentForegroundService : Service() {
             if (states[id] != SessionRunState.RUNNING) return@forEach
             val elapsed = (now - display.started).coerceAtLeast(0L) / 1_000L
             val tag = if (id == primary) null else sessionTag(id)
-            safeNotify(tag, sessionNotification(id, display.title, display.status, elapsed))
+            safeNotify(tag, sessionNotification(id, display, elapsed))
         }
     }
 
@@ -217,8 +241,6 @@ class AgentForegroundService : Service() {
         Log.i(TAG, "Released power lease from RuntimeLifecycleSupervisor")
     }
 
-    private fun sessionTag(sessionId: String) = "tianxuan-agent:$sessionId"
-
     private fun clearTagged(sessionId: String) {
         runCatching { getSystemService(NotificationManager::class.java).cancel(sessionTag(sessionId), SESSION_NOTIFICATION_ID) }
             .onFailure { Log.w(TAG, "清理会话通知失败", it) }
@@ -232,27 +254,27 @@ class AgentForegroundService : Service() {
 
     private fun sessionNotification(
         sessionId: String,
-        title: String,
-        status: String,
-        elapsedSeconds: Long = 0L,
+        display: Display,
+        elapsedSeconds: Long,
     ): Notification {
         val stopPending = PendingIntent.getService(
             this,
             SESSION_NOTIFICATION_ID,
             Intent(this, AgentForegroundService::class.java)
                 .setAction(ACTION_STOP)
-                .setIdentifier(sessionTag(sessionId))
+                .setIdentifier(display.stopId)
                 .putExtra(EXTRA_SESSION_ID, sessionId),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
+        val status = display.status
         val contentText = if (elapsedSeconds > 0) {
             "${formatElapsed(elapsedSeconds)} · $status"
         } else {
             status
         }
         return runningNotification(
-            title = "天玄 · $title",
+            title = "天玄 · ${display.title}",
             contentText = contentText,
             stopPendingIntent = stopPending,
         )
@@ -323,9 +345,14 @@ class AgentForegroundService : Service() {
         else -> "${seconds / 3600}小时${(seconds % 3600) / 60}分"
     }
 
-    private fun safeStartForeground(id: Int, notification: Notification) {
-        runCatching { startForeground(id, notification) }
-            .onFailure { Log.w(TAG, "startForeground 失败", it) }
+    private fun promote(): Boolean = try {
+        startForeground(PRIMARY_NOTIFICATION_ID, placeholderNotification(getString(R.string.tianxuan_agent_ready)))
+        AgentNoticeDelivery.report(null)
+        true
+    } catch (error: Exception) {
+        AgentNoticeDelivery.report(Problem.FAILED)
+        Log.w(TAG, "startForeground 失败", error)
+        false
     }
 
     private fun stopForegroundSafely(flag: Int) {
@@ -345,28 +372,22 @@ class AgentForegroundService : Service() {
         const val ACTION_STOP = "top.wkbin.tianxuan.action.AGENT_STOP"
         const val EXTRA_SESSION_ID = "extra_session_id"
         const val KEY_REPLY = "agent_reply"
-        private const val CHANNEL_ID = "tianxuan-agent-v5"
         private const val LEGACY_CAPSULE_CHANNEL_ID = "tianxuan-agent-capsule-v4"
-        private const val PRIMARY_NOTIFICATION_ID = 2001
-        private const val SESSION_NOTIFICATION_ID = 2002
         private const val TAG = "AgentForegroundService"
         private const val LEASE_HOLDER_ID = "agent"
         /** 运行期间通知刷新间隔：2 秒，平滑更新状态与运行时长。 */
         private const val NOTIFICATION_REFRESH_INTERVAL_MS = 2_000L
 
         fun start(context: Context, sessionId: String? = null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-                PackageManager.PERMISSION_GRANTED
-            ) {
-                Log.w(TAG, "通知权限未授权，跳过 Agent 前台保活服务")
-                return
-            }
+            if (!AgentNoticeDelivery.canStart(context)) return
             val intent = Intent(context, AgentForegroundService::class.java)
                 .setAction(ACTION_START)
             sessionId?.let { intent.putExtra(EXTRA_SESSION_ID, it) }
             runCatching { context.startForegroundService(intent) }
-                .onFailure { Log.w(TAG, "启动 Agent 前台服务失败", it) }
+                .onFailure {
+                    AgentNoticeDelivery.report(Problem.FAILED)
+                    Log.w(TAG, "启动 Agent 前台服务失败", it)
+                }
         }
 
         fun startFromReply(context: Context, sessionId: String? = null) {
