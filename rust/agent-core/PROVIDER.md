@@ -145,3 +145,25 @@ node tools/stream-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/stream.
 ```
 
 Rust 1.85.1。9 个固定 blob；[6 个上游超时向量和 198 组独立重复检测](tests/fixtures/stream.tsv)。10 个测试还覆盖并发竞争、UTF-16 截断、分时发布、混合中英文和表情文本的所有三段切分、未闭合标签、容量到顶、回调失败及取消。
+
+## R16 · Chat SSE 字节分片与调用进度
+
+对应 `ProviderClient.kt:113–373,481–575`、`HarnessProviderRunner.kt:163–203`。输入是宿主已经读取的响应体字节片段；没有建立连接。每次尝试须使用新实例。时钟、首事件通知、取消状态、最后一次无条件发布和存储仍由宿主提供。
+
+| 分支 | 处理 |
+| --- | --- |
+| 行边界 | 任意拆分 UTF-8 字节和 CRLF；仅行首严格匹配 data:。首个 data: 之前跳过空行、event:、id:、retry: 和注释；其他正文作为完整 JSON 降级解析。之后忽略非 data: 行。 |
+| 事件 | DONE 停止；坏 JSON、非对象不解除看门狗。首个对象发一次 FirstObject，不要求有 choices。只取第一个 choice 的 delta；先处理正文再处理显式推理。reasoning_content 字段存在但为 null 时不回落到 reasoning。 |
+| 计量 | 更新仅发生在 prompt_tokens 可读的 usage 块；后者覆盖前者，缓存读取先看 nested cached_tokens，再找命中字段。不从模型接收本地引文。 |
+| 多调用分片 | 显式 index 优先；无 index 时按 id 复用或分配未占用的合成槽；两者都没有则延续上个活动槽。按首次出现顺序输出，保留原参数片段次序。空 ID 使用宿主 UUID 前缀，空参数回落 {}。 |
+| 进度 | 仅对规范化后的 write/edit 估算 content、newText 和 oldText 行数。识别原始换行与 JSON 转义，区分双反斜杠。更新间隔 200 ms，计数相同不重复发布，流结束时强制发布；不得用进度估算代替 JSON 校验或执行。 |
+| 失败与取消 | 取消、超时、本地回调失败后不再推送事件。异常不回显原始响应首部。纯逻辑不能关闭 socket；待处理单行和完整降级体的大小上限须由宿主另行约束。 |
+
+原版行为风险：非空前缀在没有 DONE 的 EOF 仍可被当作回复，顶层 error 事件也可能被跳过。此入口明确命名为 `finish_v0460`，额外返回 EndOfInput 和 reported_error 事实，不应把这类结果当作可以执行的工具请求。外层的严格拒收策略不是本步的等价行为。
+
+```sh
+cargo test --locked --offline --test provider_sse
+node tools/sse-fixture.mjs "$TIANXUAN_V0460" "$TX_PAYLOADS" | diff -u tests/fixtures/chat-sse.tsv -
+```
+
+Rust 1.85.1。4 份原版 Kotlin 文件和 R14 同一份固定摘要的合成模块。[7 份合成回复](tests/fixtures/chat-sse.tsv)分别逐字节送入，并逐一验证全部 10,293 个单一字节切分位置（含首尾）。8 个测试还覆盖缺失 ID、显式与隐式槽冲突、两种进度、空流、末尾无换行、取消和回调失败。没有运行模型、工具或服务器。
