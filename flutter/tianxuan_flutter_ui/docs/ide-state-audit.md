@@ -9,7 +9,7 @@
 | feature/navigation · ui/navigation/TianXuanNavHost.kt:124–214、251–278、330–352。四个根栈独立；聊天能去文件或仓库；资源管理器可以进入编辑器或终端。 | 一个控制器对应一个已注册项目。已有文件时首屏进入编辑，否则展示目录，不自动读取第一个文件。已注入的工具首次选中才构建，失活时保留会话，隔离触摸、焦点和读屏。 | 宿主接入四栈、跨栈项目校验、终端进程、模型、WebView 和 Git。这里没有第五个应用根入口，也不应把手动访客终端改成普通工具。 |
 | feature/components · ui/components/TianXuanWidthClass.kt、TianXuanPaneLayout.kt；feature/chat · ui/chat/ChatSessionsPane.kt、ChatScreen.kt:390、481–608。旧会话栏另扣 240dp 导航宽度，栏宽 240–460dp，默认 320dp；内嵌工具判断的是剩余宽度。 | 以本地可用宽度而非设备方向决定布局。小于 600dp 为单面板和底栏，窄窗遇软键盘或低于 280dp 高切顶部菜单。600–839dp 使用 88dp 导航栏。840dp 起可折叠 240dp 文件栏；仅宽屏且剩余至少 720dp 时工具才与编辑器并排。960dp 展开栏可并排，840dp 须先折叠。 | 文件栏是独立设计，不假称实现了旧会话分割条及其持久化。多窗口、刘海和平台视图焦点需实机复测。 |
 | feature/workspace · ui/workspace/WorkspaceExplorerScreen.kt:82–144、157–248、274–301、456–496、538–598。旧版有上级、路径导航、创建、重命名、删除、终端和共享存储授权提示。 | 只读目录浏览、返回上级、刷新、受限或错误提示和显式选取文件。UI-6 在此基础上增加独立的文件选择器。 | 未移植创建、重命名、删除、授权流程；不因设备已有 Root 就略过项目校验。 |
-| 同模块 WorkspaceFileRequests.kt:47–187、CodeEditorScreen.kt:94–182、239–380、390–436。旧版有请求次序、编辑、换行、字号、语法颜色、行号、放弃确认与保存失败状态。runtime · runtime/WorkspaceTextDocument.kt 是版本化文档边界。 | 多标签按相对路径持有内存草稿，各自保留缩放（默认 13sp，10–28sp）及换行（默认关）。写入期间可继续编辑；迟到的保存只推进原快照，冲突不丢稿。文本受独立的 4 MiB UTF-8 限额约束。草稿对比只比内存基线，不替代 Git。 | 暂无线号栏或语法着色。宿主须核验路径、文件身份、写入版本和权限。进程重启恢复、Git 暂存及提交不由该部件提供。 |
+| 同模块 WorkspaceFileRequests.kt:47–187、CodeEditorScreen.kt:94–182、239–380、390–436。旧版有请求次序、编辑、换行、字号、语法颜色、行号、放弃确认与保存失败状态。runtime · runtime/WorkspaceTextDocument.kt 是版本化文档边界。 | 多标签按相对路径持有内存草稿，各自保留缩放（默认 13sp，10–28sp）及换行（默认关）。写入期间可继续编辑；迟到的保存只推进原快照，冲突不丢稿。文本受独立的 4 MiB UTF-8 限额约束。草稿对比只比内存基线，不替代 Git。 | UI-15b 已补行号栏与按行跳转；语法着色仍未迁移。宿主须核验路径、文件身份、写入版本和权限。进程重启恢复、Git 暂存及提交不由该部件提供。 |
 
 视觉层次：白色编辑区承载正文；浅灰色 #F7F8FA 留给导航；#E4E6EA 细线分区。#275483 是焦点与动作提示，当前项同时有背景、图标与选择语义。工具栏保留项目名和搜索入口，不依赖悬停或键盘，未提供的工具不留占位按钮。浅色、低干扰布局不使用其他产品的身份标识。
 
@@ -198,3 +198,42 @@ flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/lf_coo
 - `test/lf_coordinates_test.dart` SHA-256：`3b9f7e9dfbd950647aa977aae5a6936a730fccc88acb91aac4135ce27ee14277`。
 - `test/file_matches_test.dart` SHA-256：`be2e4d9171aa13d73482dc91dbf6c1f7e2ae3161f29edf7b1fa8fd61973c6eae`。
 - UI-14 为 5 通过、5 失败，退出码 1；UI-15a 为 10 通过，退出码 0。测量来自云端 Flutter 合成输入，不外推为所有字体、设备或平台表现。
+
+## UI-15b：逻辑行号与按行跳转
+
+原版依据：v0.46.0 的 `feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/CodeEditorScreen.kt`，以及该模块 `src/main/res/values/strings.xml` 中的 `workspace_editor_stats`。原代码已有行号和统计；**按行跳转是新增交互**。
+
+| 原字段或处理 | Flutter 对应与有意差异 |
+| --- | --- |
+| 第 116–131 行：`wordWrap`、`editorFontSizeSp`、`editorState.text`、`lineCount`、`charCount` | 沿用同一活动编辑缓冲区、换行偏好和字号。每份文本从 1 行开始，只有 LF 增加行数；字数是原始 UTF-16 长度，CR 和 LF 均计入长度。空稿有 1 行；最后一个 LF 后的空行可单独跳到。 |
+| 第 296–329 行：`gutterWidth`、`lineNumbersText`、`editorLineHeight`、等宽字体、右对齐 | 沿用“位数 × 10 + 24dp”，为触控将下限从 42dp 增至 48dp，上限 96dp。行号沿用等宽字体和 1.54 倍行高，过宽时只缩小数字。浅色背景；当前选区末端所在的逻辑行有底色。没有有效插入点时不猜测当前行。 |
+| 第 261–375 行：纵向滚动、缩放、横向滚动与软折行 | 不创建整份行号字符串，也不按固定行高推算位置。横向滚动只作用于正文；按真实排版后的逻辑行首插入点定位，二分查找视口起点，只画可见行号。软折行不另计一行，不在续行重复编号。 |
+| 第 475–481 行：`workspace_editor_stats` | 在编辑面板宽度 ≥ 520dp 且高度 ≥ 240dp 时显示“行数  字符数”；跳转对话框也提供这两个数值。这里只实现中文显示，不以此证明完整多语言迁移。 |
+
+打开方式：点左侧行号、在“编辑器选项”选择“跳转到行…”或在编辑器按 Ctrl+G / ⌘G。只接受从 1 到当前总行数的十进制整数；非法输入禁用确认，不截断到首末行。确认后把插入点移到目标行首并滚入视口；Esc、关闭或返回取消，保留选区。软键盘“前往”、Enter 和数字键盘 Enter 均可确认。搜索输入框、终端等宿主输入面、正在组合的输入不被抢占。
+
+- 查找和行号均使用 UI-15a 的 LF 口径。跳转不改正文、脏状态或保存基线。索引只跟随活动的就绪缓冲区；单纯移动光标不重建索引。
+- 对话框打开时，正文变化会重新校验范围；换文件、换同名项目只撤销旧对话框，不处理后来打开的弹层。
+- 在工具分屏打开跳转后缩窄窗口，如果编辑器被遮住，确认才切回编辑器。仍能分屏时保留双栏；两种情况均保留原注入部件。
+
+### 离线复核
+
+先校验 UI-15a（36e1b47）副本，仅加入 `test/line_navigation_test.dart`，SHA-256 为 `05349a79a70e2dd3d7d667c20920447442495ee0f583a3b27f473f708c666a59`。前两条命令在旧、新包分别执行，末条只用于新包：
+
+```sh
+dart pub get --offline
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/line_navigation_test.dart
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/source_lines_test.dart test/line_navigation_state_test.dart
+```
+
+UI-15a 为 0 通过、10 失败（无行号与跳转控件，退出码 1）；UI-15b 同文件 10 通过，退出码 0。宽度 320–1280dp 的指定测试点、模拟余高 96dp 与 1.6 倍文字均有覆盖。换行、缩放和宽度变化后，按画布实际绘制的段落位置与正文插入点的纵坐标之差逐项核对；不把滚动条数值当作行号。
+
+另 9 项覆盖编辑菜单、输入组合、同名项目与新弹层、分屏折叠，以及滚动后可见行号的数量和绘制位置。对 `a`、`🧩`、CR、LF 四个符号，穷举长度 0–7 的 21,845 份文本，逐个逻辑行首、逐个 UTF-16 偏移与独立 LF 分割结果对照。另验稠密空行、超长行、非法偏移，以及 4 MiB 全 LF 时的第 4,194,305 个空末行。大文本只测试索引，不声称平板能实时排版这么多行；交互使用 Flutter 合成输入与内存工作区。
+
+### 组合回归记录
+
+最初把固定行号背景和查找高亮放在同一绘制区域，导致旧高亮测试先读到行号背景。修复是在布局上将查找的绘制原点和裁剪范围限制到正文，不改此前的查找断言。与 UI-15a 逐字节核对 `test/in_file_search_state_test.dart` 后，以下组合 22 项全部通过：
+
+```sh
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/in_file_search_state_test.dart test/line_navigation_test.dart test/line_navigation_state_test.dart test/source_lines_test.dart
+```

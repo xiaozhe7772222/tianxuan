@@ -211,6 +211,8 @@ class _Editor extends StatelessWidget {
     required this.onClose,
     required this.editorFocus,
     required this.search,
+    required this.lines,
+    required this.goToLine,
     required this.findInFile,
     required this.closeFind,
     required this.headerHeight,
@@ -222,6 +224,8 @@ class _Editor extends StatelessWidget {
   final ValueChanged<EditorBuffer> onClose;
   final FocusNode editorFocus;
   final _InFileSearch search;
+  final _LineGuide lines;
+  final VoidCallback goToLine;
   final VoidCallback findInFile;
   final VoidCallback closeFind;
   final double headerHeight;
@@ -334,7 +338,11 @@ class _Editor extends StatelessWidget {
                           onPressed: active.ready ? findInFile : null,
                           icon: const Icon(Icons.find_in_page_outlined),
                         ),
-                        _DisplayMenu(work: work, buffer: active),
+                        _DisplayMenu(
+                          work: work,
+                          buffer: active,
+                          goToLine: goToLine,
+                        ),
                         if (active.saving)
                           const SizedBox(
                             width: 48,
@@ -396,6 +404,8 @@ class _Editor extends StatelessWidget {
                         key: ObjectKey(active),
                         focusNode: editorFocus,
                         search: search,
+                        lines: lines,
+                        goToLine: goToLine,
                         work: work,
                         buffer: active,
                       ),
@@ -419,6 +429,15 @@ class _Editor extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(child: Text(active.path)),
+                      if (constraints.maxWidth >= 520) ...[
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: ListenableBuilder(
+                            listenable: lines,
+                            builder: (_, _) => Text(lines.index.stats),
+                          ),
+                        ),
+                      ],
                       const SizedBox(width: 8),
                       Text(active.font.toStringAsFixed(0) + ' sp'),
                       const SizedBox(width: 10),

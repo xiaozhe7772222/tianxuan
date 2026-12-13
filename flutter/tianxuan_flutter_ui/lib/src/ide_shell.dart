@@ -8,11 +8,13 @@ import 'package:flutter/services.dart';
 import 'draft_comparison.dart';
 import 'file_matches.dart';
 import 'runtime_capabilities.dart';
+import 'source_lines.dart';
 import 'workspace.dart';
 
 part 'workspace_views.dart';
 part 'quick_open.dart';
 part 'in_file_search.dart';
+part 'line_navigation.dart';
 part 'save_prompt.dart';
 part 'runtime_status.dart';
 part 'draft_panel.dart';
@@ -154,6 +156,7 @@ class _WorkbenchState extends State<_Workbench> {
   final _editorFocus = FocusNode(debugLabel: 'IDE editor');
   final _tools = ScrollController(keepScrollOffset: false);
   final _search = _InFileSearch();
+  final _lines = _LineGuide();
   bool _tree = true;
 
   Map<IdePanel, IdeSurfaceBuilder> get _builders => {
@@ -170,7 +173,8 @@ class _WorkbenchState extends State<_Workbench> {
   void initState() {
     super.initState();
     _runtime = _RuntimeMonitor(_source);
-    work.addListener(_checkSearchOwner);
+    work.addListener(_workspaceChanged);
+    _lines.follow(work.current);
     _selected = work.current == null ? IdePanel.files : IdePanel.editor;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && !work.hasListed) unawaited(work.refresh());
@@ -200,7 +204,8 @@ class _WorkbenchState extends State<_Workbench> {
         if (route.isActive) route.navigator?.removeRoute(route);
       });
     }
-    work.removeListener(_checkSearchOwner);
+    work.removeListener(_workspaceChanged);
+    _lines.dispose();
     _search.dispose();
     _review?.cancel();
     _dismissRuntime();
@@ -238,8 +243,28 @@ class _WorkbenchState extends State<_Workbench> {
     }
   }
 
-  void _checkSearchOwner() {
+  void _workspaceChanged() {
     if (_search.active && !_search.owns(work.current)) _search.stop();
+    _lines.follow(work.current);
+  }
+
+  void _goToLine({bool keyboard = false}) {
+    if (_closing || _finderVisible || _runtimeRoute != null || _lines.showing)
+      return;
+    final composing = work.current?.text.value.composing;
+    if (composing == null || (composing.isValid && !composing.isCollapsed))
+      return;
+    if (_search.active) setState(_search.stop);
+    unawaited(
+      _lines.jump(
+        context,
+        _editorFocus,
+        keyboard: keyboard,
+        revealEditor: () {
+          if (mounted && _selected.isTool) _select(IdePanel.editor);
+        },
+      ),
+    );
   }
 
   void _findInFile() {
@@ -293,19 +318,27 @@ class _WorkbenchState extends State<_Workbench> {
       return KeyEventResult.ignored;
     final keys = HardwareKeyboard.instance;
     final inFile = event.logicalKey == LogicalKeyboardKey.keyF;
-    if ((!inFile && event.logicalKey != LogicalKeyboardKey.keyP) ||
+    final line = event.logicalKey == LogicalKeyboardKey.keyG;
+    if ((!inFile && !line && event.logicalKey != LogicalKeyboardKey.keyP) ||
         (!keys.isControlPressed && !keys.isMetaPressed) ||
         keys.isShiftPressed ||
         keys.isAltPressed) {
       return KeyEventResult.ignored;
     }
-    if (inFile) {
+    if (inFile || line) {
+      if (line && _search.active) return KeyEventResult.ignored;
       if ((_selected != IdePanel.editor &&
               !_editorFocus.hasFocus &&
               !_search.input.hasFocus) ||
           work.current?.ready != true)
         return KeyEventResult.ignored;
-      if (event is KeyDownEvent) _findInFile();
+      if (event is KeyDownEvent) {
+        if (line) {
+          _goToLine(keyboard: true);
+        } else {
+          _findInFile();
+        }
+      }
     } else if (event is KeyDownEvent) {
       unawaited(_findFile());
     }
@@ -758,6 +791,8 @@ class _WorkbenchState extends State<_Workbench> {
           _Editor(
             work: work,
             search: _search,
+            lines: _lines,
+            goToLine: _goToLine,
             findInFile: _findInFile,
             closeFind: _finishSearch,
             headerHeight: headerHeight,
