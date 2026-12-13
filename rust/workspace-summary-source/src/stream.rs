@@ -61,6 +61,82 @@ pub enum Opening<'a> {
     },
 }
 
+/// Whether this simulation acquired a cleanup obligation and could
+/// verify its successful completion. An unconfirmed close can mean a
+/// missing/failed receipt *or* an invalid final owner observation; it
+/// does not assert that a physical resource remained open.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Closure {
+    NotAcquired,
+    Confirmed,
+    Unconfirmed(Reject),
+}
+
+/// Private, source-local outcome. Preserve both the original first error
+/// and the independent closing result, without exposing a partial tally,
+/// wire status, callback, grant or row. Not a proof of real cleanup.
+///
+/// ```compile_fail
+/// use tianxuan_workspace_summary_source::stream::ScanReport;
+/// fn duplicate(report: ScanReport) {
+///     let _ = report.retain();
+///     let _ = report.retain();
+/// }
+/// ```
+#[must_use]
+pub struct ScanReport {
+    primary: Result<Counts, Reject>,
+    closure: Closure,
+}
+
+impl ScanReport {
+    fn unopened(reason: Reject) -> Self {
+        Self {
+            primary: Err(reason),
+            closure: Closure::NotAcquired,
+        }
+    }
+
+    fn completed(scan: Result<Tally, Reject>, closed: Result<(), Reject>) -> Self {
+        let closure = match closed {
+            Ok(()) => Closure::Confirmed,
+            Err(reason) => Closure::Unconfirmed(reason),
+        };
+        // The legacy result prioritizes the first failure. No success
+        // counts survive even internally if closing could not be verified.
+        let primary = match (scan, closed) {
+            (Err(first), _) => Err(first),
+            (Ok(_), Err(last)) => Err(last),
+            (Ok(tally), Ok(())) => Ok(tally.counts),
+        };
+        Self { primary, closure }
+    }
+
+    /// Same error as scan_stream, never a partial or substitute count.
+    pub fn first_error(&self) -> Option<Reject> {
+        self.primary.err()
+    }
+
+    pub fn closure(&self) -> Closure {
+        self.closure
+    }
+
+    /// Only the synthetic chain's three explicitly admitted ordinary
+    /// failures, or complete counts, can survive a verified close. None
+    /// must stay silent, not be converted into an unavailable result.
+    /// Consuming this value grants no permission to transmit or display.
+    pub fn retain(self) -> Option<Result<Counts, Reject>> {
+        match (self.closure, self.primary) {
+            (Closure::Confirmed, Ok(counts)) => Some(Ok(counts)),
+            (
+                Closure::Confirmed,
+                Err(reason @ (Reject::InvalidCell | Reject::Failed | Reject::TooManyRows)),
+            ) => Some(Err(reason)),
+            _ => None,
+        }
+    }
+}
+
 impl Source {
     /// Validate the turn before simulated open. Recheck before and after
     /// each advance and each individual field. Do not retry, drain or read
@@ -74,6 +150,18 @@ impl Source {
         self.run(start, decision, opening, &mut Audit::default())
     }
 
+    /// Same one-shot operation as scan_stream, not a second pass. Use
+    /// this alternative when the distinction between a source failure
+    /// and the final cleanup verdict must survive beyond the call.
+    pub fn scan_report(
+        &mut self,
+        start: Moment,
+        decision: Decision,
+        opening: &Opening<'_>,
+    ) -> ScanReport {
+        self.evaluate(start, decision, opening, &mut Audit::default())
+    }
+
     fn run(
         &mut self,
         start: Moment,
@@ -81,12 +169,25 @@ impl Source {
         opening: &Opening<'_>,
         audit: &mut Audit,
     ) -> Result<Counts, Reject> {
-        let until = self.authorize(start, decision)?;
+        self.evaluate(start, decision, opening, audit).primary
+    }
+
+    fn evaluate(
+        &mut self,
+        start: Moment,
+        decision: Decision,
+        opening: &Opening<'_>,
+        audit: &mut Audit,
+    ) -> ScanReport {
+        let until = match self.authorize(start, decision) {
+            Ok(until) => until,
+            Err(reason) => return ScanReport::unopened(reason),
+        };
         audit.mark(Action::Open);
         match opening {
             Opening::Unavailable(at) => {
-                self.current(*at, until)?;
-                Err(Reject::Failed)
+                let reason = self.current(*at, until).err().unwrap_or(Reject::Failed);
+                ScanReport::unopened(reason)
             }
             Opening::Acquired {
                 after,
@@ -99,9 +200,7 @@ impl Source {
                 let scan = self.walk(*after, projection, moves, until, audit);
                 audit.mark(Action::Cleanup);
                 let closed = self.finish(*cleanup, until);
-                let tally = scan?;
-                closed?;
-                Ok(tally.counts)
+                ScanReport::completed(scan, closed)
             }
         }
     }
