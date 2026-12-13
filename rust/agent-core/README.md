@@ -79,3 +79,18 @@ node tools/replay-fixture.mjs "$TIANXUAN_V0460" --notices | diff -u tests/fixtur
 ## R7 · 运行中断核验
 
 [逐分支决策与 16 个上游集成场景](RECOVERY.md)。`recovery::plan_lane` 仅选择如何处置一条分支的遗留状态，不执行工具，也不认领审批。
+
+## R8 · 审批冻结、认领与执行前复核
+
+- [15 个字段](tests/fixtures/approval-fields.tsv)来自 `AgentApprovalEntity.kt:15–41`，保留 6 个状态标识、可空运行绑定和旧记录的 `Long.MAX_VALUE` 截止时间。只给新请求选择时长：普通工具 10 分钟，提问 30 分钟。过期判断直接读存储值，等于当前时间即过期。过期文案按原版固定显示 10 分钟。
+- `ApprovalPolicyEngine.kt:227–252,276–280`、`ToolExecutor.kt:1096,1777`：使用固定版 RustCrypto `sha2` 对原始 UTF-8 参数求 SHA-256，不能重排 JSON、删空格或做 Unicode 归一化。[10 组独立摘要](tests/fixtures/approval-hashes.tsv)由 Node 内置加密库生成。旧记录的空摘要仅跳过摘要比对，不放宽归属、工作区或有效期要求。
+- `approval/ApprovalResumePolicy.kt` 与 `HarnessLoop.kt:958–989,1472–1560`：等待会话槽时不得替换请求。普通审批不能代答问题，提问不能转为工具批准；拒绝和校验失败都只生成回执计划。批准工具后须在变更锁内重读截止时间、工作区、活动运行和认领后的完整记录；只有状态和解决时间允许按认领发生变化。
+- 首次构建需要先用 `cargo fetch --locked` 填充依赖缓存，然后再离线验证。固定 6 个 Kotlin 文件的 Git blob 并复验字段、状态、时长及摘要向量：
+
+```sh
+cargo test --locked --offline --test approval
+node tools/approval-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/approval-fields.tsv -
+node tools/approval-fixture.mjs "$TIANXUAN_V0460" --hashes | diff -u tests/fixtures/approval-hashes.tsv -
+```
+
+本步只验证纯逻辑。`compare_and_claim` 是内存条件更新，不能替代 Room 原子写入及行数检查；会话槽互斥、变更锁、JSON 对象校验、不可重放操作的意图记录、取消清理及实际执行仍未接入。没有调用模型或工具。
