@@ -282,10 +282,13 @@ void main() {
     await tester.tap(_key('options'));
     await tester.pumpAndSettle();
     expect(_key('restore').hitTestable(), findsOneWidget);
+    final stale = tester.widget<PopupMenuItem<void>>(_key('restore')).onTap!;
     await work.open('b.txt');
     final other = work.current!..text.text = later;
     await tester.pumpAndSettle();
-    await tester.tap(_key('restore'));
+    expect(_key('restore'), findsNothing);
+    // A callback captured before the stale menu disappeared is also inert.
+    stale();
     await tester.pumpAndSettle();
     expect(_key('restore.confirm'), findsNothing);
     expect(original.text.text, draft);
