@@ -26,14 +26,24 @@ if [[ -z "$rid" ]]; then
 fi
 [[ "$rid" =~ ^[0-9]+$ ]]
 release="repos/$repo/releases/$rid"
-[[ "$(gh api "$release" --jq '[.tag_name,.target_commitish,.prerelease] | join(":")')" == "$tag:$commit:true" ]]
-draft=$(gh api "$release" --jq .draft)
-if [[ "$draft" == true ]]; then
-    [[ "$(gh api "$release" --jq .name)" == "$title" && "$(gh api "$release" --jq .body)" == "$notes" ]] || {
-        echo "Existing draft has different release notes; nothing was published." >&2
-        exit 1
-    }
-fi
+validate_release_metadata() {
+    local state
+    [[ "$(gh api "$release" --jq '[.tag_name,.target_commitish,.prerelease] | join(":")')" == "$tag:$commit:true" ]] || return 1
+    state=$(gh api "$release" --jq .draft) || return 1
+    case "$state" in
+        true)
+            [[ "$(gh api "$release" --jq .name)" == "$title" &&
+               "$(gh api "$release" --jq .body)" == "$notes" ]] || {
+                echo "Existing draft has different release notes; nothing was published." >&2
+                return 1
+            }
+            ;;
+        false) ;;
+        *) return 1 ;;
+    esac
+    printf '%s' "$state"
+}
+draft=$(validate_release_metadata)
 
 # Preflight the entire release before changing it. A draft with a foreign or
 # different asset is left untouched rather than silently making it public.
@@ -71,8 +81,10 @@ if [[ "$draft" == true ]]; then
     verify_assets
 fi
 [[ "${#found[@]}" == "${#expected[@]}" ]]
+[[ "$(validate_release_metadata)" == "$draft" ]]
 [[ "$(gh api "repos/$repo/git/ref/tags/$tag" --jq '.object | select(.type=="commit") | .sha')" == "$commit" ]]
 if [[ "$draft" == true ]]; then
     gh api -X PATCH "$release" -F draft=false -F prerelease=true -f make_latest=false --jq .html_url
 fi
 [[ "$(gh api "$release" --jq '.draft == false and .prerelease == true')" == true ]]
+[[ "$(gh api "repos/$repo/git/ref/tags/$tag" --jq '.object | select(.type=="commit") | .sha')" == "$commit" ]]

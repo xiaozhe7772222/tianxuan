@@ -23,6 +23,8 @@ sha = os.environ["BUILD_COMMIT"]
 
 def save(op):
     s["writes"].append(op)
+    if s.get("edit_notes_during_upload") and op.startswith("upload:"):
+        s["body"] = "New unpublished maintainer notes"
     state_file.write_text(json.dumps(s))
 
 if tool == "git":
@@ -156,6 +158,11 @@ class PreviewPublisherTest(unittest.TestCase):
                                    body="Maintainer notes not intended for this workflow")
         self.assertNotEqual(run.returncode, 0)
         self.assertEqual(state["writes"], [])
+
+    def test_draft_notes_modified_during_upload_are_not_published(self):
+        run, state = self.run_flow(edit_notes_during_upload=True)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertNotIn("publish", state["writes"])
 
     def test_tag_moved_after_upload_never_publishes(self):
         run, state = self.run_flow(drift=True)
