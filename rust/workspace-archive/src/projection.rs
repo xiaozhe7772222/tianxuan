@@ -66,7 +66,7 @@ impl Projection {
 
 // These are synthetic, already-canonical, absolute Android-style keys. Do not
 // trim, case fold, Unicode normalize, interpret backslashes or resolve links.
-fn canonical_shape(key: &str) -> bool {
+pub(crate) fn canonical_shape(key: &str) -> bool {
     key == "/"
         || (!key.contains('\0')
             && key

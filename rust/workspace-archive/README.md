@@ -4,6 +4,7 @@
 
 ## 接口
 
+- `guest_display` 分开复现[旧版 guest 显示路径与共享存储提示](evidence/GUEST_DISPLAY.md)。只消费虚拟规范键和查询结果；路径不是登记、访问、可共享或需要挂载的证明。回退字符串只供复核，不生成 guest 标签。
 - `package_label::extract_package_name` 只从[有界的合成文本抽取旧版显示标签](evidence/PACKAGE_LABEL.md)。首个匹配可能来自注释或被截断，不是可信应用身份、脚本参数或授权凭据。
 - `detection::detect_project_type` 只从[合成观察值推导旧版显示类型](evidence/DETECTION.md)。精确标记优先于结构；保留首次匹配原因、列表顺序和查询异常。不验证目录可用性、权限或项目身份。
 - `reconciliation::review_existing` 比较[已有私有目录的登记冲突](evidence/RECONCILIATION.md)。区分普通重关联和本地归档导入的首个历史阻断点，保留完整的冲突分类。既不自动批准，也不返回写入或删除动作。
@@ -24,8 +25,8 @@
 在 crate 根目录，使用 Rust 1.85.1、Node 24 和已安装的 Android ARM64 Rust 标准库：
 
 ```sh
-node --check evidence/verify-package-label.mjs
-node evidence/verify-package-label.mjs /path/to/tianxuan-v0.46.0
+node --check evidence/verify-guest-display.mjs
+node evidence/verify-guest-display.mjs /path/to/tianxuan-v0.46.0
 cargo fmt --all -- --check
 cargo test --locked --offline
 cargo test --locked --offline --release

@@ -6,6 +6,7 @@
 pub mod detection;
 pub mod discovery;
 pub mod entries;
+pub mod guest_display;
 mod name_units;
 pub mod package_label;
 pub mod pipeline;
