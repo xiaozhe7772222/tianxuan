@@ -1,0 +1,224 @@
+{
+  "schema": "tianxuan-knowledge-cache-v1",
+  "source": {
+    "repository": "https://github.com/xiaozhe7772222/tianxuan",
+    "tag": "v0.46.0",
+    "commit": "4fd6a503b33ec1888824957bfdbbd71735716024",
+    "gitBlobs": {
+      "core/database/schemas/top.wkbin.tianxuan.core.database.AppDatabase/57.json": "843630a285625d9e5725470279211763111024dc",
+      "core/database/src/main/java/top/wkbin/tianxuan/core/database/KnowledgeDao.kt": "0d34416ef59bd9f7f4ddb75513449b62bf759b4b",
+      "core/database/src/main/java/top/wkbin/tianxuan/core/database/KnowledgeEntities.kt": "e4e1d0213bf6c1b57170d0e3d98f983427cf8e79",
+      "core/database/src/main/java/top/wkbin/tianxuan/core/database/KnowledgeMigrations.kt": "21562321df974c18fca0705da4a9069dd35bb354",
+      "core/database/src/main/java/top/wkbin/tianxuan/core/database/KnowledgeRepository.kt": "6f0019efa6e94a8a12233d295f95100f38ae66a2",
+      "docs/engineering/v0.44-embedding-cache.md": "073d7f1f77c7f46bc00eb59f335fc8a177ed412e",
+      "gradle/libs.versions.toml": "91c1b4592be8dad0352e2a8463aac8c899d25dd4",
+      "harness/src/main/java/top/wkbin/tianxuan/harness/knowledge/EmbeddingCache.kt": "5cf75e09c9c38ca1182cdf9854c3d9c5711eda17",
+      "harness/src/main/java/top/wkbin/tianxuan/harness/knowledge/EmbeddingClient.kt": "ff80331fa37fe319ebd8dc14cb1ea43be86ad428",
+      "harness/src/main/java/top/wkbin/tianxuan/harness/knowledge/KnowledgeManager.kt": "873299bcaac9d5473c58f1755fcee8fe7de90624",
+      "harness/src/main/java/top/wkbin/tianxuan/harness/knowledge/KnowledgeRetrieval.kt": "84c48bec79435c368c25f3acea80a5d6093cf403",
+      "harness/src/test/java/top/wkbin/tianxuan/harness/knowledge/EmbeddingCacheTest.kt": "82764169cc5971b245d54b88abde76c950d54817",
+      "harness/src/test/java/top/wkbin/tianxuan/harness/knowledge/EmbeddingIdentityTest.kt": "4260c7d07dfdb6f883b197064f7894af56cf93d4",
+      "harness/src/test/java/top/wkbin/tianxuan/harness/knowledge/KnowledgeBoundaryTest.kt": "0ba09489eeb1d39800bb1ab5ba5f8e124342ab03"
+    }
+  },
+  "location": {
+    "table": "kb_chunks",
+    "column": "embedding",
+    "nullable": true,
+    "roomVersion": 57,
+    "introducedAtRoomVersion": 54,
+    "formatIntroducedAt": "0.44",
+    "legacy": "0.43 raw float32 vectors have no trusted identity; miss without rewriting or deleting."
+  },
+  "layout": [
+    {
+      "field": "magic",
+      "offset": 0,
+      "bytes": 4,
+      "encoding": "i32le",
+      "value": "0x7fc05458",
+      "note": "A 0.43 raw-float reader sees a leading NaN."
+    },
+    {
+      "field": "version",
+      "offset": 4,
+      "bytes": 4,
+      "encoding": "i32le",
+      "value": 1
+    },
+    {
+      "field": "dimension",
+      "offset": 8,
+      "bytes": 4,
+      "encoding": "i32le",
+      "value": "(actualBytes - 44) / 4; strictly positive and integral"
+    },
+    {
+      "field": "binding",
+      "offset": 12,
+      "bytes": 32,
+      "encoding": "raw sha256",
+      "value": "sha256(framedChunk || identity || payload)"
+    },
+    {
+      "field": "payload",
+      "offset": 44,
+      "bytes": "dimension * 4",
+      "encoding": "IEEE-754 binary32 little-endian",
+      "value": "all finite and at least one nonzero; preserve signed zero"
+    }
+  ],
+  "framing": "For each string: 4-byte big-endian UTF-8 byte length followed by the exact bytes. No Unicode normalization, separators or trailing zero. Hashes are 32 raw bytes, not hex.",
+  "identity": [
+    [
+      "domain",
+      "knowledge-vector-v1"
+    ],
+    [
+      "scope",
+      "null profileId => global; present, including empty => profile"
+    ],
+    [
+      "profileId",
+      "null encoded as empty string"
+    ],
+    [
+      "provider",
+      "exact provider ID"
+    ],
+    [
+      "endpoint",
+      "exact OkHttp HttpUrl.toString() from EmbeddingClient.endpoint, already canonical; exclude userinfo, query and fragment"
+    ],
+    [
+      "model",
+      "exact nonblank embedding model name; not the chat model"
+    ]
+  ],
+  "binding": [
+    [
+      "docId",
+      "framed text"
+    ],
+    [
+      "id",
+      "framed text"
+    ],
+    [
+      "chunkIndex",
+      "framed signed Int decimal text"
+    ],
+    [
+      "text",
+      "framed verbatim text"
+    ],
+    [
+      "identity",
+      "raw SHA-256 digest of the six framed identity fields"
+    ],
+    [
+      "payload",
+      "raw little-endian binary32 bytes"
+    ]
+  ],
+  "roomMapping": {
+    "id": "bound: chunk ID, second framed field",
+    "docId": "bound: document ID, first framed field",
+    "chunkIndex": "bound: signed int decimal string, third framed field",
+    "text": "bound: complete unchanged text, fourth framed field",
+    "embedding": "nullable BLOB; stores this envelope, not included as a whole in its own digest",
+    "tokenCount": "ignored by cache binding; retained by host"
+  },
+  "excluded": [
+    "credentials",
+    "display name",
+    "kb_documents.status",
+    "tokenCount",
+    "runtime backend",
+    "RootFS",
+    "mount paths"
+  ],
+  "outcomes": {
+    "readMiss": "Absent, old, unknown, truncated, mismatched or invalid vectors: no result; never drop source text, rebuild or contact a provider.",
+    "writeError": "Reject invalid vectors or configuration; never replace the original on failure.",
+    "integrity": "A checksum for stale or misplaced data; not a signature, encryption or authentication."
+  },
+  "sourcesByRole": {
+    "layout": "EmbeddingCache.kt:16-75",
+    "payload": "KnowledgeEntities.kt:28-81",
+    "endpoint": "EmbeddingClient.kt:115-126",
+    "hostWrite": "KnowledgeManager.kt:60-80",
+    "hostRead": "KnowledgeManager.kt:106-177",
+    "scope": "KnowledgeManager.kt:96-104,188-195,211-213; KnowledgeRetrieval.kt:40-41",
+    "room": "KnowledgeMigrations.kt:6-41; schemas/.../57.json:kb_chunks",
+    "database": "KnowledgeDao.kt:35-69; KnowledgeRepository.kt:27-51"
+  },
+  "roomColumns": [
+    {
+      "name": "id",
+      "affinity": "TEXT",
+      "nullable": false,
+      "kotlin": "String",
+      "rust": "id"
+    },
+    {
+      "name": "docId",
+      "affinity": "TEXT",
+      "nullable": false,
+      "kotlin": "String",
+      "rust": "doc_id"
+    },
+    {
+      "name": "chunkIndex",
+      "affinity": "INTEGER",
+      "nullable": false,
+      "kotlin": "Int",
+      "rust": "chunk_index"
+    },
+    {
+      "name": "text",
+      "affinity": "TEXT",
+      "nullable": false,
+      "kotlin": "String",
+      "rust": "text"
+    },
+    {
+      "name": "embedding",
+      "affinity": "BLOB",
+      "nullable": true,
+      "kotlin": "ByteArray?",
+      "rust": "embedding"
+    },
+    {
+      "name": "tokenCount",
+      "affinity": "INTEGER",
+      "nullable": false,
+      "kotlin": "Int",
+      "rust": "token_count"
+    }
+  ],
+  "constraints": {
+    "primaryKey": [
+      "id"
+    ],
+    "foreignKey": {
+      "table": "kb_documents",
+      "onDelete": "CASCADE",
+      "onUpdate": "NO ACTION",
+      "columns": [
+        "docId"
+      ],
+      "referencedColumns": [
+        "id"
+      ]
+    },
+    "index": {
+      "name": "index_kb_chunks_docId",
+      "unique": false,
+      "columnNames": [
+        "docId"
+      ]
+    },
+    "defaults": "Fresh Room 57 has no SQL default on tokenCount; migration 53→54 uses DEFAULT 0. KbChunkEntity defaults embedding to null, tokenCount to 0. Always bind both fields on copy."
+  }
+}
