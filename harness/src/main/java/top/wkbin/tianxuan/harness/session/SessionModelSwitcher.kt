@@ -127,9 +127,10 @@ class SessionModelSwitcher(
                     runCatching { client.resolveSavedModelProfile(profile.id, resolvedVariant) }.getOrNull()
                 }
                 try {
-                    compactionManager.compact(sessionId, context, keepFrom, model = targetModelConfig)
-                    compacted = true
-                    folded = keepFrom
+                    val attempt = compactionManager.compactReporting(sessionId, context, keepFrom, model = targetModelConfig)
+                    folded = attempt.foldedCount
+                    compacted = folded > 0
+                    pending = !compacted
                 } catch (cancellation: kotlinx.coroutines.CancellationException) {
                     throw cancellation
                 } catch (throwable: Throwable) {

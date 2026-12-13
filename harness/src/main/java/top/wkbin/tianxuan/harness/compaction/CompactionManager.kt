@@ -17,13 +17,15 @@ import top.wkbin.tianxuan.harness.UserMessage
 import top.wkbin.tianxuan.harness.session.SessionTreeStore
 import top.wkbin.tianxuan.harness.session.SurfaceOp
 import top.wkbin.tianxuan.harness.session.TurnEndReason
-import top.wkbin.tianxuan.harness.TurnOutcome
 
 /** compress 锚点解析结果。 */
 sealed interface CompressAnchorResult {
     data class Resolved(val keepFromIndex: Int) : CompressAnchorResult
     data class Invalid(val message: String) : CompressAnchorResult
 }
+
+/** Count only this write; an unchanged or stale projection is not a successful fold. */
+internal data class CompactionAttempt(val context: CompactedContext, val foldedCount: Int = 0)
 
 /** Persists compaction as an immutable tree entry and projects provider context from it. */
 class CompactionManager(
@@ -47,25 +49,14 @@ class CompactionManager(
     suspend fun project(sessionId: String, laneName: String = SessionTreeStore.MAIN_LANE): CompactedContext {
         val lane = repository.ensureLane(sessionId, laneName)
         val latestCompaction = repository.latestBranchEntryOfType(sessionId, lane.leafId, ENTRY_TYPE)
-        if (latestCompaction == null) {
-            val entries = repository.branch(sessionId, lane.leafId)
-            val recallBlocks = recallBlocksWithin(entries)
-            return CompactedContext(
-                messages = entries.mapNotNull(::decodeMessage),
-                branchSummaries = branchSummariesWithin(entries, afterSequence = null),
-                recallBlocks = recallBlocks,
-                sourceMaxSequence = entries.maxOfOrNull { it.sequence } ?: 0L,
-            )
-        }
-
-        val payload = runCatching {
+        val payload = if (latestCompaction == null) null else runCatching {
             json.decodeFromString(CompactionPayload.serializer(), latestCompaction.payloadJson)
         }.onFailure { throwable ->
             Log.e("ContextCompaction", "Failed to deserialize compaction payload for $sessionId: ${throwable.message}", throwable)
         }.getOrNull()
 
-        if (payload == null) {
-            // 异常降级：快照损坏或反序列化失败时，回退到全量活跃分支直接投射，避免会话永久瘫痪
+        if (latestCompaction == null || payload == null) {
+            // 首次投影或快照损坏：回退到完整活跃分支。
             val entries = repository.branch(sessionId, lane.leafId)
             val recallBlocks = recallBlocksWithin(entries)
             return CompactedContext(
@@ -163,20 +154,22 @@ class CompactionManager(
          * 由调用方在压缩前传入当前 TurnOutcome 的映射；null 表示无归因。
          */
         turnEndReason: TurnEndReason? = null,
-    ): CompactedContext {
-        // 工具配对平衡（对齐 DSH compaction/src/tool-pairing.ts）：
-        // keepFromIndex 必须落在平衡切口上——切口前的所有 tool_call 都有对应 tool_result。
-        // 不平衡的切口会留下悬空调用（模型看到 tool_call 但看不到结果），
-        // 导致下一轮模型重复调用同一工具。
-        val balancedIndex = ToolPairingBalance.findBalancedCut(context.messages, keepFromIndex)
-        if (balancedIndex != keepFromIndex) {
-            Log.d(
-                "ContextCompaction",
-                "工具配对平衡调整：keepFromIndex $keepFromIndex -> $balancedIndex",
-            )
-        }
-        val effectiveKeepFromIndex = balancedIndex
-        require(effectiveKeepFromIndex in 1..context.messages.size) { "Compaction must remove at least one message" }
+    ): CompactedContext = compactReporting(
+        sessionId, context, keepFromIndex, laneName, model, summaryContext, turnEndReason,
+    ).context
+
+    internal suspend fun compactReporting(
+        sessionId: String,
+        context: CompactedContext,
+        keepFromIndex: Int,
+        laneName: String = SessionTreeStore.MAIN_LANE,
+        model: ModelConfig? = null,
+        summaryContext: SummaryRequestContext? = null,
+        turnEndReason: TurnEndReason? = null,
+    ): CompactionAttempt {
+        require(keepFromIndex in 1..context.messages.size) { "Compaction must remove at least one message" }
+        val effectiveKeepFromIndex = ToolPairingBalance.findBalancedCut(context.messages, keepFromIndex)
+        if (effectiveKeepFromIndex == 0) return CompactionAttempt(project(sessionId, laneName))
         // 摘要在锁外生成：前缀对账通过时锁内重读的折叠段与调用方快照完全一致，摘要输入不变；
         // 不能持 laneLock 跨 LLM 调用——否则分支切换/消息追加会被阻塞整个摘要时长。
         val collapsedForSummary = context.messages.take(effectiveKeepFromIndex)
@@ -188,7 +181,9 @@ class CompactionManager(
         }
         val llmSummary = if (model != null && summarizer != null && collapsedForSummary.isNotEmpty()) {
             try {
-                val generated = summarizer.generateSummary(model, collapsedForSummary, previousSummaries, summaryContext)
+                // 切口回退时，重放请求也不得越界读到保留段中的调用或结果。
+                val replay = summaryContext?.copy(replayPrefix = summaryContext.replayPrefix.take(effectiveKeepFromIndex))
+                val generated = summarizer.generateSummary(model, collapsedForSummary, previousSummaries, replay)
                 // 摘要收敛校验（对齐 DeepSeek Harness compaction region.ts:417-422）：
                 // LLM 摘要不得比被折叠段更长——否则压缩反而让上下文变大，属于静默错误。
                 // 不满足则回退机械摘要（下方 buildHistorySummary 有字符级截断兜底）。
@@ -232,14 +227,15 @@ class CompactionManager(
         // 否则已压缩过的会话前缀对不上，增量压缩会被误判为分支漂移而跳过。
         return sessionStore.withLaneLock(sessionId, laneName) {
             val fresh = project(sessionId, laneName)
-            val prefixConsistent = fresh.messages.size >= context.messages.size &&
-                fresh.messages.subList(0, context.messages.size)
-                    .zip(context.messages)
-                    .all { (current, snapshot) -> current.id == snapshot.id }
+            // 摘要读过的内容必须仍相同；只追加尾部消息可继续，新增分支结论则必须重算。
+            val prefixConsistent = fresh.summary == context.summary && fresh.branchSummaries == context.branchSummaries &&
+                fresh.messages.size >= context.messages.size &&
+                fresh.messages.subList(0, context.messages.size) == context.messages &&
+                collapsedForSummary.all { it !is UserMessage || fresh.recallBlocks[it.id] == context.recallBlocks[it.id] }
             if (!prefixConsistent) {
                 // 期间发生过分支切换等不可对账的变更：放弃本次压缩，返回最新投影
                 // （携带既有摘要层）；下一次组装会重新触发压缩。
-                return@withLaneLock fresh
+                return@withLaneLock CompactionAttempt(fresh)
             }
             val lane = repository.ensureLane(sessionId, laneName)
             val collapsed = fresh.messages.take(effectiveKeepFromIndex)
@@ -292,7 +288,7 @@ class CompactionManager(
                     "压缩前估算 ${payload.estimatedTokensBefore} tokens",
             )
             // recallBlocks 从锁内重投影透传：保留窗口里的历史用户轮仍携带各自的召回后缀
-            CompactedContext(summary, retained, recallBlocks = fresh.recallBlocks)
+            CompactionAttempt(CompactedContext(summary, retained, recallBlocks = fresh.recallBlocks), collapsed.size)
         }
     }
 

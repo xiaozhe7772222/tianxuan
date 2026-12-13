@@ -137,4 +137,26 @@ class BranchSummarizerTest {
         // 分支摘要不是消息：消息投影仍为完整分支（u1,a1,u2b,a2b,u-next,a-next）
         assertEquals(6, projected.messages.size)
     }
+
+    @Test
+    fun lateBranchSummaryIsNotSwallowedByAStaleCompaction() = runBlocking {
+        val session = "branch-summary-race"
+        val (oldLeaf, newLeaf) = seedForkedSession(session)
+        val stale = compaction.project(session)
+        assertTrue(branchSummarizer.summarizeAbandonedBranch(session, oldLeaf, newLeaf))
+        val fresh = compaction.project(session)
+        assertEquals(stale.messages, fresh.messages)
+        assertTrue(fresh.summaryLayer.contains("方案A"))
+
+        val skipped = compaction.compact(session, stale, keepFromIndex = 1)
+        assertEquals(fresh.summaryLayer, skipped.summaryLayer)
+        assertEquals(0L, compaction.compactionRevision.value)
+        val restored = CompactionManager(repository, Json, store)
+        assertEquals(fresh, restored.project(session))
+
+        val retry = restored.compact(session, restored.project(session), keepFromIndex = 1)
+        assertEquals(1, Regex("分支摘要").findAll(retry.summaryLayer).count())
+        assertEquals(retry.summaryLayer, restored.project(session).summaryLayer)
+        assertEquals(1, restored.latestSnapshot(session)?.foldedMessageCount)
+    }
 }

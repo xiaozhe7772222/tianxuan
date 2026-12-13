@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,6 +29,8 @@ import top.wkbin.tianxuan.core.datastore.AgentPreferences
 import top.wkbin.tianxuan.core.datastore.SettingsDataStore
 import top.wkbin.tianxuan.core.security.SecretManager
 import top.wkbin.tianxuan.harness.AssistantText
+import top.wkbin.tianxuan.harness.HarnessTool
+import top.wkbin.tianxuan.harness.ToolCall
 import top.wkbin.tianxuan.harness.ModelSwitchEvent
 import top.wkbin.tianxuan.harness.UserMessage
 import top.wkbin.tianxuan.harness.compaction.CompactionManager
@@ -166,5 +169,25 @@ class SessionModelSwitcherTest {
             ),
         )
         store.ensureMainLane(id)
+    }
+
+    @Test
+    fun unresolvedFirstCallReportsPendingCompressionAfterModelSwitch() = runBlocking {
+        seedProfile("large", "Large", "large", contextTokens = 1_000_000)
+        seedProfile("small", "Small", "small", contextTokens = 8_000)
+        seedSession("pending", "large", "large")
+        store.append("pending", ToolCall("open", 1, HarnessTool.READ, buildJsonObject {}))
+        repeat(4) { index -> store.append("pending", UserMessage("u$index", index + 2L, "x".repeat(400))) }
+
+        val result = switcher.switchModel("pending", "small", "small")
+        assertTrue(result.switched)
+        assertFalse(result.compacted)
+        assertTrue(result.compactionPending)
+        assertEquals(0, result.foldedMessageCount)
+        val event = port.appended.single().second as ModelSwitchEvent
+        assertTrue(event.compactionPending)
+        assertFalse(event.compacted)
+        assertEquals(0, event.foldedMessageCount)
+        assertNull(compaction.latestSnapshot("pending"))
     }
 }

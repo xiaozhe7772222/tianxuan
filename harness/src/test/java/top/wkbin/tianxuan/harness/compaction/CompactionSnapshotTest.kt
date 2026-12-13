@@ -147,12 +147,22 @@ class CompactionSnapshotTest {
                 ),
             )
         }
-        val context = CompactedContext(
-            summary = "old-context ".repeat(600),
-            messages = compaction.project(sessionId).messages,
+        // 旧摘要也必须真实存在于当前分支，不能从调用端注入一份与落库状态不同的上下文。
+        val previous = CompactionPayload(
+            sourceLeafId = "retained",
+            summary = "old-context ".repeat(1_500),
+            retainedMessages = compaction.project(sessionId).messages,
+            compactedMessageCount = 1, retainedMessageCount = 2, estimatedTokensBefore = 500, createdAt = 3,
         )
-
-        val compacted = compaction.compact(sessionId, context, keepFromIndex = 1)
+        repository.appendToLane(
+            sessionId, "main",
+            HarnessEntryEntity(
+                id = "prior-summary", sessionId = sessionId, parentId = "retained", createdAt = 3,
+                entryType = CompactionManager.ENTRY_TYPE, customType = null,
+                payloadJson = Json.encodeToString(CompactionPayload.serializer(), previous),
+            ),
+        )
+        val compacted = compaction.compact(sessionId, compaction.project(sessionId), keepFromIndex = 1)
 
         assertTrue(compacted.summary.orEmpty().contains(latestMarker))
         assertTrue(compacted.summary.orEmpty().length <= 16_000)

@@ -1145,19 +1145,11 @@ class ToolExecutor(
                 replayPrefix = context.messages.take(keepFromIndex),
             )
         }
-        val compacted = manager.compact(
-            sessionId,
-            context,
-            keepFromIndex,
-            model = model,
-            summaryContext = summaryContext,
-        )
-        val foldedCount = context.messages.size - compacted.messages.size
+        val attempt = manager.compactReporting(sessionId, context, keepFromIndex, model = model, summaryContext = summaryContext)
+        if (attempt.foldedCount == 0) return false to "本次未压缩：会话内容已变化或没有可完整折叠的工具记录。请核对当前会话。"
         return true to buildString {
-            append("已按 ")
-            append(if (mode == "before") "before" else "after")
-            append(" 模式压缩：折叠 $foldedCount 条消息为结构化摘要")
-            append("（保留后 ${compacted.messages.size} 条）。")
+            append("已按 $mode 模式压缩：折叠 ${attempt.foldedCount} 条消息为摘要")
+            append("（保留后 ${attempt.context.messages.size} 条）。")
             append("被折叠的原文仍在会话记录中，需要细节时可用 history_read(message_id) 按需回读。")
         }
     }

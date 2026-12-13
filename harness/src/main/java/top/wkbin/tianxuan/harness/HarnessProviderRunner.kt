@@ -463,10 +463,9 @@ class HarnessProviderRunner(
                 ),
             )
             if (keepFrom < 1) return null
-            val compacted = compactionManager.compact(sessId, context, keepFrom, model = null)
-            val folded = context.messages.size - compacted.messages.size
-            if (folded <= 0) return null
-            folded to compacted.messages.size
+            val attempt = compactionManager.compactReporting(sessId, context, keepFrom, model = null)
+            if (attempt.foldedCount == 0) return null
+            attempt.foldedCount to attempt.context.messages.size
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (throwable: Throwable) {
