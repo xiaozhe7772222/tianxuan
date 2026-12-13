@@ -170,13 +170,14 @@ private fun HeroAction(icon: RuntimeIconName, label: Int, primary: Boolean, onCl
     val shape = RoundedCornerShape(15.dp)
     val ink = if (primary) Ink else Paper
     val alias = stringResource(if (primary) MainDestination.Agent.labelRes else MainDestination.Workspace.labelRes)
+    val action = stringResource(R.string.home_gate_star_action, stringResource(label), alias)
     // RuntimeButton's glass row is exactly 48dp tall. An opaque, content-sized inner Surface
     // instead protects contrast on the illustration while the shared button owns touch + focus.
     RuntimeTextButton(
         onClick = onClick,
         modifier = Modifier.heightIn(min = 48.dp).semantics {
             role = Role.Button
-            this.onClick(label = alias, action = null)
+            this.onClick(label = action, action = null)
         },
         shape = shape,
         contentPadding = PaddingValues(0.dp),

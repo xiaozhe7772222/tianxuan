@@ -15,12 +15,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -99,8 +101,9 @@ class HomeLaunchTest {
         }
     }
 
-    private fun action(label: String) = compose.onNodeWithText(label)
-        .assertHasClickAction().assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+    private fun action(label: String) = compose.onNode(
+        hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button),
+    ).assertHasClickAction().assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
 
     private fun noOverflow(label: String) {
         val results = mutableListOf<TextLayoutResult>()
@@ -161,7 +164,7 @@ class HomeLaunchTest {
         action("打开对话").performClick()
         action("打开工作区").performClick()
         action("常用工具").performClick()
-        compose.onNodeWithText("终端未就绪").assertIsNotEnabled().performTouchInput { click() }
+        compose.onNodeWithText("终端未就绪").performScrollTo().assertIsNotEnabled().performTouchInput { click() }
         compose.onNodeWithText("工作流").assertDoesNotExist()
         compose.onNodeWithText("浏览器").assertDoesNotExist()
         compose.onNodeWithText("Git 版本管理").assertDoesNotExist()
@@ -173,10 +176,10 @@ class HomeLaunchTest {
     fun terminalStaysGatedDuringDistroSwitchAndSandboxFailure() {
         snapshot = snapshot.copy(switchingDistro = true)
         show()
-        compose.onNodeWithText("终端未就绪").assertIsNotEnabled().performTouchInput { click() }
+        compose.onNodeWithText("终端未就绪").performScrollTo().assertIsNotEnabled().performTouchInput { click() }
         compose.onNodeWithText("打开天玑终端").assertIsNotEnabled()
         compose.runOnIdle { snapshot = snapshot.copy(state = RuntimeState.Error(Exception("test")), switchingDistro = false) }
-        compose.onNodeWithText("终端未就绪").assertIsNotEnabled().performTouchInput { click() }
+        compose.onNodeWithText("终端未就绪").performScrollTo().assertIsNotEnabled().performTouchInput { click() }
         compose.onNodeWithText("重试初始化").performScrollTo().performClick()
         assertEquals(listOf("initialize"), events)
     }

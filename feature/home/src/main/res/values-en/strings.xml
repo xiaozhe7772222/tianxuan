@@ -22,6 +22,7 @@
     <string name="home_gate_git_hint">Choose a project for Git</string>
     <string name="home_gate_hint">Terminal, workflows, Git, browser and settings</string>
     <string name="home_gate_hint_basic">Terminal and settings</string>
+    <string name="home_gate_star_action">%1$s · %2$s</string>
     <string name="home_gate_tools">Tools</string>
     <string name="home_gate_mode">Runtime</string>
     <string name="home_gate_overview">Device and sharing</string>
