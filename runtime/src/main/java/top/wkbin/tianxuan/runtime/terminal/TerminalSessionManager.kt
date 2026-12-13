@@ -133,6 +133,8 @@ class TerminalSessionManager internal constructor(
         val active = _handles.value.firstOrNull { it.id == _activeId.value && it.distributionId == target }
             ?: _handles.value.firstOrNull { it.distributionId == target }
         if (active != null) {
+            validateDirectory(active.workingDirectory)
+            targetDistro(active.distributionId)
             _activeId.value = active.id
         } else {
             createLocked("会话 ${_handles.value.size + 1}", initialWorkingDirectory, target)
@@ -152,6 +154,7 @@ class TerminalSessionManager internal constructor(
         }
         restoreLocked()
         validateDirectory(directory)
+        targetDistro(target)
         currentCoroutineContext().ensureActive()
         val existing = _handles.value.firstOrNull {
             it.isAlive && it.distributionId == target && it.workingDirectory == directory
@@ -190,6 +193,10 @@ class TerminalSessionManager internal constructor(
                 attemptedInsert = true
                 terminalSessionDao.upsert(row)
             }
+            // Preparing a launch and persisting it both suspend. A project or distro can
+            // disappear in the meantime; roll back before a view can start the PTY.
+            validateDirectory(row.workingDirectory)
+            targetDistro(row.distributionId)
             currentCoroutineContext().ensureActive()
             val handle = TerminalSessionHandle(row.id, row.label, row.workingDirectory, row.distributionId, process)
             _handles.value = _handles.value + handle
@@ -205,7 +212,7 @@ class TerminalSessionManager internal constructor(
     }
 
     suspend fun switchTo(id: String) = lifecycle.withLock {
-        val target = _handles.value.firstOrNull { it.id == id && it.isAlive } ?: return@withLock
+        val target = _handles.value.firstOrNull { it.id == id && it.isAlive } ?: error("终端会话已结束")
         validateDirectory(target.workingDirectory)
         targetDistro(target.distributionId)
         _activeId.value = id

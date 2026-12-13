@@ -15,7 +15,7 @@ internal class TerminalWorkspace(
             return "/sdcard"
         }
         val home = workspaceRoot.canonicalFile
-        val shared = sharedRoot.canonicalFile
+        val shared by lazy(LazyThreadSafetyMode.NONE) { sharedRoot.canonicalFile }
         val project = if (request.startsWith('/')) {
             val root = when {
                 request.startsWith("/workspace/") -> home

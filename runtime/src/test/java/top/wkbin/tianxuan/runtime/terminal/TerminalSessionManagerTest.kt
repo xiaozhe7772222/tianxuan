@@ -187,6 +187,31 @@ class TerminalSessionManagerTest {
         assertEquals(other.id, manager.activeId.value)
     }
 
+    @Test fun cancellationOfRegistrationDuringPersistDisposesUnpublishedConsole() = runBlocking {
+        rows.afterInsert = { paths.remove("app") }
+        failure { manager.openOrSwitchToProject("app") }
+        assertTrue(rows.data.isEmpty())
+        assertTrue(manager.handles.value.isEmpty())
+        assertEquals(1, started.single().third.stops)
+    }
+
+    @Test fun removedDistributionDuringLaunchIsNotPublishedOrKept() = runBlocking {
+        beforeLaunch = { installed.remove("debian") }
+        failure { manager.openOrSwitchToProject("app", distributionId = "debian") }
+        assertTrue(rows.data.isEmpty())
+        assertTrue(manager.handles.value.isEmpty())
+        assertEquals(1, started.single().third.stops)
+    }
+
+    @Test fun returningToRemovedProjectOrSelectingExitedSessionIsNotASuccessfulSwitch() = runBlocking {
+        val project = manager.openOrSwitchToProject("app")
+        paths.remove("app")
+        failure { manager.ensureActive() }
+        started.single().third.isAlive = false
+        failure { manager.switchTo(project.id) }
+        assertEquals(1, started.size)
+    }
+
     @Test fun cancelledRestoreCanResumeWithoutDuplicatingAlreadyPublishedRows() = runBlocking {
         rows.remember("one")
         rows.remember("two", "/workspace/other")
