@@ -213,7 +213,7 @@ fun SettingsScreen(
                     icon = RuntimeIconName.Document,
                     accent = MaterialTheme.colorScheme.secondary,
                     title = "RAG 知识库",
-                    subtitle = "向量化检索增强 · 自动注入对话上下文 · 支持 @kb:文档名 手动引用",
+                    subtitle = "导入 TXT 或 Markdown · 离线检索 · 在聊天输入 @ 选择文档",
                     badge = "AI 增强",
                     onClick = onOpenKnowledge,
                 )

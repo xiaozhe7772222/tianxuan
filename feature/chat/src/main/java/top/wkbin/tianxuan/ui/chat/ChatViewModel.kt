@@ -63,6 +63,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import top.wkbin.tianxuan.harness.knowledge.KnowledgeReference
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
@@ -122,6 +123,7 @@ class ChatViewModel(
     private val workflowRepository: top.wkbin.tianxuan.core.database.WorkflowRepository,
     val translationManager: top.wkbin.tianxuan.core.common.translation.TranslationManager? = null,
     val globalNavigationBus: top.wkbin.tianxuan.core.common.navigation.GlobalNavigationBus? = null,
+    knowledgeManager: top.wkbin.tianxuan.harness.knowledge.KnowledgeManager? = null,
 ) : ViewModel() {
     private val _workflowLaunchRequests = kotlinx.coroutines.flow.MutableSharedFlow<WorkflowLaunchRequest>(extraBufferCapacity = 2)
     val workflowLaunchRequests: kotlinx.coroutines.flow.SharedFlow<WorkflowLaunchRequest> = _workflowLaunchRequests
@@ -768,12 +770,15 @@ class ChatViewModel(
         icon = top.wkbin.tianxuan.ui.components.RuntimeIconName.Cpu,
     )
 
-    /** @ 艾特唤醒建议列表（当输入包含 @ 时实时过滤技能与 MCP 插件）。 */
+    private val knowledgeDocs = knowledgeManager?.documents ?: kotlinx.coroutines.flow.flowOf(emptyList())
+
+    /** The @ menu also lists explicit, one-turn personal knowledge sources. */
     val matchingMentions: StateFlow<List<MentionItem>> = kotlinx.coroutines.flow.combine(
         _input,
         agentSkillRepository.allSkills,
         mcpServerRepository.servers,
-    ) { text, skills, mcps ->
+        knowledgeDocs,
+    ) { text, skills, mcps, docs ->
         val atIndex = text.lastIndexOf('@')
         if (atIndex < 0) return@combine emptyList()
         val mentionToken = text.substring(atIndex + 1)
@@ -785,8 +790,10 @@ class ChatViewModel(
             mcpToMentionItem(mcp, context.getString(R.string.chat_mcp_service_description, mcp.transportType))
         }
         val all = skillMentions + mcpMentions
-        if (query.isEmpty()) all
+        val matches = if (query.isEmpty()) all
         else all.filter { it.name.lowercase().contains(query) || it.description.lowercase().contains(query) }
+        val documents = knowledgeSuggestions(docs, query)
+        documents.take(3) + matches + documents.drop(3)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** 当前会话中明确被用户手动钉选常驻的技能与 MCP ID 集合（默认为空，不默认常驻）。 */
@@ -832,8 +839,12 @@ class ChatViewModel(
         _input,
         agentSkillRepository.allSkills,
         mcpServerRepository.servers,
-    ) { text, skills, mcps ->
+        knowledgeDocs,
+    ) { text, skills, mcps, docs ->
         if (!text.contains("@")) return@combine emptyList()
+        if (KnowledgeReference.requested(text)) {
+            return@combine listOfNotNull(KnowledgeReference.parse(text)?.resolve(docs)?.knowledgeMention())
+        }
         val regex = Regex("""@([^\s@,，:：\n]+)""")
         val matchedNames = regex.findAll(text).map { it.groupValues[1].trim().lowercase() }.toSet()
         if (matchedNames.isEmpty()) return@combine emptyList()
@@ -904,12 +915,16 @@ class ChatViewModel(
         val prefix = if (atIndex >= 0) text.substring(0, atIndex) else text
         // Persist the stable id so names containing spaces or punctuation cannot be
         // truncated by the mention parser; the attached chip still shows the friendly name.
-        setInput("${prefix}@${item.id} ")
+        setInput(if (item.type == MentionType.KNOWLEDGE) selectKnowledgeMention(prefix, item) else "${prefix}@${item.id} ")
     }
 
     /** 从输入框中整块移除某个已挂载的 @能力 标签 */
     fun removeMention(item: MentionItem) {
         val current = drafts.current().content.text
+        if (item.type == MentionType.KNOWLEDGE) {
+            KnowledgeReference.parse(current)?.let { setInput(it.question) }
+            return
+        }
         // 正则替换 @name 及其后可能跟随的空格
         val updated = current.replace(Regex("""@${Regex.escape(item.name)}\s*"""), "")
             .replace(Regex("""@${Regex.escape(item.id)}\s*"""), "")
@@ -980,7 +995,8 @@ class ChatViewModel(
             _workflowLaunchRequests.tryEmit(WorkflowLaunchRequest(match.groupValues[1].takeIf(String::isNotBlank), projectName))
             return
         }
-        val effectiveText = appendPinnedMentions(rawText, submitted.pins, allSkills.value, mcpServers.value)
+        val effectiveText = if (KnowledgeReference.requested(rawText)) rawText
+            else appendPinnedMentions(rawText, submitted.pins, allSkills.value, mcpServers.value)
 
         if (!running.value) {
             harnessLoop.send(effectiveText, targetSessionId = owner, imageUrls = imageUrls)
@@ -1496,7 +1512,7 @@ data class MentionItem(
 )
 
 enum class MentionType {
-    SKILL, MCP_SERVER
+    SKILL, MCP_SERVER, KNOWLEDGE
 }
 
 /**

@@ -12,5 +12,10 @@ dependencies {
     implementation(project(":harness"))
     implementation(project(":tools"))
     implementation(libs.bundles.compose.ui)
-    implementation("androidx.compose.material:material-icons-core")
+    implementation(libs.androidx.activity.compose)
+    testImplementation(libs.bundles.test.robolectric)
+    testImplementation(libs.bundles.asm.test)
+    implementation(libs.backdrop)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

@@ -130,6 +130,8 @@ data class AssistantText(
      * 用于前端展示「已深度思考 N.N 秒」；旧数据无此字段，默认 null。
      */
     val reasoningMs: Long? = null,
+    /** Local, UI-only evidence snapshot. Never mapped to model history or parsed as Markdown. */
+    val knowledgeSources: List<top.wkbin.tianxuan.harness.knowledge.KnowledgeCitation> = emptyList(),
 ) : HarnessMessage
 
 @Serializable

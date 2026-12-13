@@ -9,6 +9,7 @@ interface KnowledgeRepository {
     suspend fun documentById(docId: String): KbDocumentEntity?
     suspend fun documentByName(name: String): KbDocumentEntity?
     suspend fun upsertDocument(doc: KbDocumentEntity)
+    suspend fun insertIndexedDocument(doc: KbDocumentEntity, chunks: List<KbChunkEntity>)
     suspend fun updateDocumentStatus(
         docId: String,
         status: String,
@@ -31,6 +32,8 @@ class RoomKnowledgeRepository(
     override suspend fun allDocuments(): List<KbDocumentEntity> = dao.allDocuments()
     override suspend fun documentById(docId: String): KbDocumentEntity? = dao.documentById(docId)
     override suspend fun documentByName(name: String): KbDocumentEntity? = dao.documentByName(name)
+    override suspend fun insertIndexedDocument(doc: KbDocumentEntity, chunks: List<KbChunkEntity>) =
+        dao.insertIndexedDocument(doc, chunks)
     override suspend fun upsertDocument(doc: KbDocumentEntity) = dao.upsertDocument(doc)
     override suspend fun updateDocumentStatus(
         docId: String,

@@ -392,9 +392,7 @@ internal fun AssistantBubble(
 ) {
     val reasoning = message.reasoning
     val context = LocalContext.current
-    // 生成图判定：live（流式进行中）直接跳过扫描 —— 此时 base64 尚未写完，扫描必然 miss，
-    // 却会在每个流式分片对整段（可能数 MB）文本跑一次 contains。改为仅在流结束后的稳定文本上判定，
-    // 缓存键也随之从「含 text.length」收敛为「按 message.id」，避免键随每帧变化导致缓存永久失效。
+    // Scan for image data only once, after streaming ends.
     val generatedImagePayload = remember(message.id, live) {
         if (live) {
             false
@@ -426,14 +424,16 @@ internal fun AssistantBubble(
             )
         }
 
-        if (!live && !generatedImagePayload) {
+        if (!live && !generatedImagePayload && message.knowledgeSources.isEmpty()) {
             val planSteps = remember(message.text) { extractTaskPlanSteps(message.text) }
             if (planSteps.size >= 2) {
                 TaskPlanCard(steps = planSteps)
             }
         }
 
-        if (message.text.isNotBlank()) {
+        if (!live && message.knowledgeSources.isNotEmpty()) {
+            KnowledgeReply(message)
+        } else if (message.text.isNotBlank()) {
             if (live) {
                 val liveImageDataStart = remember(message.text) {
                     message.text.indexOf("data:image/", ignoreCase = true)

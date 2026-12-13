@@ -58,4 +58,12 @@ interface KnowledgeDao {
         deleteChunksOf(docId)
         upsertChunks(chunks)
     }
+
+    /** Publish a complete local index atomically; failed/cancelled inserts leave no ghost document. */
+    @Transaction
+    suspend fun insertIndexedDocument(doc: KbDocumentEntity, chunks: List<KbChunkEntity>) {
+        require(chunks.isNotEmpty() && chunks.size == doc.chunkCount && chunks.all { it.docId == doc.id })
+        upsertDocument(doc)
+        upsertChunks(chunks)
+    }
 }

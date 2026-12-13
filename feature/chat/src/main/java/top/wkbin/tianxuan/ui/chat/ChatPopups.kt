@@ -155,7 +155,8 @@ internal fun MentionPopup(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 Text(
-                                    "@${item.name}",
+                                    "@${item.name}", modifier = Modifier.weight(1f, fill = false),
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
@@ -165,7 +166,11 @@ internal fun MentionPopup(
                                     shape = RoundedCornerShape(4.dp),
                                 ) {
                                     Text(
-                                        if (isSkill) stringResource(R.string.chat_skill_badge) else stringResource(R.string.chat_mcp_badge),
+                                        when (item.type) {
+                                            MentionType.KNOWLEDGE -> "知识库"
+                                            MentionType.SKILL -> stringResource(R.string.chat_skill_badge)
+                                            MentionType.MCP_SERVER -> stringResource(R.string.chat_mcp_badge)
+                                        },
                                         modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Medium),
                                         color = tagColor,

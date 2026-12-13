@@ -1,56 +1,58 @@
 package top.wkbin.tianxuan.ui.knowledge
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import top.wkbin.tianxuan.ui.components.RuntimeButton
+import top.wkbin.tianxuan.ui.components.RuntimeCard
+import top.wkbin.tianxuan.ui.components.RuntimeTextButton
 
-/** 嵌入配置卡片：模型名与端点后缀（适配不支持默认 text-embedding-3-small 的提供商）。 */
 @Composable
-fun EmbeddingSettingsCard(
+internal fun EmbeddingSettingsCard(
     embeddingModel: String,
     embeddingEndpointSuffix: String,
-    onModelChange: (String) -> Unit,
-    onSuffixChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
+    onSave: (String, String) -> Unit,
+    onSemanticSearch: () -> Unit,
+    canSearch: Boolean,
 ) {
-    Card(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text("嵌入配置", style = MaterialTheme.typography.titleSmall)
-            Spacer(modifier = Modifier.height(8.dp))
-            OutlinedTextField(
-                value = embeddingModel,
-                onValueChange = onModelChange,
-                label = { Text("嵌入模型名") },
-                placeholder = { Text("text-embedding-3-small") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            OutlinedTextField(
-                value = embeddingEndpointSuffix,
-                onValueChange = onSuffixChange,
-                label = { Text("嵌入端点后缀") },
-                placeholder = { Text("/embeddings") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                "嵌入请求走激活模型档案的 Base URL + Key + 此模型名与端点后缀。" +
-                    "若 404/NOT_FOUND，说明你的提供商不提供此端点或模型名不对，请改为实际支持的名字。" +
-                    "嵌入失败时自动降级为关键词检索（BM25），知识库仍可用。",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    var expanded by remember { mutableStateOf(false) }
+    RuntimeCard(Modifier.fillMaxWidth()) {
+        RuntimeTextButton(onClick = { expanded = !expanded }) {
+            Text(if (expanded) "收起向量设置" else "可选：向量检索设置")
+        }
+        if (expanded) {
+            var model by remember(embeddingModel) { mutableStateOf(embeddingModel) }
+            var suffix by remember(embeddingEndpointSuffix) { mutableStateOf(embeddingEndpointSuffix) }
+            val changed = model != embeddingModel || suffix != embeddingEndpointSuffix
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "默认仅在本机检索。生成向量会发送所选文档；语义检索会发送上方问题给当前嵌入服务。" +
+                        "服务使用激活模型的地址和密钥，未激活时使用全局配置。向量不可用时仍按关键词检索。",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                OutlinedTextField(model, { model = it }, Modifier.fillMaxWidth(),
+                    label = { Text("嵌入模型名") }, singleLine = true)
+                OutlinedTextField(suffix, { suffix = it }, Modifier.fillMaxWidth(),
+                    label = { Text("嵌入端点后缀") }, singleLine = true)
+                if (changed) {
+                    RuntimeButton(
+                        onClick = { onSave(model.trim(), suffix.trim()) },
+                        enabled = model.isNotBlank() && suffix.isNotBlank(),
+                    ) { Text("保存配置") }
+                } else {
+                    RuntimeButton(onClick = onSemanticSearch, enabled = canSearch) { Text("发送问题并语义检索") }
+                }
+            }
         }
     }
 }

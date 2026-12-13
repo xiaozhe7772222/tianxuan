@@ -1,356 +1,245 @@
 package top.wkbin.tianxuan.ui.knowledge
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Badge
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import top.wkbin.tianxuan.core.database.KbDocumentEntity
 import top.wkbin.tianxuan.harness.knowledge.KnowledgeHit
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import top.wkbin.tianxuan.harness.knowledge.KnowledgeReference
+import top.wkbin.tianxuan.harness.knowledge.isPersonalDocument
+import top.wkbin.tianxuan.ui.components.RuntimeAlertDialog
+import top.wkbin.tianxuan.ui.components.RuntimeButton
+import top.wkbin.tianxuan.ui.components.RuntimeCard
+import top.wkbin.tianxuan.ui.components.RuntimeCircularProgressIndicator
+import top.wkbin.tianxuan.ui.components.RuntimeIcon
+import top.wkbin.tianxuan.ui.components.RuntimeIconButton
+import top.wkbin.tianxuan.ui.components.RuntimeIconName
+import top.wkbin.tianxuan.ui.components.RuntimeOutlinedButton
+import top.wkbin.tianxuan.ui.components.RuntimeTextButton
+import top.wkbin.tianxuan.ui.components.RuntimeTopBar
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KnowledgeScreen(
     onBack: () -> Unit,
     viewModel: KnowledgeViewModel = koinViewModel(),
 ) {
+    val context = LocalContext.current
     val documents by viewModel.documents.collectAsStateWithLifecycle()
-    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
-    val searchResults by viewModel.searchResults.collectAsStateWithLifecycle()
+    val query by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val hits by viewModel.searchResults.collectAsStateWithLifecycle()
     val searching by viewModel.searching.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
     val adding by viewModel.adding.collectAsStateWithLifecycle()
     val reEmbedding by viewModel.reEmbedding.collectAsStateWithLifecycle()
     val embeddingModel by viewModel.embeddingModel.collectAsStateWithLifecycle()
-    val embeddingEndpointSuffix by viewModel.embeddingEndpointSuffix.collectAsStateWithLifecycle()
-
+    val suffix by viewModel.embeddingEndpointSuffix.collectAsStateWithLifecycle()
     var showAddDialog by remember { mutableStateOf(false) }
-    var showDeleteConfirm by remember { mutableStateOf<KbDocumentEntity?>(null) }
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("知识库") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { showAddDialog = true }) {
-                        Icon(Icons.Filled.Add, contentDescription = "添加文档")
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState()),
+    var deleting by remember { mutableStateOf<KbDocumentEntity?>(null) }
+    var embedding by remember { mutableStateOf<KbDocumentEntity?>(null) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.importDocument(context.contentResolver, uri)
+    }
+    Scaffold(topBar = { RuntimeTopBar("知识库", onBack = onBack, statusText = "本机保存 · 按需引用") }) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            SearchSection(
-                query = searchQuery,
-                onQueryChange = viewModel::search,
-                results = searchResults,
-                searching = searching,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-
-            EmbeddingSettingsCard(
-                embeddingModel = embeddingModel,
-                embeddingEndpointSuffix = embeddingEndpointSuffix,
-                onModelChange = viewModel::setEmbeddingModel,
-                onSuffixChange = viewModel::setEmbeddingEndpointSuffix,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-
-            Text(
-                "文档列表 (${documents.size})",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-
-            if (documents.isEmpty()) {
-                EmptyState(modifier = Modifier.padding(horizontal = 16.dp))
-            } else {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                ) {
-                    documents.forEach { doc ->
-                        DocumentCard(
-                            doc = doc,
-                            onDelete = { showDeleteConfirm = doc },
-                            onReEmbed = { viewModel.reEmbed(doc.id) },
-                            isReEmbedding = reEmbedding == doc.id,
-                        )
-                    }
-                }
+            item {
+                ImportCard(
+                    adding = adding,
+                    onPick = { picker.launch(arrayOf("text/*", "application/octet-stream")) },
+                    onPaste = { showAddDialog = true },
+                )
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
+            item {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { viewModel.search(it) },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("检索个人文档") },
+                    placeholder = { Text("输入关键词或问题") },
+                    leadingIcon = { RuntimeIcon(RuntimeIconName.Search, Modifier.size(20.dp)) },
+                    trailingIcon = {
+                        if (searching) RuntimeCircularProgressIndicator(Modifier.size(18.dp))
+                        else if (query.isNotEmpty()) RuntimeIconButton(
+                            onClick = { viewModel.search("") }, contentDescription = "清空检索",
+                        ) { RuntimeIcon(RuntimeIconName.Close) }
+                    },
+                    singleLine = true,
+                )
+            }
+            if (query.isNotBlank() && !searching && hits.isEmpty()) {
+                item { Text("未找到相关片段，试试原文中的关键词。", style = MaterialTheme.typography.bodyMedium) }
+            }
+            items(hits, key = { "hit:${it.docId}:${it.chunkIndex}" }) { HitCard(it) }
+            item { Text("文档 · ${documents.size}", style = MaterialTheme.typography.titleMedium) }
+            if (documents.isEmpty()) {
+                item { Text("还没有文档。导入文件或粘贴文本后，即可离线检索。") }
+            }
+            items(documents, key = { "doc:${it.id}" }) { doc ->
+                DocumentCard(
+                    doc = doc,
+                    onDelete = { deleting = doc },
+                    onEmbed = { embedding = doc },
+                    embeddingId = reEmbedding,
+                )
+            }
+            item {
+                EmbeddingSettingsCard(
+                    embeddingModel, suffix,
+                    onSave = { model, endpoint ->
+                        viewModel.setEmbeddingModel(model)
+                        viewModel.setEmbeddingEndpointSuffix(endpoint)
+                    },
+                    onSemanticSearch = { viewModel.search(query, semantic = true) },
+                    canSearch = !searching && query.isNotBlank() && documents.any {
+                        it.isPersonalDocument() && it.status == "embedded"
+                    },
+                )
+            }
         }
     }
-
     if (showAddDialog) {
         AddDocumentDialog(
             onDismiss = { showAddDialog = false },
-            onAdd = { name, content ->
-                viewModel.addDocument(name, content)
+            onAdd = { name, text ->
+                viewModel.addDocument(name, text)
                 showAddDialog = false
             },
             isLoading = adding,
         )
     }
-
-    showDeleteConfirm?.let { doc ->
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirm = null },
-            title = { Text("删除文档") },
-            text = { Text("确定要删除「${doc.name}」吗？共 ${doc.chunkCount} 个分块将一并移除。") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.removeDocument(doc.id)
-                        showDeleteConfirm = null
-                    },
-                ) { Text("删除") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = null }) { Text("取消") }
-            },
+    deleting?.let { doc ->
+        ConfirmAction("删除文档", "删除「${doc.name}」及其 ${doc.chunkCount} 个片段？已保存的聊天引用不受影响。",
+            "删除", { deleting = null }) { viewModel.removeDocument(doc.id) }
+    }
+    embedding?.let { doc ->
+        ConfirmAction("生成向量", "将「${doc.name}」全文发送至当前配置的嵌入服务。仅本地检索无需此操作。",
+            "发送并生成", { embedding = null }) { viewModel.reEmbed(doc.id) }
+    }
+    error?.let { message ->
+        RuntimeAlertDialog(
+            onDismissRequest = viewModel::clearError,
+            title = { Text("操作未完成") },
+            text = { Text(message) },
+            confirmButton = { RuntimeTextButton(onClick = viewModel::clearError) { Text("知道了") } },
         )
     }
+}
 
-    error?.let { msg ->
-        Snackbar(
-            action = {
-                TextButton(onClick = { viewModel.clearError() }) { Text("关闭") }
-            },
-        ) { Text(msg) }
+@Composable
+internal fun ImportCard(adding: Boolean, onPick: () -> Unit, onPaste: () -> Unit) {
+    RuntimeCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RuntimeButton(
+                    onClick = onPick, modifier = Modifier.weight(1f), enabled = !adding,
+                    contentPadding = PaddingValues(8.dp),
+                ) { Text(if (adding) "保存中…" else "导入文件", maxLines = 1) }
+                RuntimeOutlinedButton(
+                    onClick = onPaste, modifier = Modifier.weight(1f), enabled = !adding,
+                    contentPadding = PaddingValues(8.dp),
+                ) { Text("粘贴文本", maxLines = 1) }
+            }
+            Text("UTF-8 文本或 Markdown（.txt / .md），每份最多 1 MiB。", style = MaterialTheme.typography.bodySmall)
+            Text(
+                "在聊天输入 @ 选择一份文档，再输入问题。只把本次问题和命中片段发送给聊天模型，原文引用随回复保存。",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
 @Composable
-private fun SearchSection(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    results: List<KnowledgeHit>,
-    searching: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    Card(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text("检索测试", style = MaterialTheme.typography.titleSmall)
-            Spacer(modifier = Modifier.height(8.dp))
-            OutlinedTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("输入内容检索相关文档片段…") },
-                trailingIcon = {
-                    if (searching) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp))
-                    } else {
-                        Icon(Icons.Filled.Search, contentDescription = "检索")
-                    }
-                },
-                singleLine = true,
+internal fun HitCard(hit: KnowledgeHit) {
+    var expanded by remember(hit) { mutableStateOf(false) }
+    RuntimeCard(Modifier.fillMaxWidth(), onClick = { expanded = !expanded }) {
+        Text(
+            "${hit.docName} · 片段 ${hit.chunkIndex + 1}", style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+        SelectionContainer {
+            Text(
+                hit.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp),
+                maxLines = if (expanded) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
             )
-            if (results.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(12.dp))
-                results.forEach { hit ->
-                    HitCard(hit)
-                    Spacer(modifier = Modifier.height(8.dp))
+        }
+        RuntimeTextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "收起" else "展开原文") }
+    }
+}
+
+@Composable
+private fun DocumentCard(doc: KbDocumentEntity, onDelete: () -> Unit, onEmbed: () -> Unit, embeddingId: String?) {
+    val context = LocalContext.current
+    val personal = doc.isPersonalDocument()
+    val status = when {
+        !personal -> "项目记录 · 不参与个人检索"
+        doc.status == "embedded" -> "本地及向量可用"
+        doc.status == "error" -> "需重新导入"
+        else -> "本地可用"
+    }
+    RuntimeCard(Modifier.fillMaxWidth()) {
+        Text(doc.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(
+            "$status · ${doc.chunkCount} 个片段 · ${doc.id.take(8)}",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            if (personal && doc.chunkCount > 0) {
+                RuntimeTextButton(onClick = {
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("知识库引用", KnowledgeReference.token(doc.id) + " "))
+                    Toast.makeText(context, "已复制，请粘贴到问题开头", Toast.LENGTH_SHORT).show()
+                }) { Text("复制引用", maxLines = 1) }
+                RuntimeTextButton(onClick = onEmbed, enabled = embeddingId == null) {
+                    Text(if (embeddingId == doc.id) "生成中…" else "生成向量", maxLines = 1)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun HitCard(hit: KnowledgeHit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = androidx.compose.material3.CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-        ),
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    hit.docName,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Badge { Text("%.2f".format(hit.score)) }
-            }
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                hit.text,
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@Composable
-private fun DocumentCard(
-    doc: KbDocumentEntity,
-    onDelete: () -> Unit,
-    onReEmbed: () -> Unit,
-    isReEmbedding: Boolean,
-) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    doc.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                StatusBadge(doc.status)
-            }
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                "来源: ${doc.source}  |  分块: ${doc.chunkCount}  |  添加于 ${formatTime(doc.createdAt)}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (!doc.errorMessage.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    doc.errorMessage!!,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                IconButton(onClick = onReEmbed) {
-                    if (isReEmbedding) {
-                        CircularProgressIndicator(modifier = Modifier.size(18.dp))
-                    } else {
-                        Icon(Icons.Filled.Refresh, contentDescription = "重新嵌入")
-                    }
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        Icons.Filled.Delete,
-                        contentDescription = "删除",
-                        tint = MaterialTheme.colorScheme.error,
-                    )
-                }
+            RuntimeIconButton(onClick = onDelete, contentDescription = "删除${doc.name}") {
+                RuntimeIcon(RuntimeIconName.Trash, Modifier.size(20.dp))
             }
         }
     }
 }
 
 @Composable
-private fun StatusBadge(status: String) {
-    val (text, color) = when (status) {
-        "embedded" -> "已嵌入" to MaterialTheme.colorScheme.primary
-        "embedding" -> "嵌入中…" to MaterialTheme.colorScheme.tertiary
-        "partial" -> "部分嵌入" to MaterialTheme.colorScheme.secondary
-        "error" -> "错误" to MaterialTheme.colorScheme.error
-        else -> "待处理" to MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    Badge(containerColor = color) { Text(text) }
-}
-
-@Composable
-private fun EmptyState(modifier: Modifier = Modifier) {
-    Card(modifier = modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                "还没有知识库文档",
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                "点击右上角 + 添加文档。添加后系统会自动调用嵌入 API 生成向量，检索时按语义相似度匹配相关内容注入对话上下文。",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun AddDocumentDialog(
-    onDismiss: () -> Unit,
-    onAdd: (name: String, content: String) -> Unit,
-    isLoading: Boolean,
-) = AddDocumentDialogImpl(onDismiss, onAdd, isLoading)
-
-private fun formatTime(timestamp: Long): String {
-    val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
-    return formatter.format(Date(timestamp))
+private fun ConfirmAction(title: String, body: String, label: String, dismiss: () -> Unit, action: () -> Unit) {
+    RuntimeAlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text(title) },
+        text = { Text(body) },
+        confirmButton = { RuntimeTextButton(onClick = { dismiss(); action() }) { Text(label) } },
+        dismissButton = { RuntimeTextButton(onClick = dismiss) { Text("取消") } },
+    )
 }

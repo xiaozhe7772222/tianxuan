@@ -17,6 +17,9 @@ import top.wkbin.tianxuan.harness.UserMessage
 import top.wkbin.tianxuan.harness.compaction.CompactionManager
 import top.wkbin.tianxuan.harness.compaction.SummaryRequestContext
 import top.wkbin.tianxuan.harness.knowledge.KnowledgeManager
+import top.wkbin.tianxuan.harness.knowledge.KnowledgeCitation
+import top.wkbin.tianxuan.harness.knowledge.KnowledgeReference
+import top.wkbin.tianxuan.harness.knowledge.KnowledgeTurn
 import top.wkbin.tianxuan.harness.prompt.MemoryRecallSelector
 import top.wkbin.tianxuan.harness.prompt.SystemPromptBuilder
 
@@ -51,6 +54,7 @@ class ApiContextAssembler(
         projectTypeOverride: String = "",
         thinkingMode: Boolean = false,
         sessionRunMode: String? = null,
+        onKnowledgeSources: (List<KnowledgeCitation>) -> Unit = {},
     ): List<ApiMessage> {
         val compactionEnabled = runCatching { settingsDataStore.contextCompactionEnabled.first() }.getOrDefault(true)
         // 「历史折叠线比例」：让历史在预算的一部分处就开始折叠。
@@ -73,6 +77,12 @@ class ApiContextAssembler(
 
         var compactedContext = compactionManager.project(sessId)
         var msgs = compactedContext.messages
+        val lastUser = msgs.filterIsInstance<UserMessage>().lastOrNull()
+        if (lastUser != null && KnowledgeReference.requested(lastUser.text)) {
+            // Explicit personal-library Q&A is a separate, one-turn projection. No history, tools,
+            // auto-injection, skill expansion or raw source bytes in system / recall / compaction.
+            return KnowledgeTurn.project(knowledgeManager, lastUser.text, model.pureChatMode, onKnowledgeSources)
+        }
 
         // 用户轮前缀块（低权威背景资料：记忆召回 + 任务计划看板）：只对最新用户轮计算一次并
         // 持久化到会话树（appendRecallBlock 幂等），此后该轮的投影永远携带同一段字节。
@@ -130,21 +140,6 @@ class ApiContextAssembler(
         return buildList {
             if (systemPrompt.isNotEmpty()) {
                 add(ApiMessage(role = "system", content = systemPrompt))
-            }
-
-            // RAG 知识库自动注入：在 system prompt 之后作为独立 system 消息
-            // （不进 system prompt 本体，避免破坏 prefix cache 稳定性契约）。
-            // 知识库为空或检索失败时静默跳过，对正常对话无影响。
-            if (!model.pureChatMode && knowledgeManager != null) {
-                val lastUserText = msgs.lastOrNull { it is UserMessage }?.let { (it as UserMessage).text }
-                if (!lastUserText.isNullOrBlank() && lastUserText.length <= 8000) {
-                    val ragContext = runCatching {
-                        knowledgeManager.contextForPrompt(lastUserText, topK = 3)
-                    }.getOrNull()
-                    if (!ragContext.isNullOrBlank() && ragContext.length <= 8000) {
-                        add(ApiMessage(role = "system", content = ragContext))
-                    }
-                }
             }
 
             // 老轮次工具结果截断（先于压缩判定）：预算线未越过时，历史轮的大输出（浏览器快照、

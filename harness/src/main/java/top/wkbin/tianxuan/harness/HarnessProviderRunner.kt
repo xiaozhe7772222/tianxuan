@@ -10,6 +10,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import top.wkbin.tianxuan.harness.metrics.RunMetrics
+import top.wkbin.tianxuan.harness.knowledge.KnowledgeCitation
+import top.wkbin.tianxuan.harness.knowledge.KnowledgeTurn
 import top.wkbin.tianxuan.harness.session.SessionTreeStore
 import top.wkbin.tianxuan.harness.compaction.CompactionManager
 import top.wkbin.tianxuan.harness.effects.RetryPolicy
@@ -50,18 +52,12 @@ class HarnessProviderRunner(
     private val contextAssembler: ApiContextAssembler,
     private val compactionManager: CompactionManager,
 ) {
-    /**
-     * 记录本轮 @提及 的能力挂载事件（UI 展示用）。
-     *
-     * prefix-cache 稳定性（use_capability 第一步，稳定 provider 面）：
-     * @提及 **不再裁剪** provider 可见的 tools 数组——原实现在有提及的轮次把数组裁到
-     * 被提及的 server、下一轮恢复全集，两次字节漂移都会击穿整个前缀缓存；而被击穿
-     * 重新计费的代价（全前缀 × 全价）远大于保留全集 schema 的增量 token。提及只产生
-     * 能力事件记录，工具可用性由 MCP server 的启用/连接状态决定。
-     */
+    /** Mentions preserve provider cache stability except explicitly read-only knowledge turns. */
     suspend fun resolveEffectiveModel(sessId: String, model: ModelConfig): ModelConfig {
         val msgs = messageProjector.messagesFlow(sessId).value
         val latestUserMessage = msgs.filterIsInstance<UserMessage>().lastOrNull()
+        val effective = KnowledgeTurn.modelFor(latestUserMessage?.text.orEmpty(), model)
+        if (effective !== model) return effective
         val mentionedNames = MentionExtractor.parse(latestUserMessage?.text.orEmpty())
         capabilityWriter.writeIfMentioned(sessId, latestUserMessage?.id.orEmpty(), mentionedNames, model)
         return model
@@ -104,6 +100,7 @@ class HarnessProviderRunner(
             }
         }
 
+        var sources = emptyList<KnowledgeCitation>()
         var requestModel = model
         var outputBudgetReduced = false
         var netRetry = 0
@@ -114,6 +111,10 @@ class HarnessProviderRunner(
             projectTypeOverride = sessionEntity?.projectType.orEmpty(),
             thinkingMode = stateMirrors.requestThinkingMode(sessId),
             sessionRunMode = sessionEntity?.runMode,
+            onKnowledgeSources = {
+                check(requestModel.toolCallMode == ToolCallMode.DISABLED) { "会话已改变，请重新选择文档" }
+                sources = it
+            },
         )
         fun estimateTokens(messages: List<ApiMessage>) = messages.sumOf { message ->
             ContextWindowPolicy.estimateTokens(message.content.orEmpty()) +
@@ -124,9 +125,6 @@ class HarnessProviderRunner(
                 } +
                 message.imageUrls.size * ContextWindowPolicy.ESTIMATED_IMAGE_TOKENS
         }
-        // Context and prompt remain immutable during network retries. The configured model
-        // window is authoritative: a transport heuristic must never persistently compact a
-        // valid 128k/200k conversation down to 64k.
         var requestMessages = assembleFor(model)
         var imageStripped = false
         var overflowRecovered = false
@@ -438,15 +436,10 @@ class HarnessProviderRunner(
         // 仅在本轮请求真正成功后记录估算值，与 HarnessLoop 里 recordUsage 的计量轮次对齐
         metrics.recordEstimatedInput(estimatedRequestTokens)
         messageProjector.endStreaming(sessId)
-        return TurnProviderOutcome.Success(streamed, streamText.toString())
+        return TurnProviderOutcome.Success(streamed.copy(knowledgeSources = sources), streamText.toString())
     }
 
-    /**
-     * 紧急压缩：把历史折到正常预算的一小部分（返回 (折叠条数, 保留条数)）。
-     * 机械摘要（model=null）——摘要请求若 cache-replay 同一前缀，会以同样方式超限，
-     * 恢复路径上绝不能再调 LLM。无可折叠内容（历史已是最小保留态 / 分支漂移放弃折叠）
-     * 返回 null，由调用方走下一个恢复杠杆。
-     */
+    /** Mechanical overflow recovery only; no second model call during compaction. */
     private suspend fun recoverFromContextOverflow(sessId: String, model: ModelConfig): Pair<Int, Int>? {
         return try {
             val context = compactionManager.project(sessId)
@@ -500,6 +493,7 @@ class HarnessProviderRunner(
                 round = round,
                 usage = result.usage,
                 model = effectiveModel,
+                knowledgeSources = result.knowledgeSources,
             )
         } else {
             val usageEntity = result.usage.takeIf { it.hasData }?.let {
@@ -528,6 +522,7 @@ class HarnessProviderRunner(
         round: Int = 0,
         usage: ChatUsage? = null,
         model: ModelConfig? = null,
+        knowledgeSources: List<KnowledgeCitation> = emptyList(),
     ) {
         val message = AssistantText(
             id = id,
@@ -541,6 +536,7 @@ class HarnessProviderRunner(
             promptTokens = usage?.inputTokens?.takeIf { it > 0 }?.toInt(),
             completionTokens = usage?.outputTokens?.takeIf { it > 0 }?.toInt(),
             cachedTokens = usage?.cacheReadTokens?.takeIf { it > 0 }?.toInt(),
+            knowledgeSources = knowledgeSources,
         )
         if (operationId != null) {
             val usageEntity = usage?.takeIf { it.hasData }?.let {

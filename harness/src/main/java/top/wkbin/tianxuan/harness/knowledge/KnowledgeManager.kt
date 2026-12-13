@@ -3,252 +3,181 @@ package top.wkbin.tianxuan.harness.knowledge
 import java.security.MessageDigest
 import java.util.UUID
 import kotlin.math.sqrt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import top.wkbin.tianxuan.core.database.AiModelRepository
 import top.wkbin.tianxuan.core.database.KbChunkEntity
 import top.wkbin.tianxuan.core.database.KbDocumentEntity
 import top.wkbin.tianxuan.core.database.KnowledgeRepository
 import top.wkbin.tianxuan.core.database.toEmbedding
 import top.wkbin.tianxuan.core.database.toEmbeddingBytes
+import top.wkbin.tianxuan.core.datastore.SettingsDataStore
 import top.wkbin.tianxuan.core.tools.ProviderRepository
 
-/**
- * RAG 知识库管理器：文档增删、分块嵌入、余弦相似度检索。
- *
- * 嵌入向量在 DAO 层以 BLOB 存储（LE float32），检索时全量读入内存计算余弦。
- * 知识库规模在数千 chunk 内时性能完全够用；如未来扩展到百万级需引入 ANN 索引。
- */
+/** Local-first. Only an explicit embedding or semantic-search action contacts the embedding service. */
 class KnowledgeManager(
     private val repository: KnowledgeRepository,
     private val embeddingClient: EmbeddingClient,
     private val providerRepository: ProviderRepository,
-    private val aiModelRepository: top.wkbin.tianxuan.core.database.AiModelRepository,
-    private val settingsDataStore: top.wkbin.tianxuan.core.datastore.SettingsDataStore,
+    private val aiModelRepository: AiModelRepository,
+    private val settingsDataStore: SettingsDataStore,
 ) {
-
-    val documents get() = repository.observeDocuments()
-
-    /** 添加文档：分块 → 写入 → 嵌入 → 回填向量。 */
-    suspend fun addDocument(name: String, content: String, source: String = "text"): String {
-        val docId = UUID.randomUUID().toString()
-        val contentHash = sha256(content)
-        repository.upsertDocument(
-            KbDocumentEntity(
-                id = docId,
-                name = name.trim(),
-                source = source,
-                contentHash = contentHash,
-                status = "embedding",
-                chunkCount = 0,
-            ),
-        )
-
-        val chunks = TextChunker.chunk(content)
-        if (chunks.isEmpty()) {
-            repository.updateDocumentStatus(docId, "error", 0, "文档内容为空", System.currentTimeMillis())
-            return docId
+    val documents get() = repository.observeDocuments().map { docs ->
+        docs.map { doc ->
+            // Before 0.43 a failed embed reported zero chunks despite retaining usable text in Room.
+            if (doc.status !in setOf("error", "embedding", "partial")) return@map doc
+            val count = repository.chunksOf(doc.id).size
+            if (count == 0) doc.copy(status = "error", errorMessage = "没有可用片段，请重新导入")
+            else doc.copy(status = "local", chunkCount = count, errorMessage = null)
         }
+    }
 
-        val chunkEntities = chunks.mapIndexed { index, text ->
-            KbChunkEntity(
-                id = "${docId}_$index",
-                docId = docId,
-                chunkIndex = index,
-                text = text,
-                tokenCount = text.length / 4,
+    /** No remote call and no intermediate "embedding" state on local import. */
+    suspend fun addDocument(name: String, content: String, source: String = "text"): String =
+        withContext(Dispatchers.Default) {
+            require(name.isNotBlank() && name.trim().length <= 200) { "文档名称须为 1 至 200 字" }
+            require(content.isNotBlank()) { "文档内容为空" }
+            require(content.length <= MAX_BYTES && content.toByteArray().size <= MAX_BYTES) { "文档不能超过 1 MiB" }
+            val id = UUID.randomUUID().toString()
+            val chunks = TextChunker.chunk(content).filter { it.isNotBlank() }.mapIndexed { index, text ->
+                KbChunkEntity("${id}_$index", id, index, text, tokenCount = text.length / 4)
+            }
+            require(chunks.isNotEmpty()) { "文档内容为空" }
+            val doc = KbDocumentEntity(
+                id = id, name = name.trim(), source = source, contentHash = sha256(content),
+                status = "local", chunkCount = chunks.size,
             )
+            repository.insertIndexedDocument(doc, chunks)
+            id
         }
-        repository.upsertChunks(chunkEntities)
 
-        try {
-            val cfg = providerConfig()
-            val embeddings = embeddingClient.embed(chunks, cfg.baseUrl, cfg.apiKey, cfg.model, cfg.endpointSuffix)
-            val withEmbedding = chunkEntities.mapIndexed { index, entity ->
-                val vector = embeddings.getOrNull(index)
-                if (vector != null) entity.copy(embedding = vector.toEmbeddingBytes()) else entity
-            }
-            val embeddedCount = withEmbedding.count { it.embedding != null }
-            if (embeddedCount == 0) {
-                repository.updateDocumentStatus(docId, "error", 0, "嵌入全部失败，请检查 API 配置", System.currentTimeMillis())
-            } else {
-                repository.upsertChunks(withEmbedding)
-                repository.updateDocumentStatus(
-                    docId,
-                    if (embeddedCount < chunks.size) "partial" else "embedded",
-                    embeddedCount,
-                    if (embeddedCount < chunks.size) "${chunks.size - embeddedCount} 块嵌入失败" else null,
-                    System.currentTimeMillis(),
-                )
-            }
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e // 取消必须透传，不能被当成嵌入失败吞掉
-        } catch (e: Exception) {
-            repository.updateDocumentStatus(docId, "error", 0, e.message, System.currentTimeMillis())
-        }
-        return docId
-    }
+    suspend fun removeDocument(docId: String) = repository.deleteDocument(docId)
 
-    suspend fun removeDocument(docId: String) {
-        repository.deleteDocument(docId)
-    }
-
+    /** Keep the original chunks and vectors intact on cancellation, partial response or provider error. */
     suspend fun reEmbed(docId: String) {
         val doc = repository.documentById(docId) ?: return
-        repository.updateDocumentStatus(docId, "embedding", 0, null, System.currentTimeMillis())
+        require(doc.isPersonalDocument()) { "只能为个人文档生成向量" }
         val chunks = repository.chunksOf(docId)
-        if (chunks.isEmpty()) return
-        try {
-            val cfg = providerConfig()
-            val embeddings = embeddingClient.embed(chunks.map { it.text }, cfg.baseUrl, cfg.apiKey, cfg.model, cfg.endpointSuffix)
-            val updated = chunks.mapIndexed { index, entity ->
-                val vector = embeddings.getOrNull(index)
-                if (vector != null) entity.copy(embedding = vector.toEmbeddingBytes()) else entity
-            }
-            repository.upsertChunks(updated)
-            val embeddedCount = updated.count { it.embedding != null }
-            repository.updateDocumentStatus(
-                docId,
-                if (embeddedCount < chunks.size) "partial" else "embedded",
-                embeddedCount,
-                if (embeddedCount < chunks.size) "${chunks.size - embeddedCount} 块嵌入失败" else null,
-                System.currentTimeMillis(),
-            )
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e // 取消必须透传
-        } catch (e: Exception) {
-            repository.updateDocumentStatus(docId, "error", chunks.size, e.message, System.currentTimeMillis())
-        }
-    }
-
-    /** 检索 top-k 相关 chunk（含文档名）。向量嵌入失败时回退 BM25 关键词检索。 */
-    suspend fun search(query: String, topK: Int = 5): List<KnowledgeHit> {
-        val allChunks = repository.allEmbeddedChunks()
-        // 向量库为空时回退到全部 chunk 的关键词检索（而非空返）
-        val chunksToSearch = if (allChunks.isNotEmpty()) allChunks else repository.allDocuments().flatMap { repository.chunksOf(it.id) }
-        if (chunksToSearch.isEmpty()) return emptyList()
-
-        val docNameById = repository.allDocuments().associate { it.id to it.name }
+        require(chunks.isNotEmpty()) { "没有可用片段，请重新导入" }
         val cfg = providerConfig()
-        val queryVector = try {
-            embeddingClient.embed(listOf(query), cfg.baseUrl, cfg.apiKey, cfg.model, cfg.endpointSuffix).firstOrNull()
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e // 取消必须透传，不能降级为 BM25 掩盖取消
-        } catch (e: Exception) {
-            null // 嵌入失败 → BM25 降级（不阻断检索）
+        val updated = chunks.chunked(16).flatMap { batch ->
+            val vectors = embeddingClient.embed(batch.map { it.text }, cfg.baseUrl, cfg.apiKey, cfg.model, cfg.endpointSuffix)
+            check(vectors.size == batch.size) { "嵌入结果不完整，本地索引未改变" }
+            batch.zip(vectors) { chunk, vector -> chunk.copy(embedding = vector.toEmbeddingBytes()) }
         }
-
-        return withContext(Dispatchers.Default) {
-            // 只有存在已嵌入 chunk 时才走向量分支；否则（库中尚无嵌入，或全部嵌入失败）
-            // 必须落到 BM25，否则 queryVector 命中而 allChunks 为空时返回空列表——
-            // 即上面算好的 chunksToSearch 兜底被白白绕过，表现为"检索静默无结果"。
-            if (queryVector != null && allChunks.isNotEmpty()) {
-                // 向量余弦相似度
-                allChunks.asSequence()
-                    .mapNotNull { chunk ->
-                        val vector = chunk.embedding ?: return@mapNotNull null
-                        val score = cosineSimilarity(queryVector, vector.toEmbedding())
-                        KnowledgeHit(
-                            docId = chunk.docId,
-                            docName = docNameById[chunk.docId] ?: "未知",
-                            text = chunk.text,
-                            score = score,
-                        )
-                    }
-                    .sortedByDescending { it.score }
-                    .take(topK)
-                    .toList()
-            } else {
-                // BM25 降级：按查询词在 chunk 文本中的出现频次/占比打分
-                val queryTokens = query.lowercase().split(Regex("[\\s,，。、;；:：!?！？]+")).filter { it.isNotBlank() }
-                if (queryTokens.isEmpty()) return@withContext emptyList()
-                chunksToSearch.map { chunk ->
-                    val lowerText = chunk.text.lowercase()
-                    val hits = queryTokens.count { token -> lowerText.contains(token) }
-                    val ratio = if (chunk.text.isNotEmpty()) hits.toDouble() / queryTokens.size.coerceAtLeast(1) else 0.0
-                    KnowledgeHit(
-                        docId = chunk.docId,
-                        docName = docNameById[chunk.docId] ?: "未知",
-                        text = chunk.text,
-                        score = (ratio * 0.5).toFloat() + (hits.coerceAtLeast(0) * 0.1f),
-                    )
-                }.filter { it.score > 0f }
-                    .sortedByDescending { it.score }
-                    .take(topK)
-            }
-        }
+        check(updated.map { it.embedding?.size }.distinct().size == 1) { "向量维度不一致" }
+        repository.upsertChunks(updated)
+        repository.updateDocumentStatus(docId, "embedded", chunks.size, null, System.currentTimeMillis())
     }
 
-    /** 自动注入用：返回拼接好的检索片段文本。 */
-    suspend fun contextForPrompt(query: String, topK: Int = 3): String? {
-        val hits = search(query, topK)
-        if (hits.isEmpty()) return null
-        return buildString {
-            appendLine("以下是知识库中与当前问题相关的内容：")
-            for ((index, hit) in hits.withIndex()) {
-                appendLine("--- 片段 ${index + 1}（来源: ${hit.docName}, 相似度: ${"%.2f".format(hit.score)}）---")
-                appendLine(hit.text)
-                appendLine()
-            }
+    suspend fun search(query: String, topK: Int = 5): List<KnowledgeHit> =
+        searchPersonal(query, topK, semantic = false)
+
+    suspend fun searchSemantic(query: String, topK: Int = 5): List<KnowledgeHit> =
+        searchPersonal(query, topK, semantic = true)
+
+    private suspend fun searchPersonal(query: String, topK: Int, semantic: Boolean): List<KnowledgeHit> {
+        if (query.isBlank() || topK <= 0) return emptyList()
+        val docs = repository.allDocuments().filter { it.isPersonalDocument() }
+        if (KnowledgeReference.requested(query)) {
+            val ref = KnowledgeReference.parse(query) ?: return emptyList()
+            val doc = ref.resolve(docs) ?: return emptyList()
+            return rank(listOf(doc), ref.question, topK, semantic)
         }
+        return rank(docs, query, topK, semantic)
     }
 
-    /**
-     * 嵌入配置：优先用当前激活模型档案的 baseUrl + key（用户在模型编辑器里填的那套），
-     * 回退到全局 ProviderPreferences。模型档案缺失或字段为空时回退默认值。
-     * 避免"用户配置了模型档案但嵌入走全局默认 OpenAI"导致 Socket closed。
-     */
-    /**
-     * 嵌入配置：优先用当前激活模型档案的 baseUrl + key（用户在模型编辑器里填的那套），
-     * 嵌入模型名与端点后缀取知识库页自定义设置（覆盖 OpenAI 默认 text-embedding-3-small）。
-     * 避免"用户配置了模型档案但嵌入走全局默认 OpenAI"导致 Socket closed 或 404。
-     */
+    /** Scope comes from the host, never the model's tool arguments. */
+    internal suspend fun scopedDocuments(scope: String): List<KbDocumentEntity> =
+        repository.allDocuments().filter { scope.startsWith("agent:v1:") && it.source == scope }
+
+    internal suspend fun scopedSearch(scope: String, query: String, topK: Int): List<KnowledgeHit> =
+        rank(scopedDocuments(scope), query, topK, semantic = false)
+
+    /** Bounded top-k across documents. A vector on one row never excludes local or legacy text rows. */
+    private suspend fun rank(
+        docs: List<KbDocumentEntity>, query: String, topK: Int, semantic: Boolean,
+    ): List<KnowledgeHit> = withContext(Dispatchers.Default) {
+        if (query.isBlank() || docs.isEmpty()) return@withContext emptyList()
+        val input = query.take(4_000)
+        val lexical = KnowledgeQuery(input)
+        val vector = if (semantic) queryVector(input) else null
+        val limit = topK.coerceIn(1, 10)
+        val best = ArrayList<KnowledgeHit>(limit + 1)
+        for (doc in docs) {
+            for (chunk in repository.chunksOf(doc.id)) {
+                currentCoroutineContext().ensureActive()
+                if (chunk.docId != doc.id || chunk.text.isBlank()) continue
+                val local = lexical.score(chunk.text)
+                val similarity = if (vector != null && chunk.embedding != null)
+                    cosineSimilarity(vector, requireNotNull(chunk.embedding).toEmbedding()) else 0f
+                val score = if (similarity > 0.45f) maxOf(local, similarity * 0.8f) else local
+                if (score <= 0 || (best.size == limit && score <= best.last().score)) continue
+                best += KnowledgeHit(doc.id, doc.name, chunk.text, score, chunk.chunkIndex, doc.source)
+                best.sortByDescending { it.score }
+                if (best.size > limit) best.removeAt(limit)
+            }
+        }
+        best
+    }
+
+    private suspend fun queryVector(query: String): FloatArray? = try {
+        withTimeoutOrNull(6_000L) {
+            val cfg = providerConfig()
+            embeddingClient.embed(listOf(query), cfg.baseUrl, cfg.apiKey, cfg.model, cfg.endpointSuffix).singleOrNull()
+        }
+    } catch (cancel: CancellationException) {
+        throw cancel
+    } catch (_: Exception) {
+        null
+    }
+
+    /** Never send a global key to an unrelated active endpoint. No implicit OpenAI fallback. */
     private suspend fun providerConfig(): EmbeddingConfig {
         val active = aiModelRepository.activeModel()
-        val baseUrl = active?.baseUrl?.takeIf { it.isNotBlank() }
-            ?: providerRepository.baseUrl.first().ifBlank { "https://api.openai.com/v1" }
-        val apiKey = active?.secretRef?.takeIf { it.isNotBlank() }?.let {
-            providerRepository.readModelApiKeys(it).firstOrNull()
-        } ?: providerRepository.readApiKey()
-        val model = settingsDataStore.embeddingModel.first()
-            .takeIf { it.isNotBlank() } ?: EmbeddingClient.DEFAULT_MODEL
-        val endpointSuffix = settingsDataStore.embeddingEndpointSuffix.first()
-            .takeIf { it.isNotBlank() } ?: EmbeddingClient.DEFAULT_ENDPOINT_SUFFIX
-        return EmbeddingConfig(baseUrl, apiKey, model, endpointSuffix)
+        val baseUrl = (active?.baseUrl ?: providerRepository.baseUrl.first()).trim()
+        require(baseUrl.isNotBlank()) { "未配置嵌入服务" }
+        val key = if (active == null) providerRepository.readApiKey()
+        else active.secretRef.takeIf { it.isNotBlank() }?.let { providerRepository.readModelApiKeys(it).firstOrNull() }
+        return EmbeddingConfig(
+            baseUrl, key, settingsDataStore.embeddingModel.first(), settingsDataStore.embeddingEndpointSuffix.first(),
+        )
     }
 
     private data class EmbeddingConfig(
-        val baseUrl: String,
-        val apiKey: String?,
-        val model: String,
-        val endpointSuffix: String,
+        val baseUrl: String, val apiKey: String?, val model: String, val endpointSuffix: String,
     )
 
     companion object {
+        const val MAX_BYTES = 1024 * 1024
+
+        /** Session + exact bound workspace. Unknown scopes never inherit old unscoped records. */
+        internal fun agentScope(sessionId: String, workspace: String): String? {
+            if (sessionId.isBlank() || workspace.isBlank() || '\u0000' in sessionId || '\u0000' in workspace) return null
+            return "agent:v1:" + sha256("$sessionId\u0000$workspace")
+        }
+
         fun cosineSimilarity(a: FloatArray, b: FloatArray): Float {
             if (a.size != b.size || a.isEmpty()) return 0f
             var dot = 0.0
             var normA = 0.0
             var normB = 0.0
             for (i in a.indices) {
-                dot += a[i] * b[i]
+                dot += a[i].toDouble() * b[i]
                 normA += a[i].toDouble() * a[i]
                 normB += b[i].toDouble() * b[i]
             }
             val denom = sqrt(normA) * sqrt(normB)
-            return if (denom == 0.0) 0f else (dot / denom).toFloat()
+            return if (denom == 0.0 || !denom.isFinite()) 0f else (dot / denom).toFloat()
         }
 
-        private fun sha256(text: String): String {
-            val digest = MessageDigest.getInstance("SHA-256")
-            return digest.digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
-        }
+        private fun sha256(text: String): String =
+            MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
     }
 }
-
-data class KnowledgeHit(
-    val docId: String,
-    val docName: String,
-    val text: String,
-    val score: Float,
-)

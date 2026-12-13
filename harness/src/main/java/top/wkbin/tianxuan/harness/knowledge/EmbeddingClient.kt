@@ -7,13 +7,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.int
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -37,7 +35,7 @@ class EmbeddingClient(
     private data class EmbeddingResponse(val data: List<EmbeddingItem>)
 
     @Serializable
-    private data class EmbeddingItem(val embedding: List<Float>)
+    private data class EmbeddingItem(val embedding: List<Float>, val index: Int? = null)
 
     @OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
     suspend fun embed(
@@ -57,13 +55,18 @@ class EmbeddingClient(
         // 旧写法 `baseUrl.trimEnd('/') + endpointSuffix.trimStart('/')` 缺斜杠分隔符，
         // baseUrl="https://api.com/v1" + suffix="/embeddings" → "…/v1embeddings"（错误）。
         val endpoint = baseUrl.trimEnd('/') + "/" + endpointSuffix.trimStart('/')
+        val base = baseUrl.toHttpUrl()
+        val target = endpoint.toHttpUrl()
+        require(target.host == base.host && target.port == base.port && target.scheme == base.scheme &&
+            target.username.isEmpty() && target.password.isEmpty() &&
+            (target.isHttps || target.host == "127.0.0.1" || target.host == "localhost")) { "请使用 HTTPS 或本机嵌入服务" }
         val request = Request.Builder()
             .url(endpoint)
             .apply { apiKey?.takeIf { it.isNotBlank() }?.let { header("Authorization", "Bearer $it") } }
             .post(requestBody)
             .build()
 
-        val call = okHttpClient.newCall(request)
+        val call = okHttpClient.newBuilder().followRedirects(false).build().newCall(request)
         val cancelHandle = coroutineContext[Job]?.invokeOnCompletion(onCancelling = true) { call.cancel() }
         try {
             call.execute().use { response ->
@@ -72,24 +75,22 @@ class EmbeddingClient(
                     throw IOException("嵌入接口响应过大（超过 ${MAX_RESPONSE_BYTES / 1024 / 1024}MB），请检查嵌入服务是否正常")
                 }
                 if (!response.isSuccessful) {
-                    val body = response.peekBody(MAX_ERROR_BODY_BYTES).string()
-                    val maskedEndpoint = endpoint.substringBefore('/').take(40)
-                    if (response.code == 404) {
-                        throw IOException(
-                            "嵌入端点 404 NOT_FOUND（端点: $maskedEndpoint，模型: $model）：" +
-                                "当前 Base URL 可能不提供 $endpointSuffix 端点，或嵌入模型名 \"$model\" 不可用。" +
-                                "请在知识库页设置「嵌入模型名」与「嵌入端点后缀」以匹配你的提供商。响应: ${body.take(300)}"
-                        )
-                    }
-                    if (response.code == 429) {
-                        throw IOException("嵌入接口限流（429）：请稍后重试或降低添加频率（端点: $maskedEndpoint）")
-                    }
-                    throw IOException("嵌入接口错误 HTTP ${response.code}（端点: $maskedEndpoint，模型: $model）：${body.take(500)}")
+                    // Error bodies can echo both private documents and authorization details.
+                    throw IOException("嵌入接口返回 HTTP ${response.code}，请检查提供商、模型名与端点")
                 }
                 val body = response.peekBody(MAX_RESPONSE_BYTES).string()
                 val parsed = runCatching { json.decodeFromString(EmbeddingResponse.serializer(), body) }
                     .getOrElse { parseEmbeddingsManually(body) }
-                parsed.data.map { item -> FloatArray(item.embedding.size) { idx -> item.embedding[idx] } }
+                val items = if (parsed.data.none { it.index != null }) parsed.data else parsed.data.sortedBy { it.index }
+                val dimensions = items.firstOrNull()?.embedding?.size ?: 0
+                require(items.size == texts.size && dimensions > 0) { "嵌入结果不完整" }
+                val indexed = items.any { it.index != null }
+                items.mapIndexed { index, item ->
+                    require(!indexed || index == item.index) { "嵌入返回顺序不明确" }
+                    require(item.embedding.size == dimensions && item.embedding.all { it.isFinite() } &&
+                        item.embedding.any { it != 0f }) { "嵌入向量不可用" }
+                    item.embedding.toFloatArray()
+                }
             }
         } catch (c: CancellationException) {
             throw c
@@ -113,7 +114,7 @@ class EmbeddingClient(
         val items = data.map { entry ->
             val embedding = entry.jsonObject["embedding"]?.jsonArray
                 ?: throw IOException("Embedding item missing 'embedding' field")
-            EmbeddingItem(embedding.map { it.jsonPrimitive.content.toFloat() })
+            EmbeddingItem(embedding.map { it.jsonPrimitive.content.toFloat() }, entry.jsonObject["index"]?.jsonPrimitive?.int)
         }
         return EmbeddingResponse(items)
     }
@@ -124,7 +125,5 @@ class EmbeddingClient(
         const val DEFAULT_ENDPOINT_SUFFIX = "/embeddings"
         /** 嵌入响应上限：批量嵌入大文本时响应可能较大，但 16MB 足够覆盖万级 chunk。 */
         private const val MAX_RESPONSE_BYTES = 16L * 1024 * 1024
-        /** 错误响应预览上限。 */
-        private const val MAX_ERROR_BODY_BYTES = 1L * 1024 * 1024
     }
 }
