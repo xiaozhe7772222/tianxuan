@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Optional preview tag (e.g. dev-v0.37.0)'
+        description: 'Optional preview tag (e.g. dev-v0.38.0)'
         required: false
         default: ''
 
@@ -89,13 +89,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
           REQUESTED_TAG: ${{ inputs.release_tag }}
           BUILD_COMMIT: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          # Reserve a new tag at the commit that actually built this APK.
-          # GitHub rejects an existing ref; never reuse or retarget a previous release's tag.
-          gh api "repos/$GH_REPO/git/refs" \
-            -f ref="refs/tags/$REQUESTED_TAG" -f sha="$BUILD_COMMIT" --jq '.ref'
-          test "$(gh api "repos/$GH_REPO/git/ref/tags/$REQUESTED_TAG" --jq '.object.sha')" = "$BUILD_COMMIT"
-          gh release create "$REQUESTED_TAG" output/* --verify-tag --prerelease --latest=false \
-            --title "TianXuanDev Preview $REQUESTED_TAG" \
-            --notes "Android ARM64 development preview built from commit $BUILD_COMMIT. Not an upgrade for the stable app."
+        run: bash ops/publish_preview.sh output/TianXuanDev-arm64-debug.apk output/TianXuanDev-arm64-debug.apk.sha256
