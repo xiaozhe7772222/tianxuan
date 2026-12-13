@@ -97,6 +97,42 @@ class WorkspaceManagerTest {
         assertTrue(deleteDirRes.isSuccess)
     }
 
+    @Test fun explorerUsesRegisteredDirectoryAndPreservesLiteralFileNames() = runTest {
+        val project = checkNotNull(manager.createProject("alias", directoryPath = "组/source").getOrNull())
+        assertTrue(manager.writeFile("alias", "notes", "plain").isSuccess)
+        assertTrue(manager.writeFile("alias", " notes ", "edges").isSuccess)
+        assertEquals("plain", manager.readFile("alias", "notes").getOrNull())
+        assertEquals("edges", manager.readFile("alias", " notes ").getOrNull())
+        assertEquals("plain", manager.readFile("alias", "${project.linuxPath}/notes").getOrNull())
+        assertFalse(manager.createFile("alias", "/workspace/alias-copy/wrong").isSuccess)
+        assertFalse(manager.writeFile("alias", "/sdcard/notes", "wrong").isSuccess)
+        assertEquals("plain", manager.readFile("alias", "notes").getOrNull())
+        assertTrue(manager.listFiles("alias", "${project.linuxPath}/").isSuccess)
+    }
+
+    @Test fun explorerRejectsReplacedOrUnlinkedDirectoriesWithoutTouchingReplacement() = runTest {
+        val original = File(checkNotNull(manager.createProject("selected").getOrNull()).path)
+        val other = File(checkNotNull(manager.createProject("other").getOrNull()).path)
+        other.resolve("readme").writeText("original")
+        val marker = original.resolve(WorkspaceArchive.UNLINKED).apply { createNewFile() }
+        assertFalse(manager.listFiles("selected").isSuccess)
+        marker.delete()
+        assertTrue(original.renameTo(workspaceDir.resolve("retired")))
+        java.nio.file.Files.createSymbolicLink(original.toPath(), other.toPath())
+        assertFalse(manager.listFiles("selected").isSuccess)
+        assertFalse(manager.readFile("selected", "readme").isSuccess)
+        assertFalse(manager.writeFile("selected", "readme", "replacement").isSuccess)
+        assertEquals("original", manager.readFile("other", "readme").getOrNull())
+    }
+
+    @Test fun explorerNeverRenamesOrDeletesTheProjectRootAsAChild() = runTest {
+        val project = checkNotNull(manager.createProject("project").getOrNull())
+        assertFalse(manager.renameItem("project", "", "moved").isSuccess)
+        assertFalse(manager.renameItem("project", project.linuxPath, "moved").isSuccess)
+        assertFalse(manager.deleteItem("project", ".").isSuccess)
+        assertTrue(File(project.path).isDirectory)
+    }
+
     @Test
     fun rejectsPathTraversalAndEscape() = runTest {
         manager.createProject("safe-proj")

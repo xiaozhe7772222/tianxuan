@@ -48,7 +48,7 @@ class OciRegistryClient(
             try {
                 return@withContext resolveFrom(endpoint, distribution)
             } catch (failure: Throwable) {
-                lastFailure = failure
+                lastFailure = failure.retryableMirrorFailure()
                 logger.w("OCI manifest check on ${endpoint.name} failed", failure)
             }
         }
@@ -91,7 +91,7 @@ class OciRegistryClient(
                     metadataClient,
                 )
             } catch (failure: Throwable) {
-                lastFailure = failure
+                lastFailure = failure.retryableMirrorFailure()
                 logger.w("OCI registry route ${endpoint.name} failed", failure)
             }
         }

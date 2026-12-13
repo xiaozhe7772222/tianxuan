@@ -69,7 +69,7 @@ class TerminalSessionManager internal constructor(
             val spec = linuxRuntime.buildInteractiveLaunch(config, distro)
             withContext(Dispatchers.IO) {
                 TerminalWorkspace(linuxRuntime.workspacePath(), WorkspaceManager.SHARED_STORAGE_ROOT)
-                    .verifySharedMount(config.workingDirectory, spec.arguments)
+                    .verifyProjectMount(config.workingDirectory, spec.arguments)
             }
             LocalTerminalProcess(spec, sessionClientRouter)
         },
@@ -95,9 +95,9 @@ class TerminalSessionManager internal constructor(
         return distro
     }
 
-    private suspend fun validateDirectory(directory: String) {
+    private suspend fun validateDirectory(directory: String, reference: String = directory) {
         if (directory == DEFAULT_CWD) return
-        check(directory.startsWith('/') && resolveProject(directory) == directory) { "终端工作区目录已变化" }
+        check(directory.startsWith('/') && resolveProject(reference) == directory) { "终端工作区目录已变化" }
     }
 
     private suspend fun restoreLocked() {
@@ -114,7 +114,6 @@ class TerminalSessionManager internal constructor(
             try {
                 require(row.distributionId.isNotBlank()) { "终端未记录发行版" }
                 val distro = targetDistro(row.distributionId)
-                validateDirectory(row.workingDirectory)
                 // Restore never rewrites creation time, order or a failed user's saved record.
                 publishLocked(row.copy(distributionId = distro), persist = false)
             } catch (cancelled: CancellationException) {
@@ -153,7 +152,8 @@ class TerminalSessionManager internal constructor(
             "项目与终端目录不匹配"
         }
         restoreLocked()
-        validateDirectory(directory)
+        // A name can be rebound while restoring other sessions, even if the old path still exists.
+        validateDirectory(directory, project)
         targetDistro(target)
         currentCoroutineContext().ensureActive()
         val existing = _handles.value.firstOrNull {
@@ -163,7 +163,7 @@ class TerminalSessionManager internal constructor(
             _activeId.value = existing.id
             existing
         } else {
-            createLocked(project, directory, target)
+            createLocked(project, directory, target, reference = project)
         }
     }
 
@@ -175,16 +175,20 @@ class TerminalSessionManager internal constructor(
         createLocked(label, workingDirectory, targetDistro(distributionId))
     }
 
-    private suspend fun createLocked(label: String, directory: String, distro: String): TerminalSessionHandle {
-        validateDirectory(directory)
+    private suspend fun createLocked(
+        label: String, directory: String, distro: String, reference: String = directory,
+    ): TerminalSessionHandle {
         val row = TerminalSessionEntity(
             id = UUID.randomUUID().toString(), label = label, workingDirectory = directory,
             distributionId = distro, createdAt = System.currentTimeMillis(), sortOrder = terminalSessionDao.nextOrder(),
         )
-        return publishLocked(row, persist = true).also { _activeId.value = it.id }
+        return publishLocked(row, persist = true, reference = reference).also { _activeId.value = it.id }
     }
 
-    private suspend fun publishLocked(row: TerminalSessionEntity, persist: Boolean): TerminalSessionHandle {
+    private suspend fun publishLocked(
+        row: TerminalSessionEntity, persist: Boolean, reference: String = row.workingDirectory,
+    ): TerminalSessionHandle {
+        validateDirectory(row.workingDirectory, reference)
         val process = launch(SessionConfig(workingDirectory = row.workingDirectory, showBanner = true), row.distributionId)
         var attemptedInsert = false
         try {
@@ -195,7 +199,7 @@ class TerminalSessionManager internal constructor(
             }
             // Preparing a launch and persisting it both suspend. A project or distro can
             // disappear in the meantime; roll back before a view can start the PTY.
-            validateDirectory(row.workingDirectory)
+            validateDirectory(row.workingDirectory, reference)
             targetDistro(row.distributionId)
             currentCoroutineContext().ensureActive()
             val handle = TerminalSessionHandle(row.id, row.label, row.workingDirectory, row.distributionId, process)

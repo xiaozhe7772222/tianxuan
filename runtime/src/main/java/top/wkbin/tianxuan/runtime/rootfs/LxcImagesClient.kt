@@ -47,7 +47,7 @@ class LxcImagesClient(
                 applyLayer(blob, MEDIA_TYPE_ROOTFS_TAR_XZ)
                 return@withContext "lxc-5.9.0-${distribution.id}-$buildDir"
             } catch (failure: Throwable) {
-                lastFailure = failure
+                lastFailure = failure.retryableMirrorFailure()
                 logger.w("lxc-images 镜像源 $base 不可用（${distribution.id}）", failure)
             }
         }

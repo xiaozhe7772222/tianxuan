@@ -187,6 +187,32 @@ class TerminalSessionManagerTest {
         assertEquals(other.id, manager.activeId.value)
     }
 
+    @Test fun reassignmentDuringRestoreDoesNotSelectThePreviousOccupant() = runBlocking {
+        val previous = manager.createSession()
+        rows.remember("saved")
+        rows.beforeList = {
+            paths["replacement"] = "/workspace/app"
+            paths["app"] = "/workspace/new"
+        }
+        failure { manager.openOrSwitchToProject("app") }
+        assertEquals(previous.id, manager.activeId.value)
+        assertEquals(setOf(previous.id, "saved"), rows.data.keys)
+    }
+
+    @Test fun reassignmentDuringPersistRollsBackEvenWhenTheOldPathIsStillRegistered() = runBlocking {
+        val previous = manager.createSession()
+        rows.afterInsert = {
+            paths["replacement"] = "/workspace/app"
+            paths["app"] = "/workspace/new"
+        }
+        failure { manager.openOrSwitchToProject("app") }
+        assertEquals(previous.id, manager.activeId.value)
+        assertEquals(setOf(previous.id), rows.data.keys)
+        assertEquals(previous.id, manager.handles.value.single().id)
+        assertEquals(1, started.last().third.stops)
+        assertTrue(started.first().third.isAlive)
+    }
+
     @Test fun cancellationOfRegistrationDuringPersistDisposesUnpublishedConsole() = runBlocking {
         rows.afterInsert = { paths.remove("app") }
         failure { manager.openOrSwitchToProject("app") }

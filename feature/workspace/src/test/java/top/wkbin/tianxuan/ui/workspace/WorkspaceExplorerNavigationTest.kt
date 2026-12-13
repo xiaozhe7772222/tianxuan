@@ -7,6 +7,12 @@ import org.junit.Test
 
 class WorkspaceExplorerNavigationTest {
 
+    @Test fun preserveDirectoryNamesIncludingMeaningfulSpaces() {
+        assertEquals(" old ", computeExplorerPath("p", "", "p", "/ old "))
+        assertEquals(" ", computeExplorerPath("p", "a", "p", " "))
+        assertEquals(" old ", computeExplorerPath("p", " old ", "p", ""))
+    }
+
     @Test
     fun `computeExplorerPath preserves subdirectory when returning to same project without explicit path`() {
         val currentProject = "tianxuan_app"

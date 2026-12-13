@@ -1,6 +1,8 @@
 package top.wkbin.tianxuan.runtime
 
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import top.wkbin.tianxuan.core.common.files.SafeFileTree
@@ -15,10 +17,9 @@ class WorkspaceFileService(
     private val workspaceRepository: WorkspaceRepository,
 ) {
     suspend fun listFiles(projectName: String, relativePath: String = ""): AppResult<List<WorkspaceFileItem>> = ioResult("读取文件列表失败") {
-        val directory = resolve(projectName, relativePath)
+        val (root, directory) = resolve(projectName, relativePath)
         check(directory.isDirectory) { "不是目录：${displayPath(projectName, relativePath)}" }
-        val root = projectRoot(projectName)
-        directory.listFiles().orEmpty().map { file ->
+        checkNotNull(directory.listFiles()) { "无法列出目录，请检查存储权限或重新关联工作区" }.map { file ->
             WorkspaceFileItem(
                 name = file.name,
                 relativePath = file.toRelativeString(root).replace(File.separatorChar, '/'),
@@ -31,7 +32,7 @@ class WorkspaceFileService(
     }
 
     suspend fun readFile(projectName: String, relativePath: String): AppResult<String> = ioResult("读取文件失败") {
-        val file = resolve(projectName, relativePath)
+        val file = resolve(projectName, relativePath).file
         check(file.isFile) { "不是文件：${displayPath(projectName, relativePath)}" }
         check(file.length() <= WorkspaceManager.MAX_FILE_READ_BYTES) {
             "文件过大（${file.length()} 字节，上限 ${WorkspaceManager.MAX_FILE_READ_BYTES / 1024 / 1024} MB）"
@@ -43,7 +44,7 @@ class WorkspaceFileService(
         require(content.length <= WorkspaceManager.MAX_FILE_WRITE_CHARS) {
             "内容过长（${content.length} 字符，上限 ${WorkspaceManager.MAX_FILE_WRITE_CHARS}）"
         }
-        val file = resolve(projectName, relativePath, allowMissing = true)
+        val file = resolve(projectName, relativePath, allowMissing = true).file
         require(!file.isDirectory) { "目标是目录：${displayPath(projectName, relativePath)}" }
         file.parentFile?.mkdirs()
         val temporary = File(file.parentFile, ".${file.name}.tmp-${System.nanoTime()}")
@@ -56,14 +57,14 @@ class WorkspaceFileService(
     }
 
     suspend fun createFile(projectName: String, relativePath: String): AppResult<Unit> = ioResult("创建文件失败") {
-        val file = resolve(projectName, relativePath, allowMissing = true)
+        val file = resolve(projectName, relativePath, allowMissing = true).file
         check(!file.exists()) { "文件已存在：${file.name}" }
         file.parentFile?.mkdirs()
         check(file.createNewFile()) { "无法创建文件" }
     }
 
     suspend fun createDirectory(projectName: String, relativePath: String): AppResult<Unit> = ioResult("创建目录失败") {
-        val directory = resolve(projectName, relativePath, allowMissing = true)
+        val directory = resolve(projectName, relativePath, allowMissing = true).file
         check(!directory.exists()) { "目录已存在：${directory.name}" }
         check(directory.mkdirs()) { "无法创建目录" }
     }
@@ -71,35 +72,56 @@ class WorkspaceFileService(
     suspend fun renameItem(projectName: String, oldRelativePath: String, newName: String): AppResult<Unit> = ioResult("重命名失败") {
         val safeName = newName.trim()
         require(safeName.isNotBlank() && '/' !in safeName && '\\' !in safeName) { "新名称不合法" }
-        val file = resolve(projectName, oldRelativePath)
+        val (root, file) = resolve(projectName, oldRelativePath)
+        check(file.canonicalFile != root) { "不能通过此接口重命名工作区根目录" }
         val target = File(file.parentFile, safeName)
         check(!target.exists()) { "目标已存在：$safeName" }
         check(file.renameTo(target)) { "重命名失败" }
     }
 
     suspend fun deleteItem(projectName: String, relativePath: String): AppResult<Unit> = ioResult("删除失败") {
-        val file = resolve(projectName, relativePath)
-        check(file.canonicalFile != projectRoot(projectName).canonicalFile) { "不能通过此接口删除工作区根目录" }
+        val (root, file) = resolve(projectName, relativePath)
+        check(file.canonicalFile != root) { "不能通过此接口删除工作区根目录" }
         if (file.isDirectory) SafeFileTree.delete(file) else check(file.delete()) { "删除文件失败" }
     }
 
     private suspend fun projectRoot(projectName: String): File {
-        if (projectName == "sdcard") File("/storage/emulated/0").takeIf { it.exists() }?.let { return it }
+        if (projectName == "sdcard") return WorkspaceManager.SHARED_STORAGE_ROOT.canonicalFile.also {
+            check(it.isDirectory && it.canRead()) { "共享存储不可用" }
+        }
         require(isValidProjectName(projectName)) { "项目名称无效：$projectName" }
         val entity = workspaceRepository.findByName(projectName) ?: error("项目不存在：$projectName")
-        return File(entity.path).also { check(it.isDirectory) { "关联目录不存在：$projectName" } }
+        val root = File(entity.path).canonicalFile
+        check(entity.path == root.path && root.isDirectory && root.canRead() &&
+            linuxPathFor(root) !in setOf("/workspace", "/sdcard")) { "关联目录已改变或不可用：$projectName" }
+        check(!Files.exists(root.resolve(WorkspaceArchive.UNLINKED).toPath(), NOFOLLOW_LINKS) &&
+            !WorkspaceArchive.hasPendingImport(root)) { "项目正在导入或已取消关联：$projectName" }
+        return root
     }
 
-    private suspend fun resolve(projectName: String, relativePath: String, allowMissing: Boolean = false): File {
+    // Listing, rename and delete must use the very same registration snapshot as resolution.
+    private data class Entry(val root: File, val file: File)
+
+    private suspend fun resolve(projectName: String, relativePath: String, allowMissing: Boolean = false): Entry {
         val root = projectRoot(projectName)
-        val trimmed = relativePath.trim().removePrefix("/workspace/$projectName").removePrefix("/sdcard").removePrefix("/")
-        val segments = trimmed.split('/', '\\').filter { it.isNotEmpty() && it != "." }
+        // An absolute path names the registered Linux directory, not necessarily the project alias.
+        // Spaces are legal filename characters. Trimming here could target the wrong sibling.
+        val relative = when {
+            relativePath == "/" -> ""
+            !relativePath.startsWith('/') -> relativePath
+            else -> {
+                val guest = linuxPathFor(root)
+                require(relativePath == guest || relativePath.startsWith("$guest/")) { "路径与所选工作区不一致" }
+                relativePath.removePrefix(guest)
+            }
+        }
+        val segments = relative.split('/', '\\').filter { it.isNotEmpty() && it != "." }
         require(segments.none { it == ".." }) { "路径包含越界操作符 (..)" }
         val candidate = segments.fold(root) { parent, segment -> File(parent, segment) }
         val canonical = candidate.canonicalFile
-        require(isInside(root.canonicalFile, canonical)) { "路径越界：$relativePath" }
+        require(isInside(root, canonical)) { "路径越界：$relativePath" }
         if (!allowMissing) require(candidate.exists()) { "目标不存在：${displayPath(projectName, relativePath)}" }
-        return candidate
+        return Entry(root, candidate)
     }
 
     private suspend fun displayPath(projectName: String, relativePath: String): String =

@@ -275,42 +275,31 @@ class WorkspaceViewModel(
     private val _currentPath = MutableStateFlow("")
     val currentPath: StateFlow<String> = _currentPath.asStateFlow()
 
-    private val _fileItems = MutableStateFlow<List<WorkspaceFileItem>>(emptyList())
-    val fileItems: StateFlow<List<WorkspaceFileItem>> = _fileItems.asStateFlow()
-
-    private val _loadingFiles = MutableStateFlow(false)
-    val loadingFiles: StateFlow<Boolean> = _loadingFiles.asStateFlow()
-
-    /**
-     * 当前浏览的项目位于宿主共享存储（/storage/emulated/0），
-     * 且缺少"所有文件访问"权限——此时系统会过滤其他应用的文件（只显示文件夹），
-     * 文件浏览器需要展示授权引导横幅。
-     */
-    private val _sharedStorageAccessLimited = MutableStateFlow(false)
-    val sharedStorageAccessLimited: StateFlow<Boolean> = _sharedStorageAccessLimited.asStateFlow()
-
-    // ==================== 代码编辑器状态 ====================
-    private val _openedFilePath = MutableStateFlow<String?>(null)
-    val openedFilePath: StateFlow<String?> = _openedFilePath.asStateFlow()
-
-    private val _openedFileExtension = MutableStateFlow("")
-    val openedFileExtension: StateFlow<String> = _openedFileExtension.asStateFlow()
-
-    private val _fileContent = MutableStateFlow("")
-    val fileContent: StateFlow<String> = _fileContent.asStateFlow()
-
-    private val _contentRevision = MutableStateFlow(0L)
-    /** 文件内容整文加载/重置版本号：仅在 openFile 或 resetContent 时递增，打字过程中不变化 */
-    val contentRevision: StateFlow<Long> = _contentRevision.asStateFlow()
-
-    private var originalContent: String = ""
-    private var currentDraftContent: String = ""
-
-    private val _isDirty = MutableStateFlow(false)
-    val isDirty: StateFlow<Boolean> = _isDirty.asStateFlow()
-
-    private val _isSaving = MutableStateFlow(false)
-    val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
+    private val files = WorkspaceFileRequests<WorkspaceFileItem>(
+        scope = viewModelScope,
+        accessLimited = { workspaceManager.usesSharedStorage(it) && !hasSharedStorageAccess() },
+        list = workspaceManager::listFiles,
+        read = workspaceManager::readFile,
+        write = workspaceManager::writeFile,
+        failed = { operation, message ->
+            val fallback = when (operation) {
+                WorkspaceFileRequests.Operation.LIST -> R.string.workspace_read_directory_failed
+                WorkspaceFileRequests.Operation.READ -> R.string.workspace_open_file_failed
+                WorkspaceFileRequests.Operation.WRITE -> R.string.workspace_save_failed
+            }
+            notify(message ?: context.getString(fallback), isError = true)
+        },
+        saved = { notify(context.getString(R.string.workspace_file_saved)) },
+    )
+    val fileItems = files.items.asStateFlow()
+    val loadingFiles = files.loading.asStateFlow()
+    val sharedStorageAccessLimited = files.limited.asStateFlow()
+    val openedFilePath = files.openedPath.asStateFlow()
+    val openedFileExtension = files.extension.asStateFlow()
+    val fileContent = files.content.asStateFlow()
+    val contentRevision = files.revision.asStateFlow()
+    val isDirty = files.dirty.asStateFlow()
+    val isSaving = files.saving.asStateFlow()
 
     init {
         refresh()
@@ -490,47 +479,25 @@ class WorkspaceViewModel(
     }
 
     fun navigateToDirectory(relativePath: String) {
-        _currentPath.value = relativePath.trim().removePrefix("/")
+        _currentPath.value = relativePath.removePrefix("/")
         refreshDirectory()
     }
 
     fun navigateUp() {
         val current = _currentPath.value
-        if (current.isBlank()) return
+        if (current.isEmpty()) return
         val parent = current.substringBeforeLast('/', "")
         _currentPath.value = parent
         refreshDirectory()
     }
 
     fun refreshDirectory() {
-        val proj = _selectedProject.value ?: return
-        val path = _currentPath.value
-        viewModelScope.launch {
-            _loadingFiles.value = true
-            refreshSharedStorageAccessLimited(proj)
-            val result = workspaceManager.listFiles(proj, path)
-            if (result.isSuccess) {
-                _fileItems.value = result.getOrNull().orEmpty()
-            } else {
-                notify(result.errorOrNull()?.message ?: context.getString(R.string.workspace_read_directory_failed), isError = true)
-            }
-            _loadingFiles.value = false
-        }
+        val project = _selectedProject.value ?: return
+        files.refresh(project, _currentPath.value)
     }
 
-    /** 从系统授权页返回后调用：重新评估权限状态并刷新目录。 */
-    fun refreshAfterPermissionReturn() {
-        val proj = _selectedProject.value ?: return
-        viewModelScope.launch {
-            refreshSharedStorageAccessLimited(proj)
-            refreshDirectory()
-        }
-    }
-
-    private suspend fun refreshSharedStorageAccessLimited(projectName: String) {
-        _sharedStorageAccessLimited.value =
-            workspaceManager.usesSharedStorage(projectName) && !hasSharedStorageAccess()
-    }
+    // The same request owns the permission banner and its listing.
+    fun refreshAfterPermissionReturn() = refreshDirectory()
 
     private fun hasSharedStorageAccess(): Boolean =
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
@@ -570,7 +537,7 @@ class WorkspaceViewModel(
             notify(context.getString(R.string.workspace_invalid_name), isError = true)
             return
         }
-        val fullRelative = if (_currentPath.value.isBlank()) trimmed else "${_currentPath.value}/$trimmed"
+        val fullRelative = if (_currentPath.value.isEmpty()) trimmed else "${_currentPath.value}/$trimmed"
         runFileOp(
             successMessage = { context.getString(R.string.workspace_file_created, trimmed) },
             fallbackError = R.string.workspace_create_file_failed,
@@ -585,7 +552,7 @@ class WorkspaceViewModel(
             notify(context.getString(R.string.workspace_invalid_name), isError = true)
             return
         }
-        val fullRelative = if (_currentPath.value.isBlank()) trimmed else "${_currentPath.value}/$trimmed"
+        val fullRelative = if (_currentPath.value.isEmpty()) trimmed else "${_currentPath.value}/$trimmed"
         runFileOp(
             successMessage = { context.getString(R.string.workspace_directory_created, trimmed) },
             fallbackError = R.string.workspace_create_directory_failed,
@@ -618,66 +585,13 @@ class WorkspaceViewModel(
 
     fun openFile(projectName: String, relativePath: String) {
         _selectedProject.value = projectName
-        _openedFilePath.value = relativePath
-        val ext = relativePath.substringAfterLast('.', "")
-        _openedFileExtension.value = ext
-        viewModelScope.launch {
-            _loadingFiles.value = true
-            val result = workspaceManager.readFile(projectName, relativePath)
-            if (result.isSuccess) {
-                val content = result.getOrNull().orEmpty()
-                originalContent = content
-                currentDraftContent = content
-                _fileContent.value = content
-                _isDirty.value = false
-                _contentRevision.value++
-            } else {
-                notify(result.errorOrNull()?.message ?: context.getString(R.string.workspace_open_file_failed), isError = true)
-            }
-            _loadingFiles.value = false
-        }
+        files.open(projectName, relativePath)
     }
 
-    fun onContentChanged(newText: String) {
-        currentDraftContent = newText
-        _isDirty.value = newText != originalContent
-    }
-
-    fun resetContent() {
-        currentDraftContent = originalContent
-        _fileContent.value = originalContent
-        _isDirty.value = false
-        _contentRevision.value++
-    }
-
-    fun saveFile(content: String? = null, onSuccess: (() -> Unit)? = null) {
-        val proj = _selectedProject.value ?: return
-        val path = _openedFilePath.value ?: return
-        val text = content ?: currentDraftContent.ifEmpty { _fileContent.value }
-        viewModelScope.launch {
-            _isSaving.value = true
-            val result = workspaceManager.writeFile(proj, path, text)
-            if (result.isSuccess) {
-                originalContent = text
-                currentDraftContent = text
-                _fileContent.value = text
-                _isDirty.value = false
-                notify(context.getString(R.string.workspace_file_saved))
-                onSuccess?.invoke()
-            } else {
-                notify(result.errorOrNull()?.message ?: context.getString(R.string.workspace_save_failed), isError = true)
-            }
-            _isSaving.value = false
-        }
-    }
-
-    fun closeFile() {
-        _openedFilePath.value = null
-        _fileContent.value = ""
-        originalContent = ""
-        currentDraftContent = ""
-        _isDirty.value = false
-    }
+    fun onContentChanged(newText: String) = files.change(newText)
+    fun resetContent() = files.reset()
+    fun saveFile(content: String? = null, onSuccess: (() -> Unit)? = null) = files.save(content, onSuccess)
+    fun closeFile() = files.close()
 }
 
 /**
@@ -706,11 +620,11 @@ internal fun computeExplorerPath(
     targetProject: String,
     targetPath: String,
 ): String {
-    val cleanTarget = targetPath.trim().removePrefix("/")
+    val cleanTarget = targetPath.removePrefix("/")
     val isSameProject = currentProject == targetProject
     return if (!isSameProject) {
         cleanTarget
-    } else if (cleanTarget.isNotBlank() || currentPath.isBlank()) {
+    } else if (cleanTarget.isNotEmpty() || currentPath.isEmpty()) {
         cleanTarget
     } else {
         currentPath
