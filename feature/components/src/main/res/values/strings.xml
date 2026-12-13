@@ -9,10 +9,10 @@
     <string name="components_close">关闭</string>
     <string name="components_guide_confirm">知道了</string>
     <!-- 底部导航副标题 -->
-    <string name="components_nav_subtitle_home">总览</string>
-    <string name="components_nav_subtitle_agent">智枢</string>
-    <string name="components_nav_subtitle_workspace">智坊</string>
-    <string name="components_nav_subtitle_settings">设置</string>
+    <string name="components_nav_subtitle_home">系统概览</string>
+    <string name="components_nav_subtitle_agent">AI 对话</string>
+    <string name="components_nav_subtitle_workspace">项目工坊</string>
+    <string name="components_nav_subtitle_settings">应用设置</string>
     <!-- Markdown 渲染组件 -->
     <string name="components_md_web_content">网络图片</string>
     <string name="components_md_image_preview">图片预览</string>

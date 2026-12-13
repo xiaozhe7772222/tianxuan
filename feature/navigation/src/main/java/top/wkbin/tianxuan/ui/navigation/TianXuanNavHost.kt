@@ -237,7 +237,6 @@ fun TianXuanNavHost(
             content()
         }
     }
-
     val appEntryProvider: (NavKey) -> NavEntry<NavKey> = entryProvider {
             entry<HomeDestination> {
                 GuardedEntry(HomeDestination) {
@@ -245,6 +244,7 @@ fun TianXuanNavHost(
                         onNavigate = ::navigateMain,
                         onOpenTerminal = { homeStack.push(HomeDestination, TerminalDestination()) },
                         onOpenToolCenter = { homeStack.push(HomeDestination, ToolCenterDestination) },
+                        onOpenStarGate = homeStarGateNavigator(::navigateMain) { homeStack.push(HomeDestination, it) },
                     )
                 }
             }
