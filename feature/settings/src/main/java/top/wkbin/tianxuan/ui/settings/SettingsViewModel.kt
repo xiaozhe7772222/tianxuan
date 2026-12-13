@@ -1369,8 +1369,8 @@ class SettingsViewModel(
     val profileSaveError: StateFlow<String?> = _profileSaveError.asStateFlow()
     private val _testingConnection = MutableStateFlow(false)
     val testingConnection: StateFlow<Boolean> = _testingConnection.asStateFlow()
-    private val _connectionResult = MutableStateFlow<String?>(null)
-    val connectionResult: StateFlow<String?> = _connectionResult.asStateFlow()
+    private val _connectionResult = MutableStateFlow<ModelConnectionNotice?>(null)
+    internal val connectionResult = _connectionResult.asStateFlow()
 
     fun setDeveloperMode(enabled: Boolean) {
         viewModelScope.launch {
@@ -1456,24 +1456,22 @@ class SettingsViewModel(
     ) {
         val provider = providerId?.let { providerCatalogRepository.find(it) }
         viewModelScope.launch {
-            _testingConnection.value = true
+            if (!_testingConnection.compareAndSet(false, true)) return@launch
             _connectionResult.value = null
-            runCatching {
-                connectionTester.test(
-                    baseUrl = baseUrl,
-                    model = model,
-                    apiKey = profileWriter.parseApiKeys(apiKey).firstOrNull(),
-                    useResponsesApi = useResponsesApi,
-                    protocol = provider?.protocol ?: top.wkbin.tianxuan.core.tools.ProviderProtocol.OPENAI,
-                    providerName = provider?.name,
-                )
-            }
-                .onSuccess { _connectionResult.value = "连接成功" }
-                .onFailure {
-                    logger.w("Connection test failed: ${it.message}", it)
-                    _connectionResult.value = "连接失败，请检查接口地址、密钥与网络后重试"
+            try {
+                _connectionResult.value = ModelConnectionNotice.probe({ logger.w(it) }) {
+                    connectionTester.test(
+                        baseUrl = baseUrl,
+                        model = model,
+                        apiKey = profileWriter.parseApiKeys(apiKey).firstOrNull(),
+                        useResponsesApi = useResponsesApi,
+                        protocol = provider?.protocol ?: top.wkbin.tianxuan.core.tools.ProviderProtocol.OPENAI,
+                        providerName = provider?.name,
+                    )
                 }
-            _testingConnection.value = false
+            } finally {
+                _testingConnection.value = false
+            }
         }
     }
 

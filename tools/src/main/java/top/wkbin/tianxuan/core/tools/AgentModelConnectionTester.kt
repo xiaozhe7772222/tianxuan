@@ -1,12 +1,14 @@
 package top.wkbin.tianxuan.core.tools
 
-import top.wkbin.tianxuan.core.common.text.safeTake
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+
+/** Status only. Provider error bodies can echo request data and do not belong in logs. */
+class ModelConnectionHttpFailure(val statusCode: Int) : IllegalStateException("HTTP $statusCode")
 
 class AgentModelConnectionTester(private val http: OkHttpClient) {
     suspend fun test(
@@ -46,12 +48,7 @@ class AgentModelConnectionTester(private val http: OkHttpClient) {
             }
             .get()
             .build()
-        http.newCall(request).execute().use { response ->
-            // 限制响应体积：异常/恶意端点返回超大 body 会 OOM（错误信息只需前若干字符）
-            if (response.body.contentLength() > 2L * 1024 * 1024) throw IllegalStateException("连接测试响应过大")
-            val text = response.peekBody(2L * 1024 * 1024).string()
-            check(response.isSuccessful) { "连接失败 HTTP ${response.code}：${text.safeTake(240)}" }
-        }
+        checkConnection(request)
     }
 
     private fun testOpenAi(baseUrl: String, model: String, apiKey: String?) {
@@ -60,12 +57,7 @@ class AgentModelConnectionTester(private val http: OkHttpClient) {
             .header("Content-Type", "application/json")
             .apply { if (!apiKey.isNullOrBlank()) header("Authorization", "Bearer $apiKey") }
             .post(body.toRequestBody("application/json".toMediaType())).build()
-        http.newCall(request).execute().use { response ->
-            // 限制响应体积：异常/恶意端点返回超大 body 会 OOM（错误信息只需前若干字符）
-            if (response.body.contentLength() > 2L * 1024 * 1024) throw IllegalStateException("连接测试响应过大")
-            val text = response.peekBody(2L * 1024 * 1024).string()
-            check(response.isSuccessful) { "连接失败 HTTP ${response.code}：${text.safeTake(240)}" }
-        }
+        checkConnection(request)
     }
 
     /** 按"使用 Responses API"开关测试 /responses 端点（与运行时使用同一协议结构）。 */
@@ -76,12 +68,7 @@ class AgentModelConnectionTester(private val http: OkHttpClient) {
             .header("Content-Type", "application/json")
             .apply { if (!apiKey.isNullOrBlank()) header("Authorization", "Bearer $apiKey") }
             .post(body.toRequestBody("application/json".toMediaType())).build()
-        http.newCall(request).execute().use { response ->
-            // 限制响应体积：异常/恶意端点返回超大 body 会 OOM（错误信息只需前若干字符）
-            if (response.body.contentLength() > 2L * 1024 * 1024) throw IllegalStateException("连接测试响应过大")
-            val text = response.peekBody(2L * 1024 * 1024).string()
-            check(response.isSuccessful) { "连接失败 HTTP ${response.code}：${text.safeTake(240)}" }
-        }
+        checkConnection(request)
     }
 
     private fun testAnthropic(baseUrl: String, model: String, apiKey: String?) {
@@ -91,11 +78,16 @@ class AgentModelConnectionTester(private val http: OkHttpClient) {
             .header("anthropic-version", "2023-06-01")
             .apply { if (!apiKey.isNullOrBlank()) header("x-api-key", apiKey) }
             .post(body.toRequestBody("application/json".toMediaType())).build()
+        checkConnection(request)
+    }
+
+    private fun checkConnection(request: Request) {
         http.newCall(request).execute().use { response ->
-            // 限制响应体积：异常/恶意端点返回超大 body 会 OOM（错误信息只需前若干字符）
-            if (response.body.contentLength() > 2L * 1024 * 1024) throw IllegalStateException("连接测试响应过大")
-            val text = response.peekBody(2L * 1024 * 1024).string()
-            check(response.isSuccessful) { "连接失败 HTTP ${response.code}：${text.safeTake(240)}" }
+            if (!response.isSuccessful) throw ModelConnectionHttpFailure(response.code)
+            val limit = 2L * 1024 * 1024
+            check(response.body.contentLength() <= limit && response.peekBody(limit + 1).contentLength() <= limit) {
+                "连接测试响应过大"
+            }
         }
     }
 }

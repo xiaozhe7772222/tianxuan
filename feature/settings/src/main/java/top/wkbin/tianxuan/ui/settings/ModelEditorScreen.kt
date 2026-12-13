@@ -230,7 +230,7 @@ private fun ModelEditorContent(
     discovering: Boolean,
     discoveryError: String?,
     testing: Boolean,
-    testResult: String?,
+    testResult: ModelConnectionNotice?,
     discover: (String, String, String) -> Unit,
     test: (String, String, String, Boolean, String?) -> Unit,
     save: (String, String, List<String>, String, String, Int, Float?, Int?, Float?, String?, String?, String?, Int?, Int?, Int?, String, Boolean, Boolean, Boolean, Boolean, Boolean, Boolean) -> Unit,
@@ -1331,7 +1331,7 @@ private fun ModelEditorContent(
                 }
 
                 testResult?.let { resultMsg ->
-                    val isSuccess = resultMsg == "连接成功"
+                    val isSuccess = resultMsg.success
                     Surface(
                         shape = RoundedCornerShape(10.dp),
                         color = if (isSuccess) successStatusColor().copy(alpha = 0.15f) else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f),
@@ -1348,10 +1348,10 @@ private fun ModelEditorContent(
                                 tint = if (isSuccess) successStatusColor() else MaterialTheme.colorScheme.error,
                             )
                             Text(
-                                text = resultMsg,
+                                text = resultMsg.message(context),
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                 color = if (isSuccess) successStatusColor() else MaterialTheme.colorScheme.error,
-                                maxLines = 2,
+                                maxLines = 4,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }

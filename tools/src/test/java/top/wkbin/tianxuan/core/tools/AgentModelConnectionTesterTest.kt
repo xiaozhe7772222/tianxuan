@@ -102,4 +102,31 @@ class AgentModelConnectionTesterTest {
         assertEquals("ant-secret", request.getHeader("x-api-key"))
         assertEquals("2023-06-01", request.getHeader("anthropic-version"))
     }
+
+    @Test fun catalogChatResponsesAndAnthropicRetainStatusButNotEchoedData() = runBlocking {
+        val marker = "fixture-only-echo"
+        for (code in listOf(401, 402, 403, 429, 503)) {
+            server.enqueue(MockResponse().setResponseCode(code).setBody("HTTP 418 $marker"))
+            val failure = runCatching {
+                tester.test(
+                    server.url("/v1").toString(),
+                    model = if (code == 401) "" else "model",
+                    apiKey = marker,
+                    useResponsesApi = code == 403,
+                    protocol = if (code == 429) ProviderProtocol.ANTHROPIC else ProviderProtocol.OPENAI,
+                )
+            }.exceptionOrNull()
+            assertTrue(failure is ModelConnectionHttpFailure)
+            assertEquals(code, (failure as ModelConnectionHttpFailure).statusCode)
+            assertEquals("HTTP $code", failure.message)
+            assertTrue(!failure.stackTraceToString().contains(marker))
+        }
+        assertEquals(5, server.requestCount)
+    }
+
+    @Test fun chunkedSuccessStillHasABoundedSize() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(200).setChunkedBody("x".repeat(2 * 1024 * 1024 + 1), 8192))
+        val error = runCatching { tester.test(server.url("/v1").toString(), "", null) }.exceptionOrNull()
+        assertTrue(error is IllegalStateException && error !is ModelConnectionHttpFailure)
+    }
 }

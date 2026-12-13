@@ -56,4 +56,12 @@
     <string name="settings_license_attribution">天玄基于太墟（TaiXu）开发。原作 © 2026 王克斌。担保免责条款见第 15 条。</string>
     <string name="settings_license_source">在 GitHub 查看</string>
     <string name="settings_license_unavailable">无法读取内置许可证，请在 GitHub 查看。</string>
+    <string name="settings_connection_auth">HTTP %1$d：认证失败，请检查 API 密钥。</string>
+    <string name="settings_connection_billing">HTTP %1$d：请检查服务商账户的余额或计费状态。</string>
+    <string name="settings_connection_access">HTTP %1$d：访问被拒，请检查账户和模型权限。</string>
+    <string name="settings_connection_endpoint">HTTP %1$d：未找到资源，请检查接口地址和模型 ID。</string>
+    <string name="settings_connection_limit">HTTP %1$d：请求受限。请稍后再试或检查额度。</string>
+    <string name="settings_connection_server">HTTP %1$d：服务端出错，请稍后再试。</string>
+    <string name="settings_connection_http">HTTP %1$d：请求失败，请检查接口和模型设置。</string>
+    <string name="settings_connection_generic">连接测试未完成，请检查接口地址和网络。</string>
 </resources>

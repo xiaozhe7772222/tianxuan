@@ -56,4 +56,12 @@
     <string name="settings_license_attribution">TianXuan is based on TaiXu. Original work © 2026 王克斌. See section 15 for the disclaimer of warranty.</string>
     <string name="settings_license_source">View on GitHub</string>
     <string name="settings_license_unavailable">The bundled license could not be read. View it on GitHub instead.</string>
+    <string name="settings_connection_auth">HTTP %1$d: Authentication failed. Check your API key.</string>
+    <string name="settings_connection_billing">HTTP %1$d: Check your provider balance or billing status.</string>
+    <string name="settings_connection_access">HTTP %1$d: Access denied. Check account and model permissions.</string>
+    <string name="settings_connection_endpoint">HTTP %1$d: Not found. Check the endpoint and model ID.</string>
+    <string name="settings_connection_limit">HTTP %1$d: Requests limited. Retry later or check your quota.</string>
+    <string name="settings_connection_server">HTTP %1$d: Server error. Try again later.</string>
+    <string name="settings_connection_http">HTTP %1$d: Request failed. Check endpoint and model settings.</string>
+    <string name="settings_connection_generic">Connection test failed. Check the endpoint and network.</string>
 </resources>
