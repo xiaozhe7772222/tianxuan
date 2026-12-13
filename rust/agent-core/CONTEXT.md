@@ -106,3 +106,26 @@ node tools/boundary-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u 
 ```
 
 校验 11 个不同 Kotlin blob 与 8 个本地 jar，用隔离断言执行 14 个原测试体。7 项 Rust 测试对照 [223 行 JVM 夹具](tests/fixtures/boundary.tsv)：13 项成本、16 组短序列摘要、192 个显式索引、2 个百轮上限结果。短序列按前 8 条合成消息重复有序排列，长度 0–4，每组 4,681 条，16 组共 74,896 个保留决定；不是任意输入或整机的穷举证明。另核对单轮切分、同 ID、连锁回拉和预留算术回绕。
+
+## R30 · 旧工具结果的纯文本压缩
+
+`ContextWindowPolicy.kt:134–204`。所有输入均为内存中的不可信数据，`path` 只作文字线索，不解析文件、发起操作或授权。阈值和短分支保留数都是 UTF-16 码元。直接调用 `compact_tool_output_v0460` 始终添加成功/失败标题和换行，**不自行检查阈值**；`compact_threshold_for_v0460` 供上层另行决定何时压缩。
+
+| 工具名（JVM trim 后转小写） | 阈值 | 进入按行压缩时 | 不按行时 |
+| --- | ---: | --- | --- |
+| read | 800 | 超过 12 行取前 6 后 4，标行数与可选文件线索 | 前 600 |
+| write / edit | 200 | 不按行 | 前 160 加省略号和文件操作提示 |
+| process | 300 | 超过 8 行取前 4 后 2，标项数 | 前 300 |
+| base / download | 400 | 超过 10 行取前 4 后 4，标省略行数 | 前 500 |
+| 其余、空白、缺失 | 240 | 超过 6 行取前 3 后 2，标略去日志行数 | 前 180 加自动压缩提示 |
+
+CR、LF、CRLF 分行，末尾空行也计入；长分支用 LF 重接，短分支保留原分隔符。先计行再遍历，不为省略的大量中间行建立向量。`read` 的长分支只看 `path`：字符串按 JSON 转义还原，布尔和数字保留原字面量，缺少、null、对象和数组不加线索。输出为原始 `Vec<u16>`，包括切断 emoji 遗留的单个高代理码元；不可用有损转换去判定等价。长分支可保留整条超长行，短分支也可能因标题而变长。压缩不是脱敏或硬限制。
+
+已核对旧轮次路径 `ContextWindowPolicy.kt:248–256`、摘要路径 `:966–973` 及子代理 `subagent/SubagentLaneContracts.kt:319–323` 的调用点；本步未启用这些调用方，不实现历史回读、发送、重试或工具执行。
+
+```sh
+cargo test --locked --offline --test compact
+node tools/compact-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/compact.tsv -
+```
+
+锁定 5 个 Kotlin blob、8 个本地 jar，隔离运行原测试体 `compactsLongToolOutputWithHeadAndTail`。7 项 Rust 测试对照 [JVM 夹具](tests/fixtures/compact.tsv)：15 名称 × 12 参数 × 51 输出 × 2 状态共 18,360 个合成结果，按 UTF-16 单位数和逐码元大端字节计算组摘要，另逐码元复验 41 条显式结果。覆盖转义、指数、空路径、混合换行、临界行数、前缀边界及孤立代理，不含真实文件或历史。
