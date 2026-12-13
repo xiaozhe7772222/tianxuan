@@ -116,6 +116,8 @@ export default function App() {
   const [workspaceSaveStatus, setWorkspaceSaveStatus] = useState<WorkspaceSaveStatus>("idle");
   const latestSave = useRef<WorkspaceSaveStatus>("idle");
   const latestEditor = useRef<WorkspaceEditor | null>(null);
+  // Local observation only, scoped to this opening. Not a host version or a writer ID.
+  const workspaceChangeNotice = useRef<symbol | null>(null);
   const pendingFileRead = useRef<{ path: string; notified: boolean } | null>(null);
   const pendingListing = useRef<{ foreground: boolean } | null>(null);
   const workspaceFilePath = workspaceEditor?.file.path ?? null;
@@ -606,8 +608,10 @@ export default function App() {
   }
 
   function replaceWorkspaceEditor(next: WorkspaceEditor) {
-    // An unresolved write follows subsequent edits, not another opened file.
-    if (latestEditor.current?.file !== next.file || (next.dirty && latestSave.current === "saved")) {
+    // Unresolved writes and change notices follow edits, not a new opening.
+    const freshOpening = latestEditor.current?.file !== next.file;
+    if (freshOpening) workspaceChangeNotice.current = null;
+    if (freshOpening || (next.dirty && latestSave.current === "saved")) {
       updateWorkspaceSave("idle");
     }
     // Synchronous identity checks also protect callbacks captured before render.
@@ -657,9 +661,23 @@ export default function App() {
         || latestItems.current !== workspaceItems || !workspaceWrite?.usage.allowed || latestSave.current === "saving") return;
     const switched = workspaceProjectContext?.current
       ? `正在浏览项目「${workspaceProjectContext.current}」。本次保存仍写入原项目「${workspaceProjectContext.source}」。` : "";
-    const uncertain = latestSave.current === "uncertain" ? "上次保存结果待确认。请先在天玄应用中核对文件。" : "";
-    if ((switched || uncertain) && !window.confirm(switched + uncertain + "确定用当前草稿覆盖目标文件吗？")) return;
+    const status = latestSave.current;
+    const observed = workspaceChangeNotice.current;
+    const uncertain = status === "uncertain" ? "上次保存结果待确认。" : "";
+    const changed = observed ? "收到同一路径的变更通知，可能来自本页。当前版本未经核对。" : "";
+    const review = uncertain || changed ? "请先在天玄应用中核对文件。" : "";
+    if (switched || review) {
+      if (!window.confirm(switched + uncertain + changed + review + "确定用当前草稿覆盖目标文件吗？")) return;
+      if (latestEditor.current !== workspaceEditor || latestSave.current !== status) return;
+      if (workspaceChangeNotice.current !== observed) {
+        setWorkspaceFileIssue("确认期间收到新的变更通知，本次未发送。请核对后再保存。");
+        return;
+      }
+      if (latestItems.current !== workspaceItems) return;
+    }
 
+    // A later notification belongs to the next decision, even during this PUT.
+    workspaceChangeNotice.current = null;
     pendingFileRead.current = null;
     setWorkspaceFileIssue("");
     updateWorkspaceSave("saving");
@@ -709,6 +727,11 @@ export default function App() {
       return;
     }
     if (eventName === "workspace_changed" && workspacePathRef.current) {
+      const editor = latestEditor.current;
+      if (editor && !editor.targetLost && data?.path === editor.file.path) {
+        // Identical path events still represent separate observations; either can be our own echo.
+        workspaceChangeNotice.current = Symbol();
+      }
       const pending = pendingFileRead.current;
       if (pending && !pending.notified && data?.path === pending.path) {
         // The host supplies neither a version nor an ordering between GET and SSE.

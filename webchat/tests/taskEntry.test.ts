@@ -54,6 +54,7 @@ function fixture(omitEncoder = false) {
   const createdWorkspaces: unknown[] = [];
   let bootstrapRoot: { path: string; payload: unknown } | null = null;
   let discard = false;
+  let beforeConfirmReturns: (() => void) | undefined;
   const conversations = [{ id: "A" }, { id: "B" }];
   const calls: string[] = [];
   const methods: string[] = [];
@@ -143,7 +144,15 @@ function fixture(omitEncoder = false) {
       exports, require: load, URL, URLSearchParams, TextEncoder: omitEncoder ? undefined : TextEncoder,
       window: {
         location: { href: "https://fixture.invalid/", search: "" }, addEventListener() {}, setTimeout() {},
-        confirm(message: string) { confirmations.push(message); return discard; },
+        confirm(message: string) {
+          confirmations.push(message);
+          const answer = discard;
+          // Simulate a state change after the answer but before control returns to Save.
+          const intervene = beforeConfirmReturns;
+          beforeConfirmReturns = undefined;
+          intervene?.();
+          return answer;
+        },
       },
       localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
       crypto: { randomUUID: () => "task-" + (runs.length + 1) },
@@ -170,6 +179,7 @@ function fixture(omitEncoder = false) {
     render, runs, calls, methods, cacheModes, files, listings, confirmations, listedPaths, createdWorkspaces,
     setRoot(payload: unknown, path = "/workspace") { bootstrapRoot = { path, payload }; },
     allowDiscard(answer: boolean) { discard = answer; },
+    afterNextAnswer(intervene: () => void) { beforeConfirmReturns = intervene; },
     setRunHttpStatus(status: number) { runHttpStatus = status; },
     disconnect() { events.onerror(); render(); },
     reconnect() { events.onopen(); render(); },
@@ -2723,4 +2733,240 @@ test("workspace read notice: same-file reopening also keeps the draft when the s
   assert.equal(pane(ui).workspaceDirty, true);
   assert.match(pane(ui).workspaceFileIssue, /变更通知/);
   assert.deepEqual(ui.files.map(file => file.method), ["GET", "GET"]);
+});
+
+function assertNeutralOverwrite(message: string) {
+  assert.match(message, /同一路径.*变更通知.*可能来自本页.*版本.*核对.*覆盖/);
+  assert.doesNotMatch(message, /他人|其他人|已冲突|已删除|版本一致|notes\.txt|workspace|local draft|private/);
+}
+async function noteNotice(ui: ReturnType<typeof fixture>) {
+  ui.emit({ path: note.path }, "workspace_changed");
+  await replyListing(ui, demoFolder, [{ ...note, size: 7 }]);
+}
+
+test("workspace overwrite notice: before or after a same-size refresh, no silent first PUT", async () => {
+  for (const afterList of [false, true]) {
+    const ui = await openNote();
+    const captured = pane(ui);
+    ui.emit({ path: note.path }, "workspace_changed");
+    if (afterList) await replyListing(ui, demoFolder, [{ ...note, size: 7 }]);
+    (afterList ? pane(ui) : captured).onWorkspaceSave();
+    if (!afterList) await replyListing(ui, demoFolder, [{ ...note, size: 7 }]);
+    assert.equal(ui.files.length, 1);
+    assert.equal(ui.confirmations.length, 1);
+    assertNeutralOverwrite(ui.confirmations[0]);
+    assert.equal(pane(ui).workspaceContent, "local draft");
+    assert.equal(pane(ui).workspaceDirty, true);
+    assert.equal(pane(ui).workspaceSaveStatus, "idle");
+    ui.allowDiscard(true);
+    const current = pane(ui);
+    current.onWorkspaceSave();
+    current.onWorkspaceSave();
+    assert.equal(ui.confirmations.length, 2);
+    assertNeutralOverwrite(ui.confirmations[1]);
+    assert.deepEqual(ui.files.map(file => file.method), ["GET", "PUT"]);
+    assert.equal(JSON.stringify(ui.files[1].body), JSON.stringify({ path: note.path, content: "local draft", append: false }));
+    ui.files[1].reply.resolve({ saved: true });
+    await flush();
+    pane(ui).onWorkspaceContent("later");
+    pane(ui).onWorkspaceSave();
+    assert.equal(ui.confirmations.length, 2);
+    assert.equal(ui.files.length, 3);
+    ui.files[2].reply.resolve({ saved: true });
+    await flush();
+  }
+});
+
+test("workspace overwrite notice: a second identical event after the answer revokes that answer", async () => {
+  const ui = await openNote();
+  await noteNotice(ui);
+  ui.allowDiscard(true);
+  ui.afterNextAnswer(() => ui.emit({ path: note.path }, "workspace_changed"));
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.files.length, 1);
+  assert.equal(ui.confirmations.length, 1);
+  assert.match(pane(ui).workspaceFileIssue, /确认.*新.*变更通知.*未发送.*核对/);
+  assert.equal(pane(ui).workspaceSaveStatus, "idle");
+  await replyListing(ui, demoFolder, [note]);
+  assert.equal(pane(ui).workspaceContent, "local draft");
+  assert.equal(pane(ui).workspaceDirty, true);
+  ui.allowDiscard(false);
+  pane(ui).onWorkspaceSave();
+  assertNeutralOverwrite(ui.confirmations[1]);
+  assert.equal(ui.files.length, 1);
+  ui.allowDiscard(true);
+  pane(ui).onWorkspaceSave();
+  assertNeutralOverwrite(ui.confirmations[2]);
+  assert.equal(ui.files.length, 2);
+  assert.equal(pane(ui).workspaceFileIssue, "");
+  ui.files[1].reply.resolve({ saved: true });
+  await flush();
+  assert.equal(pane(ui).workspaceDirty, false);
+});
+
+test("workspace overwrite notice: even a first event after cross-project consent cancels that send", async () => {
+  const ui = await openNote();
+  await browseOther(ui);
+  ui.allowDiscard(true);
+  ui.afterNextAnswer(() => ui.emit({ path: note.path }, "workspace_changed"));
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.files.length, 1);
+  assert.equal(ui.confirmations.length, 1);
+  assert.doesNotMatch(ui.confirmations[0], /变更通知/);
+  assert.match(pane(ui).workspaceFileIssue, /未发送/);
+  await replyListing(ui, otherRoot.path, []);
+  ui.allowDiscard(false);
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 2);
+  assert.match(ui.confirmations[1], /other.*demo/);
+  assertNeutralOverwrite(ui.confirmations[1]);
+  assert.equal(ui.files.length, 1);
+});
+
+test("workspace overwrite notice: a draft edited after consent is not the confirmed revision", async () => {
+  const ui = await openNote();
+  await noteNotice(ui);
+  ui.allowDiscard(true);
+  ui.afterNextAnswer(() => pane(ui).onWorkspaceContent("newer draft"));
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.files.length, 1);
+  assert.equal(pane(ui).workspaceContent, "newer draft");
+  assert.equal(pane(ui).workspaceDirty, true);
+  ui.allowDiscard(false);
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 2);
+  assertNeutralOverwrite(ui.confirmations[1]);
+  assert.equal(ui.files.length, 1);
+});
+
+test("workspace overwrite notice: a possible own echo during or after a PUT is only for a later decision", async () => {
+  for (const when of ["during", "after", "during-with-newer-edit"]) {
+    const ui = await openNote();
+    pane(ui).onWorkspaceSave();
+    if (when === "during-with-newer-edit") pane(ui).onWorkspaceContent("newer");
+    if (when !== "after") {
+      await noteNotice(ui);
+      assert.equal(pane(ui).workspaceSaveStatus, "saving");
+      assert.equal(ui.confirmations.length, 0);
+    }
+    ui.files[1].reply.resolve({ saved: true });
+    await flush();
+    if (when === "after") await noteNotice(ui);
+    const newer = when === "during-with-newer-edit";
+    assert.equal(pane(ui).workspaceSaveStatus, newer ? "newer" : "saved");
+    assert.equal(pane(ui).workspaceDirty, newer);
+    assert.equal(pane(ui).workspaceTargetLost, false);
+    assert.equal(ui.confirmations.length, 0);
+    assert.deepEqual(ui.files.map(file => file.method), ["GET", "PUT"]);
+    if (!newer) pane(ui).onWorkspaceContent("newer");
+    pane(ui).onWorkspaceSave();
+    assert.equal(ui.confirmations.length, 1);
+    assertNeutralOverwrite(ui.confirmations[0]);
+    assert.equal(ui.files.length, 2);
+    assert.equal(pane(ui).workspaceContent, "newer");
+    assert.equal(pane(ui).workspaceDirty, true);
+  }
+});
+
+test("workspace overwrite notice: uncertainty, browsing elsewhere and the path notice use one decision", async () => {
+  const ui = await openNote();
+  pane(ui).onWorkspaceSave();
+  ui.files[1].reply.reject(new Error("response missing"));
+  await flush();
+  await browseOther(ui);
+  ui.emit({ path: note.path }, "workspace_changed");
+  await replyListing(ui, otherRoot.path, []);
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 1);
+  assertNeutralOverwrite(ui.confirmations[0]);
+  assert.match(ui.confirmations[0], /other.*demo/);
+  assert.match(ui.confirmations[0], /上次保存结果待确认/);
+  assert.equal(pane(ui).workspaceSaveStatus, "uncertain");
+  assert.equal(ui.files.length, 2);
+  ui.allowDiscard(true);
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 2);
+  assert.equal((ui.files[2].body as { path: string }).path, note.path);
+  ui.files[2].reply.resolve({ saved: true });
+  await flush();
+  assert.equal(pane(ui).workspaceSaveStatus, "saved");
+});
+
+test("workspace overwrite notice: a clean open retains the notice through edits and failed listings", async () => {
+  const ui = await editor();
+  ui.emit({ path: syntheticPath }, "workspace_changed");
+  ui.listings.at(-1)!.reject(new Error("listing unavailable"));
+  await flush();
+  assert.equal(pane(ui).workspaceDirty, false);
+  assert.equal(ui.confirmations.length, 0);
+  pane(ui).onWorkspaceContent("private draft");
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.files.length, 1);
+  assert.equal(ui.confirmations.length, 1);
+  assertNeutralOverwrite(ui.confirmations[0]);
+  assert.equal(pane(ui).workspaceContent, "private draft");
+});
+
+test("workspace overwrite notice: a failed reopen keeps it, a successful new opening does not inherit it", async () => {
+  const ui = await openNote();
+  await noteNotice(ui);
+  const old = pane(ui);
+  ui.allowDiscard(true);
+  selectListed(old, note.path);
+  ui.files[1].reply.reject(new Error("old opening remains"));
+  await flush();
+  ui.allowDiscard(false);
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.files.length, 2);
+  assertNeutralOverwrite(ui.confirmations[1]);
+  ui.allowDiscard(true);
+  selectListed(pane(ui), note.path);
+  ui.files[2].reply.resolve({ content: "manually reopened" });
+  await flush();
+  old.onWorkspaceSave();
+  pane(ui).onWorkspaceContent("fresh draft");
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 3);
+  assert.deepEqual(ui.files.map(file => file.method), ["GET", "GET", "GET", "PUT"]);
+  assert.equal((ui.files[3].body as { content: string }).content, "fresh draft");
+  ui.files[3].reply.resolve({ saved: true });
+  await flush();
+});
+
+test("workspace overwrite notice: encoding, capacity and target loss still take precedence", async () => {
+  const ui = await openNote();
+  await noteNotice(ui);
+  for (const text of ["private\ud800", "x".repeat(limits.httpRequestBodyBytes)]) {
+    pane(ui).onWorkspaceContent(text);
+    pane(ui).onWorkspaceSave();
+    assert.equal(ui.confirmations.length, 0);
+    assert.equal(ui.files.length, 1);
+  }
+  pane(ui).onWorkspaceContent("valid");
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 1);
+  assertNeutralOverwrite(ui.confirmations[0]);
+  ui.emit({ path: note.path }, "workspace_changed");
+  await replyListing(ui, demoFolder, []);
+  ui.allowDiscard(true);
+  pane(ui).onWorkspaceSave();
+  assert.equal(pane(ui).workspaceTargetLost, true);
+  assert.equal(ui.confirmations.length, 1);
+  assert.equal(ui.files.length, 1);
+});
+
+test("workspace overwrite notice: unrelated paths or malformed payloads never demand an overwrite decision", async () => {
+  const ui = await openNote();
+  for (const data of [null, {}, { path: [note.path] }, { path: 5 }, { path: note.path + " " },
+    { path: note.path + ".bak" }, { path: demoFolder }, { path: note.path.toUpperCase() },
+    { path: encodeURIComponent(note.path) }, { path: otherRoot.path + "/" + note.name }]) {
+    ui.emit(data, "workspace_changed");
+    await replyListing(ui, demoFolder, [note]);
+  }
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 0);
+  assert.deepEqual(ui.files.map(file => file.method), ["GET", "PUT"]);
+  ui.files[1].reply.resolve({ saved: true });
+  await flush();
+  assert.equal(pane(ui).workspaceSaveStatus, "saved");
 });
