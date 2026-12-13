@@ -4,6 +4,7 @@
 
 ## 接口
 
+- `order::sorted_rows` 只复现 [listProjects 的稳定排序](evidence/ORDER.md)。接收已完成祖先过滤的投影，按离线 JRE 21 小写键的 UTF-16 顺序返回原行号。大写 Σ 需要明确的分词观察，不猜测；不登记、不改名，不用于观察流。
 - `observe::observe_batch` 复现 [observeProjects 单批投影](evidence/OBSERVE.md)。保留原顺序与同路径多行，分清过滤、返回空、逐行异常和整批失败；不做发现、登记、排序或异步订阅。
 - `project::project_from_entity` 合成[单条工程的七个显示字段](evidence/PROJECT.md)。旧版返回空、查询异常和可显示记录分开；标记、估算及溢出诊断跟随结果，显示不表示可操作。
 - `size::size_of` 对[有序合成树](evidence/SIZE.md)复现工作区显示大小。保留链接排除、不可列目录、异常和有符号溢出；不是实际占用、归档限额或访问许可。
@@ -28,8 +29,8 @@
 在 crate 根目录，使用 Rust 1.85.1、Node 24 和已安装的 Android ARM64 Rust 标准库：
 
 ```sh
-node --check evidence/verify-observe.mjs
-node evidence/verify-observe.mjs /path/to/tianxuan-v0.46.0
+node --check evidence/verify-order.mjs
+node evidence/verify-order.mjs /path/to/tianxuan-v0.46.0
 cargo fmt --all -- --check
 cargo test --locked --offline
 cargo test --locked --offline --release

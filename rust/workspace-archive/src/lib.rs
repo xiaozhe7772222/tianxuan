@@ -9,6 +9,8 @@ pub mod entries;
 pub mod guest_display;
 mod name_units;
 pub mod observe;
+pub mod order;
+mod order_ranges;
 pub mod package_label;
 pub mod pipeline;
 pub mod progress;
