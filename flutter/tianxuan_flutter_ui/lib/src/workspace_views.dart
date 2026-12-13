@@ -281,18 +281,21 @@ class _Editor extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          for (final tab in work.tabs)
-                            _FileTab(
-                              key: ObjectKey(tab),
-                              buffer: tab,
-                              selected: tab == active,
-                              select: () => work.select(tab),
-                            ),
-                        ],
+                    child: LayoutBuilder(
+                      builder: (context, strip) => SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final tab in work.tabs)
+                              _FileTab(
+                                key: ObjectKey(tab),
+                                buffer: tab,
+                                stripWidth: strip.maxWidth,
+                                selected: tab == active,
+                                select: () => work.select(tab),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -412,10 +415,12 @@ class _FileTab extends StatefulWidget {
   const _FileTab({
     super.key,
     required this.buffer,
+    required this.stripWidth,
     required this.selected,
     required this.select,
   });
   final EditorBuffer buffer;
+  final double stripWidth;
   final bool selected;
   final VoidCallback select;
 
@@ -433,7 +438,11 @@ class _FileTabState extends State<_FileTab> {
   @override
   void didUpdateWidget(_FileTab oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.selected != oldWidget.selected) _reveal();
+    // Real strip width includes the space consumed by the editor actions.
+    // Do not jump back on unrelated rebuilds while browsing other tabs.
+    if (widget.selected != oldWidget.selected ||
+        widget.stripWidth != oldWidget.stripWidth)
+      _reveal();
   }
 
   void _reveal() {
