@@ -1,0 +1,11 @@
+[package]
+name = "tianxuan-workspace-summary-host"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "GPL-3.0-only"
+description = "Rust-only host for one explicitly requested, built-in synthetic TXWI snapshot"
+
+[dependencies]
+tianxuan-workspace-ingress = { path = "../workspace-ingress" }
