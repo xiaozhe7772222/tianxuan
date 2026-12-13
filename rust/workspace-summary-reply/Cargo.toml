@@ -1,0 +1,11 @@
+[package]
+name = "tianxuan-workspace-summary-reply"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "GPL-3.0-only"
+description = "Pure in-memory synthetic TXSR v1 summary reply codec"
+
+[dependencies]
+tianxuan-workspace-summary-source = { path = "../workspace-summary-source" }
