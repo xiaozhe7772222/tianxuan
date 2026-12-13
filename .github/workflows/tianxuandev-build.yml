@@ -69,7 +69,7 @@ jobs:
           python3 ops/verify_signed_release.py --preview "$APK_PATH" "$VERSION" "$VERSION_CODE"
           if [ -f "$APK_PATH" ]; then
             cp "$APK_PATH" output/TianXuanDev-arm64-debug.apk
-            sha256sum output/TianXuanDev-arm64-debug.apk > output/TianXuanDev-arm64-debug.apk.sha256
+            (cd output && sha256sum TianXuanDev-arm64-debug.apk > TianXuanDev-arm64-debug.apk.sha256)
             echo "APK ready: output/TianXuanDev-arm64-debug.apk"
           else
             echo "Error: No APK generated!" && exit 1

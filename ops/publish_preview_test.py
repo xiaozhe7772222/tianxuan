@@ -11,7 +11,7 @@ import unittest
 
 FAKE_CLI = r"""
 from hashlib import sha256
-import json, os, re, sys
+import json, os, sys
 from pathlib import Path
 
 state_file = Path(os.environ["FIXTURE"])
@@ -38,22 +38,25 @@ elif a[0] == "api":
         save("tag")
         print(ref)
     elif "/git/ref/tags/" in url:
-        print(s["ref"])
+        st = s["ref"]
+        if s.get("drift") and s["assets"]:
+            st = "deed" * 10
+        print(st)
     elif "/releases?" in url:
         print(1 if s["release"] else "")
     elif a[1:3] == ["-X", "PATCH"]:
         assert s["draft"] and len(s["assets"]) == 2
         s["draft"] = False
         save("publish")
-    elif query == ".prerelease":
-        print("true")
+    elif query == '[.tag_name,.target_commitish,.prerelease] | join(":")':
+        print(os.environ["REQUESTED_TAG"] + ":" + s.get("target", sha) + ":true")
     elif query == ".draft":
         print(str(s["draft"]).lower())
     elif query == ".draft == false and .prerelease == true":
         print(str(not s["draft"]).lower())
     else:
-        name = re.search(r'\.name=="([^"]+)"', query).group(1)
-        print("uploaded:sha256:" + s["assets"][name] if name in s["assets"] else "")
+        assert "@tsv" in query
+        print("\n".join(f"{name}\tuploaded\tsha256:{digest}" for name,digest in s["assets"].items()))
 elif a[:2] == ["release", "create"]:
     assert not s["release"] and "--verify-tag" in a and "--draft" in a and "--latest=false" in a
     s.update(release=True, draft=True)
@@ -116,6 +119,25 @@ class PreviewPublisherTest(unittest.TestCase):
                                    assets={"TianXuanDev.apk": "a" * 64})
         self.assertNotEqual(run.returncode, 0)
         self.assertEqual(state["writes"], [])
+
+    def test_other_asset_stops_before_any_upload(self):
+        for name in ("unexpected.apk", "TianXuanDev.apk.sha256"):
+            run, state = self.run_flow(ref=self.COMMIT, release=True, draft=True,
+                                       assets={name: "f" * 64})
+            self.assertNotEqual(run.returncode, 0)
+            self.assertEqual(state["writes"], [])
+
+    def test_mismatched_draft_target_stops_before_any_upload(self):
+        run, state = self.run_flow(ref=self.COMMIT, release=True, draft=True,
+                                   target="cafe" * 10)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertEqual(state["writes"], [])
+
+    def test_tag_moved_after_upload_never_publishes(self):
+        run, state = self.run_flow(drift=True)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertEqual(state["writes"], ["tag", "draft", "upload:TianXuanDev.apk",
+                                           "upload:TianXuanDev.apk.sha256"])
 
 
 if __name__ == "__main__":

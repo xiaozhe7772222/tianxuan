@@ -18,30 +18,52 @@ actual=$(gh api "repos/$repo/git/ref/tags/$tag" --jq '.object | select(.type=="c
 
 rid=$(gh api --paginate "repos/$repo/releases?per_page=100" --jq ".[] | select(.tag_name==\"$tag\") | .id")
 if [[ -z "$rid" ]]; then
-    gh release create "$tag" --repo "$repo" --verify-tag --draft --prerelease --latest=false \
+    gh release create "$tag" --repo "$repo" --verify-tag --target "$commit" --draft --prerelease --latest=false \
         --title "TianXuanDev Preview $tag" \
         --notes "Android ARM64 development preview built from commit $commit. Not an upgrade for the stable app."
     rid=$(gh api --paginate "repos/$repo/releases?per_page=100" --jq ".[] | select(.tag_name==\"$tag\") | .id")
 fi
 [[ "$rid" =~ ^[0-9]+$ ]]
 release="repos/$repo/releases/$rid"
-[[ "$(gh api "$release" --jq .prerelease)" == true ]]
+[[ "$(gh api "$release" --jq '[.tag_name,.target_commitish,.prerelease] | join(":")')" == "$tag:$commit:true" ]]
 draft=$(gh api "$release" --jq .draft)
+
+# Preflight the entire release before changing it. A draft with a foreign or
+# different asset is left untouched rather than silently making it public.
+declare -A expected=() paths=() found=()
 for artifact in "$@"; do
     name=${artifact##*/}
-    [[ "$name" =~ ^[A-Za-z0-9_.-]+$ ]]
-    digest=$(sha256sum "$artifact" | cut -d ' ' -f1)
-    selector=".assets[] | select(.name==\"$name\") | [.state,.digest] | join(\":\")"
-    observed=$(gh api "$release" --jq "$selector")
-    if [[ -z "$observed" && "$draft" == true ]]; then
-        gh release upload "$tag" "$artifact" --repo "$repo"
-        observed=$(gh api "$release" --jq "$selector")
-    fi
-    [[ "$observed" == "uploaded:sha256:$digest" ]] || {
-        echo "Preview asset $name is missing or differs; no asset was replaced." >&2
-        exit 1
-    }
+    [[ "$name" =~ ^[A-Za-z0-9_.-]+$ && -z "${paths[$name]+yes}" ]]
+    expected[$name]="sha256:$(sha256sum "$artifact" | cut -d ' ' -f1)"
+    paths[$name]=$artifact
 done
+
+verify_assets() {
+    local entries name state digest
+    entries=$(gh api "$release" --jq '.assets[] | [.name, .state, .digest // ""] | @tsv')
+    found=()
+    while IFS=$'\t' read -r name state digest; do
+        [[ -z "$name" ]] && continue
+        if [[ ! "$name" =~ ^[A-Za-z0-9_.-]+$ || "${expected[$name]-}" != "$digest" ||
+              "$state" != uploaded || -n "${found[$name]+yes}" ]]; then
+            echo "Unexpected or mismatched preview asset; nothing was overwritten." >&2
+            return 1
+        fi
+        found[$name]=1
+    done <<< "$entries"
+}
+verify_assets
+if [[ "$draft" == true ]]; then
+    for artifact in "$@"; do
+        name=${artifact##*/}
+        if [[ -z "${found[$name]+yes}" ]]; then
+            gh release upload "$tag" "${paths[$name]}" --repo "$repo"
+        fi
+    done
+    verify_assets
+fi
+[[ "${#found[@]}" == "${#expected[@]}" ]]
+[[ "$(gh api "repos/$repo/git/ref/tags/$tag" --jq '.object | select(.type=="commit") | .sha')" == "$commit" ]]
 if [[ "$draft" == true ]]; then
     gh api -X PATCH "$release" -F draft=false -F prerelease=true -f make_latest=false --jq .html_url
 fi
