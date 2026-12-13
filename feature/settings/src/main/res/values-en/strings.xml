@@ -52,4 +52,7 @@
     <string name="settings_terminal_preview_output">TianXuan sandbox is running normally 🚀</string>
     <string name="settings_tool_center_empty_category_title">No tools in this category</string>
     <string name="settings_tool_center_empty_category_subtitle">Try another category, or refresh the tool registry later</string>
+    <string name="settings_license_attribution">TianXuan is based on TaiXu. Original work © 2026 王克斌. See section 15 for the disclaimer of warranty.</string>
+    <string name="settings_license_source">View on GitHub</string>
+    <string name="settings_license_unavailable">The bundled license could not be read. View it on GitHub instead.</string>
 </resources>

@@ -257,12 +257,11 @@ fun AboutCommunityScreen(
 }
 
 @Composable
-private fun AboutAppDialog(
-    onDismiss: () -> Unit,
-    onOpenReleaseNotes: () -> Unit,
-) {
+private fun AboutAppDialog(onDismiss: () -> Unit, onOpenReleaseNotes: () -> Unit) {
     val context = LocalContext.current
     val appVersion = rememberAppVersion()
+    var showLicense by rememberSaveable { mutableStateOf(false) }
+    if (showLicense) return TianXuanLicenseDialog { showLicense = false }
     RuntimeAlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -272,12 +271,13 @@ private fun AboutAppDialog(
             }
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Android 原生 Linux PRoot 沙箱与 AI 结对编程中枢", style = MaterialTheme.typography.bodyMedium)
                 Text("版本: v$appVersion (Material 3 Expressive)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("架构: aarch64 · chroot-less user-space virtualization", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("协议: Apache-2.0 License", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(4.dp))
+                TextButton(onClick = { showLicense = true }) {
+                    Text(stringResource(R.string.settings_text_0066))
+                }
                 OutlinedButton(
                     onClick = onOpenReleaseNotes,
                     modifier = Modifier.fillMaxWidth(),
