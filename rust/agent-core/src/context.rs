@@ -1,6 +1,7 @@
 //! v0.46.0 local context metadata. This is the historical fallback table,
 //! not a claim about live providers or an instruction to fetch a catalog.
 pub mod boundary;
+pub mod bytes;
 pub mod compact;
 pub mod folding;
 pub mod giant;

@@ -207,3 +207,24 @@ node tools/giant-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tes
 ```
 
 固定 13 个 Kotlin blob、8 个本地 jar，隔离运行原测试体 `ContextWindowPolicyTest.kt:105–133`。两项内部测试覆盖 720 个私有正文适配组合及有符号极值。7 项集成测试核对 [24 个合成消息、528 个历史/上限组合](tests/fixtures/giant.tsv) 的列表复用、变化行号、码元长度、图片数、真实投影成本与逐 UTF-16 大端字节摘要；其中 35 个走了复制但无行改动，112 个走了复制且最终估算仍超线。仅为固定夹具的原策略观测，不推断实际发生率，不代表真实服务会接受这些输出。
+
+## R35 · 物理载荷估算，不是序列化字节保证
+
+`ContextWindowPolicy.kt:33、37、798–831、857–864`。`REQUEST_BODY_HARD_LIMIT_BYTES` 的原默认值为 4,194,304，消息框架常量 64。返回 `ByteEstimate`，与 token 估算分型；保持 JVM Int 加法，越界另标诊断。
+
+| 路径 | 正文与字段 |
+| --- | --- |
+| jsonTextBytes | UTF-8 字节长度加双引号、反斜杠及小于 U+0020 的字符个数。JVM 编码孤立代理时每个坏序列按 1 字节问号处理；不用 U+FFFD 的 3 字节。U+0000 估为 2，真正写成 JSON 的转义正文却是 6。 |
+| Harness | 起始 0；每行加 64，包括仅 UI 的三类行。用户为正文加每个图片引用的 UTF-16 长度；助手为省略生成图片二进制后的正文加 reasoning；调用为参数对象原字符串加 reasoning；结果只算 output。图片引用不是 UTF-8 字节数，不解码、不加载。 |
+| API | 起始 64，另每行加 64；只算 content、reasoning_content、图片引用 UTF-16 长度、每个函数名与参数加 64。role、tool_call_id、调用 ID 和 type 不计；本层不再省略生成图。 |
+| 稀疏覆盖 | R31 的旧结果改动及 R34 的正文替换、整组省图可合并核算，保持半代理码元，不重建原始消息。 |
+
+`session/ApiContextAssembler.kt:219–220、242–246` 有两次不同层级的体积检查。本步只估算，不缩图、不生成请求、不执行缩减、不访问任何真实记录或服务。估算没有覆盖真实序列化和网络包装，不能用它证明满足服务限制或决定发送。
+
+```sh
+cargo test --locked --offline --lib context::bytes
+cargo test --locked --offline --test byte
+node tools/byte-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/byte.tsv -
+```
+
+固定 13 个 Kotlin blob、8 个本地 jar。1 项内部算术测试、7 项集成测试对照 [JVM 结果](tests/fixtures/byte.tsv)：65,536 个 UTF-16 码元逐个测试单码元、前接高代理、后接低代理、双端接代理四种组合（262,144 项）；另有 10 个显式序列、11 个 Harness 与 9 个 API 合成向量的逐行估算和 2,560 个有序子集，以及 14 个旧结果与巨型用户消息叠加组合。所有计算离线完成。
