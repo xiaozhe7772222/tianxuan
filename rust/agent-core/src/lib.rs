@@ -2,5 +2,6 @@
 #![forbid(unsafe_code)]
 
 pub mod event;
+pub mod event_bus;
 pub mod status;
 pub mod task;

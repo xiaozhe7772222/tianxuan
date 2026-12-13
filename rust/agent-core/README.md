@@ -42,3 +42,7 @@ node tools/task-rows-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/task
 ## R3 · 运行事件
 
 [逐字段和调用点核对](EVENTS.md)。本步迁移事件值类型，不把事件通知当作审批决定、可重放指令或真实计费数据。
+
+## R4 · 实时订阅
+
+[进程内实时订阅](EVENTS.md#r4--进程内实时订阅)提供可取消等待、迟到订阅不重放、慢读者溢出丢旧值的多订阅者队列。仍不替代持久化控制面。

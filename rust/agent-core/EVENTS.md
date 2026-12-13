@@ -41,3 +41,11 @@ cargo test --locked --offline
 node tools/harness-events-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/harness-events.tsv -
 node tools/harness-events-fixture.mjs "$TIANXUAN_V0460" --references | diff -u tests/fixtures/harness-event-references.tsv -
 ```
+
+## R4 · 进程内实时订阅
+
+`src/event_bus.rs` 对应 `HarnessEventBus.kt:143–155`。用 Rust 标准库实现共享队列，不依赖网络或运行时框架。无订阅不缓存，晚加入不补历史，按发布顺序保留重复事件，不按时间戳排序。超过 256 个未消费事件时，仅落后的订阅者丢失最旧事件；全部读完或最后一位读者离开时释放队列所持引用。
+
+`EventBus::emit` 不等待读者处理完成或腾出队列。共享状态在短临界区内更新，唤醒在锁外执行。订阅者可 `try_recv()` 或 `recv().await`。取消尚未完成的等待不消费消息；丢弃订阅解除注册。上游异步消费在 Rust 中用 Future 表达，不承诺两种调度器的唤醒时刻完全相同。
+
+`cargo test --locked --offline --test event_bus` 含 8 项测试：无订阅与晚加入、255/256/257/1025 的溢出边界、积压释放与编号复用、重复与倒序时间戳、取消等待、替换唤醒器、4 个生产线程的共同顺序、20,000 步确定性订阅变动与独立有界队列模型对照。尚未接入 Kotlin 生产者、Dart 消费者、平台通知、跨进程持久化或真实设备。
