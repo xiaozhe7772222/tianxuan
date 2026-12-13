@@ -42,7 +42,12 @@ class KnowledgeBoundaryTest {
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
         val store = SettingsDataStore(context, SecretManager())
         val providers = ProviderRepository(ProviderPreferences(store))
-        runBlocking { providers.setBaseUrl("https://embedding.invalid/v1") }
+        runBlocking {
+            providers.setBaseUrl("https://embedding.invalid/v1")
+            providers.setProvider("OpenAI")
+            store.setEmbeddingModel(SettingsDataStore.DEFAULT_EMBEDDING_MODEL)
+            store.setEmbeddingEndpointSuffix("/embeddings")
+        }
         val client = OkHttpClient.Builder().addInterceptor { chain ->
             requests++
             check(chain.request().url.host == "embedding.invalid")
