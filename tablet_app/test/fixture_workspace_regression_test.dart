@@ -161,6 +161,34 @@ class _RejectedCommit implements File {
   );
 }
 
+/// Expose a real completed read while its Future is still pending. A caller
+/// must never receive those bytes under a later successful save's identity.
+class _PausedRead implements File {
+  _PausedRead(this.file);
+  final File file;
+  final reached = Completer<void>();
+  final resume = Completer<void>();
+
+  @override
+  Future<String> resolveSymbolicLinks() => file.resolveSymbolicLinks();
+
+  @override
+  Future<int> length() => file.length();
+
+  @override
+  Future<Uint8List> readAsBytes() async {
+    final bytes = await file.readAsBytes();
+    reached.complete();
+    await resume.future;
+    return bytes;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnsupportedError(
+    'Unexpected file access in paused read: ${invocation.memberName}',
+  );
+}
+
 void main() {
   test('failed final rename preserves old bytes, clears staging and keeps the draft retryable', () async {
     final f = await _fixture();
@@ -604,6 +632,102 @@ void main() {
         await expectLater(doc.save('blocked'), throwsA(WorkspaceFault.nonText));
         expect(await f.file.readAsBytes(), bytes);
       }
+    },
+  );
+
+  test(
+    'revision: restoring A after B rejects all old handles without changing A',
+    () async {
+      final f = await _fixture();
+      final stale = await f.files.open(_project, _readme);
+      final first = await f.files.open(_project, _readme);
+      final middle = await first.save('B');
+      final latest = await middle.save(first.text);
+      expect(latest.text, stale.text);
+      for (final handle in [stale, first, middle]) {
+        await expectLater(
+          handle.save('stale write'),
+          throwsA(WorkspaceFault.conflict),
+        );
+        expect(await f.file.readAsString(), latest.text);
+        expect(_staging(f.root), isEmpty);
+      }
+      await latest.save('newest');
+      expect(await f.file.readAsString(), 'newest');
+    },
+  );
+
+  test('revision: successful same-byte replacement is a new version of this path only', () async {
+    final f = await _fixture();
+    final first = await f.files.open(_project, _readme);
+    final same = await f.files.open(_project, _readme);
+    final other = await f.files.open(_project, 'src/main.rs');
+    final latest = await first.save(first.text);
+    await expectLater(same.save('old'), throwsA(WorkspaceFault.conflict));
+    await expectLater(first.save('consumed'), throwsA(WorkspaceFault.conflict));
+    await other.save('independent');
+    await latest.save('accepted');
+    expect((await f.files.open(_project, 'src/main.rs')).text, 'independent');
+    expect(await f.file.readAsString(), 'accepted');
+    expect(_staging(f.root), isEmpty);
+  });
+
+  test(
+    'revision: an open spanning A-B-A never adopts a newer save identity',
+    () async {
+      final f = await _fixture();
+      final first = await f.files.open(_project, _readme);
+      final paused = _PausedRead(f.file);
+      final outside = Zone.current;
+      final pending = IOOverrides.runZoned(
+        () => f.files.open(_project, _readme),
+        createFile: (path) =>
+            path == f.file.path ? paused : outside.run(() => File(path)),
+      );
+      try {
+        await Future.any<void>([
+          paused.reached.future,
+          pending.then<void>(
+            (_) => fail('open completed without reaching the read barrier'),
+          ),
+        ]).timeout(const Duration(seconds: 10));
+        final changed = await first.save('B');
+        await changed.save(first.text);
+      } finally {
+        paused.resume.complete();
+      }
+      await expectLater(pending, throwsA(WorkspaceFault.conflict));
+      final fresh = await f.files.open(_project, _readme);
+      expect(fresh.text, first.text);
+      await fresh.save('fresh write');
+      expect(await f.file.readAsString(), 'fresh write');
+    },
+  );
+
+  test(
+    'revision: an editor keeps its draft and saved baseline on A-B-A conflict',
+    () async {
+      final f = await _fixture();
+      final work = WorkspaceController(project: _project, files: f.files);
+      addTearDown(work.dispose);
+      await work.open(_readme);
+      final buffer = work.current!;
+      final base = buffer.savedText!;
+      buffer.text.text = 'pending draft';
+      final other = await f.files.open(_project, _readme);
+      final changed = await other.save('B');
+      final latest = await changed.save(base);
+      expect(await work.save(buffer), isFalse);
+      expect(buffer.fault, WorkspaceFault.conflict);
+      expect(buffer.savedText, base);
+      expect(buffer.text.text, 'pending draft');
+      expect(buffer.dirty, isTrue);
+      expect(work.writing, isFalse);
+      expect(work.close(buffer), isFalse);
+      expect(await f.file.readAsString(), base);
+      expect(_staging(f.root), isEmpty);
+      await latest.save('current handle survives');
+      expect(await f.file.readAsString(), 'current handle survives');
     },
   );
 }

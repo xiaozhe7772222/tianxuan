@@ -8,7 +8,10 @@ import 'package:tianxuan_flutter_ui/tianxuan_flutter_ui.dart';
 final class FixtureWorkspace implements WorkspaceFiles {
   FixtureWorkspace._(this._root);
   final Directory _root;
-  final Map<String, Object> _inFlight = {};
+  final Set<String> _inFlight = {};
+  // Only successful replacements by this instance create a new identity.
+  // External changes still require both on-disk comparisons below.
+  final Map<String, Object> _revisions = {};
   static const project = '示例工作区';
 
   static Future<FixtureWorkspace> create() async {
@@ -77,10 +80,15 @@ final class FixtureWorkspace implements WorkspaceFiles {
   Future<WorkspaceDocument> open(String name, String relativePath) async {
     if (relativePath.isEmpty) throw WorkspaceFault.invalidPath;
     final path = await _checkedPath(name, relativePath);
+    final revision = _revisions[relativePath];
     final file = File(path);
     if (await file.length() > 4 * 1024 * 1024) throw WorkspaceFault.limit;
     final bytes = await file.readAsBytes();
     if (bytes.length > 4 * 1024 * 1024) throw WorkspaceFault.limit;
+    // Do not label bytes from a pending read with a later commit's identity.
+    if (!identical(_revisions[relativePath], revision)) {
+      throw WorkspaceFault.conflict;
+    }
     try {
       // Dart's strict UTF-8 decoder consumes one leading BOM. Keep it as
       // editable text so save, reopen, and both conflict checks see the same bytes.
@@ -91,7 +99,7 @@ final class FixtureWorkspace implements WorkspaceFiles {
           bytes[1] == 0xbb &&
           bytes[2] == 0xbf;
       final text = hasBom ? '\uFEFF$decoded' : decoded;
-      return _FixtureDocument(this, relativePath, text);
+      return _FixtureDocument(this, relativePath, text, revision);
     } on FormatException {
       throw WorkspaceFault.nonText;
     }
@@ -100,12 +108,15 @@ final class FixtureWorkspace implements WorkspaceFiles {
   Future<WorkspaceDocument> _save(
     String relativePath,
     String expected,
+    Object? expectedRevision,
     String text,
   ) async {
     final fault = checkWorkspaceText(text);
     if (fault != null) throw fault;
-    if (_inFlight.containsKey(relativePath)) throw WorkspaceFault.conflict;
-    _inFlight[relativePath] = Object();
+    if (!identical(_revisions[relativePath], expectedRevision) ||
+        !_inFlight.add(relativePath)) {
+      throw WorkspaceFault.conflict;
+    }
     Directory? staging;
     try {
       final current = await open(project, relativePath);
@@ -118,7 +129,9 @@ final class FixtureWorkspace implements WorkspaceFiles {
         throw WorkspaceFault.conflict;
       }
       await temp.rename(path);
-      return _FixtureDocument(this, relativePath, text);
+      final revision = Object();
+      _revisions[relativePath] = revision;
+      return _FixtureDocument(this, relativePath, text, revision);
     } finally {
       _inFlight.remove(relativePath);
       if (staging != null) {
@@ -135,7 +148,8 @@ final class FixtureWorkspace implements WorkspaceFiles {
 }
 
 final class _FixtureDocument implements WorkspaceDocument {
-  const _FixtureDocument(this.owner, this.path, this.text);
+  const _FixtureDocument(this.owner, this.path, this.text, this.revision);
+  final Object? revision;
   final FixtureWorkspace owner;
   final String path;
   @override
@@ -143,5 +157,5 @@ final class _FixtureDocument implements WorkspaceDocument {
 
   @override
   Future<WorkspaceDocument> save(String text) =>
-      owner._save(path, this.text, text);
+      owner._save(path, this.text, revision, text);
 }

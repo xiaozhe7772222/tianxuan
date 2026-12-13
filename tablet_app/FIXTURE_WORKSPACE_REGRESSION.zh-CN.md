@@ -55,3 +55,18 @@ flutter --suppress-analytics --no-version-check test --no-pub --concurrency=1 --
 Dart 的严格 UTF-8 解码会消费一个开头的 EF BB BF。示例工作区使用文本作为快照，故在严格解码成功后按实际字节补回一个 U+FEFF，不改变其他位置的字符，也不额外添加标记。这样重开、继续写入、保存前和替换前的文本核对都能看到原内容。首字符也计入 4 MiB 上限。
 
 新增四项常规测试：单独、重复、内嵌标记及正常文本的连续字节往返；暂存后只添加或移除开头标记的外部冲突；包含标记的 4 MiB 与多 1 字节；不完整标记及标记后的损坏输入。修复前 1/4 通过，失败项分别为重开丢字符、外部改动失守和边界文本不等；修复后 4/4 通过。普通全套及乱序种子 83501 的全套各 21/21，`dart analyze --fatal-infos lib test diagnostics` 无问题。原始诊断未改断言，1/2 通过；A → B → A 在本步仍失败。
+
+## 后续修复 2：同一实例的旧句柄
+
+此节基于修复 1 的提交 `1a54baf64ee59089a23942008c90dfb2f21c6fd1`，同样不属于已打包的 0.1.2。FixtureWorkspace 按实例和相对路径记录最新一次成功替换的身份，初始为 null。句柄持有读取时的身份；同路径进入写操作前必须匹配，并继续实行同路径互斥和两次磁盘文本复核。只有 rename 成功才更新身份，包括内容不变的替换。若实际读取期间发生同路径提交，打开返回 conflict，不能把旧字节贴上新身份。
+
+新增四项测试在修复前为 0/4，修复后 4/4：同路径 A → B → A 拒绝各旧句柄而新句柄仍可用；相同字节的成功替换只影响该路径；借助真实读取后的暂停点复现读取跨越两次提交；编辑器在冲突时保留基线、未保存草稿和可见错误。原有外部修改、非法字节、失败后重试、并发与实例隔离等测试继续通过。普通全套和乱序全套各 25/25；原独立诊断文件没有改动，2/2 通过。两组测试可单独复跑：
+
+```sh
+dart analyze --fatal-infos lib test diagnostics
+flutter --suppress-analytics --no-version-check test --no-pub --concurrency=1 --reporter expanded test
+flutter --suppress-analytics --no-version-check test --no-pub --concurrency=1 --reporter expanded --test-randomize-ordering-seed=83501 test
+flutter --suppress-analytics --no-version-check test --no-pub --concurrency=1 --reporter expanded diagnostics/fixture_behavior_test.dart
+```
+
+边界：身份仅覆盖该 FixtureWorkspace 实例自己完成的提交；其他实例、其他进程、应用重启、异路径别名、外部写入后恢复相同字节不共享这份记录。两次磁盘核对用于保护可见的外部变化，仍不保证最后一次核对到 rename 之间的跨进程原子比较交换。没有改变临时目录语义，也没有测试真实项目、宿主权限或设备。
