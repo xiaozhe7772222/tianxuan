@@ -33,20 +33,29 @@ function fixture() {
   };
   const views = new Map<string, any>();
   function jsx(name: string, props: any) { views.set(name, props); return null; }
+  let events: { onopen: () => void; onerror: () => void };
   const listeners = new Map<string, (e: { data: string }) => void>();
   const runs: Array<ReturnType<typeof Promise.withResolvers<any>>> = [];
   const conversations = [{ id: "A" }, { id: "B" }];
   const calls: string[] = [];
+  const methods: string[] = [];
+  const cacheModes: Array<string | undefined> = [];
+  let messages = Promise.resolve<unknown[]>([]);
   let approvals = Promise.resolve<unknown[]>([]);
+  let cancellation = Promise.resolve<unknown>({ cancelled: true });
+  let creating = Promise.resolve<unknown>({ id: "new" });
   let decisions = Promise.resolve<unknown>({ accepted: true });
   const api = {
     setAuthToken() {},
     eventsUrl: () => "synthetic",
-    async request(path: string) {
+    async request(path: string, options: { method?: string; cache?: string } = {}) {
       calls.push(path);
+      methods.push(options.method ?? "GET");
+      cacheModes.push(options.cache);
       if (path === "/session/bootstrap" || path === "/bootstrap") return {};
-      if (path === "/conversations") return conversations;
-      if (path.endsWith("/messages")) return [];
+      if (path === "/conversations") return options.method === "POST" ? creating : conversations;
+      if (path.endsWith("/messages")) return messages;
+      if (path.endsWith("/cancel")) return cancellation;
       if (path.endsWith("/approvals")) return approvals;
       if (path.includes("/approvals/")) return decisions;
       if (path.endsWith("/runs")) {
@@ -79,6 +88,9 @@ function fixture() {
       localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
       crypto: { randomUUID: () => "task-" + (runs.length + 1) },
       EventSource: class {
+        onerror!: () => void;
+        onopen!: () => void;
+        constructor() { events = this; }
         addEventListener(name: string, fn: (e: { data: string }) => void) { listeners.set(name, fn); }
       },
     });
@@ -95,7 +107,13 @@ function fixture() {
     return views.get(component);
   }
   return {
-    render, runs, calls,
+    render, runs, calls, methods, cacheModes,
+    disconnect() { events.onerror(); render(); },
+    reconnect() { events.onopen(); render(); },
+    draft() { render("ConversationSidebar").onCreate({ mode: "normal" }); render(); },
+    setCreation(value: Promise<unknown>) { creating = value; },
+    setCancellation(value: Promise<unknown>) { cancellation = value; },
+    setMessages(value: Promise<unknown[]>) { messages = value; },
     async login() { await render("LoginView").onLogin("synthetic"); render(); },
     async select(id: string) { render("ConversationSidebar").onSelect({ id }); await flush(); },
     setApprovals(value: Promise<unknown[]>) { approvals = value; },
@@ -190,4 +208,251 @@ test("entry: matched terminal wins over a delayed approval response", async () =
   await deciding;
   assert.equal(ui.render().activeTaskId, null);
   assert.equal(ui.render().approvals.length, 0);
+});
+
+async function started() {
+  const ui = fixture();
+  await ui.login();
+  const pending = ui.render().onSend("first", []);
+  ui.runs[0].resolve({ taskId: "task-1", turnId: "turn-1" });
+  await pending;
+  await flush();
+  assert.equal(ui.render().activeTaskId, "turn-1");
+  return ui;
+}
+
+test("reconnect: missing terminal stays unresolved; only two session GETs, never probing via cancel", async () => {
+  const ui = await started();
+  const oldPanel = ui.render();
+  ui.disconnect();
+  const gap = ui.render().unresolvedSince;
+  assert.ok(Number.isFinite(gap));
+  assert.equal(ui.render().activeTaskId, null);
+  assert.equal(ui.render().offline, true);
+  assert.equal(await oldPanel.onSend("duplicate", []), false);
+  oldPanel.onCancel();
+  ui.disconnect();
+  ui.setMessages(Promise.resolve([{ id: "history", isError: true, content: { status: "completed" } }]));
+  const before = ui.calls.length;
+  ui.reconnect();
+  ui.reconnect();
+  await flush();
+  assert.deepEqual(ui.calls.slice(before), ["/conversations/A/messages", "/conversations/A/approvals"]);
+  assert.deepEqual(ui.methods.slice(before), ["GET", "GET"]);
+  assert.deepEqual(ui.cacheModes.slice(before), ["no-store", "no-store"]);
+  assert.equal(ui.render().messages[0].id, "history");
+  assert.equal(ui.render().offline, false);
+  assert.equal(ui.render().activeTaskId, null);
+  assert.equal(ui.render().unresolvedSince, gap);
+  assert.equal(ui.render().awaitingApproval, false);
+  assert.equal(await ui.render().onSend("duplicate", []), false);
+  ui.render().onCancel();
+  oldPanel.onCancel();
+  assert.equal(ui.runs.length, 1);
+  assert.equal(ui.calls.some(path => path.endsWith("/cancel")), false);
+  for (const event of [
+    { conversationId: "B", taskId: "task-1", kind: "completed" },
+    { conversationId: "A", taskId: "turn-1", kind: "completed" },
+    { conversationId: "A", taskId: "task-1", kind: "unknown" },
+  ]) ui.emit(event);
+  assert.equal(ui.render().unresolvedSince, gap);
+  ui.emit({ conversationId: "A", taskId: "task-1", kind: "completed" });
+  assert.equal(ui.render().unresolvedSince, null);
+  assert.equal(ui.render().activeTaskId, null);
+  const next = ui.render().onSend("next", []);
+  assert.equal(ui.runs.length, 2);
+  ui.runs[1].resolve({ taskId: "task-2" });
+  await next;
+});
+
+test("reconnect: a host approval list alone cannot resume or authorize the unknown run", async () => {
+  const ui = await started();
+  const scope = { conversationId: "A", taskId: "task-1" };
+  ui.setApprovals(Promise.resolve([{ id: "card" }]));
+  ui.emit({ ...scope, kind: "waiting_approval" });
+  await flush();
+  const waiting = ui.render();
+  assert.equal(waiting.awaitingApproval, true);
+  ui.disconnect();
+  assert.equal(ui.render().approvals.length, 0);
+  ui.reconnect();
+  await flush();
+  assert.equal(ui.render().approvals[0].id, "card");
+  assert.ok(ui.render().unresolvedSince);
+  await waiting.onResolveApproval("card", false);
+  await ui.render().onResolveApproval("card", true);
+  assert.ok(!ui.calls.some(path => path.endsWith("/approvals/card")));
+  ui.emit({ ...scope, kind: "waiting_approval" });
+  await flush();
+  assert.equal(ui.render().unresolvedSince, null);
+  assert.equal(ui.render().awaitingApproval, true);
+  assert.equal(await ui.render().onSend("overlap", []), false);
+  ui.setDecision(Promise.resolve({ accepted: true, taskId: "task-1" }));
+  await ui.render().onResolveApproval("card", true);
+  assert.equal(ui.calls.filter(path => path.endsWith("/approvals/card")).length, 1);
+  assert.equal(ui.render().activeTaskId, "task-1");
+});
+
+test("reconnect: terminal and newer SSE snapshots win over late GET results", async () => {
+  const ui = await started();
+  ui.disconnect();
+  const staleMessages = Promise.withResolvers<unknown[]>();
+  const staleApprovals = Promise.withResolvers<unknown[]>();
+  ui.setMessages(staleMessages.promise);
+  ui.setApprovals(staleApprovals.promise);
+  ui.reconnect();
+  ui.emit({ conversationId: "A", messages: [{ id: "new" }] }, "messages_replaced");
+  ui.emit({ conversationId: "A", taskId: "task-1", kind: "error" });
+  staleMessages.resolve([{ id: "stale" }]);
+  staleApprovals.resolve([{ id: "stale" }]);
+  await flush();
+  assert.equal(ui.render().messages[0].id, "new");
+  assert.equal(ui.render().approvals.length, 0);
+  assert.equal(ui.render().unresolvedSince, null);
+  assert.equal(ui.render().activeTaskId, null);
+});
+
+test("reconnect: new session remains usable while old run stays scoped across navigation", async () => {
+  const ui = await started();
+  ui.disconnect();
+  const gap = ui.render().unresolvedSince;
+  const late = Promise.withResolvers<unknown[]>();
+  ui.setMessages(late.promise);
+  ui.setApprovals(late.promise);
+  ui.reconnect();
+  ui.setMessages(Promise.resolve([{ id: "B-message" }]));
+  ui.setApprovals(Promise.resolve([]));
+  await ui.select("B");
+  late.reject(new Error("obsolete A read"));
+  await flush();
+  assert.equal(ui.render().globalError, "");
+  assert.equal(ui.render().messages[0].id, "B-message");
+  assert.equal(ui.render().unresolvedSince, null);
+  const second = ui.render().onSend("B", []);
+  ui.runs[1].resolve({ taskId: "task-2" });
+  await second;
+  await flush();
+  assert.equal(ui.render().activeTaskId, "task-2");
+  await ui.select("A");
+  assert.equal(ui.render().unresolvedSince, gap);
+  ui.emit({ conversationId: "B", taskId: "task-2", kind: "completed" });
+  assert.equal(ui.render().unresolvedSince, gap);
+  await ui.select("B");
+  assert.equal(ui.render().activeTaskId, null);
+});
+
+test("reconnect: retries cannot resurrect or finish a run through pre-gap POST responses", async () => {
+  for (const lost of ["send", "cancel", "approval"]) {
+    const ui = fixture();
+    await ui.login();
+    const first = ui.render().onSend("first", []);
+    const late = Promise.withResolvers<unknown>();
+    let action: Promise<unknown> | undefined;
+    if (lost !== "send") {
+      ui.runs[0].resolve({ taskId: "task-1" });
+      await first;
+      await flush();
+      if (lost === "cancel") {
+        ui.setCancellation(late.promise);
+        ui.render().onCancel();
+        assert.equal(ui.calls.at(-1), "/tasks/task-1/cancel");
+      } else {
+        ui.setApprovals(Promise.resolve([{ id: "card" }]));
+        ui.emit({ conversationId: "A", taskId: "task-1", kind: "waiting_approval" });
+        await flush();
+        ui.setDecision(late.promise);
+        action = ui.render().onResolveApproval("card", true);
+        assert.equal(ui.calls.at(-1), "/conversations/A/approvals/card");
+      }
+    }
+    ui.disconnect();
+    const gap = ui.render().unresolvedSince;
+    ui.reconnect();
+    if (lost === "send") ui.runs[0].resolve({ taskId: "task-1", turnId: "late" });
+    else late.resolve({ cancelled: true, accepted: true, taskId: "task-1" });
+    await first;
+    await action;
+    await flush();
+    assert.ok(gap);
+    assert.equal(ui.render().unresolvedSince, gap);
+    assert.equal(ui.render().activeTaskId, null);
+  }
+});
+
+test("reconnect: fresh open is not a reconnect, errors do not infer completion", async () => {
+  const ui = await started();
+  const before = ui.calls.length;
+  ui.reconnect();
+  assert.equal(ui.calls.length, before);
+  ui.disconnect();
+  const gap = ui.render().unresolvedSince;
+  const failure = Promise.withResolvers<unknown[]>();
+  ui.setMessages(failure.promise);
+  ui.setApprovals(failure.promise);
+  ui.reconnect();
+  failure.reject(new Error("read unavailable"));
+  await flush();
+  assert.equal(ui.render().unresolvedSince, gap);
+  assert.ok(ui.render().globalError.includes("read unavailable"));
+  assert.equal(ui.render().approvals.length, 0);
+  assert.equal(await ui.render().onSend("duplicate", []), false);
+});
+
+test("reconnect: no implicit POST when draft creation straddles a gap", async () => {
+  const ui = fixture();
+  await ui.login();
+  ui.draft();
+  const created = Promise.withResolvers<unknown>();
+  ui.setCreation(created.promise);
+  const sending = ui.render().onSend("draft", []);
+  ui.disconnect();
+  ui.reconnect();
+  created.resolve({ id: "new" });
+  await flush();
+  assert.equal(ui.runs.length, 0);
+  assert.equal(await sending, false);
+  assert.equal(ui.calls.filter(path => path.endsWith("/runs")).length, 0);
+});
+
+test("reconnect: a second gap invalidates unresolved reads and events in the gap are ignored", async () => {
+  const ui = await started();
+  ui.disconnect();
+  const gap = ui.render().unresolvedSince;
+  const old = Promise.withResolvers<unknown[]>();
+  ui.setMessages(old.promise);
+  ui.setApprovals(old.promise);
+  ui.reconnect();
+  ui.disconnect();
+  ui.emit({ conversationId: "A", taskId: "task-1", kind: "completed" });
+  old.resolve([{ id: "old" }]);
+  await flush();
+  assert.equal(ui.render().approvals.length, 0);
+  assert.notEqual(ui.render().messages[0]?.id, "old");
+  ui.setMessages(Promise.resolve([{ id: "new" }]));
+  ui.setApprovals(Promise.resolve([]));
+  ui.reconnect();
+  await flush();
+  assert.equal(ui.render().messages[0].id, "new");
+  assert.ok(gap);
+  assert.equal(ui.render().unresolvedSince, gap);
+});
+
+test("reconnect: request forwards the no-store read policy without changing the method", async () => {
+  const file = readFileSync(new URL("../src/api.ts", import.meta.url), "utf8");
+  const js = ts.transpileModule(file, { compilerOptions: {
+    target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS,
+  } }).outputText;
+  const sent: Array<{ method: string; cache: string }> = [];
+  const api: any = {};
+  runInNewContext(js, {
+    exports: api, URL, window: { location: { origin: "https://fixture.invalid" } },
+    fetch: async (_url: URL, init: { method: string; cache: string }) => {
+      sent.push(init);
+      return { ok: true, text: async () => "[]" };
+    },
+  });
+  await api.request("/conversations/A/messages", { cache: "no-store" });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].method, "GET");
+  assert.equal(sent[0].cache, "no-store");
 });

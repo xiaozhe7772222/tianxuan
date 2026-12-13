@@ -93,6 +93,8 @@ export default function App() {
   const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState(false);
   const [toast, setToast] = useState("");
   const selectedRef = useRef<Conversation | null>(null);
+  const streamRef = useRef({ offline: false });
+  const messageVersion = useRef(0);
   const conversationHistoryRef = useRef<string[]>([]);
   const conversationHistoryIndexRef = useRef(-1);
   const workspacePathRef = useRef("");
@@ -162,17 +164,19 @@ export default function App() {
   }
 
   async function loadMessages(conversation = selectedRef.current) {
-    if (!conversation || !isPersistedConversation(conversation)) return;
+    if (streamRef.current.offline || !conversation || !isPersistedConversation(conversation)
+        || conversationKey(conversation) !== conversationKey(selectedRef.current)) return;
+    const version = ++messageVersion.current;
+    const current = () => version === messageVersion.current
+      && conversationKey(conversation) === conversationKey(selectedRef.current);
     try {
       const payload = await request<ChatMessage[]>(`/conversations/${conversation.id}/messages`, {
+        cache: "no-store",
         query: { mode: conversation.mode ?? "normal" },
       });
-      if (conversationKey(conversation) === conversationKey(selectedRef.current)) {
-        const incoming = Array.isArray(payload) ? payload : [];
-        setMessages(incoming);
-      }
+      if (current() && Array.isArray(payload)) setMessages(payload);
     } catch (error) {
-      showError(error);
+      if (current()) showError(error);
     }
   }
 
@@ -185,10 +189,12 @@ export default function App() {
       setApprovals([]);
       return;
     }
-    if (conversationKey(conversation) !== conversationKey(selectedRef.current)) return;
+    if (streamRef.current.offline || conversationKey(conversation) !== conversationKey(selectedRef.current)) return;
     const canApply = tasks.beginApprovalRead(String(conversation.id));
     try {
-      const payload = await request<ApprovalRequest[]>(`/conversations/${conversation.id}/approvals`);
+      const payload = await request<ApprovalRequest[]>(`/conversations/${conversation.id}/approvals`, {
+        cache: "no-store",
+      });
       if (canApply(selectedId())) setApprovals(Array.isArray(payload) ? payload : []);
     } catch {
       if (canApply(selectedId())) setApprovals([]);
@@ -201,6 +207,9 @@ export default function App() {
         || conversationKey(conversation) !== conversationKey(selectedConversation)) return;
     const id = String(conversation.id);
     const previous = tasks.current(id);
+    const stream = streamRef.current;
+    if (stream.offline || previous?.unresolvedSince !== undefined
+        || !approvals.some(item => item.id === requestId)) return;
     try {
       const result = await request<ApprovalResult>(
         `/conversations/${conversation.id}/approvals/${encodeURIComponent(requestId)}`,
@@ -209,7 +218,7 @@ export default function App() {
           body: { approved },
         },
       );
-      if (result?.accepted !== true || tasks.current(id) !== previous) return;
+      if (stream !== streamRef.current || result?.accepted !== true || tasks.current(id) !== previous) return;
       if (result.taskId && (!previous || result.taskId === previous.taskId)) {
         tasks.begin(id, result.taskId);
       }
@@ -219,7 +228,7 @@ export default function App() {
       showToast(approved ? "已批准并继续执行" : "已拒绝执行");
       await loadMessages(conversation);
     } catch (error) {
-      if (selectedId() === id && tasks.current(id) === previous) showError(error);
+      if (stream === streamRef.current && selectedId() === id && tasks.current(id) === previous) showError(error);
     }
   }
 
@@ -350,6 +359,9 @@ export default function App() {
   }
 
   async function sendMessage(text: string, attachments: Attachment[]): Promise<boolean> {
+    const stream = streamRef.current;
+    if (stream.offline || tasks.current(selectedId())
+        || conversationKey(selectedConversation) !== conversationKey(selectedRef.current)) return false;
     setGlobalError("");
     let conversationCreatedForSend: Conversation | null = null;
     let optimisticUserEntryId: string | null = null;
@@ -385,6 +397,8 @@ export default function App() {
         applyConversationSnapshot(conversation);
       }
       if (!conversation) throw new Error("无法创建新对话");
+      // A draft may have acquired its conversation ID across a disconnect.
+      if (stream !== streamRef.current || tasks.current(String(conversation.id))) return false;
       const conversationMode = normalizeConversationMode(conversation.mode);
       const taskId = createTaskId();
       const userMessageCreatedAt = Date.now();
@@ -402,6 +416,7 @@ export default function App() {
       };
       outgoing = tasks.begin(String(conversation.id), taskId);
       if (selectedId() === outgoing.conversationId) {
+        messageVersion.current++;
         setApprovals([]);
         setMessages((current) => [...current, optimisticUserMessage]);
       }
@@ -478,7 +493,7 @@ export default function App() {
   }
 
   async function cancelRun() {
-    if (!visibleRun?.renderId || visibleRun.conversationId !== selectedId()
+    if (streamRef.current.offline || !visibleRun?.renderId || visibleRun.conversationId !== selectedId()
         || tasks.current(visibleRun.conversationId) !== visibleRun) return;
     try {
       await request(`/tasks/${encodeURIComponent(visibleRun.taskId)}/cancel`, { method: "POST" });
@@ -544,8 +559,9 @@ export default function App() {
       return;
     }
     if (eventName === "messages_replaced" && sameSelectedConversation(data)) {
-      const incoming = Array.isArray(data.messages) ? data.messages : [];
-      setMessages(incoming);
+      if (!Array.isArray(data.messages)) return;
+      messageVersion.current++;
+      setMessages(data.messages);
       return;
     }
     if (eventName === "workspace_changed" && workspacePathRef.current) {
@@ -563,7 +579,23 @@ export default function App() {
     if (hint.action === "refresh_approvals") void loadApprovals();
   }
 
-  const connectionStatus = useRealtime(authenticated, handleRealtimeEvent, handleTaskEvent);
+  function handleStreamGap(reconnected: boolean) {
+    streamRef.current = { offline: !reconnected };
+    if (!reconnected) {
+      messageVersion.current++;
+      tasks.markDisconnected(Date.now());
+      setApprovals([]);
+      return;
+    }
+    // v0.46.0 exposes only session-level reads, not a run status lookup or
+    // event replay. A pending list or a message can never decide task state.
+    const selected = selectedRef.current;
+    if (!selected || !isPersistedConversation(selected)) return;
+    void loadMessages(selected);
+    void loadApprovals(selected);
+  }
+
+  const connectionStatus = useRealtime(authenticated, handleRealtimeEvent, handleTaskEvent, handleStreamGap);
 
   function selectMobileSection(section: MobileSection) {
     setMobileSectionState(section);
@@ -682,6 +714,9 @@ export default function App() {
           globalError={globalError}
           sending={sending}
           activeTaskId={visibleRun?.renderId ?? null}
+          unresolvedSince={visibleRun?.unresolvedSince ?? null}
+          awaitingApproval={visibleRun?.renderId === null && visibleRun.unresolvedSince === undefined}
+          offline={connectionStatus === "offline"}
           onOpenConversations={() => setConversationsOpen(true)}
           onDelete={() => void deleteConversation()}
           onSend={sendMessage}

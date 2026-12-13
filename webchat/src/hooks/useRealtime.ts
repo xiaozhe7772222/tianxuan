@@ -19,13 +19,14 @@ export function useRealtime(
   enabled: boolean,
   onEvent: (name: Exclude<RealtimeEventName, "chat_task_event">, data: RealtimeEventData) => void,
   onTaskEvent: (raw: string) => void,
+  onGap: (reconnected: boolean) => void,
 ): ConnectionStatus {
-  const handlerRef = useRef({ onEvent, onTaskEvent });
+  const handlerRef = useRef({ onEvent, onTaskEvent, onGap });
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
 
   useEffect(() => {
-    handlerRef.current = { onEvent, onTaskEvent };
-  }, [onEvent, onTaskEvent]);
+    handlerRef.current = { onEvent, onTaskEvent, onGap };
+  }, [onEvent, onTaskEvent, onGap]);
 
   useEffect(() => {
     if (!enabled) {
@@ -34,11 +35,23 @@ export function useRealtime(
     }
     const source = new EventSource(eventsUrl());
     setStatus("connecting");
-    source.onopen = () => setStatus("online");
-    source.onerror = () => setStatus("offline");
+    let interrupted = false;
+    source.onopen = () => {
+      setStatus("online");
+      if (!interrupted) return;
+      interrupted = false;
+      handlerRef.current.onGap(true);
+    };
+    source.onerror = () => {
+      setStatus("offline");
+      if (interrupted) return;
+      interrupted = true;
+      handlerRef.current.onGap(false);
+    };
 
     const listeners = EVENT_NAMES.map((name) => {
       const listener = (event: MessageEvent<string>) => {
+        if (interrupted) return;
         try {
           // Retain the raw envelope so the gate can reject duplicate keys.
           if (name === "chat_task_event") handlerRef.current.onTaskEvent(event.data);
@@ -55,6 +68,8 @@ export function useRealtime(
       listeners.forEach(([name, listener]) => {
         source.removeEventListener(name, listener as EventListener);
       });
+      source.onopen = null;
+      source.onerror = null;
       source.close();
     };
   }, [enabled]);

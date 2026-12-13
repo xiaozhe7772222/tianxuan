@@ -23,6 +23,9 @@ interface ChatPanelProps {
   globalError: string;
   sending: boolean;
   activeTaskId: string | null;
+  unresolvedSince: number | null;
+  awaitingApproval: boolean;
+  offline: boolean;
   onOpenConversations: () => void;
   onDelete: () => void;
   onSend: (text: string, attachments: Attachment[]) => Promise<boolean>;
@@ -183,9 +186,11 @@ function toolIcon(card: Record<string, unknown>): "terminal" | "search" | "file"
 function Message({
   message,
   active = false,
+  unconfirmed = false,
 }: {
   message: ChatMessage;
   active?: boolean;
+  unconfirmed?: boolean;
 }) {
   const content = messageContent(message);
   const isUser = Number(message.user) === 1;
@@ -202,18 +207,19 @@ function Message({
   if (isCard) {
     const title = card.toolTitle ?? card.toolName ?? card.displayName ?? card.title ?? card.toolType ?? "工具运行";
     const status = card.status ?? (message.isLoading ? "running" : "completed");
-    const running = String(status) === "running";
+    const uncertain = unconfirmed && String(status) === "running";
+    const running = !uncertain && String(status) === "running";
     return (
       <article className={`${classes} card-message`}>
         <div className="message-content">
-          <details className={`tool-message status-${statusClass(status)}`} open={running}>
+          <details className={`tool-message status-${uncertain ? "unknown" : statusClass(status)}`} open={running}>
             <summary>
               <span className="tool-icon"><Icon name={toolIcon(card)} size={16} /></span>
               <span className="tool-heading">
                 <strong className={running ? "shimmer" : ""}>{String(title)}</strong>
               </span>
               <span className="tool-status-toggle">
-                <span className="tool-status">{running ? toolTypeLabel(card) : statusLabel(status)}</span>
+                <span className="tool-status">{uncertain ? "状态待确认" : running ? toolTypeLabel(card) : statusLabel(status)}</span>
                 <Icon className="tool-chevron" name="chevron-down" size={14} />
               </span>
             </summary>
@@ -227,7 +233,7 @@ function Message({
   }
 
   const text = String(content.text ?? "");
-  const reasoningStreaming = active || Boolean(message.isLoading);
+  const reasoningStreaming = !unconfirmed && (active || Boolean(message.isLoading));
   return (
     <article className={classes}>
       <div className="message-content">
@@ -244,7 +250,7 @@ function Message({
             </div>
           </details>
         )}
-        {message.isLoading && !text ? (
+        {message.isLoading && !text && !unconfirmed ? (
           <span className="thinking-dots" role="status" aria-label="正在思考">
             <span /><span /><span />
           </span>
@@ -269,6 +275,9 @@ export function ChatPanel({
   globalError,
   sending,
   activeTaskId,
+  unresolvedSince,
+  awaitingApproval,
+  offline,
   onOpenConversations,
   onDelete,
   onSend,
@@ -288,7 +297,9 @@ export function ChatPanel({
     ? [...sortedMessages].reverse().find((message) => Number(message.user) !== 1) ?? null
     : null;
   const canManageConversation = String(conversation?.id ?? "").trim().length > 0;
-  const isProcessing = sending || Boolean(activeTaskId);
+  const needsConfirmation = unresolvedSince !== null;
+  const readOnly = offline || needsConfirmation;
+  const isProcessing = sending || Boolean(activeTaskId) || awaitingApproval || readOnly;
   const canSend = !isProcessing && Boolean(draft.trim() || attachments.length);
 
   useEffect(() => {
@@ -366,12 +377,25 @@ export function ChatPanel({
 
       {globalError && <div className="global-error" role="alert">{globalError}</div>}
 
+      {needsConfirmation ? (
+        <div className="task-notice" role="status">
+          <time dateTime={new Date(unresolvedSince).toISOString()}>
+            {new Date(unresolvedSince).toLocaleTimeString("zh-CN", { hour12: false })}
+          </time> 连接曾中断，上一项任务的状态待确认。请在天玄应用中查看。本会话暂不能发送、停止或审批。
+        </div>
+      ) : offline ? (
+        <div className="task-notice" role="status">实时连接中断，重连前暂停发送和审批。</div>
+      ) : awaitingApproval ? (
+        <div className="task-notice" role="status">任务正在等待审批。</div>
+      ) : null}
+
       <div className="message-list" aria-live="polite" ref={messageListRef}>
         {!sortedMessages.length && <EmptyGreeting />}
         {sortedMessages.map((message, index) => (
           <Message
             message={message}
             active={message === activeTailMessage}
+            unconfirmed={readOnly}
             key={String(message.id ?? `${messageTime(message)}-${index}`)}
           />
         ))}
@@ -390,8 +414,8 @@ export function ChatPanel({
               <pre>{approval.argumentsJson}</pre>
             </details>
             <div className="approval-actions">
-              <button type="button" onClick={() => onResolveApproval(approval.id, false)}>拒绝</button>
-              <button className="approve" type="button" onClick={() => onResolveApproval(approval.id, true)}>批准并继续</button>
+              <button type="button" disabled={readOnly} onClick={() => onResolveApproval(approval.id, false)}>拒绝</button>
+              <button className="approve" type="button" disabled={readOnly} onClick={() => onResolveApproval(approval.id, true)}>批准并继续</button>
             </div>
           </article>
         ))}
@@ -459,8 +483,8 @@ export function ChatPanel({
               <ComposerAttachmentIcon />
             </button>
             <input ref={attachmentInputRef} type="file" multiple hidden onChange={(event) => void addAttachments(event)} />
-            <span className="composer-hint">Enter 发送 · Shift + Enter 换行</span>
-            {activeTaskId ? (
+            <span className="composer-hint">{readOnly || awaitingApproval ? "可编辑草稿" : "Enter 发送 · Shift + Enter 换行"}</span>
+            {activeTaskId && !readOnly ? (
               <button className="send-button stop" type="button" aria-label="停止" title="停止" onClick={onCancel}>
                 <ComposerStopIcon />
               </button>

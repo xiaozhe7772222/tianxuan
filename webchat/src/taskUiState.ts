@@ -3,6 +3,8 @@ import type { TaskRefreshHint, WebChatTaskScope } from "./taskEventGate";
 export interface UiRun extends WebChatTaskScope {
   // A waiting run is still known, but must not show the running/cancel UI.
   readonly renderId: string | null;
+  // Local time of the first missed interval, not a server execution timestamp.
+  readonly unresolvedSince?: number;
 }
 
 /** One stable store per WebChat view. It owns no credentials or approval data. */
@@ -26,6 +28,19 @@ export class TaskUiState {
     this.listeners.forEach((listener) => listener());
   }
 
+  markDisconnected(at: number) {
+    // One SSE connection serves all sessions. Change run identity so a response
+    // from before the gap cannot resume or finish a run while its state is unknown.
+    this.pendingRead = null;
+    let changed = false;
+    for (const [id, run] of this.runs) {
+      if (run.unresolvedSince !== undefined) continue;
+      this.runs.set(id, { ...run, renderId: null, unresolvedSince: at });
+      changed = true;
+    }
+    if (changed) this.listeners.forEach((listener) => listener());
+  }
+
   begin(conversationId: string, taskId: string): UiRun {
     const run = { conversationId, taskId, renderId: taskId };
     this.replace(conversationId, run);
@@ -44,7 +59,9 @@ export class TaskUiState {
     const run = this.current(hint.conversationId);
     if (!run || run.taskId !== hint.taskId) return false;
     this.replace(run.conversationId,
-      hint.action === "refresh_approvals" ? { ...run, renderId: null } : null);
+      hint.action === "refresh_approvals"
+        ? { conversationId: run.conversationId, taskId: run.taskId, renderId: null }
+        : null);
     return true;
   }
 

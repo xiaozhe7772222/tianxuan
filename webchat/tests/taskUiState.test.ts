@@ -120,3 +120,43 @@ test("resuming an approved task invalidates a slow pending-list response", () =>
   notify(state, "A", "task", "error");
   assert.equal(state.current("A"), null);
 });
+
+test("disconnect: atomically retain all known task IDs and the first gap time", () => {
+  const state = new TaskUiState();
+  const running = state.begin("A", "first");
+  state.acknowledge(running, "turn");
+  const before = state.current("A")!;
+  state.begin("B", "second");
+  notify(state, "B", "second", "waiting_approval");
+  const oldRead = state.beginApprovalRead("B");
+  let changes = 0;
+  state.subscribe(() => { changes++; });
+  state.markDisconnected(100);
+  state.markDisconnected(200);
+  assert.equal(changes, 1);
+  assert.equal(oldRead("B"), false);
+  assert.equal(state.finish(before), false);
+  state.acknowledge(before, "late");
+  assert.deepEqual(state.current("A"), { conversationId: "A", taskId: "first", renderId: null, unresolvedSince: 100 });
+  assert.deepEqual(state.current("B"), { conversationId: "B", taskId: "second", renderId: null, unresolvedSince: 100 });
+  assert.equal(notify(state, "A", "turn", "completed"), null);
+  assert.equal(notify(state, "B", "second", "waiting_approval")?.kind, "waiting_approval");
+  assert.equal(state.current("B")?.unresolvedSince, undefined);
+  assert.equal(state.current("A")?.unresolvedSince, 100);
+  assert.equal(notify(state, "A", "first", "error")?.kind, "error");
+  assert.equal(state.current("A"), null);
+  assert.equal(state.current("B")?.taskId, "second");
+});
+
+test("disconnect: each later gap invalidates fresh session approval reads, even with no task", () => {
+  const state = new TaskUiState();
+  const idleRead = state.beginApprovalRead("A");
+  state.markDisconnected(100);
+  assert.equal(idleRead("A"), false);
+  state.begin("A", "first");
+  state.markDisconnected(200);
+  const reconnectedRead = state.beginApprovalRead("A");
+  state.markDisconnected(300);
+  assert.equal(reconnectedRead("A"), false);
+  assert.equal(state.current("A")?.unresolvedSince, 200);
+});

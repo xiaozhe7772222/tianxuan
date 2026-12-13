@@ -6,6 +6,7 @@ export function setAuthToken(token: string): void {
 }
 
 interface RequestOptions {
+  cache?: "no-store";
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown;
   query?: Record<string, string | number | boolean | null | undefined>;
@@ -25,6 +26,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   const response = await fetch(url, {
     method,
     credentials: "same-origin",
+    cache: options.cache,
     headers: {
       Accept: "application/json",
       ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),

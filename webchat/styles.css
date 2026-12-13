@@ -790,6 +790,17 @@ button.conversation-section-header:hover {
   margin-left: auto;
 }
 
+.task-notice {
+  flex: 0 0 auto;
+  margin: 8px 18px 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--preview);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .global-error {
   flex: 0 0 auto;
   margin: 0 18px;
@@ -1238,6 +1249,7 @@ button.conversation-section-header:hover {
 .tool-message.status-timeout { --tool-color: var(--tool-timeout); }
 .tool-message.status-interrupted { --tool-color: var(--tool-interrupted); }
 .tool-message.status-running { --tool-color: var(--tool-running); }
+.tool-message.status-unknown { --tool-color: var(--subtle); }
 
 .tool-message summary {
   min-height: 34px;
