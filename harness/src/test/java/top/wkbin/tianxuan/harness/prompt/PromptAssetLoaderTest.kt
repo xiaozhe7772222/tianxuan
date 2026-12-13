@@ -2,6 +2,7 @@ package top.wkbin.tianxuan.harness.prompt
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -10,6 +11,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import top.wkbin.tianxuan.core.common.astronomy.BeiDou
+import top.wkbin.tianxuan.core.common.astronomy.Enclosure
+import top.wkbin.tianxuan.core.common.astronomy.Mansion
+import top.wkbin.tianxuan.core.common.astronomy.Quadrant
 import top.wkbin.tianxuan.harness.R
 
 @RunWith(RobolectricTestRunner::class)
@@ -81,6 +86,54 @@ class PromptAssetLoaderTest {
         listMarkdowns("prompts").forEach { path ->
             val rendered = loader.render(path, variables)
             assertFalse("Unresolved variable in $path", rendered.contains(Regex("""\{\{[A-Z]""")))
+        }
+    }
+
+    @Test
+    fun defaultVoicePreservesTheChosenIdentityEnvironmentAndSkillCatalog() {
+        val variables = mapOf(
+            "CHAR_NAME" to "问舟",
+            "DISTRO_NAME" to "Test Distro",
+            "PKG_MANAGER" to "test-package-manager",
+            "ACTIVE_SKILLS" to "Example skill catalog",
+        )
+        val core = loader.render("prompts/system/core.md", variables)
+
+        variables.values.forEach { value ->
+            assertEquals("Expected one rendered instance of $value", 1, core.split(value).size - 1)
+        }
+        assertFalse(core.contains("{{"))
+        assertTrue(core.contains("北斗指路，落笔有据"))
+        assertTrue(core.contains("没有证据的结论标为未验证"))
+        assertTrue(core.contains("高风险操作前征得用户确认"))
+    }
+
+    @Test
+    fun builtInAndOnDemandStarMapsAgreeWithTheNavigationAndDiagnosticModel() {
+        val core = loader.read("prompts/system/core.md")
+        val stars = checkNotNull(PromptRouter(loader).loadRule("astronomy"))
+
+        // Match data cells, not prose: a star mentioned in an example must not mask a missing row.
+        val gates = core.lineSequence().filter { it.startsWith("| ") }.drop(1)
+            .map { it.split('|')[1].trim() to it.split('|')[2].trim() }.toList()
+        assertEquals(BeiDou.entries.map { it.starName to it.gateName }, gates)
+        BeiDou.entries.forEach { gate ->
+            val row = "| ${gate.order} | ${gate.starName} | ${gate.bayer} | ${gate.alias} | " +
+                "${gate.part.label} | ${gate.gateName} | `${gate.gateKey}` |"
+            assertTrue("Missing gate: ${gate.subtitle}", stars.contains(row))
+            assertFalse("A gate is not a mansion", core.contains("${gate.starName}宿"))
+        }
+        Quadrant.entries.forEach { quadrant ->
+            val row = core.lineSequence().single { it.contains("${quadrant.label}七宿") }
+            val labels = row.substringAfter('：').split('、').map { it.substringBefore('·') }
+            assertEquals(quadrant.label, quadrant.mansions.map { it.starName }, labels)
+        }
+        Mansion.entries.forEach { mansion ->
+            val row = stars.lineSequence().single { it.startsWith("| ${mansion.fullName} |") }
+            assertTrue(mansion.reference, row.contains("| `${mansion.component}` | ${mansion.metric} |"))
+        }
+        Enclosure.entries.forEach { layer ->
+            assertTrue(layer.display, stars.contains("| ${layer.label} | ${layer.memoryLayer} |"))
         }
     }
 
