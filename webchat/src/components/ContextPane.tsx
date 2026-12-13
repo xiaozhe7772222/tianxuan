@@ -37,10 +37,13 @@ interface ContextPaneProps {
 }
 
 function WorkspaceSaveUsage({ usage }: { usage: WorkspaceWriteUsage }) {
-  const { jsonUtf8Bytes, contentUtf16Units } = usage;
-  const problem = jsonUtf8Bytes === null
-    ? "无法计算请求大小"
-    : contentUtf16Units > FILE_CONTENT_UTF16_UNITS ? "请求体和正文均超限" : "请求体超过 2 MiB";
+  const { jsonUtf8Bytes, contentUtf16Units, unpairedSurrogateAt } = usage;
+  const bodyTooLarge = jsonUtf8Bytes !== null && jsonUtf8Bytes > PUT_BODY_BYTES;
+  const textTooLong = contentUtf16Units > FILE_CONTENT_UTF16_UNITS;
+  const sizeProblem = jsonUtf8Bytes === null ? "无法计算请求大小"
+    : bodyTooLarge && textTooLong ? "请求体和正文均超限"
+    : bodyTooLarge ? "请求体超过 2 MiB"
+    : textTooLong ? "正文超过 UTF-16 单元上限" : "";
   return (
     <div id="workspace-save-usage" className="workspace-save-usage">
       <span>
@@ -51,7 +54,13 @@ function WorkspaceSaveUsage({ usage }: { usage: WorkspaceWriteUsage }) {
       <span>正文：{contentUtf16Units.toLocaleString("zh-CN")} / {FILE_CONTENT_UTF16_UNITS.toLocaleString("zh-CN")} 个 UTF-16 单元</span>
       {!usage.allowed && (
         <strong role="status">
-          {problem}，未发送。草稿仍在编辑器中。{jsonUtf8Bytes !== null && "请缩短内容后再保存。"}
+          {unpairedSurrogateAt != null &&
+            `正文有不完整的字符（第 ${(unpairedSurrogateAt + 1).toLocaleString("zh-CN")} 个 UTF-16 单元），保存时可能变成问号。`}
+          {sizeProblem && `${sizeProblem}。`}
+          当前内容未发送。草稿仍在编辑器中。
+          {unpairedSurrogateAt != null && "请重新输入该字符。"}
+          {(bodyTooLarge || textTooLong) && "请缩短内容。"}
+          {unpairedSurrogateAt != null && "修正后请手动保存。"}
         </strong>
       )}
     </div>

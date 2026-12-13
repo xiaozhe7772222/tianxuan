@@ -1003,7 +1003,7 @@ test("workspace budget: measured path, escaping, empty content and exact limit m
     },
   });
   const room = limits.httpRequestBodyBytes - inspectWrite(syntheticPath, "").jsonUtf8Bytes;
-  for (const content of ["", '汉🙂"\\\n\t\0', "\ud800", "a".repeat(room - 1), "a".repeat(room)]) {
+  for (const content of ["", '汉🙂"\\\n\t\0', "\ud800\udc00", "\\ud800", "\ufffd", "?", "a".repeat(room - 1), "a".repeat(room)]) {
     const ui = await editor();
     pane(ui).onWorkspaceContent(content);
     const panel = pane(ui);
@@ -2429,4 +2429,152 @@ test("workspace discard: matching, stale or failed background refreshes do not i
     assert.equal(ui.confirmations.length, 1);
     assert.deepEqual(ui.files.map(file => file.method), ["GET", "GET"]);
   }
+});
+
+test("workspace UTF-16: no isolated high or low surrogate may leave the editor, even on a direct save", async () => {
+  const ui = await editor();
+  const before = ui.calls.length;
+  const jsonBytes = inspectWrite(syntheticPath, "").jsonUtf8Bytes + 6;
+  for (let unit = 0xd800; unit <= 0xdfff; unit++) {
+    const content = String.fromCharCode(unit);
+    pane(ui).onWorkspaceContent(content);
+    const view = pane(ui);
+    view.onWorkspaceSave();
+    assert.equal(ui.calls.length, before);
+    assert.equal(view.workspaceContent, content);
+    assert.equal(view.workspaceDirty, true);
+    assert.equal(view.workspaceWriteUsage.allowed, false);
+    assert.equal(view.workspaceWriteUsage.unpairedSurrogateAt, 0);
+    assert.equal(view.workspaceWriteUsage.jsonUtf8Bytes, jsonBytes);
+    assert.equal(view.workspaceWriteUsage.contentUtf16Units, 1);
+  }
+  assert.equal(ui.confirmations.length, 0);
+});
+
+test("workspace UTF-16: all Unicode scalars remain eligible with the original wire byte count", async () => {
+  const ui = await editor();
+  let checked = 0;
+  for (let start = 0; start < 0x110000; start += 0x800) {
+    if (start === 0xd800) continue;
+    const content = String.fromCodePoint(...Array.from({ length: 0x800 }, (_, i) => start + i));
+    pane(ui).onWorkspaceContent(content);
+    const { workspaceWriteUsage: usage, workspaceContent } = pane(ui);
+    assert.equal(usage.allowed, true);
+    assert.equal(usage.unpairedSurrogateAt, null);
+    assert.equal(usage.jsonUtf8Bytes, inspectWrite(syntheticPath, content).jsonUtf8Bytes);
+    assert.equal(usage.contentUtf16Units, content.length);
+    assert.equal(workspaceContent, content);
+    checked += 0x800;
+  }
+  assert.equal(checked, 1_112_064);
+  assert.equal(ui.files.length, 1);
+});
+
+test("workspace UTF-16: locate the first malformed unit without exposing or repairing the text", async () => {
+  const ui = await editor();
+  for (const [content, index] of [
+    ["a\ud800b", 1], ["a\udfffb", 1], ["\udc00\ud800", 0], ["\ud800x\udc00", 0],
+    ["\ud800🙂", 0], ["🙂\udfff", 2], ["\ufffd?\udfff🙂\ud800", 2],
+    ["a".repeat(8191) + "🙂\ud800", 8193], ["a".repeat(16383) + "\udfff", 16383],
+  ] as const) {
+    pane(ui).onWorkspaceContent(content);
+    const view = pane(ui);
+    view.onWorkspaceSave();
+    assert.equal(ui.files.length, 1);
+    assert.equal(view.workspaceWriteUsage.unpairedSurrogateAt, index);
+    assert.equal(view.workspaceWriteUsage.jsonUtf8Bytes, inspectWrite(syntheticPath, content).jsonUtf8Bytes);
+    assert.equal(view.workspaceContent, content);
+    assert.equal(ui.render().globalError, "");
+  }
+});
+
+test("workspace UTF-16: old callbacks stay inert and only a fresh explicit save submits a repaired draft", async () => {
+  const ui = await editor();
+  pane(ui).onWorkspaceContent("old valid text");
+  const stale = pane(ui);
+  stale.onWorkspaceContent("A\ud83dB");
+  stale.onWorkspaceSave();
+  const broken = pane(ui);
+  broken.onWorkspaceSave();
+  assert.equal(ui.files.length, 1);
+  assert.equal(pane(ui).workspaceContent, "A\ud83dB");
+  const repaired = "A🙂B";
+  broken.onWorkspaceContent(repaired);
+  broken.onWorkspaceSave();
+  stale.onWorkspaceSave();
+  await flush();
+  assert.equal(ui.files.length, 1);
+  const current = pane(ui);
+  assert.equal(current.workspaceWriteUsage.unpairedSurrogateAt, null);
+  assert.equal(current.workspaceWriteUsage.allowed, true);
+  assert.equal(current.workspaceDirty, true);
+  current.onWorkspaceSave();
+  assert.deepEqual(ui.files.map(file => file.method), ["GET", "PUT"]);
+  assert.equal(JSON.stringify(ui.files[1].body), JSON.stringify({ path: syntheticPath, content: repaired, append: false }));
+  ui.files[1].reply.resolve({ saved: true });
+  await flush();
+  assert.equal(pane(ui).workspaceDirty, false);
+  assert.equal(pane(ui).workspaceWriteUsage, null);
+});
+
+test("workspace UTF-16: exact, oversized and unmeasurable JSON keep independent checks", async () => {
+  const room = limits.httpRequestBodyBytes - inspectWrite(syntheticPath, "").jsonUtf8Bytes;
+  for (const missingEncoder of [false, true]) {
+    const ui = await editor(missingEncoder);
+    for (const extra of [0, 1]) {
+      const content = "a".repeat(room - 6 + extra) + "\udfff";
+      pane(ui).onWorkspaceContent(content);
+      const view = pane(ui);
+      view.onWorkspaceSave();
+      assert.equal(ui.files.length, 1);
+      assert.equal(view.workspaceWriteUsage.allowed, false);
+      assert.equal(view.workspaceWriteUsage.unpairedSurrogateAt, content.length - 1);
+      assert.equal(view.workspaceWriteUsage.jsonUtf8Bytes, missingEncoder ? null : limits.httpRequestBodyBytes + extra);
+      assert.equal(view.workspaceContent, content);
+    }
+    pane(ui).onWorkspaceContent("a".repeat(room - 4) + "🙂");
+    const usage = pane(ui).workspaceWriteUsage;
+    assert.equal(usage.allowed, !missingEncoder);
+    assert.equal(usage.jsonUtf8Bytes, missingEncoder ? null : limits.httpRequestBodyBytes);
+    assert.equal(usage.unpairedSurrogateAt, null);
+    assert.equal(ui.files.length, 1);
+  }
+});
+
+test("workspace UTF-16: no receipt for a previous revision can approve the new malformed draft", async () => {
+  for (const saved of [true, false]) {
+    const ui = await editor();
+    pane(ui).onWorkspaceContent("v1");
+    pane(ui).onWorkspaceSave();
+    pane(ui).onWorkspaceContent("v2\ud800");
+    ui.files[1].reply.resolve({ saved });
+    await flush();
+    const view = pane(ui);
+    assert.equal(view.workspaceSaveStatus, saved ? "newer" : "uncertain");
+    assert.equal(view.workspaceDirty, true);
+    assert.equal(view.workspaceContent, "v2\ud800");
+    view.onWorkspaceSave();
+    assert.equal(ui.confirmations.length, 0);
+    assert.equal(ui.files.length, 2);
+    pane(ui).onWorkspaceContent("v2");
+    assert.equal(ui.files.length, 2);
+    pane(ui).onWorkspaceSave();
+    assert.equal(ui.confirmations.length, saved ? 0 : 1);
+    assert.equal(ui.files.length, saved ? 3 : 2);
+    if (saved) ui.files[2].reply.resolve({ saved: true });
+    await flush();
+  }
+});
+
+test("workspace UTF-16: a blocked file draft does not pause an unrelated chat request", async () => {
+  const ui = await editor();
+  pane(ui).onWorkspaceContent("retained\udc00");
+  assert.equal(pane(ui).workspaceWriteUsage.allowed, false);
+  const send = ui.render().onSend("normal chat", []);
+  ui.runs[0].resolve({ taskId: "task-1" });
+  assert.equal(await send, true);
+  await flush();
+  assert.equal(ui.render().activeTaskId, "task-1");
+  assert.equal(ui.files.length, 1);
+  assert.equal(pane(ui).workspaceContent, "retained\udc00");
 });

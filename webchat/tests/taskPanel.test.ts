@@ -407,3 +407,35 @@ test("workspace switch: never show a usable destination notice for a target alre
   assert.match(markup, /无法核对原文件/);
   assert.doesNotMatch(markup, /原项目「demo」|正在浏览项目|href=/);
 });
+
+test("workspace UTF-16: the first invalid position is visible and the editor stays enabled", () => {
+  for (const index of [0, 2, 8193]) {
+    const html = renderWorkspace({ allowed: false, unpairedSurrogateAt: index,
+      contentUtf16Units: index + 1, jsonUtf8Bytes: 66 + index });
+    assert.match(html, /primary-small-button[^>]*aria-describedby="workspace-save-usage"[^>]*disabled/);
+    assert.match(html, /<textarea[^>]*aria-describedby="workspace-save-usage"[^>]*>retained<\/textarea>/);
+    assert.doesNotMatch(html, /<textarea[^>]*disabled|超过 2 MiB|超限|缩短内容|无法计算请求大小/);
+    const message = html.match(/<strong role="status">([^<]+)<\/strong>/)?.[1] ?? "";
+    assert.match(message, /不完整的字符/);
+    assert.ok(message.includes("第 " + (index + 1).toLocaleString("zh-CN") + " 个 UTF-16 单元"));
+    assert.match(message, /问号.*未发送.*草稿.*重新输入.*手动保存/);
+    assert.doesNotMatch(message, /retained|example|workspace|保存成功/);
+  }
+});
+
+test("workspace UTF-16: a second size problem does not obscure the encoding issue or previous uncertainty", () => {
+  for (const [jsonUtf8Bytes, reason] of [[null, "无法计算请求大小"], [2_097_153, "请求体超过 2 MiB"],
+    [4_194_400, "请求体和正文均超限"]] as const) {
+    const html = targetPanel({ workspaceTargetLost: false, workspaceSaveStatus: "uncertain",
+      workspaceWriteUsage: { allowed: false, unpairedSurrogateAt: 1, jsonUtf8Bytes,
+        contentUtf16Units: jsonUtf8Bytes === 4_194_400 ? 4_194_305 : 2 } });
+    assert.match(html, /不完整的字符/);
+    assert.ok(html.includes(reason));
+    assert.match(html, /上次保存结果待确认/);
+    assert.match(html, /primary-small-button[^>]*disabled/);
+    assert.doesNotMatch(html, /<textarea[^>]*disabled|文件已保存/);
+  }
+  const repaired = renderWorkspace({ allowed: true, unpairedSurrogateAt: null,
+    contentUtf16Units: 2, jsonUtf8Bytes: 64 });
+  assert.doesNotMatch(repaired, /不完整的字符|问号|未发送|primary-small-button[^>]*disabled/);
+});
