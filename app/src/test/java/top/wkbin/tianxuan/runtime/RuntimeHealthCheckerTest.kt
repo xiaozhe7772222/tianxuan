@@ -1,5 +1,6 @@
 package top.wkbin.tianxuan.runtime
 
+import android.app.Application
 import android.content.ContextWrapper
 import android.content.pm.ApplicationInfo
 import java.io.File
@@ -10,12 +11,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import top.wkbin.tianxuan.core.common.logging.AppLogger
 import top.wkbin.tianxuan.runtime.proot.ProotCommandBuilder
 import top.wkbin.tianxuan.runtime.rootfs.RootfsValidator
 import top.wkbin.tianxuan.runtime.shell.CommandResult
 import top.wkbin.tianxuan.runtime.shell.ShellExecutor
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = Application::class, manifest = Config.NONE)
 class RuntimeHealthCheckerTest {
     @get:Rule val temporaryFolder = TemporaryFolder()
 
@@ -58,7 +64,8 @@ class RuntimeHealthCheckerTest {
         val checker = RuntimeHealthChecker(paths, builder, fake)
         val selected = paths.listInstalledDistroIds().last()
         File(paths.workspaceDir, ".tianxuan-health").writeText("tianxuan-health-ok")
-        assertTrue(checker.check(selected.uppercase()).isHealthy)
+        val first = checker.check(selected.uppercase())
+        assertTrue(first.detail, first.isHealthy)
         assertFalse(checker.check("missing").isHealthy)
         // A failed probe must not be accepted on the strength of a previous workspace marker.
         assertFalse(checker.check(selected).isHealthy)
