@@ -4,3 +4,4 @@ library;
 export 'src/destinations.dart';
 export 'src/workspace.dart';
 export 'src/ide_shell.dart';
+export 'src/runtime_capabilities.dart';
