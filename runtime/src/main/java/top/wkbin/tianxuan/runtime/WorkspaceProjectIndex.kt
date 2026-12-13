@@ -13,12 +13,43 @@ internal object WorkspaceProjectIndex {
     private const val MAX_PROBE_CHARS = 256 * 1024
     private const val MAX_METADATA_CHARS = 8192
 
-    fun write(directory: File, name: String, type: String, source: String) {
-        val metadata = directory.resolve(METADATA).toPath()
+    /** Remember each newly created directory, including parents of a nested import. */
+    fun prepare(base: File, destination: File, created: MutableList<File>) {
+        val root = base.canonicalFile.toPath()
+        val target = destination.toPath()
+        require(target != root && target.startsWith(root) && destination == destination.canonicalFile)
+        var dir = base.canonicalFile
+        for (segment in root.relativize(target)) {
+            dir = dir.resolve(segment.toString())
+            if (dir == destination || Files.notExists(dir.toPath(), NOFOLLOW_LINKS)) {
+                require(dir.mkdir()) { "无法创建导入目录" }
+                created += dir
+            }
+            require(Files.isDirectory(dir.toPath(), NOFOLLOW_LINKS) && dir.canonicalFile == dir) {
+                "项目目录已改变"
+            }
+        }
+    }
+
+    fun rollbackEmptyDirectories(created: List<File>) {
+        created.asReversed().forEach { dir ->
+            // Never descend: a file concurrently written into a new directory is not ours.
+            if (Files.isDirectory(dir.toPath(), NOFOLLOW_LINKS) && dir.canonicalFile == dir) dir.delete()
+        }
+    }
+
+    fun write(directory: File, name: String, type: String, source: String) =
+        writeMarker(directory, METADATA, "name=$name\ntype=$type\nsource=$source\nimportedAt=${System.currentTimeMillis()}\n")
+
+    fun unlink(directory: File) =
+        writeMarker(directory, WorkspaceArchive.UNLINKED, "unlinkedAt=${System.currentTimeMillis()}\n")
+
+    private fun writeMarker(directory: File, marker: String, text: String) {
+        val metadata = directory.resolve(marker).toPath()
         check(!Files.isSymbolicLink(metadata)) { "项目元数据不能为符号链接" }
         val pending = Files.createTempFile(directory.toPath(), ".tianxuan-project-", ".tmp")
         try {
-            pending.toFile().writeText("name=$name\ntype=$type\nsource=$source\nimportedAt=${System.currentTimeMillis()}\n")
+            pending.toFile().writeText(text)
             Files.move(pending, metadata, ATOMIC_MOVE, REPLACE_EXISTING)
         } finally {
             Files.deleteIfExists(pending)
@@ -65,19 +96,29 @@ internal object WorkspaceProjectIndex {
             used += name
             paths += dir.path
         }
-        fun scan(parent: File, depth: Int) {
+        // True means a child is or was a project: do not register the parent as a fresh
+        // project after an interrupted import, an unlink or a conflicting alias.
+        fun scan(parent: File, depth: Int): Boolean {
+            var container = false
             for (dir in parent.listFiles().orEmpty().sortedBy { it.name }) {
                 if (dir.name.startsWith('.') || dir.name == "sdcard" ||
                     !Files.isDirectory(dir.toPath(), NOFOLLOW_LINKS) ||
-                    Files.exists(dir.resolve(WorkspaceArchive.UNLINKED).toPath(), NOFOLLOW_LINKS) ||
-                    dir.path in paths || runCatching { dir.canonicalFile != dir }.getOrDefault(true)) continue
+                    runCatching { dir.canonicalFile != dir }.getOrDefault(true)) continue
+                if (dir.path in paths || Files.exists(dir.resolve(WorkspaceArchive.UNLINKED).toPath(), NOFOLLOW_LINKS) ||
+                    WorkspaceArchive.hasPendingImport(dir)) {
+                    container = true
+                    continue
+                }
                 if (field(dir, "type") != null) {
+                    container = true
                     add(dir, field(dir, "name"))
-                } else {
-                    if (depth < DISCOVERY_DEPTH) scan(dir, depth + 1)
-                    if (depth == 1) add(dir, null)
+                } else if (depth < DISCOVERY_DEPTH && scan(dir, depth + 1)) {
+                    container = true
+                } else if (depth == 1) {
+                    add(dir, null)
                 }
             }
+            return container
         }
         scan(base, 1)
         return additions

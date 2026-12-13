@@ -44,6 +44,46 @@ class WorkspaceProjectIndexTest {
         assertEquals(mapOf("path" to nested, "local" to top), discover(root, names = setOf("demo")))
     }
 
+    @Test fun skipsStagingAndUnlinkedDescendantsWithoutHidingOtherProjects() {
+        val root = tmp.newFolder()
+        root.resolve("broken/.tianxuan-import-staging").mkdirs()
+        root.resolve("team/draft/.tianxuan-import-staging-42").mkdirs()
+        val unlinked = root.resolve("team2/repo/old").apply { mkdirs() }
+        WorkspaceProjectIndex.unlink(unlinked)
+        val good = root.resolve("team/ready").apply { mkdirs() }
+        WorkspaceProjectIndex.write(good, "ready", "GENERAL", "GITHUB")
+        assertEquals(mapOf("ready" to good), discover(root))
+    }
+
+    @Test fun rollbackRemovesOnlyOwnedEmptyAncestors() {
+        val root = tmp.newFolder()
+        val existing = root.resolve("preexisting").apply { mkdir() }
+        val created = mutableListOf<File>()
+        WorkspaceProjectIndex.prepare(root, existing.resolve("team/source"), created)
+        assertEquals(2, created.size)
+        WorkspaceProjectIndex.rollbackEmptyDirectories(created)
+        assertTrue(existing.isDirectory)
+        assertTrue(existing.list()!!.isEmpty())
+        created.clear()
+        WorkspaceProjectIndex.prepare(root, root.resolve("team/import"), created)
+        val other = root.resolve("team/concurrent").apply { writeText("keep") }
+        WorkspaceProjectIndex.rollbackEmptyDirectories(created)
+        assertEquals("keep", other.readText())
+        assertEquals(listOf("concurrent"), other.parentFile!!.list()!!.toList())
+    }
+
+    @Test fun refusesExistingDestinationAndLinkedParentDuringPreparation() {
+        val root = tmp.newFolder()
+        val existing = root.resolve("existing").apply { mkdir() }
+        val created = mutableListOf<File>()
+        assertThrows(IllegalArgumentException::class.java) { WorkspaceProjectIndex.prepare(root, existing, created) }
+        Files.createSymbolicLink(root.resolve("link").toPath(), tmp.newFolder().toPath())
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceProjectIndex.prepare(root, root.resolve("link/project"), created)
+        }
+        assertTrue(created.isEmpty())
+    }
+
     @Test fun probesBoundedTextAndRefusesLinkedMetadata() {
         val root = tmp.newFolder()
         val file = root.resolve("gradle").apply { writeText("1234".repeat(5000)) }

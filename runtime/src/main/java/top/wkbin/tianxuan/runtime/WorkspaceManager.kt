@@ -5,6 +5,7 @@ import android.content.ContextWrapper
 import android.net.Uri
 import android.os.Environment
 import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import top.wkbin.tianxuan.core.common.files.SafeFileTree
 import top.wkbin.tianxuan.core.common.result.AppError
 import top.wkbin.tianxuan.core.common.result.AppResult
@@ -143,6 +144,8 @@ class WorkspaceManager(
     )
     // Discovery must not register the import target before its metadata and transaction finish.
     private val registrations = Mutex()
+    private suspend fun <T> registered(block: suspend () -> T): T =
+        withContext(Dispatchers.IO) { registrations.withLock { block() } }
 
     fun observeProjects(): Flow<List<WorkspaceProject>> = workspaceDao.observeAll().map { entities ->
         dropParentDirectories(entities).mapNotNull { runCatching { projectFromEntity(it) }.getOrNull() }
@@ -204,7 +207,7 @@ class WorkspaceManager(
         templateVariables: Map<String, String> = emptyMap(),
         templateId: String = "",
         trustTemplateScripts: Boolean = false,
-    ): AppResult<WorkspaceProject> = withContext(Dispatchers.IO) {
+    ): AppResult<WorkspaceProject> = registered {
         try {
             val safeName = name.trim()
             require(isValidProjectName(safeName)) { "名称需以文字或数字开头，只能包含文字、数字、点、下划线和短横线" }
@@ -342,6 +345,8 @@ class WorkspaceManager(
                     AppResult.Success(created)
                 }
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (throwable: Throwable) {
             AppResult.Failure(AppError(ErrorCode.IO, throwable.message ?: "创建项目失败", throwable))
         }
@@ -398,7 +403,7 @@ class WorkspaceManager(
     }
 
     /** Compresses all regular project files and exports the ZIP into a SAF-selected local directory. */
-    suspend fun exportProject(name: String, targetTreeUri: String): AppResult<String> = withContext(Dispatchers.IO) {
+    suspend fun exportProject(name: String, targetTreeUri: String): AppResult<String> = registered {
         try {
             require(isValidProjectName(name)) { "项目名称无效" }
             val entity = workspaceDao.findByName(name) ?: error("项目不存在：$name")
@@ -415,6 +420,7 @@ class WorkspaceManager(
             )
             val fileName = "$name-${System.currentTimeMillis()}.zip"
             val resolver = context.contentResolver
+            var exportedName = fileName
             val staged = WorkspaceArchive.stageExport(projectDir, name, context.cacheDir, checkActive = checkActive)
             try {
                 checkActive()
@@ -423,6 +429,11 @@ class WorkspaceManager(
                 try {
                     val output = resolver.openOutputStream(outputUri, "w") ?: error("无法写入导出文件")
                     WorkspaceArchive.publish(staged, output, checkActive)
+                    exportedName = runCatching {
+                        resolver.query(outputUri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                            if (it.moveToFirst()) it.getString(0) else null
+                        }
+                    }.getOrNull()?.takeIf(String::isNotBlank) ?: fileName
                 } catch (failure: Throwable) {
                     runCatching { DocumentsContract.deleteDocument(resolver, outputUri) }
                     throw failure
@@ -430,7 +441,7 @@ class WorkspaceManager(
             } finally {
                 staged.delete()
             }
-            AppResult.Success(fileName)
+            AppResult.Success(exportedName)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (throwable: Throwable) {
@@ -438,7 +449,7 @@ class WorkspaceManager(
         }
     }
 
-    suspend fun deleteProject(name: String): AppResult<Unit> = withContext(Dispatchers.IO) {
+    suspend fun deleteProject(name: String): AppResult<Unit> = registered {
         try {
             require(isValidProjectName(name)) { "项目名称无效" }
             val entity = workspaceDao.findByName(name) ?: error("项目不存在：$name")
@@ -446,11 +457,13 @@ class WorkspaceManager(
             if (entity.ownsDirectory && directory.exists()) {
                 SafeFileTree.delete(directory)
             } else if (directory.isDirectory) {
-                File(directory, UNLINKED_MARKER).writeText("unlinkedAt=${System.currentTimeMillis()}\n")
+                WorkspaceProjectIndex.unlink(directory)
             }
             workspaceDao.delete(name)
             runCatching { buildScriptRepository?.value?.unbind(name) }
             AppResult.Success(Unit)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (throwable: Throwable) {
             AppResult.Failure(AppError(ErrorCode.IO, throwable.message ?: "删除项目失败", throwable))
         }
@@ -532,7 +545,7 @@ class WorkspaceManager(
 
     private fun projectFromEntity(entity: WorkspaceEntity): WorkspaceProject? {
         val directory = File(entity.path)
-        if (!directory.isDirectory) return null
+        if (!directory.isDirectory || WorkspaceArchive.hasPendingImport(directory)) return null
         val type = detectProjectType(directory)
         val pkg = extractPackageName(directory, type)
         return WorkspaceProject(
@@ -631,7 +644,8 @@ class WorkspaceManager(
         source: ProjectImportSource,
         materialize: suspend (directory: File, cleanupOnFailure: Boolean) -> List<File>,
     ): AppResult<WorkspaceProject> = registrations.withLock {
-        var created: File? = null
+        val created = mutableListOf<File>()
+        var gitTarget: File? = null
         var installed = emptyList<File>()
         var committed = false
         try {
@@ -657,8 +671,8 @@ class WorkspaceManager(
             }) { "该目录已关联其他工程" }
             val existed = Files.exists(directory.toPath(), NOFOLLOW_LINKS)
             if (!existed) {
-                require(directory.mkdirs()) { "无法创建导入目录" }
-                created = directory
+                WorkspaceProjectIndex.prepare(base, directory, created)
+                if (source == ProjectImportSource.GITHUB) gitTarget = directory
             }
             require(Files.isDirectory(directory.toPath(), NOFOLLOW_LINKS) && directory.list()?.isEmpty() == true) {
                 "导入目标必须是空目录"
@@ -680,12 +694,8 @@ class WorkspaceManager(
                 installed.distinct().forEach { file ->
                     runCatching { SafeFileTree.delete(file) }.onFailure(failure::addSuppressed)
                 }
-                created?.let { dir ->
-                    // A concurrent writer inside an archive destination does not belong to this import.
-                    runCatching {
-                        if (source == ProjectImportSource.LOCAL_ARCHIVE) dir.delete() else SafeFileTree.delete(dir)
-                    }.onFailure(failure::addSuppressed)
-                }
+                gitTarget?.let { dir -> runCatching { SafeFileTree.delete(dir) }.onFailure(failure::addSuppressed) }
+                runCatching { WorkspaceProjectIndex.rollbackEmptyDirectories(created) }.onFailure(failure::addSuppressed)
             }
             if (failure is CancellationException) throw failure
             AppResult.Failure(AppError(ErrorCode.IO, failure.message ?: "导入项目失败", failure))

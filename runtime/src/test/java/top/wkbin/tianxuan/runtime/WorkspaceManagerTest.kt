@@ -376,6 +376,7 @@ class WorkspaceManagerTest {
         assertFalse(rediscovered.ownsDirectory)
         assertTrue(manager.deleteProject("demo").isSuccess)
         assertTrue(workspaceDir.resolve("projects/source/pubspec.yaml").isFile)
+        assertTrue(manager.listProjects().isEmpty())
     }
 
     @Test
@@ -387,7 +388,8 @@ class WorkspaceManagerTest {
         }
         assertTrue(denied.isFailure)
         assertEquals(stale, workspaceDao.findByName("demo"))
-        assertFalse(workspaceDir.resolve("projects/demo").exists())
+        assertFalse(workspaceDir.resolve("projects").exists())
+        assertTrue(manager.listProjects().isEmpty())
         val ok = manager.importArchiveStream("demo", "projects/demo", ProjectType.GENERAL, "backup.zip") {
             zipOf("readme" to "data").inputStream()
         }

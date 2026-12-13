@@ -32,7 +32,9 @@ internal object WorkspaceArchive {
     private const val MAX_DEPTH = 128
     private const val MAX_PATH_BYTES = 4096
     private val drive = Regex("^[A-Za-z]:")
-    private val directoryMarkers = setOf(UNLINKED, LEGACY_STAGE)
+    private fun staging(name: String) = name == LEGACY_STAGE || name.startsWith(STAGE_PREFIX)
+
+    fun hasPendingImport(directory: File): Boolean = directory.list()?.any(::staging) != false
 
     data class Limits(
         val entries: Int = MAX_ENTRIES,
@@ -48,7 +50,7 @@ internal object WorkspaceArchive {
         }
         val parts = name.split('/').filter { it.isNotEmpty() && it != "." }
         require(parts.size <= MAX_DEPTH && parts.none { it == ".." } &&
-            parts.none { drive.containsMatchIn(it) }) { "压缩包包含越界或过深的路径" }
+            parts.none { staging(it) || drive.containsMatchIn(it) }) { "压缩包包含越界或过深的路径" }
         return parts.joinToString("/")
     }
 
@@ -102,7 +104,7 @@ internal object WorkspaceArchive {
             require(!tagged || wrapper != null) { "项目压缩包根目录无效" }
             val children = (wrapper ?: tree).children(tagged)
             require(tagged || children.isNotEmpty()) { "项目压缩包没有可导入的文件" }
-            require(children.none { it.name in directoryMarkers || it.name.startsWith(STAGE_PREFIX) }) {
+            require(children.none { it.name == UNLINKED }) {
                 "项目包含工作区保留路径"
             }
             checkActive()
@@ -220,8 +222,10 @@ internal object WorkspaceArchive {
                     }
                     zip.closeEntry()
                 }
-                fun excluded(path: Path): Boolean = path.parent == root &&
-                    (path.fileName.toString() in directoryMarkers || path.fileName.toString().startsWith(STAGE_PREFIX))
+                fun excluded(path: Path): Boolean {
+                    require(!staging(path.fileName.toString())) { "项目中存在未完成的导入，请先检查暂存目录" }
+                    return path.parent == root && path.fileName.toString() == UNLINKED
+                }
                 Files.walkFileTree(root, object : SimpleFileVisitor<Path>() {
                     override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
                         if (excluded(dir)) return FileVisitResult.SKIP_SUBTREE

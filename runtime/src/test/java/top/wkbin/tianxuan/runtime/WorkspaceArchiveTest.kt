@@ -82,11 +82,9 @@ class WorkspaceArchiveTest {
         assertEquals("EXAMPLE", result.resolve(".env.example").readText())
     }
 
-    @Test fun ignoresUnlinkMarkerStagingContentsAndSymlinks() {
+    @Test fun ignoresUnlinkMarkerAndSymlinks() {
         val target = tmp.newFile().apply { writeText("private") }
         val result = roundTrip {
-            resolve(".tianxuan-import-staging").mkdir()
-            resolve(".tianxuan-import-staging/draft").writeText("partial")
             resolve(WorkspaceArchive.UNLINKED).writeText("removed")
             Files.createSymbolicLink(resolve("link").toPath(), target.toPath())
             Files.createSymbolicLink(resolve("loop").toPath(), toPath())
@@ -94,6 +92,17 @@ class WorkspaceArchiveTest {
         }
         assertEquals(listOf("visible"), result.list()!!.toList())
         assertEquals("private", target.readText())
+    }
+
+    @Test fun refusesPartialExportsWithoutRemovingOldOrNestedStaging() {
+        listOf(".tianxuan-import-staging", "nested/.tianxuan-import-staging-42").forEach { name ->
+            val dir = tmp.newFolder()
+            val cache = tmp.newFolder()
+            val draft = dir.resolve(name).apply { mkdirs() }.resolve("draft").apply { writeText("partial") }
+            assertThrows(IllegalArgumentException::class.java) { WorkspaceArchive.stageExport(dir, "project", cache) }
+            assertTrue(cache.list()!!.isEmpty())
+            assertEquals("partial", draft.readText())
+        }
     }
 
     @Test fun preservesExternalRepositoryConvention() {
@@ -193,6 +202,7 @@ class WorkspaceArchiveTest {
     @Test fun rejectsReservedMarkersAndDirectoryPayload() {
         rejected(zip("repo/.tianxuan-unlinked-project" to "bad"))
         rejected(zip("repo/.tianxuan-import-staging/item" to "bad"))
+        rejected(zip("repo/nested/.tianxuan-import-staging-42/item" to "partial"))
         rejected(zip("repo/dir/" to "data", "repo/readme" to "ok"))
     }
 
