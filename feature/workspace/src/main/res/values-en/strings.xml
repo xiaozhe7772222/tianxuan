@@ -81,6 +81,12 @@
     <string name="workspace_import_project">Import project</string>
     <string name="workspace_import_source">Choose import source</string>
     <string name="workspace_local_archive">Local archive</string>
+    <string name="workspace_archive_preparing">Preparing the project archive…</string>
+    <string name="workspace_archive_reading">Read %1$s</string>
+    <string name="workspace_archive_progress">Processed %1$d entries · extracted %2$s</string>
+    <string name="workspace_archive_import_in_progress">Importing ZIP project</string>
+    <string name="workspace_git_clone_in_progress">Cloning repository</string>
+    <string name="workspace_git_clone_connecting">Connecting to repository…</string>
     <string name="workspace_choose_project_archive">Choose project ZIP archive</string>
     <string name="workspace_git_transport">GitHub transport</string>
     <string name="workspace_project_label">Choose project label</string>

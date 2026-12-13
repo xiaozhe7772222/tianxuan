@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -37,7 +36,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -48,11 +46,9 @@ import top.wkbin.tianxuan.runtime.GitTransport
 import top.wkbin.tianxuan.runtime.ProjectArchiveSource
 import top.wkbin.tianxuan.runtime.ProjectType
 import top.wkbin.tianxuan.ui.components.RuntimeAlertDialog
-import top.wkbin.tianxuan.ui.components.RuntimeCircularProgressIndicator
 import top.wkbin.tianxuan.ui.components.RuntimeIcon
 import top.wkbin.tianxuan.ui.components.RuntimeIconName
 import top.wkbin.tianxuan.ui.components.RuntimeIconButton
-import top.wkbin.tianxuan.ui.components.RuntimeLinearProgressIndicator as LinearProgressIndicator
 import top.wkbin.tianxuan.ui.components.RuntimeOutlinedButton as OutlinedButton
 import top.wkbin.tianxuan.ui.components.RuntimeTextButton as TextButton
 
@@ -88,6 +84,7 @@ internal class ImportProjectWizardState(
     /** 关闭或导入完成后复位向导。 */
     fun reset() {
         importMode = ProjectImportMode.LOCAL
+        importDirectoryMenuExpanded = false
         importProjectName = ""
         importDirectoryPath = ""
         importProjectType = ProjectType.ANDROID
@@ -114,7 +111,7 @@ internal fun rememberImportProjectWizardState(): ImportProjectWizardState =
 
 /**
  * 导入项目向导弹窗：本地压缩包 / GitHub 两种来源。
- * GitHub 拉取期间保持弹窗打开展示克隆进度（可能耗时数分钟），完成后统一关闭并复位。
+ * ZIP 读取、解压和 GitHub 克隆期间保持进度可见，结束后统一复位。
  */
 @Composable
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
@@ -130,9 +127,9 @@ internal fun ImportProjectDialog(
         state.reset()
         onDismiss()
     }
-    // GitHub 拉取进行中：保持弹窗展示克隆进度，完成后统一关闭并复位（克隆可能耗时数分钟）
+    // Keep either import open until its ViewModel operation finishes, including across rotation.
     LaunchedEffect(state.importInProgress, busy) {
-        if (state.importInProgress && !busy) resetImportDialog()
+        if (state.importInProgress && !busy && !viewModel.busy.value) resetImportDialog()
     }
     // GitHub HTTP(S) 导入地址前置校验：必须是 http:// 或 https:// 开头
     val gitUrlError = if (
@@ -147,56 +144,17 @@ internal fun ImportProjectDialog(
         title = { Text(stringResource(R.string.workspace_import_project), fontWeight = FontWeight.Bold) },
         text = {
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                // GitHub 拉取进度：git 克隆可能耗时数分钟，实时展示最新进度与百分比
+                // Hide editing controls while the original request is being processed.
                 if (state.importInProgress) {
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                RuntimeCircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                                Text(
-                                    stringResource(R.string.workspace_git_clone_in_progress),
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                githubImportProgress?.percent?.let { percent ->
-                                    Text(
-                                        "$percent%",
-                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                        color = MaterialTheme.colorScheme.primary,
-                                    )
-                                }
-                            }
-                            val clonePercent = githubImportProgress?.percent
-                            LinearProgressIndicator(
-                                progress = clonePercent?.let { percent -> { percent / 100f } },
-                                modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(4.dp)),
-                            )
-                            githubImportProgress?.let { progress ->
-                                Text(
-                                    progress.text,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
+                    WorkspaceImportProgress(
+                        if (state.importMode == ProjectImportMode.LOCAL) R.string.workspace_archive_import_in_progress
+                        else R.string.workspace_git_clone_in_progress,
+                        githubImportProgress,
+                    )
+                    return@Column
                 }
                 Text(
                     stringResource(R.string.workspace_import_source),
@@ -394,11 +352,10 @@ internal fun ImportProjectDialog(
                 onClick = {
                     if (state.importMode == ProjectImportMode.LOCAL) {
                         state.archiveSource?.let {
+                            state.importInProgress = true
                             viewModel.importLocalProject(state.importProjectName, state.importDirectoryPath, state.importProjectType, it)
                         }
-                        resetImportDialog()
                     } else {
-                        // 拉取期间保持弹窗打开展示 git 克隆进度，完成后由 LaunchedEffect 统一关闭
                         state.importInProgress = true
                         viewModel.importGithubProject(
                             state.importProjectName,
@@ -409,13 +366,16 @@ internal fun ImportProjectDialog(
                         )
                     }
                 },
-                enabled = state.importProjectName.isNotBlank() && !busy && gitUrlError == null &&
+                enabled = !state.importInProgress && state.importProjectName.isNotBlank() && !busy && gitUrlError == null &&
                     ((state.importMode == ProjectImportMode.LOCAL && state.archiveSource != null) ||
                         (state.importMode == ProjectImportMode.GITHUB && state.importGitUrl.isNotBlank())),
             ) { Text(stringResource(R.string.workspace_import), color = MaterialTheme.colorScheme.primary) }
         },
         dismissButton = {
-            TextButton(onClick = { resetImportDialog() }, enabled = !state.importInProgress) { Text(stringResource(R.string.workspace_cancel)) }
+            TextButton(
+                onClick = { if (state.importInProgress) viewModel.cancelArchiveImport() else resetImportDialog() },
+                enabled = !state.importInProgress || state.importMode == ProjectImportMode.LOCAL,
+            ) { Text(stringResource(R.string.workspace_cancel)) }
         },
     )
 }

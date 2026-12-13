@@ -362,6 +362,63 @@ class WorkspaceManagerTest {
         assertTrue(target.listFiles().orEmpty().isEmpty())
     }
 
+    @Test
+    fun archivedProjectKeepsAliasLabelAndDirectoryAfterReindex() = runTest {
+        val data = zipOf("repo-main/pubspec.yaml" to "name: demo")
+        val imported = manager.importArchiveStream("demo", "projects/source", ProjectType.GENERAL, "a.zip") {
+            data.inputStream()
+        }
+        assertEquals(ProjectType.GENERAL, imported.getOrNull()?.projectType)
+        workspaceDao.delete("demo") // simulate losing the DB association, not deleting the source tree
+        val rediscovered = manager.listProjects().single()
+        assertEquals("demo", rediscovered.name)
+        assertEquals(ProjectType.GENERAL, rediscovered.projectType)
+        assertFalse(rediscovered.ownsDirectory)
+        assertTrue(manager.deleteProject("demo").isSuccess)
+        assertTrue(workspaceDir.resolve("projects/source/pubspec.yaml").isFile)
+    }
+
+    @Test
+    fun staleInternalRecordIsReplacedOnlyOnSuccessfulImport() = runTest {
+        val stale = WorkspaceEntity("demo", workspaceDir.resolve("stale").path, 1L)
+        workspaceDao.upsert(stale)
+        val denied = manager.importArchiveStream("demo", "projects/demo", ProjectType.GENERAL, "broken.zip") {
+            byteArrayOf(1, 2, 3).inputStream()
+        }
+        assertTrue(denied.isFailure)
+        assertEquals(stale, workspaceDao.findByName("demo"))
+        assertFalse(workspaceDir.resolve("projects/demo").exists())
+        val ok = manager.importArchiveStream("demo", "projects/demo", ProjectType.GENERAL, "backup.zip") {
+            zipOf("readme" to "data").inputStream()
+        }
+        assertEquals("/workspace/projects/demo", ok.getOrNull()?.linuxPath)
+    }
+
+    @Test
+    fun importRollbackLeavesExistingEmptyTargetOnPersistenceFailure() = runTest {
+        val target = workspaceDir.resolve("other").apply { mkdirs() }
+        workspaceDao.failWrite = true
+        val imported = manager.importArchiveStream("demo", "other", ProjectType.GENERAL, "a.zip") {
+            zipOf("repo/app" to "data").inputStream()
+        }
+        assertTrue(imported.isFailure)
+        assertTrue(target.isDirectory)
+        assertTrue(target.list()!!.isEmpty())
+        assertTrue(workspaceDao.listAll().isEmpty())
+    }
+
+    @Test
+    fun archiveCancellationEscapesAndLeavesNoProject() = runTest {
+        val cancelled = runCatching {
+            manager.importArchiveStream("demo", "demo", ProjectType.GENERAL, "a.zip",
+                onProgress = { _, _ -> throw kotlinx.coroutines.CancellationException() },
+            ) { zipOf("repo/file" to "text").inputStream() }
+        }.exceptionOrNull()
+        assertTrue(cancelled is kotlinx.coroutines.CancellationException)
+        assertFalse(workspaceDir.resolve("demo").exists())
+        assertTrue(workspaceDao.listAll().isEmpty())
+    }
+
     // ---- APK 解包（unpackApk）的防膨胀闸 --------------------------------------
     //
     // 背景：unpackApk 与 extractProjectArchive 是同一份文件里的两条解压路径。
@@ -486,6 +543,7 @@ class WorkspaceManagerTest {
     }
 
     private class FakeWorkspaceDao : WorkspaceRepository {
+        var failWrite = false
         private val list = mutableListOf<WorkspaceEntity>()
         private val flow = MutableStateFlow<List<WorkspaceEntity>>(emptyList())
 
@@ -496,6 +554,7 @@ class WorkspaceManagerTest {
         override suspend fun findByName(name: String): WorkspaceEntity? = list.firstOrNull { it.name == name }
 
         override suspend fun upsert(workspace: WorkspaceEntity) {
+            check(!failWrite)
             list.removeAll { it.name == workspace.name }
             list.add(workspace)
             flow.value = list.toList()

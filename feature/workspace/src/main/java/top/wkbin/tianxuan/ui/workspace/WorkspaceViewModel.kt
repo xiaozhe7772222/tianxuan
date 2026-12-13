@@ -242,11 +242,10 @@ class WorkspaceViewModel(
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy.asStateFlow()
 
-    /**
-     * GitHub 拉取进度：仅在进行中的 git clone 期间非空。
-     * [text] 为 git 输出的最新一行（remote:/Receiving objects: 等，\r 分隔的进度更新取末段），
-     * [percent] 从输出中解析的百分比（0-100），无法解析时为 null（UI 显示不确定进度条）。
-     */
+    /** Shared progress card: Git percentages or the current ZIP phase and byte count. */
+    private var archiveImport: kotlinx.coroutines.Job? = null
+    fun cancelArchiveImport() { archiveImport?.cancel() }
+
     data class GithubImportProgress(val text: String, val percent: Int?)
 
     private val _githubImportProgress = MutableStateFlow<GithubImportProgress?>(null)
@@ -340,8 +339,6 @@ class WorkspaceViewModel(
         }
     }
 
-    // ==================== 项目级操作 ====================
-
     fun create(
         name: String,
         storage: WorkspaceStorage = WorkspaceStorage.INTERNAL,
@@ -386,13 +383,13 @@ class WorkspaceViewModel(
         source: top.wkbin.tianxuan.runtime.ProjectArchiveSource,
     ) {
         if (_busy.value) return
-        viewModelScope.launch {
-            _busy.value = true
-            val result = workspaceManager.importProjectArchive(name, directoryPath, projectType, source)
-            _message.value = result.errorOrNull()?.message ?: context.getString(R.string.workspace_project_imported)
-            _messageIsError.value = result.isFailure
-            if (result.isSuccess) workspaceManager.listProjects()
-            _busy.value = false
+        archiveImport = runImport(R.string.workspace_archive_preparing) {
+            workspaceManager.importProjectArchive(name, directoryPath, projectType, source) { entries, bytes ->
+                val size = android.text.format.Formatter.formatShortFileSize(context, bytes)
+                val label = if (entries == 0) context.getString(R.string.workspace_archive_reading, size)
+                    else context.getString(R.string.workspace_archive_progress, entries, size)
+                _githubImportProgress.value = GithubImportProgress(label, null)
+            }
         }
     }
 
@@ -404,40 +401,42 @@ class WorkspaceViewModel(
         transport: top.wkbin.tianxuan.runtime.GitTransport,
     ) {
         if (_busy.value) return
-        viewModelScope.launch {
-            _busy.value = true
-            _githubImportProgress.value = GithubImportProgress(
-                text = context.getString(R.string.workspace_git_clone_connecting),
-                percent = null,
-            )
-            val result = workspaceManager.importGithubProject(name, directoryPath, projectType, gitUrl, transport) { chunk ->
-                // git 进度用 \r 原地刷新，取 chunk 内最后一个非空片段作为最新状态
+        runImport(R.string.workspace_git_clone_connecting) {
+            workspaceManager.importGithubProject(name, directoryPath, projectType, gitUrl, transport) { chunk ->
                 val latest = chunk.split('\r', '\n').lastOrNull { it.isNotBlank() }?.trim()
                 if (latest != null) {
-                    _githubImportProgress.value = GithubImportProgress(
-                        text = latest,
-                        percent = GIT_PERCENT_REGEX.findAll(latest).lastOrNull()
-                            ?.groupValues?.get(1)?.toIntOrNull()?.coerceIn(0, 100),
-                    )
+                    val percent = GIT_PERCENT_REGEX.findAll(latest).lastOrNull()?.groupValues?.get(1)?.toIntOrNull()
+                    _githubImportProgress.value = GithubImportProgress(latest, percent?.coerceIn(0, 100))
                 }
             }
-            _message.value = result.errorOrNull()?.message ?: context.getString(R.string.workspace_project_imported)
-            _messageIsError.value = result.isFailure
-            if (result.isSuccess) workspaceManager.listProjects()
-            _githubImportProgress.value = null
-            _busy.value = false
+        }
+    }
+
+    private fun runImport(initial: Int, action: suspend () -> AppResult<WorkspaceProject>): kotlinx.coroutines.Job {
+        _busy.value = true
+        _githubImportProgress.value = GithubImportProgress(context.getString(initial), null)
+        return viewModelScope.launch {
+            try {
+                val result = action()
+                notify(result.errorOrNull()?.message ?: context.getString(R.string.workspace_project_imported), result.isFailure)
+                if (result.isSuccess) workspaceManager.listProjects()
+            } finally {
+                _githubImportProgress.value = null
+                _busy.value = false
+                archiveImport = null
+            }
         }
     }
 
     fun exportProject(project: WorkspaceProject, targetTreeUri: String) {
         if (_busy.value) return
+        _busy.value = true
         viewModelScope.launch {
-            _busy.value = true
-            val result = workspaceManager.exportProject(project.name, targetTreeUri)
-            _message.value = result.errorOrNull()?.message
-                ?: context.getString(R.string.workspace_project_exported, result.getOrNull().orEmpty())
-            _messageIsError.value = result.isFailure
-            _busy.value = false
+            try {
+                val result = workspaceManager.exportProject(project.name, targetTreeUri)
+                notify(result.errorOrNull()?.message
+                    ?: context.getString(R.string.workspace_project_exported, result.getOrNull().orEmpty()), result.isFailure)
+            } finally { _busy.value = false }
         }
     }
 

@@ -16,9 +16,14 @@ import top.wkbin.tianxuan.template.TemplateProjectType
 import top.wkbin.tianxuan.runtime.shell.ShellCommand
 import java.io.File
 import java.util.UUID
-import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
-import java.util.zip.ZipOutputStream
+import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -136,32 +141,31 @@ class WorkspaceManager(
         projectTemplateEngine,
         null,
     )
+    // Discovery must not register the import target before its metadata and transaction finish.
+    private val registrations = Mutex()
+
     fun observeProjects(): Flow<List<WorkspaceProject>> = workspaceDao.observeAll().map { entities ->
-        dropParentDirectories(entities).mapNotNull(::projectFromEntity)
+        dropParentDirectories(entities).mapNotNull { runCatching { projectFromEntity(it) }.getOrNull() }
     }.flowOn(Dispatchers.IO)
 
     suspend fun listProjects(): List<WorkspaceProject> = withContext(Dispatchers.IO) {
-        pathManager.workspaceDir.mkdirs()
-        // 目录为准；缺失的目录从 Room 补录
-        val known = workspaceDao.listAll().associateBy { it.name }
-        val knownPaths = known.values.mapNotNull { runCatching { File(it.path).canonicalPath }.getOrNull() }.toSet()
-        val directories = pathManager.workspaceDir.listFiles()
-            .orEmpty()
-            .filter { it.isDirectory && isValidProjectName(it.name) && !File(it, UNLINKED_MARKER).exists() }
-        directories.forEach { directory ->
-            if (directory.name !in known && directory.canonicalPath !in knownPaths) {
-                workspaceDao.upsert(
-                    WorkspaceEntity(directory.name, directory.absolutePath, System.currentTimeMillis()),
-                )
+        val all = registrations.withLock {
+            pathManager.workspaceDir.mkdirs()
+            val existing = workspaceDao.listAll()
+            val knownPaths = existing.mapNotNull { runCatching { File(it.path).canonicalPath }.getOrNull() }.toSet()
+            val additions = WorkspaceProjectIndex.discover(
+                pathManager.workspaceDir, knownPaths, existing.map { it.name }.toSet(), ::isValidProjectName,
+            )
+            additions.forEach { (name, dir) ->
+                if (workspaceDao.findByName(name) == null) {
+                    workspaceDao.upsert(WorkspaceEntity(name, dir.path, dir.lastModified(), ownsDirectory = false))
+                }
             }
+            workspaceDao.listAll()
         }
-        // 先收集所有有效实体，再过滤掉作为其他项目父目录的实体
-        // （避免嵌套路径创建项目时，父目录被误注册为独立项目）
-        val allEntities = workspaceDao.listAll().filter { it.name in known || File(it.path).isDirectory }
-        dropParentDirectories(allEntities)
-            .filter { entity -> File(entity.path).isDirectory }
+        dropParentDirectories(all)
             .sortedBy { it.name.lowercase() }
-            .mapNotNull(::projectFromEntity)
+            .mapNotNull { runCatching { projectFromEntity(it) }.getOrNull() }
     }
 
     /**
@@ -175,10 +179,11 @@ class WorkspaceManager(
      * 此时宁可多显示，也不要凭空隐藏用户的项目。
      */
     private fun dropParentDirectories(entities: List<WorkspaceEntity>): List<WorkspaceEntity> {
-        val projectPaths = entities
+        val live = entities.filter { File(it.path).isDirectory }
+        val projectPaths = live
             .mapNotNull { runCatching { File(it.path).canonicalPath }.getOrNull() }
             .toSet()
-        return entities.filter { entity ->
+        return live.filter { entity ->
             val entityCanonical = runCatching { File(entity.path).canonicalPath }.getOrNull()
                 ?: return@filter true
             projectPaths.none { otherPath ->
@@ -302,6 +307,7 @@ class WorkspaceManager(
                 projectTemplateEngine.validateMaterialized(resolvedTemplateId, directory, values)
                 writeProjectTypeMetadata(
                     directory = directory,
+                    name = safeName,
                     type = when (resolvedManifest.projectType) {
                         TemplateProjectType.ANDROID -> ProjectType.ANDROID
                         TemplateProjectType.FLUTTER -> ProjectType.FLUTTER
@@ -350,14 +356,23 @@ class WorkspaceManager(
         directoryPath: String = "",
         projectType: ProjectType,
         source: ProjectArchiveSource,
+        onProgress: ((entries: Int, bytes: Long) -> Unit)? = null,
+    ): AppResult<WorkspaceProject> = importArchiveStream(name, directoryPath, projectType, source.fileName, onProgress) {
+        context.contentResolver.openInputStream(Uri.parse(source.uri))
+            ?: error("无法读取所选项目压缩包（URI 授权可能已过期，请重新选择）")
+    }
+
+    internal suspend fun importArchiveStream(
+        name: String,
+        directoryPath: String,
+        projectType: ProjectType,
+        fileName: String,
+        onProgress: ((Int, Long) -> Unit)? = null,
+        open: () -> java.io.InputStream,
     ): AppResult<WorkspaceProject> = withContext(Dispatchers.IO) {
-        importProject(name, directoryPath, projectType, ProjectImportSource.LOCAL_ARCHIVE) { directory, cleanupOnFailure ->
-            try {
-                extractProjectArchive(source, directory)
-            } catch (throwable: Throwable) {
-                if (cleanupOnFailure) SafeFileTree.delete(directory)
-                throw throwable
-            }
+        val caller = currentCoroutineContext()
+        importProject(name, directoryPath, projectType, ProjectImportSource.LOCAL_ARCHIVE) { directory, _ ->
+            extractProjectArchive(open(), fileName, directory, { caller.ensureActive() }, onProgress)
         }
     }
 
@@ -378,6 +393,7 @@ class WorkspaceManager(
                 }
             }
             cloneGitRepository(directory, gitUrl, cleanupOnFailure, onProgress)
+            emptyList()
         }
     }
 
@@ -389,22 +405,34 @@ class WorkspaceManager(
             val projectDir = File(entity.path).canonicalFile
             check(projectDir.isDirectory) { "项目目录不存在：$name" }
 
+            check(projectDir == File(entity.path).absoluteFile &&
+                linuxPathFor(projectDir) !in setOf("/workspace", "/sdcard")) { "项目目录已改变" }
+            val caller = currentCoroutineContext()
+            val checkActive = { caller.ensureActive() }
             val treeUri = Uri.parse(targetTreeUri)
             val parentUri = DocumentsContract.buildDocumentUriUsingTree(
-                treeUri,
-                DocumentsContract.getTreeDocumentId(treeUri),
+                treeUri, DocumentsContract.getTreeDocumentId(treeUri),
             )
             val fileName = "$name-${System.currentTimeMillis()}.zip"
-            val outputUri = DocumentsContract.createDocument(
-                context.contentResolver,
-                parentUri,
-                "application/zip",
-                fileName,
-            ) ?: error("无法在所选目录创建导出文件")
-            val output = context.contentResolver.openOutputStream(outputUri, "w")
-                ?: error("无法写入导出文件")
-            output.use { stream -> writeProjectZip(projectDir, stream) }
+            val resolver = context.contentResolver
+            val staged = WorkspaceArchive.stageExport(projectDir, name, context.cacheDir, checkActive = checkActive)
+            try {
+                checkActive()
+                val outputUri = DocumentsContract.createDocument(resolver, parentUri, "application/zip", fileName)
+                    ?: error("无法在所选目录创建导出文件")
+                try {
+                    val output = resolver.openOutputStream(outputUri, "w") ?: error("无法写入导出文件")
+                    WorkspaceArchive.publish(staged, output, checkActive)
+                } catch (failure: Throwable) {
+                    runCatching { DocumentsContract.deleteDocument(resolver, outputUri) }
+                    throw failure
+                }
+            } finally {
+                staged.delete()
+            }
             AppResult.Success(fileName)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (throwable: Throwable) {
             AppResult.Failure(AppError(ErrorCode.IO, throwable.message ?: "导出项目失败", throwable))
         }
@@ -541,17 +569,17 @@ class WorkspaceManager(
                 ProjectType.ANDROID -> {
                     val appBuild = File(directory, "app/build.gradle.kts").takeIf { it.exists() }
                         ?: File(directory, "app/build.gradle").takeIf { it.exists() }
-                    val content = appBuild?.readText()
+                    val content = appBuild?.let { WorkspaceProjectIndex.probe(directory, it) }
                     val namespaceMatch = Regex("""(?:namespace|applicationId)\s*=\s*["']([^"']+)["']""").find(content ?: "")
                     namespaceMatch?.groupValues?.get(1) ?: ""
                 }
                 ProjectType.FLUTTER -> {
                     val pubspec = File(directory, "pubspec.yaml").takeIf { it.exists() }
-                    val nameMatch = Regex("""name:\s*([a-zA-Z0-9_]+)""").find(pubspec?.readText() ?: "")
+                    val nameMatch = Regex("""name:\s*([a-zA-Z0-9_]+)""").find(pubspec?.let { WorkspaceProjectIndex.probe(directory, it) }.orEmpty())
                     nameMatch?.groupValues?.get(1) ?: ""
                 }
                 ProjectType.REVERSE -> {
-                    val info = File(directory, "apk-info.properties").takeIf { it.exists() }?.readText().orEmpty()
+                    val info = WorkspaceProjectIndex.probe(directory, File(directory, "apk-info.properties")).orEmpty()
                     Regex("""packageName\s*=\s*(.+)""").find(info)?.groupValues?.get(1)?.trim() ?: ""
                 }
                 ProjectType.GENERAL -> ""
@@ -601,137 +629,86 @@ class WorkspaceManager(
         directoryPath: String,
         projectType: ProjectType,
         source: ProjectImportSource,
-        materialize: suspend (directory: File, cleanupOnFailure: Boolean) -> Unit,
-    ): AppResult<WorkspaceProject> {
-        return try {
+        materialize: suspend (directory: File, cleanupOnFailure: Boolean) -> List<File>,
+    ): AppResult<WorkspaceProject> = registrations.withLock {
+        var created: File? = null
+        var installed = emptyList<File>()
+        var committed = false
+        try {
             val safeName = name.trim()
             require(isValidProjectName(safeName)) { "名称需以文字或数字开头，只能包含文字、数字、点、下划线和短横线" }
             require(safeName != "sdcard") { "sdcard 是系统共享空间保留名称" }
-            check(workspaceDao.findByName(safeName) == null) { "项目已存在：$safeName" }
             pathManager.workspaceDir.mkdirs()
             val base = pathManager.workspaceDir.canonicalFile
             check(base.isDirectory || base.mkdirs()) { "内部沙盒目录不可用" }
+            workspaceDao.findByName(safeName)?.let { existing ->
+                val old = File(existing.path)
+                // Replace a stale internal name only after a successful import. Never prune shared projects.
+                check(isInside(base, old.canonicalFile) && old.canonicalFile == old.absoluteFile &&
+                    Files.notExists(old.toPath(), NOFOLLOW_LINKS)) { "项目已存在：$safeName" }
+            }
             val requested = directoryPath.trim().replace('\\', '/').removePrefix("/workspace/").trim('/')
             val relative = requested.ifBlank { safeName }
             requireValidRelativePath(relative)
-            val directory = File(base, relative).canonicalFile
-            check(isInside(base, directory) && directory != base) { "关联目录越界" }
-            val duplicate = workspaceDao.listAll().any {
-                runCatching { File(it.path).canonicalFile == directory }.getOrDefault(false)
+            val directory = File(base, relative)
+            check(directory == directory.canonicalFile && isInside(base, directory) && directory != base) { "关联目录越界" }
+            check(workspaceDao.listAll().none {
+                it.name != safeName && runCatching { File(it.path).canonicalFile == directory }.getOrDefault(false)
+            }) { "该目录已关联其他工程" }
+            val existed = Files.exists(directory.toPath(), NOFOLLOW_LINKS)
+            if (!existed) {
+                require(directory.mkdirs()) { "无法创建导入目录" }
+                created = directory
             }
-            check(!duplicate) { "该目录已关联其他工程" }
-            val existed = directory.exists()
-            require(!existed || directory.isDirectory) { "导入目标不是目录" }
-            require(!existed || directory.listFiles().orEmpty().isEmpty()) { "导入目标目录必须为空" }
-            if (!existed) require(directory.mkdirs()) { "无法创建导入目录" }
-            materialize(directory, !existed)
-            writeProjectTypeMetadata(directory, projectType, source)
-            workspaceDao.upsert(
-                WorkspaceEntity(safeName, directory.absolutePath, System.currentTimeMillis(), ownsDirectory = !existed),
-            )
-            val createdEntity = workspaceDao.findByName(safeName)
-            if (createdEntity == null) {
-                AppResult.Failure(AppError(ErrorCode.IO, "项目写入后查询失败", null))
-            } else {
-                val created = projectFromEntity(createdEntity)
-                if (created == null) {
-                    AppResult.Failure(AppError(ErrorCode.IO, "项目数据转换失败", null))
-                } else {
-                    AppResult.Success(created)
+            require(Files.isDirectory(directory.toPath(), NOFOLLOW_LINKS) && directory.list()?.isEmpty() == true) {
+                "导入目标必须是空目录"
+            }
+            installed = materialize(directory, !existed)
+            currentCoroutineContext().ensureActive()
+            withContext(NonCancellable) {
+                writeProjectTypeMetadata(directory, safeName, projectType, source)
+                if (source == ProjectImportSource.LOCAL_ARCHIVE) {
+                    installed = installed + directory.resolve(WorkspaceProjectIndex.METADATA)
+                }
+                workspaceDao.upsert(WorkspaceEntity(safeName, directory.path, System.currentTimeMillis(), !existed))
+                committed = true
+            }
+            val entity = checkNotNull(workspaceDao.findByName(safeName)) { "项目写入后查询失败" }
+            AppResult.Success(checkNotNull(projectFromEntity(entity)) { "项目数据转换失败" })
+        } catch (failure: Throwable) {
+            if (!committed) {
+                installed.distinct().forEach { file ->
+                    runCatching { SafeFileTree.delete(file) }.onFailure(failure::addSuppressed)
+                }
+                created?.let { dir ->
+                    // A concurrent writer inside an archive destination does not belong to this import.
+                    runCatching {
+                        if (source == ProjectImportSource.LOCAL_ARCHIVE) dir.delete() else SafeFileTree.delete(dir)
+                    }.onFailure(failure::addSuppressed)
                 }
             }
-        } catch (throwable: Throwable) {
-            AppResult.Failure(AppError(ErrorCode.IO, throwable.message ?: "导入项目失败", throwable))
+            if (failure is CancellationException) throw failure
+            AppResult.Failure(AppError(ErrorCode.IO, failure.message ?: "导入项目失败", failure))
         }
     }
 
-    private fun extractProjectArchive(source: ProjectArchiveSource, directory: File) {
-        require(source.fileName.endsWith(".zip", ignoreCase = true)) { "本地导入目前仅支持 ZIP 项目压缩包" }
-        val input = context.contentResolver.openInputStream(Uri.parse(source.uri))
-            ?: error("无法读取所选项目压缩包（URI 授权可能已过期，请重新选择）")
-        extractProjectArchive(input, source.fileName, directory)
-    }
+    internal fun extractProjectArchive(
+        input: java.io.InputStream,
+        fileName: String,
+        directory: File,
+        checkActive: () -> Unit = {},
+        onProgress: ((Int, Long) -> Unit)? = null,
+    ): List<File> = WorkspaceArchive.extract(
+        input, fileName, directory, checkActive = checkActive, onProgress = onProgress,
+    )
 
-    internal fun extractProjectArchive(input: java.io.InputStream, fileName: String, directory: File) {
-        require(fileName.endsWith(".zip", ignoreCase = true)) { "本地导入目前仅支持 ZIP 项目压缩包" }
-        val staging = File(directory, IMPORT_STAGING_DIRECTORY).canonicalFile
-        check(isInside(directory.canonicalFile, staging)) { "导入暂存目录越界" }
-        SafeFileTree.delete(staging)
-        check(staging.mkdirs()) { "无法创建导入暂存目录" }
-        var entryCount = 0
-        var totalBytes = 0L
-        try {
-            ZipInputStream(input.buffered()).use { zip ->
-                while (true) {
-                    val entry = zip.nextEntry ?: break
-                    entryCount++
-                    require(entryCount <= MAX_ARCHIVE_ENTRIES) { "压缩包文件数量过多" }
-                    val normalizedName = entry.name.replace('\\', '/').trimStart('/')
-                    require(normalizedName.isNotBlank()) { "压缩包包含空路径" }
-                    require(normalizedName.split('/').none { it == ".." }) { "压缩包包含越界路径：${entry.name}" }
-                    val target = File(staging, normalizedName).canonicalFile
-                    require(isInside(staging, target) && target != staging) { "压缩包包含越界路径：${entry.name}" }
-                    if (entry.isDirectory) {
-                        check(target.isDirectory || target.mkdirs()) { "无法创建目录：${entry.name}" }
-                    } else {
-                        check(target.parentFile?.isDirectory == true || target.parentFile?.mkdirs() == true) {
-                            "无法创建目录：${entry.name}"
-                        }
-                        target.outputStream().buffered().use { output ->
-                            val copied = copyCapped(zip, output, entry.name)
-                            totalBytes += copied
-                        }
-                        require(totalBytes <= MAX_ARCHIVE_TOTAL_BYTES) { "压缩包解压后体积过大" }
-                    }
-                    zip.closeEntry()
-                }
-            }
-            require(entryCount > 0) { "项目压缩包为空" }
-            val meaningful = staging.listFiles().orEmpty().filterNot { it.name == "__MACOSX" }
-            val contentRoot = meaningful.singleOrNull()?.takeIf { it.isDirectory } ?: staging
-            val children = contentRoot.listFiles().orEmpty().filterNot { it.name == "__MACOSX" }
-            require(children.isNotEmpty()) { "项目压缩包没有可导入的文件" }
-            children.forEach { child ->
-                val destination = File(directory, child.name).canonicalFile
-                check(isInside(directory.canonicalFile, destination) && !destination.exists()) { "导入文件冲突：${child.name}" }
-                check(child.renameTo(destination)) { "无法写入导入文件：${child.name}" }
-            }
-        } finally {
-            SafeFileTree.delete(staging)
-        }
-    }
+    private fun writeProjectTypeMetadata(directory: File, name: String, type: ProjectType, source: ProjectImportSource) =
+        WorkspaceProjectIndex.write(directory, name, type.name, source.name)
 
-    private fun writeProjectZip(projectDir: File, output: java.io.OutputStream) {
-        ZipOutputStream(output.buffered()).use { zip ->
-            projectDir.walkTopDown()
-                .onEnter { !java.nio.file.Files.isSymbolicLink(it.toPath()) }
-                .filter { it != projectDir && !java.nio.file.Files.isSymbolicLink(it.toPath()) }
-                .forEach { file ->
-                    val relative = file.toRelativeString(projectDir).replace(File.separatorChar, '/')
-                    if (relative == UNLINKED_MARKER || relative == IMPORT_STAGING_DIRECTORY) return@forEach
-                    val entryName = if (file.isDirectory) "$relative/" else relative
-                    zip.putNextEntry(ZipEntry(entryName).apply { time = file.lastModified() })
-                    if (file.isFile) file.inputStream().buffered().use { it.copyTo(zip) }
-                    zip.closeEntry()
-                }
-        }
+    private fun readProjectTypeMetadata(directory: File): ProjectType? {
+        val type = WorkspaceProjectIndex.field(directory, "type")
+        return ProjectType.entries.firstOrNull { it.name == type }
     }
-
-    private fun writeProjectTypeMetadata(directory: File, type: ProjectType, source: ProjectImportSource) {
-        File(directory, PROJECT_METADATA_FILE).writeText(
-            "type=${type.name}\nsource=${source.name}\nimportedAt=${System.currentTimeMillis()}\n",
-            Charsets.UTF_8,
-        )
-    }
-
-    private fun readProjectTypeMetadata(directory: File): ProjectType? = runCatching {
-        val metadata = File(directory, PROJECT_METADATA_FILE)
-        if (!metadata.isFile) return@runCatching null
-        val typeName = metadata.useLines { lines ->
-            lines.firstOrNull { it.startsWith("type=") }?.substringAfter("type=")?.trim()
-        }
-        ProjectType.entries.firstOrNull { it.name == typeName }
-    }.getOrNull()
 
     private fun shellQuote(value: String): String = "'${value.replace("'", "'\\''")}'"
 
@@ -953,12 +930,10 @@ class WorkspaceManager(
     }
 
     companion object {
-        private const val UNLINKED_MARKER = ".tianxuan-unlinked-project"
-        private const val PROJECT_METADATA_FILE = ".tianxuan-project.properties"
-        private const val IMPORT_STAGING_DIRECTORY = ".tianxuan-import-staging"
-        private const val MAX_ARCHIVE_ENTRIES = 100_000
-        private const val MAX_ARCHIVE_ENTRY_BYTES = 1024L * 1024L * 1024L
-        private const val MAX_ARCHIVE_TOTAL_BYTES = 4L * 1024L * 1024L * 1024L
+        private const val UNLINKED_MARKER = WorkspaceArchive.UNLINKED
+        private const val MAX_ARCHIVE_ENTRIES = WorkspaceArchive.MAX_ENTRIES
+        private const val MAX_ARCHIVE_ENTRY_BYTES = WorkspaceArchive.MAX_ENTRY_BYTES
+        private const val MAX_ARCHIVE_TOTAL_BYTES = WorkspaceArchive.MAX_TOTAL_BYTES
         private const val GIT_CLONE_TIMEOUT_SECONDS = 15 * 60L
         private const val TEMPLATE_HOOK_TIMEOUT_MS = 60_000L
         private val PACKAGE_NAME = Regex("[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)+")
