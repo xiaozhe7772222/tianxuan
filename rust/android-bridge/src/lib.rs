@@ -1,6 +1,11 @@
-//! Pointer-free task policy and independent built-in synthetic self-test.
+//! Pointer-free task policy, synthetic self-test and local budget preview.
 //! This is not a general JNI bridge, storage migration or runtime session API.
-use tianxuan_agent_core::status::Status;
+use tianxuan_agent_core::{
+    context::{folding::FoldingLine, tokens::Estimate, Source},
+    message::projector::ToolCallMode,
+    session::assembler::{prepare_assembly, ModelSlice, PreferenceReads},
+    status::Status,
+};
 
 fn decode(code: u32) -> Option<Status> {
     use Status::*;
@@ -56,6 +61,83 @@ fn checked_sample(id: u32, replay: impl FnOnce(u32) -> i32 + std::panic::UnwindS
         Ok(actual) if actual == expected => actual,
         _ => -2,
     }
+}
+
+// Wire limits are fixed for this optional v1 symbol, independent of
+// the wider domain accepted by the historical settings reader.
+const HISTORY_BIAS: i32 = 0x0100_0000;
+const HISTORY_MIN: i32 = -14_492;
+const HISTORY_MAX: i32 = 1_991_808;
+
+/// Local empty-layer configuration preview only. Always assume token
+/// folding is enabled, with no model override and no current transcript.
+/// No model, task, workspace, storage, permission or tool is activated.
+///
+/// window: 4,000..=2,000,000; ratio: 10..=100 (integer percent);
+/// reserve_policy: 0 = pure chat, 1 = include the protocol reserve.
+/// Reject invalid values BEFORE any FFI narrowing on the caller side.
+/// -1 = invalid input, -2 = unavailable, arithmetic wrap or caught unwind.
+/// A process abort (including OOM) cannot be caught.
+/// Otherwise ONLY 16,762,724..=18,769,024 is valid. Subtract 16,777,216
+/// to recover signed tokens. A zero or negative result is meaningful.
+/// Not a provider quota, charge, current usage or permission to send.
+#[no_mangle]
+pub extern "C" fn tianxuan_session_history_limit_v1(
+    window: u32,
+    ratio: u32,
+    reserve_policy: u32,
+) -> i32 {
+    checked_limit(window, ratio, reserve_policy, local_limit)
+}
+
+fn checked_limit(
+    window: u32,
+    ratio: u32,
+    policy: u32,
+    measure: impl FnOnce(i32, i32, bool) -> Option<Estimate> + std::panic::UnwindSafe,
+) -> i32 {
+    if !(4_000..=2_000_000).contains(&window) || !(10..=100).contains(&ratio) || policy > 1 {
+        return -1;
+    }
+    match std::panic::catch_unwind(|| measure(window as i32, ratio as i32, policy == 0)) {
+        Ok(Some(value))
+            if !value.arithmetic_wrapped && (HISTORY_MIN..=HISTORY_MAX).contains(&value.tokens) =>
+        {
+            HISTORY_BIAS + value.tokens
+        }
+        _ => -2,
+    }
+}
+
+fn local_limit(window: i32, ratio: i32, pure_chat: bool) -> Option<Estimate> {
+    // Blank identifiers deliberately select the explicit fallback budget;
+    // protocol shape affects accounting only, never tool registration.
+    let model = ModelSlice {
+        pure_chat_mode: pure_chat,
+        vision_enabled: false,
+        tool_call_mode: ToolCallMode::Native,
+        ..ModelSlice::new("", "")
+    };
+    let prepared = prepare_assembly(model, PreferenceReads::values(true, ratio, window)).ok()?;
+    let input = prepared.pre_fold;
+    if prepared.budget_source != Source::Fallback
+        || input.budget_tokens != window
+        || !input.compaction_enabled
+        || input.folding_ratio_percent != ratio
+        || input.compaction_reserve_tokens.is_some()
+    {
+        return None;
+    }
+    Some(
+        FoldingLine {
+            budget: input.budget_tokens,
+            ratio_percent: input.folding_ratio_percent,
+            system_tokens: 0, // Explicit empty-layer scenario, not a missing session read.
+            reserve_tokens: input.compaction_reserve_tokens,
+            tool_schema_reserve_tokens: input.tool_schema_reserve_tokens,
+        }
+        .limit_v0460(),
+    )
 }
 
 #[cfg(test)]
@@ -155,5 +237,117 @@ mod tests {
             #[cfg(panic = "unwind")]
             assert_eq!(checked_sample(id, |_| panic!("synthetic fault")), -2);
         }
+    }
+
+    #[test]
+    fn history_wire_preserves_signed_limits_without_reusing_existing_codes() {
+        let preview: extern "C" fn(u32, u32, u32) -> i32 = tianxuan_session_history_limit_v1;
+        for (window, ratio, policy, tokens) in [
+            (4000, 10, 1, -14_492),
+            (2_000_000, 100, 0, 1_991_808),
+            (8190, 100, 0, -2),
+            (8191, 100, 0, -1),
+            (8192, 100, 0, 0),
+            (8193, 100, 0, 1),
+            (14891, 100, 1, -1),
+            (14892, 100, 1, 0),
+            (14893, 100, 1, 1),
+            (16384, 90, 0, 6553),
+            (16384, 90, 1, -147),
+            (16384, 91, 1, 17),
+        ] {
+            let wire = preview(window, ratio, policy);
+            assert_eq!(wire, 16_777_216 + tokens);
+            assert!((16_762_724..=18_769_024).contains(&wire));
+            assert_eq!(tianxuan_bridge_abi_version(), 1);
+            assert_eq!(tianxuan_task_transition(0, 1), 1);
+            assert_eq!(tianxuan_task_transition(6, 1), 0);
+            assert_eq!(tianxuan_builtin_workspace_selftest_v1(1), 101);
+        }
+    }
+
+    #[test]
+    fn every_ratio_and_policy_matches_integer_rounding_across_the_zero_crossing() {
+        for ratio in 10..=100 {
+            for (policy, reserved) in [(0, 8192u32), (1, 14892)] {
+                let zero = (100 * reserved).div_ceil(ratio);
+                for window in [
+                    4000,
+                    4001,
+                    zero - 1,
+                    zero,
+                    zero + 1,
+                    128000,
+                    1_999_999,
+                    2_000_000,
+                ] {
+                    let expected = (window * ratio / 100) as i32 - reserved as i32;
+                    let result = tianxuan_session_history_limit_v1(window, ratio, policy);
+                    assert_eq!(result, 16_777_216 + expected, "{window}/{ratio}/{policy}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn invalid_scalar_inputs_never_reach_the_calculator() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let called = AtomicBool::new(false);
+        let reject = |w, r, p| {
+            assert_eq!(tianxuan_session_history_limit_v1(w, r, p), -1);
+            assert_eq!(
+                checked_limit(w, r, p, |_, _, _| {
+                    called.store(true, Ordering::Relaxed);
+                    Some(Estimate::default())
+                }),
+                -1
+            );
+        };
+        for w in [0, 1, 3999, 2_000_001, u32::MAX] {
+            reject(w, 90, 1);
+        }
+        for r in [0, 1, 9, 101, u32::MAX] {
+            reject(16384, r, 1);
+        }
+        for p in [2, 3, 43, 51, u32::MAX] {
+            reject(16384, 90, p);
+        }
+        for bit in 1..32 {
+            let high = 1u32 << bit;
+            reject(16384, 90, high | 1);
+            if bit >= 7 {
+                reject(16384, high | 90, 0);
+            }
+            if bit >= 21 {
+                reject(high | 16384, 90, 0);
+            }
+        }
+        assert!(!called.load(Ordering::Relaxed));
+    }
+
+    #[test]
+    fn no_estimate_bad_domain_wrap_or_unwind_is_not_a_valid_budget() {
+        assert_eq!(checked_limit(16384, 90, 1, |_, _, _| None), -2);
+        for (tokens, arithmetic_wrapped) in [
+            (0, true),
+            (-147, true),
+            (i32::MIN, false),
+            (-14_493, false),
+            (1_991_809, false),
+            (i32::MAX, false),
+        ] {
+            assert_eq!(
+                checked_limit(16384, 90, 1, |_, _, _| Some(Estimate {
+                    tokens,
+                    arithmetic_wrapped
+                })),
+                -2
+            );
+        }
+        #[cfg(panic = "unwind")]
+        assert_eq!(
+            checked_limit(16384, 90, 1, |_, _, _| panic!("synthetic fault")),
+            -2
+        );
     }
 }
