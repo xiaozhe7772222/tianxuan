@@ -1,5 +1,7 @@
 # WebChat：同步 Android 内置页面并核对入口
 
+> 这是[提交 67a1446](https://github.com/xiaozhe7772222/tianxuan/commit/67a1446984cdc3f3142868d4ca03a21627ea0086) 的历史快照，下面固定文件名的命令仅适用于该提交。断线修复后的路径和验收命令见[新版记录](WEBCHAT_RECONNECT_ASSETS.md)。
+
 本次只同步[任务接线后的构建](WEBCHAT_TASK_INTEGRATION.md)。根据 [v0.46.0](https://github.com/xiaozhe7772222/tianxuan/tree/4fd6a503b33ec1888824957bfdbbd71735716024) 的完整源码归档核对，`app/src/main/assets/` 共 45 个普通文件：3 个 WebChat 文件，另 42 个与本次无关。同步后仍为 45 个文件，42 个无关文件和 WebChat 的 CSS 都逐字节不变。未修改 Kotlin、Gradle、工作流、权限、签名或原生库。
 
 ## Android 从哪里取页面
