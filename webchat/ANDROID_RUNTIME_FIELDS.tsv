@@ -1,0 +1,100 @@
+source_path	line	contract	field	type	default_or_required	boundary_note
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ShellCommand.kt	4	ShellCommand	commandLine	String	required	两种单次运行构造器都读取；不可从网页直通宿主执行。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ShellCommand.kt	5	ShellCommand	workingDirectory	String	"/root"	客体目录；PRoot 显式使用，chroot 构造器没有读取。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ShellCommand.kt	6	ShellCommand	environment	Map<String, String>	emptyMap()	客体环境；PRoot 合并，chroot 构造器没有读取。不得把敏感环境变量送入 UI。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ShellCommand.kt	7	ShellCommand	timeoutMs	Long	DEFAULT_TIMEOUT_MS	单次 execute 在两条路径传给执行器，常量为 30000 毫秒。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ShellCommand.kt	8	ShellCommand	onOutput	((String) -> Unit)?	null	单次 execute 在两条路径传给执行器；回调本身不是可序列化数据。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ShellCommand.kt	10	ShellCommand	useQemuCompatibility	Boolean	false	先解析布局；当前只给 PRoot 构造器传 emulatorBinary，不能断言 chroot 兼容。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ShellCommand.kt	16	ShellCommand	forcePty	Boolean	false	单次构造时 PRoot 包装逻辑读取，chroot 构造器没有读取。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ShellExecutor.kt	7	ShellExecutor.execute	command	List<String>	required	宿主 argv 列表，非 WebChat 传输字段。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ShellExecutor.kt	8	ShellExecutor.execute	workingDirectory	File?	null	宿主 File；并非客体 ShellCommand.workingDirectory。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ShellExecutor.kt	9	ShellExecutor.execute	environment	Map<String, String>	emptyMap()	宿主环境增量；ProcessShellExecutor 还先写入宿主默认环境。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ShellExecutor.kt	10	ShellExecutor.execute	timeoutMs	Long	ShellCommand.DEFAULT_TIMEOUT_MS	等待上限，默认引用 ShellCommand 的常量。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ShellExecutor.kt	11	ShellExecutor.execute	onOutput	((String) -> Unit)?	null	同时由输出和错误流读取器调用，不等于有序消息流。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/CommandResult.kt	9	CommandResult	exitCode	Int	required	进程退出码；单独为 0 不足以判断成功。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/CommandResult.kt	10	CommandResult	stdout	String	required	输出文本可能被截断，不能推断命令安全或任务完成。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/CommandResult.kt	11	CommandResult	stderr	String	required	独立错误流；不是客户端可无条件展示的日志。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/CommandResult.kt	12	CommandResult	durationMs	Long	required	毫秒 Long；跨语言须保留整数精度。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/CommandResult.kt	14	CommandResult	timedOut	Boolean	false	超时标志，当前执行器超时时置真。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/CommandResult.kt	16	CommandResult	aborted	Boolean	false	取消标志；ProcessShellExecutor 的上游取消路径抛异常，非保证收到此字段为真。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/LinuxSession.kt	6	TerminalOutput	stream	TerminalStream	required	STDOUT、STDERR、SYSTEM 三值之一。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/LinuxSession.kt	7	TerminalOutput	text	String	required	流式文本块，不保证每块一整行。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/LinuxSession.kt	17	SessionConfig	columns	Int	80	PRoot 交互构造时限制为 20 到 400。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/LinuxSession.kt	18	SessionConfig	rows	Int	24	PRoot 交互构造时限制为 5 到 200。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/LinuxSession.kt	19	SessionConfig	workingDirectory	String	"/root"	交互客体目录，本版由 PRoot 使用。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/LinuxSession.kt	20	SessionConfig	environment	Map<String, String>	emptyMap()	交互客体环境，MCP 通道在传入前先过滤。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/LinuxSession.kt	21	SessionConfig	commandLine	String	"/bin/bash -i"	交互命令；默认 Bash 不存在时准备阶段有 sh 回退。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/LinuxSession.kt	22	SessionConfig	allowSttyResize	Boolean	commandLine == "/bin/bash -i" || commandLine == "/bin/sh -i"	默认取决于命令；MCP STDIO 显式关闭。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/LinuxSession.kt	24	SessionConfig	showBanner	Boolean	false	影响交互输出，协议会话应保持关闭。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/InteractiveLaunchSpec.kt	11	InteractiveLaunchSpec	executable	String	required	宿主交互启动程序；不是网页可操控的执行入口。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/InteractiveLaunchSpec.kt	12	InteractiveLaunchSpec	arguments	Array<String>	required	完整 argv，含 argv[0]。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/InteractiveLaunchSpec.kt	13	InteractiveLaunchSpec	workingDirectory	String	required	宿主路径，不能与客体会话目录互换。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/InteractiveLaunchSpec.kt	14	InteractiveLaunchSpec	environment	Array<String>	required	宿主 KEY=VALUE 数组，不能原样外传。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ProcessRegistry.kt	27	ManagedProcess	id	String	required	后台登记主键。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ProcessRegistry.kt	28	ManagedProcess	startedAt	Long	required	宿主记录的启动时间，不是任务终态。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ProcessRegistry.kt	29	ManagedProcess	session	LinuxSession	required	原生 LinuxSession 引用，不跨网页或语言边界序列化。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ProcessRegistry.kt	30	ManagedProcess	toolId	String?	null	工具标签可空，不是权限凭证。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ProcessRegistry.kt	31	ManagedProcess	pid	Long?	session.pid	进程号可空，有值也不代表当前仍存活。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ProcessRegistry.kt	32	ManagedProcess	type	ProcessType	ProcessType.UNKNOWN	记录默认 UNKNOWN，区别于 start 方法默认 SERVICE。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ProcessRegistry.kt	37	ProcessRegistry.start	id	String	required	登记 ID，重用时会关闭原会话。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ProcessRegistry.kt	38	ProcessRegistry.start	command	ShellCommand	required	后台配置用 ShellCommand，但走 ProcessLinuxSession 而非单次执行器。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ProcessRegistry.kt	39	ProcessRegistry.start	toolId	String?	null	可空工具 ID，影响日志索引。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ProcessRegistry.kt	40	ProcessRegistry.start	type	ProcessType	ProcessType.SERVICE	启动入口默认 SERVICE。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ProcessRegistry.kt	41	ProcessRegistry.start	distroId	String?	null	由上层选择；注册器在未指定时有发行版回退。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ProcessRegistry.kt	42	ProcessRegistry.start	mounts	List<StorageMountBinding>	emptyList()	只由原生存储授权与有效配置提供。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeHealth.kt	9	RuntimeHealth	status	RuntimeHealthStatus	required	HEALTHY 或 UNHEALTHY；本版健康检查通过 PRoot 完成。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeHealth.kt	10	RuntimeHealth	osRelease	String?	null	客体系统说明，可空。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeHealth.kt	11	RuntimeHealth	architecture	String?	null	探针输出的体系结构，不是全部后端都通过的证明。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeHealth.kt	12	RuntimeHealth	workspaceWritable	Boolean	false	本次检查所用后端的工作区写入结果。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeHealth.kt	13	RuntimeHealth	detail	String?	null	诊断可为空；不将原始输出自动外传。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/privilege/PrivilegeManager.kt	31	PrivilegeState	preferredMode	ExecutionMode	ExecutionMode.PROOT	用户首选，不是实际运行授权。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/privilege/PrivilegeManager.kt	32	PrivilegeState	effectiveMode	ExecutionMode	ExecutionMode.PROOT	执行路径实际参考的模式。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/privilege/PrivilegeManager.kt	33	PrivilegeState	availability	PrivilegeAvailability	PrivilegeAvailability.CHECKING	校验中、激活、降级、不可用；不能只看设备是否有 Root。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/privilege/PrivilegeManager.kt	34	PrivilegeState	reason	String	"正在校验运行权限"	当前权限状态的说明，不是凭证。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/privilege/PrivilegeManager.kt	35	PrivilegeState	shizukuAvailable	Boolean	false	宿主动态可用性。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/privilege/PrivilegeManager.kt	36	PrivilegeState	rootAvailable	Boolean	false	宿主动态可用性，本身不是单次操作授权。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/privilege/PrivilegeManager.kt	691	PrivilegeInfo	mode	ExecutionMode	required	当前激活模式快照，不是网页请求参数。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/privilege/PrivilegeManager.kt	693	PrivilegeInfo	modeActive	Boolean	required	实际激活状态，不等于用户首选。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/privilege/PrivilegeManager.kt	694	PrivilegeInfo	shizukuAvailable	Boolean	required	系统服务可用性快照。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/privilege/PrivilegeManager.kt	695	PrivilegeInfo	rootAvailable	Boolean	required	特权可用性快照；不代表模型获权。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/privilege/PrivilegeManager.kt	682	ShellExecResult	success	Boolean	required	宿主特权命令的结果，与客体 CommandResult 分开。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/privilege/PrivilegeManager.kt	683	ShellExecResult	exitCode	Int	required	特权命令退出码。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/privilege/PrivilegeManager.kt	684	ShellExecResult	stdout	String	required	宿主输出，不自动送入网页。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/privilege/PrivilegeManager.kt	685	ShellExecResult	stderr	String	required	宿主错误流，不自动送入网页。
+core/model/src/main/java/top/wkbin/tianxuan/core/model/StorageMountBinding.kt	11	StorageMountBinding	id	String	required	存储绑定标识，不是在网页上选择主机文件的能力。
+core/model/src/main/java/top/wkbin/tianxuan/core/model/StorageMountBinding.kt	12	StorageMountBinding	name	String	required	展示标签。
+core/model/src/main/java/top/wkbin/tianxuan/core/model/StorageMountBinding.kt	13	StorageMountBinding	hostPath	String	required	宿主路径，只能由可信原生侧核对。
+core/model/src/main/java/top/wkbin/tianxuan/core/model/StorageMountBinding.kt	14	StorageMountBinding	guestPath	String	required	客体目标路径，不能代替 WebChat 项目别名。
+core/model/src/main/java/top/wkbin/tianxuan/core/model/StorageMountBinding.kt	15	StorageMountBinding	enabled	Boolean	true	是否启用仍需结合宿主可用性与验证。
+core/model/src/main/java/top/wkbin/tianxuan/core/model/StorageMountBinding.kt	16	StorageMountBinding	isSystemDefault	Boolean	false	来源标记，不等于已授权。
+core/model/src/main/java/top/wkbin/tianxuan/core/model/ExecutionMode.kt	7	ExecutionMode	id	String	required	枚举选项标识，PROOT、SHIZUKU、ROOT。
+core/model/src/main/java/top/wkbin/tianxuan/core/model/ExecutionMode.kt	8	ExecutionMode	shortLabel	String	required	短标签，不参与实际后端选择。
+core/model/src/main/java/top/wkbin/tianxuan/core/model/ExecutionMode.kt	9	ExecutionMode	title	String	required	显示标题。
+core/model/src/main/java/top/wkbin/tianxuan/core/model/ExecutionMode.kt	10	ExecutionMode	summary	String	required	描述文本，不作为特权或安全保证。
+core/model/src/main/java/top/wkbin/tianxuan/core/model/ExecutionMode.kt	11	ExecutionMode	requiredPrivilege	String	required	说明文字，不是授权检查。
+core/model/src/main/java/top/wkbin/tianxuan/core/model/ExecutionMode.kt	12	ExecutionMode	capabilities	List<String>	required	能力文案，不能代替实测或授权。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	102	WorkspaceProject	name	String	required	登记名，和实际目录名可以不同。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	103	WorkspaceProject	path	String	required	宿主目录，不是网页展示或运行路径。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	104	WorkspaceProject	linuxPath	String	required	客体绝对目录，当前 WebChat 根列表返回此值作为 path。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	105	WorkspaceProject	sizeBytes	Long	required	项目字节数，对外字段为 size。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	106	WorkspaceProject	ownsDirectory	Boolean	true	目录所有权标记，不由 WebChat 列表返回。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	107	WorkspaceProject	projectType	ProjectType	ProjectType.GENERAL	项目分类，不由 WebChat 列表返回。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	108	WorkspaceProject	packageName	String	""	包名信息，不由 WebChat 列表返回。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	114	WorkspaceFileItem	name	String	required	文件或目录展示名。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	115	WorkspaceFileItem	relativePath	String	required	相对于登记根的路径；宿主重新组装对外 path。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	116	WorkspaceFileItem	isDirectory	Boolean	required	目录标记，对外保留。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	117	WorkspaceFileItem	sizeBytes	Long	required	字节数，对外改名为 size。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	118	WorkspaceFileItem	lastModified	Long	required	宿主元数据，本版 WebChat 列表无此字段。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	119	WorkspaceFileItem	extension	String	""	宿主元数据，本版 WebChat 列表无此字段。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeInstallRequest.kt	4	RuntimeInstallRequest	distributionId	String	required	发行版选择，不代表执行模式。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeInstallRequest.kt	5	RuntimeInstallRequest	registryRoute	RegistryRoute	RegistryRoute.AUTO	镜像源选择，不可推断自 Root 状态。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeInstallRequest.kt	9	RootfsUpdateInfo	distroId	String	required	发行版标识。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeInstallRequest.kt	10	RootfsUpdateInfo	imageReference	String	required	镜像引用。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeInstallRequest.kt	11	RootfsUpdateInfo	currentVersion	String?	required	当前版本可空。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeInstallRequest.kt	12	RootfsUpdateInfo	currentDigest	String?	required	当前摘要可空。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeInstallRequest.kt	13	RootfsUpdateInfo	latestDigest	String	required	候选镜像摘要，不是 APK 或网页摘要。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeInstallRequest.kt	14	RootfsUpdateInfo	hasUpdate	Boolean	required	根文件系统更新标记，不代表应用更新。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeInstallRequest.kt	20	DistributionSpec	id	String	required	发行版 ID。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeInstallRequest.kt	21	DistributionSpec	displayName	String	required	显示名称。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeInstallRequest.kt	22	DistributionSpec	version	String	required	发行版版本字符串。
+runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimeInstallRequest.kt	23	DistributionSpec	imageReference	String	required	镜像来源，与 Node、WebChat 和 APK 版本独立。
