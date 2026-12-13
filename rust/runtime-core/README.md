@@ -118,3 +118,7 @@ cargo build --release --offline
 ## 普通应用预览的运行报告
 
 `preview_report` 只处理可信宿主已确认的普通应用路径和本轮示例文件事件。旧回包、过期、重启或撤权不能沿用先前结果。没有接入预览、文件系统、权限或设备。详见[来源、字段与时序约束](PREVIEW_REPORT.zh-CN.md)。
+
+## 只读报告封包
+
+`preview_wire` 用 32 字节固定格式核对普通应用报告的传输结果。输入字节不能生成报告或赋权。详见[现有桥边界、版本、字段与回包核验](PREVIEW_WIRE.zh-CN.md)。未变更 Android ABI 或接入应用。

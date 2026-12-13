@@ -9,3 +9,5 @@ pub mod chroot_probe;
 pub mod read_only_request;
 
 pub mod preview_report;
+
+pub mod preview_wire;
