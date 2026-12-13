@@ -1,0 +1,43 @@
+{
+  "schema": "tianxuan.preview-attempt.v1",
+  "status": "failed-internal-build",
+  "commit": "9e0f7c037ecdee726c5772633c7560a9eeb26db1",
+  "version": "0.1.7+8",
+  "intendedPackage": "top.wkbin.tianxuan.rewrite",
+  "archive": null,
+  "signerVerified": false,
+  "zipalignVerified": false,
+  "deviceVerified": false,
+  "fixedSourceTests": {
+    "files": 33,
+    "app": 30,
+    "diagnostics": 2,
+    "ui": 287,
+    "passed": 319,
+    "failed": 0,
+    "minimumComplete": true
+  },
+  "separateExplorerDiagnostic": {
+    "additionalTestSha256": "adf840993c604899aff013ebaa2160e92bd29033a4e4644f26313f46c11f689b",
+    "exitCode": 1,
+    "passed": 0,
+    "failed": 8,
+    "privateLogSha256": "e5e3a18e58f794a9d630c489b484a6f6fbdda60666fb1126e60dc71dd4da0f7a"
+  },
+  "assembly": {
+    "attempts": 1,
+    "exitCode": 1,
+    "message": "Gradle build daemon disappeared unexpectedly",
+    "causeVerified": false,
+    "maxWorkers": 2,
+    "privateLogSha256": "847780314d8faf2edd4e985c47e88b26e083953ae3be5fb9d14ec57131afdced"
+  },
+  "sourceSha256": "12bc03dcb2a10956b962b7d9708de19bdb4be682ad7f1867c36b1f50b5b91d17",
+  "inputCheckSha256": "f38cc18bc3ea80ea12b50cb7ce83abbf948a2f50020871c0eab3eb4430213605",
+  "lockSha256": {
+    "tablet_app/pubspec.lock": "b6ada1fb650f87e2f91dfea465cba4f29ec8fcec4049fd93645561e66e1cf530",
+    "rust/agent-core/Cargo.lock": "07efbcd6ea4e975fbd91a70da4f4830ee7baec5b9dda28fdcba1f87085655910",
+    "rust/android-bridge/Cargo.lock": "f9b5fd4f2df3e6cfcc4c6bcde59ef3f177f5c9985a54a78a9ed406fa984a5ffc",
+    "isolatedUi": "7297de7a38ae38abe14bdfc091c4ada0d0b0e7741aba615c4af4bfebd97f7779"
+  }
+}

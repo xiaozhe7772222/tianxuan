@@ -1,0 +1,9 @@
+case	test	request	expected	observed	result
+1	the displayed a.txt button cannot synthesize unlisted src/a.txt after directory change	open	[]	["src/a.txt"]	fail
+2	pending directory change cannot splice the old name into the loading directory	open	[]	["src/a.txt"]	fail
+3	press on a.txt and release after new folder paint cannot open main.dart	open	[]	["src/main.dart"]	fail
+4	a refreshed root that removed a.txt retires its old first-file action	open	[]	["a.txt"]	fail
+5	leaving then returning to the same root snapshot retires its old first-file action	open	[]	["a.txt"]	fail
+6	a former empty editor cannot open a.txt over a newly active b.txt draft	open	["b.txt"]	["b.txt","a.txt"]	fail
+7	an old explorer file row cannot open a.txt after src became current	open	[]	["a.txt"]	fail
+8	an old folder row cannot replace the current directory before paint	list	["","other"]	["","other","src"]	fail
