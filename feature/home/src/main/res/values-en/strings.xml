@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_dashboard_title">TianXuan · Star chart</string>
+    <string name="home_dashboard_brand">TianXuan</string>
     <string name="home_dipper_title">Seven gates</string>
     <string name="home_dipper_shortcuts">Star guide</string>
     <string name="home_dipper_open">Show tools</string>

@@ -1,6 +1,7 @@
 package top.wkbin.tianxuan.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -78,27 +80,30 @@ internal fun HomeDashboard(snapshot: HomeSnapshot, actions: HomeActions) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            RuntimeTopBar(
-                title = stringResource(R.string.home_dashboard_title),
-                statusText = if (snapshot.webChatStatus.isRunning) stringResource(R.string.home_webchat_active) else null,
-                actions = {
-                    RuntimeIconButton(
-                        onClick = actions.onRefresh,
-                        enabled = !snapshot.isCheckingDoctor,
-                        contentDescription = stringResource(R.string.home_refresh),
-                    ) {
-                        if (snapshot.isCheckingDoctor) {
-                            RuntimeCircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        } else {
-                            RuntimeIcon(RuntimeIconName.Refresh, Modifier.size(20.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val shortTitle = maxWidth / LocalDensity.current.fontScale.coerceAtLeast(1f) < 280.dp
+                RuntimeTopBar(
+                    title = stringResource(if (shortTitle) R.string.home_dashboard_brand else R.string.home_dashboard_title),
+                    statusText = if (snapshot.webChatStatus.isRunning) stringResource(R.string.home_webchat_active) else null,
+                    actions = {
+                        RuntimeIconButton(
+                            onClick = actions.onRefresh,
+                            enabled = !snapshot.isCheckingDoctor,
+                            contentDescription = stringResource(R.string.home_refresh),
+                        ) {
+                            if (snapshot.isCheckingDoctor) {
+                                RuntimeCircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            } else {
+                                RuntimeIcon(RuntimeIconName.Refresh, Modifier.size(20.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
-                    }
-                },
-            )
+                    },
+                )
+            }
         },
         bottomBar = { if (!glass) RuntimeBottomBar(MainDestination.Home, actions.onNavigate) },
     ) { padding ->

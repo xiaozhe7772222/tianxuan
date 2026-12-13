@@ -48,6 +48,22 @@ import top.wkbin.tianxuan.core.model.RuntimeState
 import top.wkbin.tianxuan.runtime.webchat.WebChatServerStatus
 import top.wkbin.tianxuan.ui.components.MainDestination
 
+/**
+ * Compose may rebuild a short label’s semantics paragraph using the wider parent constraints.
+ * Check the actual lines, not the reconstructed paragraph width. Allow pixel rounding only.
+ */
+internal fun assertHomeLabelFits(label: String, layout: TextLayoutResult) {
+    assertEquals(label, layout.layoutInput.text.text)
+    assertEquals(label, label.length, layout.getLineEnd(layout.lineCount - 1))
+    assertFalse("Height overflow: " + label, layout.didOverflowHeight)
+    repeat(layout.lineCount) { line ->
+        assertFalse("Ellipsis: " + label, layout.isLineEllipsized(line))
+        val width = layout.getLineRight(line) - layout.getLineLeft(line)
+        assertTrue("Line too wide: $label ($width vs ${layout.size.width})", width <= layout.size.width + 1f)
+        assertTrue("Line below label: " + label, layout.getLineBottom(line) <= layout.size.height + 1f)
+    }
+}
+
 /** The actual screen, with synthetic readings. No service or sandbox is launched in this test. */
 internal fun sampleHome() = HomeSnapshot(
     state = RuntimeState.Ready,
@@ -109,7 +125,7 @@ class HomeLaunchTest {
         val results = mutableListOf<TextLayoutResult>()
         compose.onNodeWithText(label, useUnmergedTree = true)
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
-        assertFalse("Text clipped: " + label, results.single().hasVisualOverflow)
+        assertHomeLabelFits(label, results.single())
     }
 
     @Test
@@ -146,7 +162,7 @@ class HomeLaunchTest {
     @Test @Config(qualifiers = "en-rUS-w320dp-h640dp")
     fun doubleFontNarrowEnglishDoesNotClipOrLoseTools() {
         show(fontScale = 2f)
-        listOf("Seven gates", "Open chat", "Open workspace").forEach(::noOverflow)
+        listOf("TianXuan", "Seven gates", "Open chat", "Open workspace").forEach(::noOverflow)
         action("Open chat").performScrollTo().assertIsDisplayed().performClick()
         action("Open workspace").performScrollTo().assertIsDisplayed().performClick()
         action("Tools").performScrollTo().performClick()

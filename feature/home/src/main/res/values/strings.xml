@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_dashboard_title">天玄 · 星图</string>
+    <string name="home_dashboard_brand">天玄</string>
     <string name="home_dipper_title">北斗七门</string>
     <string name="home_dipper_shortcuts">北斗导航</string>
     <string name="home_dipper_open">展开工具</string>

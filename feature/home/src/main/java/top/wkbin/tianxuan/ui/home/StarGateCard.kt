@@ -128,14 +128,15 @@ internal fun StarGateCard(
 @Composable
 private fun NightHorizon(modifier: Modifier, dimForText: Boolean) {
     // The moon is at (83%, 27%). Preserve it in landscape, and keep the art at the top when
-    // accessibility text makes the hero much taller. Solid ink continues beyond the illustration.
+    // accessibility text makes the hero much taller. Cap its height on narrow, large-type
+    // layouts so the moon stays above the headline. Solid ink continues below the artwork.
     Box(modifier.drawWithCache { onDrawBehind { drawRect(Ink) } }, contentAlignment = Alignment.TopEnd) {
         Image(
             painter = painterResource(R.drawable.home_tianxuan_horizon),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             alignment = BiasAlignment(horizontalBias = 0.85f, verticalBias = -0.58f),
-            modifier = Modifier.widthIn(max = 760.dp).heightIn(max = 252.dp).fillMaxSize().drawWithCache {
+            modifier = Modifier.widthIn(max = 760.dp).heightIn(max = if (dimForText) 150.dp else 252.dp).fillMaxSize().drawWithCache {
                 val left = Brush.horizontalGradient(
                     0f to Ink, 0.28f to Ink.copy(alpha = 0.68f), 0.62f to Ink.copy(alpha = 0.05f), 1f to Color.Transparent,
                 )
