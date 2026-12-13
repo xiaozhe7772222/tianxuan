@@ -212,3 +212,23 @@ node tools/retained-budget-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | d
 [固定 JVM 对照](tools/retained-budget-fixture.mjs)编译 A136、139、152–154、159–174、193–199、200–217、250–253 与 `ContextWindowPolicy.kt:661–700、866–877` 等原纯函数。A178–192 仅代入合成快照。返回召回映射刻意与初始不同，以区分 A139 的旧值和错误的重算；A207–215 的纯算式另用于记录限额。统计正文变化时先排除图片省略通知，避免将仅省略图片误判为正文缩短。[表中](tests/fixtures/retained-budget.tsv)只保存配置、合成行索引、摘要长度、数值和分支。
 
 9 套配置 × 5 份初始历史 × 7 种候选返回窗口 × 3 个候选摘要长度 = 945 组。420 组实际进入返回分支，525 组未进入（其中 105 组关闭压缩），未进入时不假装读过候选内容。199 组有用户行变化，182 组有正文缩短，130 组有图片省略，107 组在同一行上同时出现两者。[7 项测试](tests/retained.rs)另覆盖摘要缺层、错误优先、显式空层、窗口不变、旧结果投影先后次序及预留回绕。未运行设备或实际图片测试。
+
+## R50 · A219 无媒体时不再转换
+
+[`session::no_media::preview_no_media(input, layers, returned)`](src/session/no_media.rs) 先运行 R49，保留前序错误与取消。成功时只证明 **A219 对进入该行的无媒体窗口不增加变化**。例如，A205 已经缩短用户行时，A219 不会还原该行。`NoMediaPreview::retained()` 只提供原 R49 诊断，既不返回消息或媒体引用，也不表示请求已满足字节预算、可发送或已获授权。
+
+- 固定 `ImagePayloadCompressor.kt` Git blob `6c331fcc77bf516b3b4f08b364b1ce0d194064b0`。第 21–31 行的 `downscaleHarness` 只处理带图片列表的用户行。非用户行与 `imageUrls.isEmpty()` 的用户行在第 24 行原样跳过。若每行均跳过，`changed` 保持 `false`，第 30 行返回原列表对象。A219 位于 A200 开关之外，关闭压缩也不会跳过该步骤。
+- **新增的 Rust 限制，不是原实现的拒绝规则。** 初始或已观察的返回列表只要有 `UserMessage.image_urls` 非空、`ToolResult.image_attachments` 非空或 `ToolResult.image_data_url` 为 `Some`，就停止并且只报告 `MediaNotHandled`。列表中的空引用、`Some("")`、关闭视觉、先前省略图片或已经换窗都不构成无媒体证明。原实现的工具结果行在第 24 行跳过，不进入 `downscaleDataUrl`。这里按三个结构化字段的存在性判断，不把普通正文当媒体路径，也不保证正文不含引用。
+- 不对媒体的缩放、解码成功与否、大小、格式或原样回退作推断。没有编解码、打开附件、读取实际会话、连接存储或调用模型、工具、Android、APK、桥接或网络服务。止于 A219，不运行 A220 或 A244。
+
+### 离线核验
+
+```sh
+cargo test --locked --offline --test no_media --test retained
+node tools/no-media-identity-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/no-media-identity.tsv -
+node tools/retained-budget-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/retained-budget.tsv -
+```
+
+[固定 JVM 对照](tools/no-media-identity-fixture.mjs)使用原 A219 语句和上述第 21–31 行。`downscaleDataUrl` 替换为一旦调用就报错的哨兵，不编译 Android 图像实现。对七类合成消息各取一个无媒体实例，穷举长度 0–3 的有序组合（允许重复），共 1 + 7 + 49 + 343 = 400 份列表。每次用新建的列表，逐项核对列表引用相同、长度相同和 1,134 个位置的行引用相同，失败即中止；[结果表](tests/fixtures/no-media-identity.tsv)只保存类型顺序及各长度的通过数、位置数。
+
+[6 项 Rust 测试](tests/no_media.rs)将相同组合逐份作为明确的返回窗口，比较 R49、R50 的诊断和输入不变性，不声称 Rust 返回 JVM 对象。另核对初始窗口、已缩短正文、关闭压缩、先前省略图片、错误与取消优先，以及 7 种非空媒体字段组合 × 初始或返回 × 视觉开关共 28 种停止情况。媒体字段仅为空占位，未作为真实图像测试。R49 的 945 组预算夹具单独重跑，不算作新的 A219 用例。

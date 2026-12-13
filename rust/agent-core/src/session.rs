@@ -1,6 +1,7 @@
 //! Pure session assembly inputs. No session owner, persistence or dispatch.
 pub mod assembler;
 pub mod fold;
+pub mod no_media;
 pub mod ordinary;
 pub mod recall;
 pub mod retained;
