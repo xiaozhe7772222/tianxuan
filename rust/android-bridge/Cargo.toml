@@ -1,0 +1,12 @@
+[package]
+name = "tianxuan-android-bridge"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "tianxuan_android_bridge"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tianxuan-agent-core = { path = "../agent-core" }
