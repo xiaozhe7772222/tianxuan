@@ -140,7 +140,7 @@ internal fun SessionsDialog(
                     shape = RoundedCornerShape(6.dp),
                 ) {
                     Text(
-                        stringResource(R.string.chat_session_count, sessions.size),
+                        sessionCountText(sessions.size),
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),

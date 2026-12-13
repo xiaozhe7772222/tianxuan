@@ -3,13 +3,16 @@ package top.wkbin.tianxuan.ui.chat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -27,15 +30,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import top.wkbin.tianxuan.core.database.HarnessSessionEntity
 import top.wkbin.tianxuan.core.model.SessionRunState
 import top.wkbin.tianxuan.feature.chat.R
 import top.wkbin.tianxuan.runtime.WorkspaceProject
+import top.wkbin.tianxuan.ui.components.MainDestination
 import top.wkbin.tianxuan.ui.components.RuntimeButton
 import top.wkbin.tianxuan.ui.components.RuntimeFilledTonalButton
 import top.wkbin.tianxuan.ui.components.RuntimeIcon
@@ -97,19 +104,6 @@ internal fun SessionsPaneContent(
 
         NewSessionButton(onClick = { afterAction(); onNew() })
 
-        if (onOpenSkills != null || onOpenRuntime != null) {
-            QuickEntryRow(
-                onOpenSkills = onOpenSkills,
-                onOpenRuntime = onOpenRuntime,
-                afterAction = afterAction,
-            )
-        }
-
-        HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-        )
-
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -118,6 +112,19 @@ internal fun SessionsPaneContent(
                 .padding(horizontal = 12.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (onOpenSkills != null || onOpenRuntime != null) {
+                QuickEntryRow(
+                    onOpenSkills = onOpenSkills,
+                    onOpenRuntime = onOpenRuntime,
+                    afterAction = afterAction,
+                )
+            }
+
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 2.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+            )
+
             ProjectSection(
                 projectGroups = partition.projectGroups,
                 currentSessionId = currentSessionId,
@@ -184,7 +191,11 @@ internal fun SessionsPaneContent(
     }
 }
 
-/** 顶部标题行：品牌 + 标题 + 会话计数 + 可选收起槽位。 */
+@Composable
+internal fun sessionCountText(count: Int): String = pluralStringResource(R.plurals.chat_session_count, count, count)
+
+/** Keep the independent collapse control at full size even at the minimum rail width. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun SessionsPaneHeader(
     totalSessionsCount: Int,
@@ -203,23 +214,30 @@ private fun SessionsPaneHeader(
             modifier = Modifier.weight(1f, fill = false),
         ) {
             top.wkbin.tianxuan.ui.components.TianXuanBrandBadge(size = 24.dp)
-            Text(
-                text = stringResource(R.string.chat_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Surface(
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                shape = RoundedCornerShape(6.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.chat_session_count, totalSessionsCount),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 10.sp,
-                    ),
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                )
+            BoxWithConstraints(Modifier.weight(1f)) {
+                val compact = maxWidth / LocalDensity.current.fontScale.coerceAtLeast(1f) < 186.dp
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = stringResource(if (compact) MainDestination.Agent.labelRes else R.string.chat_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.align(Alignment.CenterVertically).semantics { heading() },
+                    )
+                    Surface(
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        shape = RoundedCornerShape(6.dp),
+                        modifier = Modifier.align(Alignment.CenterVertically),
+                    ) {
+                        Text(
+                            text = sessionCountText(totalSessionsCount),
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 10.sp),
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
+                    }
+                }
             }
         }
 
@@ -239,7 +257,7 @@ private fun NewSessionButton(onClick: () -> Unit) {
             onClick = onClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(44.dp),
+                .heightIn(min = 48.dp),
             shape = RoundedCornerShape(12.dp),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
         ) {
@@ -262,34 +280,38 @@ private fun NewSessionButton(onClick: () -> Unit) {
     }
 }
 
-/** 快捷扩展与监控入口。 */
+/** Keep shortcuts in the scrollable region so short windows still reach sessions. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun QuickEntryRow(
     onOpenSkills: (() -> Unit)?,
     onOpenRuntime: (() -> Unit)?,
     afterAction: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (onOpenSkills != null) {
-            QuickEntryButton(
-                icon = RuntimeIconName.Extension,
-                labelRes = R.string.chat_drawer_quick_skills,
-                onClick = { afterAction(); onOpenSkills() },
-                modifier = Modifier.weight(1f),
-            )
-        }
-        if (onOpenRuntime != null) {
-            QuickEntryButton(
-                icon = RuntimeIconName.Logs,
-                labelRes = R.string.chat_drawer_quick_runtime,
-                onClick = { afterAction(); onOpenRuntime() },
-                modifier = Modifier.weight(1f),
-            )
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 2.dp)) {
+        val stacked = maxWidth / LocalDensity.current.fontScale.coerceAtLeast(1f) < 262.dp
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            maxItemsInEachRow = if (stacked) 1 else 2,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (onOpenSkills != null) {
+                QuickEntryButton(
+                    icon = RuntimeIconName.Extension,
+                    labelRes = R.string.chat_drawer_quick_skills,
+                    onClick = { afterAction(); onOpenSkills() },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            if (onOpenRuntime != null) {
+                QuickEntryButton(
+                    icon = RuntimeIconName.Logs,
+                    labelRes = R.string.chat_drawer_quick_runtime,
+                    onClick = { afterAction(); onOpenRuntime() },
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }
@@ -304,7 +326,7 @@ private fun QuickEntryButton(
 ) {
     RuntimeFilledTonalButton(
         onClick = onClick,
-        modifier = modifier.height(36.dp),
+        modifier = modifier.heightIn(min = 48.dp),
         shape = RoundedCornerShape(10.dp),
         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
     ) {
@@ -320,8 +342,6 @@ private fun QuickEntryButton(
             Text(
                 text = stringResource(labelRes),
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_about_short_title">关于天玄</string>
     <string name="settings_about_unknown_version">版本号未知</string>
     <string name="settings_about_workbench">%1$s · 工作台预览</string>
     <string name="settings_about_summary">版本说明、开源许可与社区</string>

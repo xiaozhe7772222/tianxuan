@@ -1,9 +1,13 @@
 package top.wkbin.tianxuan.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -12,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import top.wkbin.tianxuan.core.model.Community
@@ -37,10 +42,18 @@ internal fun AboutCommunityContent(
     val context = LocalContext.current
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { RuntimeTopBar(stringResource(R.string.settings_legacy_0104), onBack) },
+        topBar = {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                // Reserve room for Back and fit the full English heading at the current font scale.
+                val compact = maxWidth < 72.dp + 164.dp * LocalDensity.current.fontScale
+                val title = if (compact) R.string.settings_about_short_title else R.string.settings_legacy_0104
+                RuntimeTopBar(stringResource(title), onBack)
+            }
+        },
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(padding)
+                .wrapContentWidth().widthIn(max = 720.dp),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {

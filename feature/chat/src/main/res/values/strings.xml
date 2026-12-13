@@ -121,7 +121,9 @@
     <string name="chat_stop_generation">停止生成</string>
     <string name="chat_cancel">取消</string>
     <string name="chat_session_manager">智枢会话管理</string>
-    <string name="chat_session_count">%1$d 个会话</string>
+    <plurals name="chat_session_count">
+        <item quantity="other">%1$d 个会话</item>
+    </plurals>
     <string name="chat_last_session_hint">当前为最后一条会话，删除后将自动重置并开启全新会话</string>
     <string name="chat_state_running">进行中</string>
     <string name="chat_state_approval">待批准</string>

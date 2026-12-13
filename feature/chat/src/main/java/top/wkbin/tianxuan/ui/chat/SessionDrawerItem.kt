@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,7 +22,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,12 +43,13 @@ import java.util.Date
 import java.util.Locale
 
 /** 运行状态对应的圆点颜色：待审批用紫色以便与「运行中」的橙色一眼区分。 */
+@Composable
 private fun runStateDotColor(runState: SessionRunState): Color = when (runState) {
     SessionRunState.RUNNING -> Color(0xFFF59E0B)
     SessionRunState.WAITING_APPROVAL -> Color(0xFF8B5CF6)
     SessionRunState.FAILED -> Color(0xFFEF4444)
     SessionRunState.COMPLETED -> Color(0xFF10B981)
-    SessionRunState.IDLE -> Color(0xFF10B981)
+    SessionRunState.IDLE -> MaterialTheme.colorScheme.outline
 }
 
 /**
@@ -70,6 +78,7 @@ internal fun formatSessionTime(timestamp: Long): String {
  *
  * 抽屉与常驻栏共用：两者的差别只有外层容器（Dialog / 侧栏），条目本身完全一致。
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun SessionDrawerItem(
     session: HarnessSessionEntity,
@@ -80,6 +89,15 @@ internal fun SessionDrawerItem(
     onDelete: () -> Unit,
 ) {
     val dotColor = runStateDotColor(runState)
+    val title = session.title.ifBlank { stringResource(R.string.chat_drawer_new_task) }
+    val state = stringResource(when (runState) {
+        SessionRunState.IDLE -> R.string.chat_state_ready
+        SessionRunState.RUNNING -> R.string.chat_state_running
+        SessionRunState.WAITING_APPROVAL -> R.string.chat_state_approval
+        SessionRunState.FAILED -> R.string.chat_state_failed
+        SessionRunState.COMPLETED -> R.string.chat_state_completed
+    })
+    val showState = runState != SessionRunState.IDLE && runState != SessionRunState.COMPLETED
     val timeLabel = formatSessionTime(session.updatedAt)
 
     Surface(
@@ -95,7 +113,12 @@ internal fun SessionDrawerItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onSwitch)
+                .heightIn(min = 48.dp)
+                .clickable(role = Role.Button, onClick = onSwitch)
+                .semantics {
+                    selected = isCurrent
+                    if (!showState) stateDescription = state
+                }
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -111,22 +134,23 @@ internal fun SessionDrawerItem(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
-                        text = session.title,
+                        text = title,
                         style = MaterialTheme.typography.bodySmall.copy(
                             fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
                         ),
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
+                        modifier = Modifier.align(Alignment.CenterVertically),
                     )
                     if (isCurrent) {
                         Surface(
+                            modifier = Modifier.align(Alignment.CenterVertically),
                             color = MaterialTheme.colorScheme.primaryContainer,
                             shape = RoundedCornerShape(4.dp),
                         ) {
@@ -142,6 +166,9 @@ internal fun SessionDrawerItem(
                         }
                     }
                 }
+                if (showState) {
+                    Text(state, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+                }
                 if (timeLabel.isNotBlank()) {
                     Text(
                         text = timeLabel,
@@ -151,20 +178,22 @@ internal fun SessionDrawerItem(
                 }
             }
 
-            RuntimeIconButton(onClick = onRename, modifier = Modifier.size(24.dp)) {
-                RuntimeIcon(
-                    name = RuntimeIconName.Edit,
-                    modifier = Modifier.size(12.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                )
-            }
-
-            RuntimeIconButton(onClick = onDelete, modifier = Modifier.size(24.dp)) {
-                RuntimeIcon(
-                    name = RuntimeIconName.Trash,
-                    modifier = Modifier.size(12.dp),
-                    tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f),
-                )
+            // Keep the two touch targets independent of the session switch, even in a narrow pane.
+            FlowRow(maxItemsInEachRow = if (LocalDensity.current.fontScale > 1.2f) 1 else 2) {
+                RuntimeIconButton(
+                    onClick = onRename,
+                    modifier = Modifier.size(48.dp),
+                    contentDescription = "${stringResource(R.string.chat_rename_session)} · $title",
+                ) {
+                    RuntimeIcon(RuntimeIconName.Edit, Modifier.size(17.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                RuntimeIconButton(
+                    onClick = onDelete,
+                    modifier = Modifier.size(48.dp),
+                    contentDescription = "${stringResource(R.string.chat_delete_session)} · $title",
+                ) {
+                    RuntimeIcon(RuntimeIconName.Trash, Modifier.size(17.dp), MaterialTheme.colorScheme.error)
+                }
             }
         }
     }

@@ -100,7 +100,10 @@
     <string name="chat_stop_generation">Stop generating</string>
     <string name="chat_cancel">Cancel</string>
     <string name="chat_session_manager">Session manager</string>
-    <string name="chat_session_count">%1$d sessions</string>
+    <plurals name="chat_session_count">
+        <item quantity="one">%1$d session</item>
+        <item quantity="other">%1$d sessions</item>
+    </plurals>
     <string name="chat_last_session_hint">This is the last session. Deleting it will reset and create a new session.</string>
     <string name="chat_state_running">In progress</string>
     <string name="chat_state_approval">Awaiting approval</string>

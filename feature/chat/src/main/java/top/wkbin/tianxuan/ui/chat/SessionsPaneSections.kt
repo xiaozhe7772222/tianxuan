@@ -182,10 +182,14 @@ private fun ProjectFolderRow(
             )
         }
 
-        RuntimeIconButton(onClick = onCreate, modifier = Modifier.size(24.dp)) {
+        RuntimeIconButton(
+            onClick = onCreate,
+            modifier = Modifier.size(48.dp),
+            contentDescription = "${stringResource(R.string.chat_drawer_create_in_project)} · ${group.projectName}",
+        ) {
             RuntimeIcon(
                 name = RuntimeIconName.Plus,
-                modifier = Modifier.size(13.dp),
+                modifier = Modifier.size(17.dp),
                 tint = MaterialTheme.colorScheme.primary,
             )
         }

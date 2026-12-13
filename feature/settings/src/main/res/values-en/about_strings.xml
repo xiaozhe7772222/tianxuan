@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_about_short_title">About</string>
     <string name="settings_about_unknown_version">Unknown version</string>
     <string name="settings_about_workbench">%1$s · Workbench preview</string>
     <string name="settings_about_summary">Release notes, license and community</string>

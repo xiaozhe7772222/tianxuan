@@ -3,19 +3,36 @@ package top.wkbin.tianxuan.ui.chat
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import top.wkbin.tianxuan.core.database.HarnessSessionEntity
 import top.wkbin.tianxuan.core.model.SessionRunState
 import top.wkbin.tianxuan.runtime.ProjectType
@@ -65,7 +82,7 @@ class SessionsPaneLayoutTest {
     private fun countNodes(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().size
 
     @Composable
-    private fun PersistentPane(collapsed: Boolean = false) {
+    private fun PersistentPane(collapsed: Boolean = false, width: Int = 0, event: (String) -> Unit = {}) {
         Box(modifier = Modifier.fillMaxSize().testTag(MAIN_TAG)) {
             SessionsPersistentPane(
                 sessions = sessions,
@@ -73,20 +90,67 @@ class SessionsPaneLayoutTest {
                 workspaces = workspaces,
                 sessionRunStates = mapOf("s1" to SessionRunState.IDLE),
                 availableWidthDp = 1280,
-                requestedWidthDp = 0,
+                requestedWidthDp = width,
                 collapsed = collapsed,
                 onWidthChange = {},
-                onCollapseChange = {},
-                onSwitch = {},
-                onNew = {},
+                onCollapseChange = { event("collapse") },
+                onSwitch = { event("switch") },
+                onNew = { event("new") },
                 onCreateInWorkspace = {},
-                onDelete = {},
+                onDelete = { event("delete") },
                 onRename = { _, _ -> },
-                onOpenSkills = {},
-                onOpenRuntime = {},
+                onOpenSkills = { event("skills") },
+                onOpenRuntime = { event("activity") },
                 modifier = Modifier.fillMaxSize(),
             )
         }
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "en-rUS-w760dp-h360dp-land-xhdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun minimumPaneKeepsHeadingCountAndShortcutTargetsAtDoubleScale() {
+        val events = mutableListOf<String>()
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                PersistentPane(width = TianXuanPaneMetrics.SESSIONS_PANE_MIN_DP) { events += it }
+            }
+        }
+        fun fit(label: String) {
+            val node = compose.onNodeWithText(label, useUnmergedTree = true).assertIsDisplayed()
+            val result = mutableListOf<TextLayoutResult>()
+            node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(result) }
+            val text = result.single()
+            assertTrue(label, !text.didOverflowHeight)
+            assertEquals(label, label.length, text.getLineEnd(text.lineCount - 1))
+            repeat(text.lineCount) { assertTrue(label, !text.isLineEllipsized(it)) }
+        }
+        fit("Tiānshū")
+        fit("1 session")
+        assertTrue(compose.onNodeWithText("Tiānshū").fetchSemanticsNode().config.contains(SemanticsProperties.Heading))
+        for (label in listOf("New Task", "Extensions & Skills", "Runtime Activity")) {
+            val button = compose.onNodeWithText(label)
+            if (label != "New Task") button.performScrollTo()
+            button.assertIsDisplayed().assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
+            fit(label)
+            button.performTouchInput { click() }
+        }
+        val title = sessions.first().title
+        val item = compose.onNodeWithText(title).performScrollTo().assertIsDisplayed()
+        assertEquals("Ready", item.fetchSemanticsNode().config[SemanticsProperties.StateDescription])
+        assertTrue(item.fetchSemanticsNode().config[SemanticsProperties.Selected])
+        fun control(label: String) = compose.onNodeWithContentDescription("$label · $title")
+            .performScrollTo().assertIsDisplayed().assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        val rename = control("Rename session").fetchSemanticsNode().boundsInRoot
+        val delete = control("Delete session")
+        val remove = delete.fetchSemanticsNode().boundsInRoot
+        assertTrue(rename.bottom <= remove.top || rename.right <= remove.left)
+        delete.performTouchInput { click() }
+        compose.onNodeWithText("Delete this session?").assertIsDisplayed()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithTag(SESSIONS_PANE_COLLAPSE_TEST_TAG)
+            .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp).performTouchInput { click() }
+        compose.runOnIdle { assertEquals(listOf("new", "skills", "activity", "collapse"), events) }
     }
 
     @Test

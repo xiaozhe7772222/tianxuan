@@ -122,6 +122,7 @@ class TianXuanBrandTest {
     fun twoHundredPercentTypeLeavesRoomForThePreviewAndReleaseAction() {
         render(scale = 2f)
         snapshot("about-en-large-type")
+        assertLabelFits("About")
         assertLabelFits("About TianXuan")
         assertLabelFits("v0.41.0 · Workbench preview")
         assertLabelFits("View releases")
@@ -133,7 +134,11 @@ class TianXuanBrandTest {
     @Test @Config(qualifiers = "en-rUS-w960dp-h700dp-land-xhdpi")
     fun nonWorkbenchBuildKeepsTheNormalUpdateAction() {
         render(preview = false)
-        compose.onNodeWithText("v0.41.0").assertIsDisplayed()
+        assertLabelFits("About & community")
+        val header = compose.onNodeWithText("v0.41.0").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val width = view.width.toFloat()
+        assertTrue("Tablet card must be centered", kotlin.math.abs(header.center.x - width / 2f) <= 1f)
+        assertTrue("Tablet card should not stretch edge to edge", header.width <= width * 0.75f)
         compose.onNodeWithText("View releases").assertDoesNotExist()
         compose.onNodeWithText("Check for updates at startup").assertIsDisplayed()
         snapshot("about-en-tablet")
