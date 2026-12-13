@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tianxuan_flutter_ui/tianxuan_flutter_ui.dart';
 
+import 'fixture_evidence.dart';
 import 'fixture_workspace.dart';
 import 'task_bridge.dart';
 
@@ -32,28 +33,60 @@ Future<void> main() async {
   }
 }
 
-class TianXuanPreview extends StatefulWidget {
+class TianXuanPreview extends StatelessWidget {
   const TianXuanPreview({
     super.key,
     required this.files,
     required this.nativeStatus,
   });
-  final WorkspaceFiles files;
+  final FixtureWorkspace files;
   final String nativeStatus;
 
   @override
-  State<TianXuanPreview> createState() => _TianXuanPreviewState();
+  Widget build(BuildContext context) => _FixtureSession(this);
 }
 
-class _TianXuanPreviewState extends State<TianXuanPreview> {
+// A new instance, even with the same display name, owns a new editor and totals.
+class _FixtureSession extends StatefulWidget {
+  _FixtureSession(this.preview) : super(key: ObjectKey(preview.files));
+  final TianXuanPreview preview;
+
+  @override
+  State<_FixtureSession> createState() => _FixtureSessionState();
+}
+
+class _FixtureSessionState extends State<_FixtureSession> {
+  final _totals = ValueNotifier((opens: 0, saves: 0));
+  late final _files = FixtureEvidenceFiles(widget.preview.files, _observe);
   late final WorkspaceController controller = WorkspaceController(
     project: FixtureWorkspace.project,
-    files: widget.files,
+    files: _files,
   );
+
+  // Count completed operations, not permissions or the current draft's state.
+  // The listener is synchronous: one callback per completion in this binding.
+  void _observe(FixtureSignal signal) {
+    if (!mounted ||
+        !signal.binding.active ||
+        !identical(signal.binding, _files.binding)) {
+      return;
+    }
+    final old = _totals.value;
+    switch (signal.kind) {
+      case FixtureSignalKind.documentOpened:
+        _totals.value = (opens: old.opens + 1, saves: old.saves);
+      case FixtureSignalKind.changedTextCommitted:
+        _totals.value = (opens: old.opens, saves: old.saves + 1);
+      default:
+        return;
+    }
+  }
 
   @override
   void dispose() {
+    _files.stopObserving();
     controller.dispose();
+    _totals.dispose();
     super.dispose();
   }
 
@@ -72,7 +105,26 @@ class _TianXuanPreviewState extends State<TianXuanPreview> {
         top: false,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text('迁移预览 · 仅操作隔离示例 · ${widget.nativeStatus}'),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                ValueListenableBuilder(
+                  valueListenable: _totals,
+                  builder: (context, totals, _) => Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      '本次临时示例 · 打开 ${totals.opens} 次 · 保存修改 ${totals.saves} 次',
+                      key: const ValueKey('preview.fixtureCounts'),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 24),
+                Text('迁移预览 · 仅操作隔离示例 · ${widget.preview.nativeStatus}'),
+              ],
+            ),
+          ),
         ),
       ),
     ),
