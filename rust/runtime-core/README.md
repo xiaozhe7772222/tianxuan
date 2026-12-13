@@ -126,3 +126,7 @@ cargo build --release --offline
 ## 已登记运行时目录的目标替换保护
 
 `registered_target` 只比较宿主提供的登记、持有对象、当前目标、文件版本与生命周期。没有文件访问，不生成权限或运行结论。详见[目标替换与回调失效约定](REGISTERED_TARGET.zh-CN.md)。
+
+## 已登记发行版标识的限时回执
+
+`chroot_probe::gated_receipt` 复用 ID 解析、v1 编码与目标一致性检查，只有独立复核仍有效才能取出回执。没有真实宿主接入。详见[回调、期限与 17 种结果分流](GATED_RECEIPT.zh-CN.md)。

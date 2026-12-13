@@ -152,7 +152,6 @@ impl Report<'_> {
 
 /// Fail closed on ambiguous or malformed ID assignments; never interpret shell
 /// expansions, run a parser supplied by the guest, or return arbitrary contents.
-#[cfg(any(unix, test))]
 fn verify_release<'a>(registration: Registration<'a>, data: &[u8]) -> Report<'a> {
     if data.len() > MAX_OS_RELEASE_BYTES {
         return Report::Denied(Denied::Oversized);
@@ -438,3 +437,6 @@ mod tests {
 
 mod receipt;
 pub use receipt::{MAX_RECEIPT_BYTES, RECEIPT_SCHEMA};
+
+/// Transaction-scoped v1 receipts from host-supplied observations only.
+pub mod gated_receipt;
