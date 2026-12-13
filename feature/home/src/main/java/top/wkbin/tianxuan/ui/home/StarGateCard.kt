@@ -107,7 +107,7 @@ internal fun StarGateCard(
 private fun gateRows(gates: List<BeiDou>, available: Dp): List<List<BeiDou>> = when {
     available >= 1180.dp -> listOf(gates)
     available >= 560.dp -> gates.chunked(4) // Bowl and handle.
-    available < 284.dp -> gates.chunked(1)
+    available < 264.dp -> gates.chunked(1)
     gates.size == 4 -> gates.chunked(2)
     // The project picker has the longest label. Give it a whole row on phones.
     else -> gates.take(4).chunked(2) + listOf(listOf(BeiDou.YU_HENG), gates.takeLast(2))

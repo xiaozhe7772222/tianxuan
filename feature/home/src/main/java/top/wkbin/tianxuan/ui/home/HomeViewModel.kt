@@ -257,8 +257,8 @@ class HomeViewModel(
                     val totalBytes = stat.totalBytes
                     val availBytes = stat.availableBytes
                     val usedBytes = (totalBytes - availBytes).coerceAtLeast(0)
-                    totalGb = String.format("%.1f", totalBytes.toDouble() / (1024 * 1024 * 1024)).toDoubleOrNull() ?: 0.0
-                    usedGb = String.format("%.1f", usedBytes.toDouble() / (1024 * 1024 * 1024)).toDoubleOrNull() ?: 0.0
+                    totalGb = totalBytes / BYTES_PER_GIB
+                    usedGb = usedBytes / BYTES_PER_GIB
                     storagePercent = if (totalBytes > 0) ((usedBytes * 100) / totalBytes).toInt() else 0
                 }
 
@@ -335,6 +335,7 @@ class HomeViewModel(
     }
 
     companion object {
+        private const val BYTES_PER_GIB = 1_073_741_824.0
         private val APP_START_TIME = SystemClock.elapsedRealtime()
     }
 }

@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -100,6 +98,7 @@ import top.wkbin.tianxuan.ui.components.RuntimeButton
 import top.wkbin.tianxuan.ui.components.distroIconFor
 import top.wkbin.tianxuan.ui.components.StatusBadge
 import top.wkbin.tianxuan.ui.components.isLiquidGlassThemeActive
+import top.wkbin.tianxuan.ui.components.rememberWidthClass
 
 /** 自动体检防抖间隔：ON_RESUME 触发时距上次不足该间隔则跳过。 */
 private const val DOCTOR_CHECK_MIN_INTERVAL_MS = 30_000L
@@ -203,7 +202,7 @@ fun HomeScreen(
     }
 
     val isLiquidGlassTheme = isLiquidGlassThemeActive()
-    val floatingNav = isLiquidGlassTheme && !top.wkbin.tianxuan.ui.components.rememberWidthClass().usesPermanentNav
+    val floatingNav = isLiquidGlassTheme && !rememberWidthClass().usesPermanentNav
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -269,13 +268,13 @@ fun HomeScreen(
                 onOpenModeSettings = { onNavigate(MainDestination.Settings) },
             )
 
-            // 2. WebChat 电脑大屏协作卡片 (Dashboard Bridge Card)
+            // 局域网协作
             WebChatDashboardCard(
                 status = webChatStatus,
                 onToggle = viewModel::toggleWebChat,
             )
 
-            // 3. 运行与开发环境体检自愈中心 (TianXuan Doctor & Auto-Fix)
+            // 环境体检与修复
             EnvironmentDoctorCard(
                 report = doctorReport,
                 isChecking = isCheckingDoctor,
@@ -293,44 +292,9 @@ fun HomeScreen(
                 onOpenToolCenter = onOpenToolCenter,
             )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Max),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                // 内存指标
-                ResourceMetricCard(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    title = stringResource(R.string.home_memory),
-                    primaryValue = "${metrics.memoryUsedMb} MB",
-                    secondaryValue = stringResource(R.string.home_memory_total, metrics.memoryTotalMb),
-                    progress = (metrics.memoryUsagePercent / 100f).coerceIn(0f, 1f),
-                    progressText = stringResource(R.string.home_memory_used, metrics.memoryUsagePercent),
-                    extraInfo = stringResource(R.string.home_app_heap, metrics.appHeapUsedMb),
-                    accentColor = MaterialTheme.colorScheme.primary,
-                    icon = RuntimeIconName.Cpu,
-                )
+            HomeResourceCards(metrics)
 
-                // 存储指标
-                ResourceMetricCard(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    title = stringResource(R.string.home_storage),
-                    primaryValue = "${metrics.storageUsedGb} GB",
-                    secondaryValue = stringResource(R.string.home_storage_total, metrics.storageTotalGb),
-                    progress = (metrics.storageUsagePercent / 100f).coerceIn(0f, 1f),
-                    progressText = stringResource(R.string.home_storage_used, metrics.storageUsagePercent),
-                    extraInfo = stringResource(R.string.home_rootfs_healthy),
-                    accentColor = MaterialTheme.colorScheme.secondary,
-                    icon = RuntimeIconName.Storage,
-                )
-            }
-
-            // 4. 运行环境与规格详情（低频信息，默认折叠）
+            // 运行环境与规格详情（低频信息，默认折叠）
             SystemSpecsCard(metrics = metrics, modeStatus = modeStatus)
         }
     }
@@ -398,6 +362,7 @@ private fun EnvironmentDoctorCard(
                                 report == null -> stringResource(if (runtimeReady) R.string.home_doctor_ready else R.string.home_waiting_sandbox)
                                 report.isAllHealthy -> stringResource(R.string.home_development_ready)
                                 report.needsFix -> stringResource(R.string.home_doctor_pending, report.warningCount + report.errorCount)
+                                report.unknownCount > 0 -> stringResource(R.string.home_doctor_unconfirmed, report.unknownCount)
                                 else -> stringResource(R.string.home_doctor_complete)
                             },
                             style = MaterialTheme.typography.bodySmall,
@@ -546,7 +511,7 @@ private fun EnvironmentDoctorCard(
                                 )
                             }
 
-                            if (report.items.size > 3) {
+                            if (report.items.size > 3 && !report.needsFix) {
                                 TextButton(
                                     onClick = { expandedDetails = !expandedDetails },
                                     modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -1022,6 +987,7 @@ private fun RuntimeEngineStatusCard(
                 if (ready) {
                     RuntimeButton(
                         onClick = onOpenTerminal,
+                        enabled = !switchingDistro,
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(vertical = 10.dp),
                     ) {
@@ -1135,90 +1101,6 @@ private fun ExecutionModeBadge(
                 text = statusText,
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = statusColor,
-            )
-        }
-    }
-}
-
-/**
- * 资源监控指标卡片
- */
-@Composable
-private fun ResourceMetricCard(
-    modifier: Modifier = Modifier,
-    title: String,
-    primaryValue: String,
-    secondaryValue: String,
-    progress: Float,
-    progressText: String,
-    extraInfo: String,
-    accentColor: Color,
-    icon: RuntimeIconName,
-) {
-    val effectiveAccent = when {
-        progress >= 0.9f -> MaterialTheme.colorScheme.error
-        progress >= 0.8f -> MaterialTheme.colorScheme.tertiary
-        else -> accentColor
-    }
-    RuntimeCard(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        contentPadding = PaddingValues(14.dp),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxHeight(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                RuntimeIcon(
-                    name = icon,
-                    modifier = Modifier.size(16.dp),
-                    tint = effectiveAccent,
-                )
-            }
-
-            Text(
-                text = primaryValue,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
-                ),
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-
-            RuntimeLinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(4.dp)),
-                color = effectiveAccent,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            )
-
-            Text(
-                text = "$progressText · $secondaryValue",
-                style = MaterialTheme.typography.labelSmall,
-                color = if (progress >= 0.8f) effectiveAccent else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-
-            Text(
-                text = if (progress >= 0.9f) stringResource(R.string.home_cleanup_recommended, extraInfo) else extraInfo,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -1350,7 +1232,6 @@ private fun WebChatDashboardCard(
     onToggle: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
-    val directUrl = "${status.accessUrl}?token=${status.pinCode}"
 
     RuntimeCard(
         modifier = Modifier.fillMaxWidth(),
@@ -1439,7 +1320,7 @@ private fun WebChatDashboardCard(
                 Button(
                     onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("WebChat Direct URL", directUrl))
+                        clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.home_webchat_url_label), status.accessUrl))
                         Toast.makeText(context, context.getString(R.string.home_webchat_copied), Toast.LENGTH_SHORT).show()
                     },
                     modifier = Modifier.fillMaxWidth(),
