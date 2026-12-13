@@ -129,3 +129,20 @@ node tools/compact-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u t
 ```
 
 锁定 5 个 Kotlin blob、8 个本地 jar，隔离运行原测试体 `compactsLongToolOutputWithHeadAndTail`。7 项 Rust 测试对照 [JVM 夹具](tests/fixtures/compact.tsv)：15 名称 × 12 参数 × 51 输出 × 2 状态共 18,360 个合成结果，按 UTF-16 单位数和逐码元大端字节计算组摘要，另逐码元复验 41 条显式结果。覆盖转义、指数、空路径、混合换行、临界行数、前缀边界及孤立代理，不含真实文件或历史。
+
+## R31 · 旧轮次保护与只读用量投影
+
+`ContextWindowPolicy.kt:214、232–259、271–280`。`project_for_usage_v0460` 接收调用方已选好的消息切片；关闭时不建索引、直接借用。打开时先按 `ToolCall.id` 收集工具名与参数，重复 ID 取最后一条，`rawToolName` 只有 null 才用 `HarnessApiMapper.apiName` 回落，空串仍为原名。低层 `truncate_stale_tool_results_v0460` 接受调用方显式索引，不自行补全缺项。
+
+1. 取最后 `max(0, keepRecentResults)` 条结果（默认 4），再按**结果自身 ID**去重。与最后用户之后全部结果 ID 取并集。没有用户时全部受保护；重复 ID 也保护更早的同 ID 结果。
+2. 仅旧的、未受保护的 ToolResult 才按 `toolCallId` 查详情，缺失按通用类。只有原输出 UTF-16 长度严格大于 R30 阈值才处理，与预算线是否触发无关。按原成功标志格式化，再追加含原消息 ID 的 `history_read` 文字。原文不转义 ID 中的引号或换行，不能将该文字解析成操作、授权或安全日志。
+3. `Projection` 始终借用原切片，仅按顺序保存被替换行索引与确切 UTF-16 码元。无变更时没有正文拷贝。原有 12 个结果字段都留在原记录，投影只覆盖输出，不抹除或改变状态、审批、附件及元数据。`tokens_at_v0460` 直接按替换码元估算；未替换行沿用 R29。未回读、落库、重排、生成摘要或请求任何服务。
+
+已核对 `session/ApiContextAssembler.kt:152–173、193–198、250–253`：旧轮次投影在预算判定之前，若摘要后从原始记录取保留区需再次投影。`feature/chat/.../ChatViewModel.kt:642–653` 优先采用已有压缩投影的消息，缺失才用当前 UI 转写。这里不读会话库，不选择用户历史、不驱动摘要，不把面板估算等同真实用量。
+
+```sh
+cargo test --locked --offline --test stale
+node tools/stale-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/stale.tsv -
+```
+
+锁定 11 个 Kotlin blob、8 个本地 jar，执行 3 个隔离原测试体。7 项 Rust 测试对照 [JVM 夹具](tests/fixtures/stale.tsv)：25 个合成 DTO、10 组策略（启用/禁用、不同保留数、空表、外部显式表）× 4,681 个长度 0–4 的有序输入，另有 160 条较长组合。每组摘要包括原列表是否复用、条数、替换行号、UTF-16 码元数和逐码元大端字节；原端还断言改变的行只有输出不同。覆盖同 ID、缺失调用、未来重复调用、空白原名、阈值等号、当前轮、非用户行、孤立代理和异常 ID。仅使用合成记录。

@@ -5,6 +5,7 @@ pub mod compact;
 pub mod folding;
 mod jvm_letters;
 pub mod schema;
+pub mod stale;
 pub mod tokens;
 use crate::task::jvm_whitespace;
 
