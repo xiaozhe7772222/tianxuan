@@ -9,13 +9,63 @@ import org.junit.Test
 import top.wkbin.tianxuan.harness.AssistantText
 import top.wkbin.tianxuan.harness.ApiToolCallSpec
 import top.wkbin.tianxuan.harness.HarnessTool
+import top.wkbin.tianxuan.harness.ModelConfig
 import top.wkbin.tianxuan.harness.SkillSuggestion
 import top.wkbin.tianxuan.harness.TextToolCallCodec
 import top.wkbin.tianxuan.harness.ToolCall
+import top.wkbin.tianxuan.harness.ToolCallMode
 import top.wkbin.tianxuan.harness.ToolResult
 import top.wkbin.tianxuan.harness.UserMessage
 
 class SubagentLaneRunnerTest {
+
+    private val model = ModelConfig("preview", "mock", "sample", "https://example.invalid", null)
+    private val toolFreeModels = listOf(
+        model.copy(toolCallMode = ToolCallMode.DISABLED),
+        model.copy(pureChatMode = true),
+        model.copy(pureChatMode = true, toolCallMode = ToolCallMode.JSON_TEXT),
+    )
+    private val native = listOf(ApiToolCallSpec("native", "read", """{"path":"notes.txt"}"""))
+    private val answer = TextToolCallCodec.normalize(Json, "摘要：两项结论。")
+    private val marked = TextToolCallCodec.normalize(
+        Json,
+        "摘要如下。" + TextToolCallCodec.encodeCall("read", """{"path":"outline.txt"}"""),
+    )
+
+    @Test
+    fun `tool free lanes neither dispatch nor accept unsolicited native calls`() {
+        toolFreeModels.forEach { selected ->
+            assertTrue(dispatchableLaneCalls(selected, native, answer).isEmpty())
+        }
+        assertFalse(judgeSubagentConclusion(answer.displayText, native, answer).accepted)
+    }
+
+    @Test
+    fun `tool free lanes reject text calls even when a normal answer is attached`() {
+        assertEquals("read", marked.calls.single().name)
+        toolFreeModels.forEach { selected ->
+            assertTrue(dispatchableLaneCalls(selected, emptyList(), marked).isEmpty())
+            assertTrue(dispatchableLaneCalls(selected, native, marked).isEmpty())
+        }
+        assertFalse(judgeSubagentConclusion(marked.displayText, emptyList(), marked).accepted)
+    }
+
+    @Test
+    fun `tool free lanes still accept plain conclusions`() {
+        toolFreeModels.forEach { selected ->
+            assertTrue(dispatchableLaneCalls(selected, emptyList(), answer).isEmpty())
+        }
+        assertTrue(judgeSubagentConclusion(answer.displayText, emptyList(), answer).accepted)
+    }
+
+    @Test
+    fun `enabled lanes keep original structured precedence and text fallback`() {
+        listOf(model, model.copy(toolCallMode = ToolCallMode.JSON_TEXT)).forEach { selected ->
+            assertEquals(native, dispatchableLaneCalls(selected, native, answer))
+            assertEquals(native, dispatchableLaneCalls(selected, native, marked))
+            assertEquals(marked.calls, dispatchableLaneCalls(selected, emptyList(), marked))
+        }
+    }
 
     @Test
     fun `isolated messages omit parent history and dangling parent tool call`() {

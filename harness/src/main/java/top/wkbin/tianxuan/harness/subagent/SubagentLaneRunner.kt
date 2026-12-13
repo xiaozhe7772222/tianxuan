@@ -10,6 +10,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import top.wkbin.tianxuan.core.datastore.AgentPreferences
 import top.wkbin.tianxuan.harness.ApiMessage
+import top.wkbin.tianxuan.harness.ApiToolCallSpec
 import top.wkbin.tianxuan.harness.AssistantText
 import top.wkbin.tianxuan.harness.CapabilityEvent
 import top.wkbin.tianxuan.harness.ContextWindowPolicy
@@ -17,6 +18,7 @@ import top.wkbin.tianxuan.harness.HarnessApiMapper
 import top.wkbin.tianxuan.harness.ModelSwitchEvent
 import top.wkbin.tianxuan.harness.HarnessMessage
 import top.wkbin.tianxuan.harness.HarnessTool
+import top.wkbin.tianxuan.harness.ModelConfig
 import top.wkbin.tianxuan.harness.ProviderClient
 import top.wkbin.tianxuan.harness.SkillSuggestion
 import top.wkbin.tianxuan.harness.ToolCall
@@ -116,11 +118,7 @@ class SubagentLaneRunner(
                 )
                 val rawAssistantText = text.toString().ifBlank { result.content.orEmpty() }
                 val textNormalization = TextToolCallCodec.normalize(json, rawAssistantText)
-                val roundCalls = if (forceFinalAnswer) {
-                    result.toolCalls
-                } else {
-                    TextToolCallCodec.resolveCalls(result.toolCalls, textNormalization)
-                }
+                val roundCalls = dispatchableLaneCalls(model, result.toolCalls, textNormalization)
                 val assistantText = if (textNormalization.hasMarkers) {
                     textNormalization.displayText
                 } else {
@@ -329,7 +327,8 @@ class SubagentLaneRunner(
         val toolCallMode = if (model.pureChatMode) ToolCallMode.DISABLED else model.toolCallMode
         return isolatedProviderMessages(
             messages = treeStore.load(sessionId, laneName),
-            systemPrompt = laneSystemPrompt(toolCallMode),
+            // 最后一轮保留历史消息的原有协议，但不再教模型怎样发起新调用。
+            systemPrompt = laneSystemPrompt(if (forceFinalAnswer) ToolCallMode.DISABLED else toolCallMode),
             forceFinalAnswer = forceFinalAnswer,
             toolCallMode = toolCallMode,
             historyBudgetTokens = historyBudgetTokens,
@@ -343,6 +342,9 @@ class SubagentLaneRunner(
      */
     private fun laneSystemPrompt(toolCallMode: ToolCallMode): String = buildString {
         append(context.getString(R.string.harness_prompt_subagent_lane_system))
+        if (toolCallMode == ToolCallMode.DISABLED) {
+            append("\n\n").append(context.getString(R.string.harness_prompt_tool_call_disabled))
+        }
         if (toolCallMode == ToolCallMode.JSON_TEXT) {
             runCatching { promptAssets.render("prompts/tool_call_json.md") }
                 .getOrNull()
@@ -486,6 +488,19 @@ internal fun isolatedProviderMessages(
             else -> add(HarnessApiMapper.toApiMessage(message))
         }
     }
+}
+
+/**
+ * 发送请求时不带工具定义，并不能保证服务端不返回调用。以本轮实际模型配置为准，
+ * 不把纯聊天、工具停用或收束轮的响应交给执行器；原始调用仍交给结论判定，避免误报完成。
+ */
+internal fun dispatchableLaneCalls(
+    model: ModelConfig,
+    structuredCalls: List<ApiToolCallSpec>,
+    textNormalization: TextToolCallCodec.Normalization,
+): List<ApiToolCallSpec> {
+    if (model.pureChatMode || model.toolCallMode == ToolCallMode.DISABLED) return emptyList()
+    return TextToolCallCodec.resolveCalls(structuredCalls, textNormalization)
 }
 
 internal fun isDirectSubagentConclusion(
