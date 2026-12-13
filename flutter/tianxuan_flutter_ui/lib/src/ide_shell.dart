@@ -7,6 +7,7 @@ import 'draft_comparison.dart';
 import 'workspace.dart';
 
 part 'workspace_views.dart';
+part 'quick_open.dart';
 part 'draft_panel.dart';
 part 'editor_viewport.dart';
 
@@ -118,6 +119,10 @@ class _WorkbenchState extends State<_Workbench> {
   final _visited = <IdePanel>{};
   late IdePanel _selected;
   bool _closing = false;
+  bool _finderVisible = false;
+  ModalRoute<dynamic>? _finderRoute;
+  final _area = FocusScopeNode(debugLabel: 'IDE shortcuts');
+  final _editorFocus = FocusNode(debugLabel: 'IDE editor');
   bool _tree = true;
 
   Map<IdePanel, IdeSurfaceBuilder> get _builders => {
@@ -147,8 +152,93 @@ class _WorkbenchState extends State<_Workbench> {
     }
   }
 
+  @override
+  void dispose() {
+    // A parent can replace its registered project while this modal is open.
+    // Remove only this workbench's dialog, never a newer route above it.
+    final route = _finderRoute;
+    if (route != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (route.isActive) route.navigator?.removeRoute(route);
+      });
+    }
+    _area.dispose();
+    _editorFocus.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _shortcuts(FocusNode node, KeyEvent event) {
+    if (_selected.isTool &&
+        _selected != IdePanel.draft &&
+        !_editorFocus.hasFocus) {
+      return KeyEventResult.ignored;
+    }
+    final composing = work.current?.text.value.composing;
+    if (_editorFocus.hasFocus &&
+        composing != null &&
+        composing.isValid &&
+        !composing.isCollapsed)
+      return KeyEventResult.ignored;
+    final keys = HardwareKeyboard.instance;
+    if (event.logicalKey != LogicalKeyboardKey.keyP ||
+        (!keys.isControlPressed && !keys.isMetaPressed) ||
+        keys.isShiftPressed ||
+        keys.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyDownEvent) unawaited(_findFile());
+    return KeyEventResult.handled;
+  }
+
+  Future<void> _findFile() async {
+    if (_closing || _finderVisible) return;
+    _finderVisible = true;
+    final owner = work;
+    final _Pick? selection;
+    try {
+      selection = await showDialog<_Pick>(
+        context: context,
+        builder: (dialog) {
+          _finderRoute = ModalRoute.of(dialog);
+          return _QuickOpen(owner);
+        },
+      );
+    } finally {
+      _finderRoute = null;
+      _finderVisible = false;
+    }
+    if (!mounted || selection == null) return;
+    final target = selection.entry;
+    final existing = target.tab;
+    if (existing != null && !work.tabs.contains(existing)) return;
+    _select(IdePanel.editor);
+    final EditorBuffer? opened;
+    if (existing != null) {
+      work.select(existing);
+      opened = existing;
+    } else {
+      final slash = target.path.lastIndexOf('/');
+      final folder = slash < 0 ? '' : target.path.substring(0, slash);
+      if (folder != work.directory) unawaited(work.browse(folder));
+      final request = work.open(target.path);
+      opened = work.current;
+      await request;
+    }
+    final requested = opened;
+    if (!mounted || requested == null || !selection.keyboard) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          !_finderVisible &&
+          _selected == IdePanel.editor &&
+          identical(work.current, requested) &&
+          requested.ready) {
+        _editorFocus.requestFocus();
+      }
+    });
+  }
+
   void _select(IdePanel panel) {
-    FocusScope.of(context).unfocus();
+    _area.focusedChild?.unfocus();
     setState(() {
       _selected = panel;
       if (panel == IdePanel.files) _tree = true;
@@ -260,8 +350,13 @@ class _WorkbenchState extends State<_Workbench> {
           onPopInvokedWithResult: (popped, _) {
             if (!popped && intercept) unawaited(_back());
           },
-          child: Scaffold(
-            body: SafeArea(child: LayoutBuilder(builder: _layout)),
+          child: FocusScope(
+            node: _area,
+            autofocus: true,
+            onKeyEvent: _shortcuts,
+            child: Scaffold(
+              body: SafeArea(child: LayoutBuilder(builder: _layout)),
+            ),
           ),
         );
       },
@@ -320,6 +415,12 @@ class _WorkbenchState extends State<_Workbench> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+              ),
+              IconButton(
+                key: const ValueKey('ide.find'),
+                tooltip: '快速打开（Ctrl+P / ⌘P）',
+                onPressed: _findFile,
+                icon: const Icon(Icons.search_rounded),
               ),
               if (wide && panels.length > 2)
                 for (final panel in panels.skip(1)) _action(panel, label: true),
@@ -468,6 +569,7 @@ class _WorkbenchState extends State<_Workbench> {
           editorWidth,
           _Editor(
             work: work,
+            editorFocus: _editorFocus,
             onClose: _closeTab,
             treeVisible: tree,
             onOpen: _open,

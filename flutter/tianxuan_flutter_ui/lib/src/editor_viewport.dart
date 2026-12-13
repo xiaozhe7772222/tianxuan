@@ -62,7 +62,13 @@ class _DisplayMenu extends StatelessWidget {
 /// Keep the input connection, selection and controller stable on display changes.
 /// Two-finger scaling changes font size, not the whole Android/Flutter viewport.
 class _EditorViewport extends StatefulWidget {
-  const _EditorViewport({super.key, required this.buffer, required this.work});
+  const _EditorViewport({
+    super.key,
+    required this.buffer,
+    required this.work,
+    required this.focusNode,
+  });
+  final FocusNode focusNode;
   final EditorBuffer buffer;
   final WorkspaceController work;
 
@@ -119,6 +125,7 @@ class _EditorViewportState extends State<_EditorViewport> {
               child: TextField(
                 key: const ValueKey('ide.text'),
                 controller: active.text,
+                focusNode: widget.focusNode,
                 expands: true,
                 minLines: null,
                 maxLines: null,

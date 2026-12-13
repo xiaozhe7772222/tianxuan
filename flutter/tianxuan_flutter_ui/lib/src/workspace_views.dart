@@ -185,12 +185,14 @@ class _Editor extends StatelessWidget {
   const _Editor({
     required this.work,
     required this.onClose,
+    required this.editorFocus,
     required this.onFiles,
     required this.treeVisible,
     required this.onOpen,
   });
   final WorkspaceController work;
   final ValueChanged<EditorBuffer> onClose;
+  final FocusNode editorFocus;
   final VoidCallback onFiles;
   final bool treeVisible;
   final ValueChanged<String> onOpen;
@@ -336,6 +338,7 @@ class _Editor extends StatelessWidget {
                       },
                       child: _EditorViewport(
                         key: ObjectKey(active),
+                        focusNode: editorFocus,
                         work: work,
                         buffer: active,
                       ),
