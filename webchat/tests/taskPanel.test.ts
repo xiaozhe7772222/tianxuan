@@ -233,3 +233,43 @@ test("workspace reads: file errors are visible in the editor without disabling t
   assert.doesNotMatch(markup, /<textarea[^>]*disabled|<button[^>]*primary-small-button[^>]*disabled/);
   assert.doesNotMatch(renderWorkspace(null), /role="alert"/);
 });
+
+function savePanel(workspaceSaveStatus: string) {
+  const { ContextPane } = load("./ContextPane");
+  const dirty = workspaceSaveStatus !== "saved";
+  return renderToStaticMarkup(createElement(ContextPane, {
+    workspacePath: "/workspace/demo", workspaceFilePath: "/workspace/demo/a",
+    workspaceItems: [
+      { name: "file", path: "/workspace/demo/b", isDirectory: false },
+      { name: "dir", path: "/workspace/demo/dir", isDirectory: true },
+    ],
+    workspaceContent: "draft", workspaceDirty: dirty, workspaceFileIssue: "", workspaceSaveStatus,
+    workspaceWriteUsage: dirty ? { jsonUtf8Bytes: 60, contentUtf16Units: 5, allowed: true } : null,
+  }));
+}
+
+test("workspace saves: a pending save locks switching files and saving, not editing or folder navigation", () => {
+  const markup = savePanel("saving");
+  assert.match(markup, /正在保存/);
+  assert.match(markup, /<button[^>]*primary-small-button[^>]*disabled/);
+  const rows = markup.match(/<button class="workspace-item"[^>]*>/g)!;
+  assert.equal(rows.length, 2);
+  assert.match(rows[0], /disabled/);
+  assert.doesNotMatch(rows[1], /disabled/);
+  assert.doesNotMatch(markup, /<textarea[^>]*disabled|文件已保存/);
+});
+
+test("workspace saves: current, earlier and unconfirmed receipts have different inline messages", () => {
+  const unknown = savePanel("uncertain");
+  assert.match(unknown, /role="alert">上次保存结果待确认/);
+  assert.match(unknown, /核对/);
+  assert.match(unknown, /再次保存/);
+  assert.doesNotMatch(unknown, /文件已保存|保存失败|<textarea[^>]*disabled/);
+  const newer = savePanel("newer");
+  assert.match(newer, /上一版已保存，当前修改尚未保存/);
+  assert.doesNotMatch(newer, /文件已保存|<button[^>]*primary-small-button[^>]*disabled/);
+  const saved = savePanel("saved");
+  assert.match(saved, /文件已保存/);
+  assert.match(saved, /<button[^>]*primary-small-button[^>]*disabled/);
+  assert.doesNotMatch(saved, /结果待确认|当前修改尚未保存/);
+});

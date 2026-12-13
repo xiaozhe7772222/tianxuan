@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { request, setAuthToken, WebChatHttpError } from "./api";
 import { ChatPanel } from "./components/ChatPanel";
-import { ContextPane } from "./components/ContextPane";
+import { ContextPane, type WorkspaceSaveStatus } from "./components/ContextPane";
 import { ConversationSidebar } from "./components/ConversationSidebar";
 import { Icon } from "./components/Icon";
 import { LoginView } from "./components/LoginView";
@@ -106,6 +106,8 @@ export default function App() {
   const [workspaceItems, setWorkspaceItems] = useState<WorkspaceItem[]>([]);
   const [workspaceEditor, setWorkspaceEditor] = useState<WorkspaceEditor | null>(null);
   const [workspaceFileIssue, setWorkspaceFileIssue] = useState("");
+  const [workspaceSaveStatus, setWorkspaceSaveStatus] = useState<WorkspaceSaveStatus>("idle");
+  const latestSave = useRef<WorkspaceSaveStatus>("idle");
   const latestEditor = useRef<WorkspaceEditor | null>(null);
   const pendingFileRead = useRef<object | null>(null);
   const pendingListing = useRef<{ foreground: boolean } | null>(null);
@@ -543,7 +545,17 @@ export default function App() {
     }
   }
 
+  function updateWorkspaceSave(status: WorkspaceSaveStatus) {
+    // Update before the next render: two clicks can share one callback.
+    latestSave.current = status;
+    setWorkspaceSaveStatus(status);
+  }
+
   function replaceWorkspaceEditor(next: WorkspaceEditor) {
+    // An unresolved write follows subsequent edits, not another opened file.
+    if (latestEditor.current?.file !== next.file || (next.dirty && latestSave.current === "saved")) {
+      updateWorkspaceSave("idle");
+    }
     // Synchronous identity checks also protect callbacks captured before render.
     pendingFileRead.current = null;
     latestEditor.current = next;
@@ -552,6 +564,7 @@ export default function App() {
   }
 
   async function openWorkspaceFile(path: string) {
+    if (latestSave.current === "saving") return;
     pendingFileRead.current = null;
     if (latestEditor.current?.dirty
         && !window.confirm("当前文件有未保存的修改。成功打开所选文件后将放弃这些修改，继续吗？")) return;
@@ -586,18 +599,30 @@ export default function App() {
   }
 
   async function saveWorkspaceFile() {
-    if (!workspaceEditor || latestEditor.current !== workspaceEditor || !workspaceWrite?.usage.allowed) return;
+    if (!workspaceEditor || latestEditor.current !== workspaceEditor
+        || !workspaceWrite?.usage.allowed || latestSave.current === "saving") return;
+    if (latestSave.current === "uncertain"
+        && !window.confirm("上次保存结果待确认。请先在天玄应用中核对文件。确定用当前草稿覆盖目标文件吗？")) return;
+
     pendingFileRead.current = null;
+    setWorkspaceFileIssue("");
+    updateWorkspaceSave("saving");
     try {
-      await request("/workspaces/file", {
+      const receipt = await request<{ saved?: unknown } | null>("/workspaces/file", {
         method: "PUT",
         body: workspaceWrite.body,
       });
-      if (latestEditor.current !== workspaceEditor) return;
-      replaceWorkspaceEditor({ ...workspaceEditor, dirty: false });
-      showToast("文件已保存");
-    } catch (error) {
-      showError(error);
+      if (receipt?.saved !== true) {
+        updateWorkspaceSave("uncertain");
+      } else if (latestEditor.current !== workspaceEditor) {
+        updateWorkspaceSave("newer");
+      } else {
+        replaceWorkspaceEditor({ ...workspaceEditor, dirty: false });
+        updateWorkspaceSave("saved");
+      }
+    } catch {
+      // The host can write before a receipt is lost. Never retry automatically.
+      updateWorkspaceSave("uncertain");
     }
   }
 
@@ -795,6 +820,7 @@ export default function App() {
           workspaceDirty={workspaceDirty}
           workspaceWriteUsage={workspaceWrite?.usage ?? null}
           workspaceFileIssue={workspaceFileIssue}
+          workspaceSaveStatus={workspaceSaveStatus}
           onOpenConversations={() => setConversationsOpen(true)}
           onWorkspacePath={() => {
             const parent = workspaceParentPath();

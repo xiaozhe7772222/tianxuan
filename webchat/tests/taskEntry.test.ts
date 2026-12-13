@@ -1194,3 +1194,156 @@ test("workspace reads: later background changes replace older refreshes, not use
   assert.equal(pane(ui).workspaceItems[0].name, "last");
   assert.equal(pane(ui).workspaceContent, "original");
 });
+
+test("workspace saves: synchronous duplicate clicks and file switches cannot overlap a PUT", async () => {
+  const ui = await editor();
+  pane(ui).onWorkspaceContent("one");
+  const old = pane(ui);
+  const before = ui.calls.length;
+  old.onWorkspaceSave();
+  old.onWorkspaceSave();
+  pane(ui).onWorkspaceSave();
+  selectFile(ui, otherPath);
+  assert.deepEqual(ui.calls.slice(before), ["/workspaces/file"]);
+  assert.deepEqual(ui.methods.slice(before), ["PUT"]);
+  assert.equal(ui.confirmations.length, 0);
+  assert.equal(pane(ui).workspaceSaveStatus, "saving");
+  assert.equal(pane(ui).workspaceDirty, true);
+  ui.files[1].reply.resolve({ saved: true });
+  await flush();
+  assert.equal(pane(ui).workspaceSaveStatus, "saved");
+  assert.equal(pane(ui).workspaceDirty, false);
+  old.onWorkspaceSave();
+  assert.equal(ui.files.length, 2);
+  pane(ui).onWorkspaceContent("two");
+  assert.equal(pane(ui).workspaceSaveStatus, "idle");
+  assert.equal(pane(ui).workspaceDirty, true);
+});
+
+test("workspace saves: only boolean saved=true for the unchanged revision can mark it clean", async () => {
+  const failures = [null, {}, "OK", true, { saved: false }, { saved: 1 }, { saved: "true" }, new Error("lost")];
+  for (const receipt of failures) {
+    const ui = await editor();
+    pane(ui).onWorkspaceContent("hold");
+    const before = ui.calls.length;
+    pane(ui).onWorkspaceSave();
+    if (receipt instanceof Error) ui.files[1].reply.reject(receipt);
+    else ui.files[1].reply.resolve(receipt);
+    await flush();
+    const panel = pane(ui);
+    assert.equal(panel.workspaceDirty, true);
+    assert.equal(panel.workspaceContent, "hold");
+    assert.equal(panel.workspaceSaveStatus, "uncertain");
+    assert.equal(ui.render().globalError, "");
+    assert.deepEqual(ui.methods.slice(before), ["PUT"]);
+    assert.equal(ui.confirmations.length, 0);
+    panel.onWorkspaceSave();
+    assert.equal(ui.confirmations.length, 1);
+    assert.match(ui.confirmations[0], /上次保存.*核对.*覆盖/);
+    assert.doesNotMatch(ui.confirmations[0], /hold|workspace|标题/);
+    assert.deepEqual(ui.methods.slice(before), ["PUT"]);
+    assert.equal(pane(ui).workspaceSaveStatus, "uncertain");
+  }
+});
+
+test("workspace saves: newer edits survive an earlier positive receipt, including typing back the same text", async () => {
+  for (const newer of ["v2", "v1", "汉".repeat(700_000)]) {
+    const ui = await editor();
+    pane(ui).onWorkspaceContent("v1");
+    const before = ui.calls.length;
+    pane(ui).onWorkspaceSave();
+    pane(ui).onWorkspaceContent("intermediate");
+    pane(ui).onWorkspaceContent(newer);
+    pane(ui).onWorkspaceSave();
+    assert.deepEqual(ui.methods.slice(before), ["PUT"]);
+    ui.files[1].reply.resolve({ saved: true });
+    await flush();
+    assert.equal(pane(ui).workspaceContent, newer);
+    assert.equal(pane(ui).workspaceDirty, true);
+    assert.equal(pane(ui).workspaceSaveStatus, "newer");
+    assert.deepEqual(ui.methods.slice(before), ["PUT"]);
+    pane(ui).onWorkspaceSave();
+    if (newer.length === 700_000) {
+      assert.equal(pane(ui).workspaceWriteUsage.allowed, false);
+      assert.deepEqual(ui.methods.slice(before), ["PUT"]);
+    } else {
+      assert.equal(ui.files.length, 3);
+      assert.equal((ui.files[2].body as { content: string }).content, newer);
+      ui.files[2].reply.resolve({ saved: true });
+      await flush();
+      assert.equal(pane(ui).workspaceDirty, false);
+      assert.equal(pane(ui).workspaceSaveStatus, "saved");
+    }
+  }
+});
+
+test("workspace saves: an unknown outcome follows edits until a manually confirmed replacement succeeds", async () => {
+  const ui = await editor();
+  pane(ui).onWorkspaceContent("first");
+  const old = pane(ui);
+  old.onWorkspaceSave();
+  pane(ui).onWorkspaceContent("second");
+  ui.files[1].reply.reject(new Error("response missing"));
+  await flush();
+  assert.equal(pane(ui).workspaceSaveStatus, "uncertain");
+  pane(ui).onWorkspaceContent("updated");
+  old.onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 0);
+  assert.equal(pane(ui).workspaceSaveStatus, "uncertain");
+  assert.equal(ui.files.length, 2);
+  ui.allowDiscard(true);
+  const now = pane(ui);
+  now.onWorkspaceSave();
+  now.onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 1);
+  assert.equal(ui.files.length, 3);
+  assert.equal(ui.files[2].method, "PUT");
+  assert.equal(JSON.stringify(ui.files[2].body), JSON.stringify({
+    path: syntheticPath, content: "updated", append: false,
+  }));
+  ui.files[2].reply.resolve({ saved: true });
+  await flush();
+  assert.equal(pane(ui).workspaceDirty, false);
+  assert.equal(pane(ui).workspaceSaveStatus, "saved");
+});
+
+test("workspace saves: a failed switch preserves uncertainty; only a valid explicit switch resets it", async () => {
+  const ui = await editor();
+  pane(ui).onWorkspaceContent("first");
+  const old = pane(ui);
+  old.onWorkspaceSave();
+  ui.files[1].reply.resolve({});
+  await flush();
+  ui.allowDiscard(true);
+  selectFile(ui, otherPath);
+  ui.files[2].reply.reject(new Error("unavailable"));
+  await flush();
+  assert.equal(pane(ui).workspaceSaveStatus, "uncertain");
+  assert.equal(pane(ui).workspaceContent, "first");
+  selectFile(ui, otherPath);
+  ui.files[3].reply.resolve({ content: "different" });
+  await flush();
+  assert.equal(pane(ui).workspaceSaveStatus, "idle");
+  assert.equal(pane(ui).workspaceContent, "different");
+  assert.equal(pane(ui).workspaceDirty, false);
+  old.onWorkspaceSave();
+  assert.equal(ui.files.length, 4);
+});
+
+test("workspace saves: stale callbacks cannot bypass the new revision's size gate or target a reopened file", async () => {
+  const ui = await editor();
+  pane(ui).onWorkspaceContent("original draft");
+  const stale = pane(ui);
+  pane(ui).onWorkspaceContent("汉".repeat(700_000));
+  stale.onWorkspaceSave();
+  assert.equal(ui.files.length, 1);
+  ui.allowDiscard(true);
+  selectFile(ui, syntheticPath);
+  ui.files[1].reply.resolve({ content: "on disk" });
+  await flush();
+  pane(ui).onWorkspaceContent("new draft");
+  stale.onWorkspaceSave();
+  assert.equal(ui.files.length, 2);
+  assert.equal(pane(ui).workspaceContent, "new draft");
+  assert.equal(pane(ui).workspaceDirty, true);
+});

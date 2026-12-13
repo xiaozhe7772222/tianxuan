@@ -1915,12 +1915,17 @@ button.conversation-section-header:hover {
   min-width: 0;
 }
 
+.workspace-save-result,
 .workspace-file-issue {
   margin-bottom: 8px;
-  color: var(--danger);
+  color: var(--text);
   font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+.workspace-file-issue {
+  color: var(--danger);
 }
 
 .workspace-editor-wrap p {

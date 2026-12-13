@@ -4,6 +4,15 @@ import type { WorkspaceItem } from "../types";
 import { FILE_CONTENT_UTF16_UNITS, PUT_BODY_BYTES, type WorkspaceWriteUsage } from "../workspaceWrite";
 import { Icon } from "./Icon";
 
+const SAVE_MESSAGES = {
+  saving: "正在保存。可继续编辑，收到结果后再保存或切换文件。",
+  saved: "文件已保存。",
+  newer: "上一版已保存，当前修改尚未保存。",
+  uncertain: "上次保存结果待确认。请先在天玄应用中核对文件，再决定是否覆盖。",
+} as const;
+
+export type WorkspaceSaveStatus = "idle" | keyof typeof SAVE_MESSAGES;
+
 interface ContextPaneProps {
   workspacePath: string;
   workspaceItems: WorkspaceItem[];
@@ -12,6 +21,7 @@ interface ContextPaneProps {
   workspaceDirty: boolean;
   workspaceWriteUsage: WorkspaceWriteUsage | null;
   workspaceFileIssue: string;
+  workspaceSaveStatus: WorkspaceSaveStatus;
   onOpenConversations: () => void;
   onWorkspacePath: () => void;
   onWorkspaceItem: (item: WorkspaceItem) => void;
@@ -50,6 +60,7 @@ export function ContextPane({
   workspaceDirty,
   workspaceWriteUsage,
   workspaceFileIssue,
+  workspaceSaveStatus = "idle",
   onOpenConversations,
   onWorkspacePath,
   onWorkspaceItem,
@@ -57,6 +68,9 @@ export function ContextPane({
   onWorkspaceContent,
   onWorkspaceSave,
 }: ContextPaneProps) {
+  const saving = workspaceSaveStatus === "saving";
+  const uncertain = workspaceSaveStatus === "uncertain";
+  const saveButton = saving ? "保存中" : uncertain ? "再次保存" : "保存";
   return (
     <aside className="context-pane">
       <div className="mobile-context-header">
@@ -87,11 +101,11 @@ export function ContextPane({
             <button
               className="primary-small-button"
               type="button"
-              aria-label="保存工作区文件"
+              aria-label={saving ? "正在保存工作区文件" : `${saveButton}工作区文件`}
               aria-describedby={workspaceWriteUsage ? "workspace-save-usage" : undefined}
-              disabled={!workspaceDirty || !workspaceFilePath || !workspaceWriteUsage?.allowed}
+              disabled={saving || !workspaceDirty || !workspaceFilePath || !workspaceWriteUsage?.allowed}
               onClick={onWorkspaceSave}
-            ><Icon name="save" size={14} /><span>保存</span></button>
+            ><Icon name="save" size={14} /><span>{saveButton}</span></button>
           </div>
         </header>
         <div className="workspace-layout">
@@ -101,6 +115,7 @@ export function ContextPane({
               <button
                 className={`workspace-item${item.path === workspaceFilePath ? " active" : ""}`}
                 type="button"
+                disabled={saving && !item.isDirectory}
                 onClick={() => onWorkspaceItem(item)}
                 key={item.path}
               >
@@ -114,6 +129,11 @@ export function ContextPane({
             <div className="workspace-editor-heading">
               <p>{workspaceFilePath || "选择文件以查看或编辑"}</p>
               {workspaceFileIssue && <div className="workspace-file-issue" role="alert">{workspaceFileIssue}</div>}
+              {workspaceSaveStatus !== "idle" && (
+                <div className={uncertain ? "workspace-file-issue" : "workspace-save-result"} role={uncertain ? "alert" : "status"}>
+                  {SAVE_MESSAGES[workspaceSaveStatus]}
+                </div>
+              )}
             </div>
             <textarea
               id="workspace-editor"
