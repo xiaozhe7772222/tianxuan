@@ -3,6 +3,8 @@
 //! Input/output may include private URLs and headers. These types intentionally lack Debug.
 #![forbid(unsafe_code)]
 
+pub mod blob;
+
 use std::collections::{HashMap, HashSet};
 
 /// Opaque, operation-local identity allocated by the host. Never serialize this as an API key.
