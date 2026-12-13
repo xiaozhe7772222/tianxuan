@@ -4,9 +4,9 @@ typedef _OpenFile = void Function(String path, {bool keyboard});
 
 /// Only explicit activation keys hand focus to the editor. In particular,
 /// a tap while a hardware key is held must still behave as a pointer tap.
-Widget _fileKeys(String path, _OpenFile open, Widget child) {
-  void activate() => open(path, keyboard: true);
+Widget _fileKeys(Key key, VoidCallback activate, Widget child) {
   return CallbackShortcuts(
+    key: key,
     bindings: {
       const SingleActivator(LogicalKeyboardKey.enter): activate,
       const SingleActivator(LogicalKeyboardKey.numpadEnter): activate,
@@ -16,19 +16,37 @@ Widget _fileKeys(String path, _OpenFile open, Widget child) {
   );
 }
 
+/// A folder name or even the snapshot object may be reused after a refresh.
+/// Permanently retire its old actions when the listing starts to change.
+class _DirectoryActivation {
+  _DirectoryActivation(this.work)
+    : directory = work.directory,
+      snapshot = work.snapshot;
+  final WorkspaceController work;
+  final String directory;
+  final DirectorySnapshot? snapshot;
+  bool _retired = false;
+  bool get current =>
+      !_retired &&
+      work.directory == directory &&
+      identical(work.snapshot, snapshot);
+  void retire() => _retired = true;
+}
+
 class _Files extends StatelessWidget {
   const _Files({
-    required this.work,
+    required this.listing,
     required this.onOpen,
     required this.headerHeight,
   });
   final double headerHeight;
-  final WorkspaceController work;
+  final _DirectoryActivation listing;
   final _OpenFile onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final items = work.snapshot?.entries ?? const <WorkspaceEntry>[];
+    final work = listing.work;
+    final items = listing.snapshot?.entries ?? const <WorkspaceEntry>[];
     return DecoratedBox(
       key: const ValueKey('ide.files'),
       decoration: const BoxDecoration(
@@ -108,10 +126,22 @@ class _Files extends StatelessWidget {
                           ],
                         );
                       }
+                      if (!listing.current) return const SizedBox.shrink();
                       final entry = items[index - 1];
                       final path = work.childPath(entry);
                       final selected = path == work.current?.path;
+                      final key = ValueKey((listing, path));
+                      void open({bool keyboard = false}) {
+                        if (!listing.current) return;
+                        if (entry.isDirectory) {
+                          unawaited(work.browse(path));
+                        } else {
+                          onOpen(path, keyboard: keyboard);
+                        }
+                      }
+
                       final row = Tooltip(
+                        key: entry.isDirectory ? key : null,
                         message: path,
                         child: Material(
                           color: selected ? _active : Colors.transparent,
@@ -119,13 +149,7 @@ class _Files extends StatelessWidget {
                           child: InkWell(
                             key: ValueKey('ide.file.' + path),
                             borderRadius: BorderRadius.circular(8),
-                            onTap: () {
-                              if (entry.isDirectory) {
-                                unawaited(work.browse(path));
-                              } else {
-                                onOpen(path);
-                              }
-                            },
+                            onTap: open,
                             child: SizedBox(
                               height: 46,
                               child: Row(
@@ -166,7 +190,7 @@ class _Files extends StatelessWidget {
                       );
                       return entry.isDirectory
                           ? row
-                          : _fileKeys(path, onOpen, row);
+                          : _fileKeys(key, () => open(keyboard: true), row);
                     },
                   ),
           ),
@@ -222,6 +246,7 @@ class _EditorActivation {
 class _Editor extends StatelessWidget {
   const _Editor({
     required this.activation,
+    required this.listing,
     required this.onClose,
     required this.onRestore,
     required this.editorFocus,
@@ -236,6 +261,7 @@ class _Editor extends StatelessWidget {
     required this.onOpen,
   });
   final _EditorActivation activation;
+  final _DirectoryActivation listing;
   final ValueChanged<EditorBuffer> onClose;
   final ValueChanged<EditorBuffer> onRestore;
   final FocusNode editorFocus;
@@ -254,9 +280,19 @@ class _Editor extends StatelessWidget {
     final work = activation.work;
     final active = activation.buffer;
     if (active == null) {
-      final first = work.snapshot?.entries
+      final first = listing.snapshot?.entries
           .where((e) => !e.isDirectory)
           .firstOrNull;
+      // Freeze the path together with its label, never combine the old name
+      // with a different directory at the time of a tap.
+      final path = first != null && listing.current
+          ? work.childPath(first)
+          : null;
+      void open({bool keyboard = false}) {
+        if (path == null || !activation.current || !listing.current) return;
+        onOpen(path, keyboard: keyboard);
+      }
+
       return Center(
         child: SingleChildScrollView(
           child: Column(
@@ -273,13 +309,13 @@ class _Editor extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              if (treeVisible && first != null)
+              if (treeVisible && first != null && path != null)
                 _fileKeys(
-                  work.childPath(first),
-                  onOpen,
+                  ValueKey((listing, activation)),
+                  () => open(keyboard: true),
                   TextButton.icon(
                     key: const ValueKey('ide.openFirst'),
-                    onPressed: () => onOpen(work.childPath(first)),
+                    onPressed: open,
                     icon: const Icon(Icons.description_outlined),
                     label: Text(
                       '打开 ' + first.name,
