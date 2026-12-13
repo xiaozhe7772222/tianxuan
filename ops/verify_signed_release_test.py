@@ -21,17 +21,18 @@ OUTPUT = (
 
 
 class TestVerifier(unittest.TestCase):
-    def check_apk(self, *, status=0, output=OUTPUT, package="top.wkbin.tianxuan", pin="", require_pin=False):
+    def check_apk(self, *, status=0, output=OUTPUT, package="top.wkbin.tianxuan",
+                  name="0.37.0", pin="", require_pin=False, preview=False, workbench=False):
         with tempfile.TemporaryDirectory() as d:
             apk = Path(d, "release.apk")
             apk.touch()
             with patch.dict(os.environ, TIANXUAN_RELEASE_CERT_SHA256=pin), \
                     patch.object(gate, "find_apksigner", return_value="/fixture/apksigner"), \
-                    patch.object(gate, "apk_identity", return_value=(package, "0.37.0", 53)), \
+                    patch.object(gate, "apk_identity", return_value=(package, name, 53)), \
                     patch.object(gate.subprocess, "run",
                                  return_value=subprocess.CompletedProcess([], status, output, "")) as tool, \
                     contextlib.redirect_stdout(io.StringIO()):
-                gate.verify(apk, "0.37.0", "53", require_pin=require_pin)
+                gate.verify(apk, "0.37.0", "53", require_pin=require_pin, preview=preview, workbench=workbench)
                 self.assertEqual(tool.call_args.args[0][1:4], ["verify", "--verbose", "--print-certs"])
 
     def test_signed_release_with_matching_pin(self):
@@ -53,6 +54,17 @@ class TestVerifier(unittest.TestCase):
     def test_wrong_package(self):
         with self.assertRaisesRegex(ValueError, "package/version"):
             self.check_apk(package="top.wkbin.tianxuan.dev")
+
+    def test_workbench_only_accepts_its_own_identity(self):
+        self.check_apk(package="top.wkbin.tianxuan.workbench", name="0.37.0-workbench", workbench=True)
+        with self.assertRaisesRegex(ValueError, "package/version"):
+            self.check_apk(package="top.wkbin.tianxuan.dev", name="0.37.0-dev", workbench=True)
+        with self.assertRaisesRegex(ValueError, "package/version"):
+            self.check_apk(package="top.wkbin.tianxuan.workbench", name="0.37.0-workbench", preview=True)
+
+    def test_preview_channels_are_mutually_exclusive(self):
+        with self.assertRaisesRegex(ValueError, "exactly one preview channel"):
+            self.check_apk(preview=True, workbench=True)
 
     def test_multiple_signers(self):
         with self.assertRaisesRegex(ValueError, "exactly one"):

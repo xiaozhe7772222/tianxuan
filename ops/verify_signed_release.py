@@ -36,14 +36,20 @@ def find_apksigner() -> str:
     raise ValueError("Android SDK Build Tools (apksigner) required")
 
 
-def verify(apk: Path, version: str, code: str, *, require_pin: bool = False, preview: bool = False) -> None:
+def verify(
+    apk: Path, version: str, code: str, *, require_pin: bool = False,
+    preview: bool = False, workbench: bool = False,
+) -> None:
+    if preview and workbench:
+        raise ValueError("select exactly one preview channel")
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or not re.fullmatch(r"[1-9][0-9]*", code):
         raise ValueError("expected stable version and numeric versionCode")
     if not apk.is_file():
         raise ValueError("APK file not found")
     pkg, name, number = apk_identity(str(apk))
-    package_id = "top.wkbin.tianxuan.dev" if preview else "top.wkbin.tianxuan"
-    version_name = f"{version}-dev" if preview else version
+    variant = "workbench" if workbench else "dev" if preview else None
+    package_id = f"top.wkbin.tianxuan.{variant}" if variant else "top.wkbin.tianxuan"
+    version_name = f"{version}-{variant}" if variant else version
     if (pkg, name, str(number)) != (package_id, version_name, code):
         raise ValueError("APK package/version/versionCode do not match the selected release channel")
     p = subprocess.run(
@@ -87,11 +93,13 @@ def main() -> None:
     p.add_argument("apk", type=Path)
     p.add_argument("version")
     p.add_argument("version_code")
-    p.add_argument("--preview", action="store_true", help="require the independent TianXuanDev package")
+    channel = p.add_mutually_exclusive_group()
+    channel.add_argument("--preview", action="store_true", help="require the independent TianXuanDev package")
+    channel.add_argument("--workbench", action="store_true", help="require the side-by-side workbench package")
     p.add_argument("--require-pin", action="store_true", help="refuse publishing without the approved certificate digest")
     a = p.parse_args()
     try:
-        verify(a.apk, a.version, a.version_code, require_pin=a.require_pin, preview=a.preview)
+        verify(a.apk, a.version, a.version_code, require_pin=a.require_pin, preview=a.preview, workbench=a.workbench)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         p.exit(1, f"Release verification failed: {error}\n")
 

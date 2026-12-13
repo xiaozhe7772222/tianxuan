@@ -61,6 +61,11 @@ val tianxuanLeakCanary: Boolean = providers.gradleProperty("tianxuan.leakcanary"
 // 产出独立预览包 top.wkbin.tianxuan.dev / 应用名 TianXuanDev / 版本后缀 -dev，
 // 与正式版（top.wkbin.tianxuan）及本地调试包（top.wkbin.tianxuan.debug）完全共存互不干扰。
 val tianXuanDevBuild = System.getenv("TIANXUAN_DEV_BUILD") == "1"
+// 只有拿不到旧预览签名时才走并行安装的 Debug 变体，不能冒充 .dev 的覆盖更新。
+val tianXuanWorkbenchPreview = providers.gradleProperty("tianxuan.workbenchPreview").orNull == "true"
+check(!tianXuanDevBuild || !tianXuanWorkbenchPreview) {
+    "The regular dev preview and workbench side-by-side preview are mutually exclusive."
+}
 
 plugins {
     alias(libs.plugins.tianxuan.android.application)
@@ -144,10 +149,18 @@ extensions.configure<ApplicationExtension> {
             // TianXuanDev 双包构建：包名与应用名已在 defaultConfig 按 tianXuanDevBuild 分流，
             // 此处只控制后缀——本地调试包保持 top.wkbin.tianxuan.debug/-debug，
             // TianXuanDev 预览包（top.wkbin.tianxuan.dev）不再叠加额外后缀，版本后缀为 -dev。
-            if (!tianXuanDevBuild) {
-                applicationIdSuffix = ".debug"
+            when {
+                tianXuanWorkbenchPreview -> {
+                    applicationIdSuffix = ".workbench"
+                    manifestPlaceholders["appLabel"] = "天玄 工作台预览"
+                    versionNameSuffix = "-workbench"
+                }
+                tianXuanDevBuild -> versionNameSuffix = "-dev"
+                else -> {
+                    applicationIdSuffix = ".debug"
+                    versionNameSuffix = "-debug"
+                }
             }
-            versionNameSuffix = if (tianXuanDevBuild) "-dev" else "-debug"
             if (signingConfigured) {
                 signingConfig = signingConfigs.getByName("release")
             }
