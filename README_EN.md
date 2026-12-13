@@ -4,7 +4,7 @@
 
 **An Android development desk, guided by the Northern Dipper.** Review an agent's plan and tool results in chat, watch real processes in the terminal, and inspect changes in the workspace before building or shipping them.
 
-[Latest stable APK](https://github.com/xiaozhe7772222/tianxuan/releases/latest) · [0.44.0 release notes (中文)](docs/releases/v0.44.0.md) · [Issues](https://github.com/xiaozhe7772222/tianxuan/issues) · [简体中文](README.md)
+[Latest stable APK](https://github.com/xiaozhe7772222/tianxuan/releases/latest) · [0.45.0 release notes (中文)](docs/releases/v0.45.0.md) · [Issues](https://github.com/xiaozhe7772222/tianxuan/issues) · [简体中文](README.md)
 
 **Android 10+ · ARM64 · No Root required for the basic Linux workspace**
 
@@ -16,7 +16,7 @@
 
 ## Start here
 
-1. Download the **stable ARM64 APK** and its SHA-256 file. Versions 0.43.0 and 0.44.0 stable use the same package and certificate. Older builds with a different signer cannot be updated in place; back up your workspace before switching.
+1. Download the **stable ARM64 APK** and its SHA-256 file. Versions 0.44.0 and 0.45.0 stable use the same package and certificate. Older builds with a different signer cannot be updated in place; back up your workspace before switching.
 2. In setup, download a distribution or import a trusted compatible ARM64 RootFS archive. Connecting, downloading and unpacking are separate stages; unknown file sizes are not shown as a percentage.
 3. Open a workspace and check your distribution and path in the terminal. The terminal can be used without configuring a model.
 4. To use the agent, configure your model endpoint and credentials. Start with a read-only project summary before approving any changes. Enable MCP connections and device permissions only as needed.
@@ -30,6 +30,7 @@ Optional semantic search only compares vectors that match the current model and 
 ## What to expect
 
 - A workspace or distribution that no longer matches is reported instead of silently substituted.
+- Re-reading an existing session window does not add extra turns. An unknown tool outcome is not counted as an ordinary failure.
 - Stopping, waiting for approval and an unconfirmed outcome are distinct states. Notifications stay with their own sessions.
 - A remembered approval is scoped to the same session, workspace, tool, arguments and risk level. It does not grant Android system permissions.
 - PRoot is not a virtual machine or a hardened isolation boundary. Android background limits still apply. Physical DroidSpaces tablet connectivity and 16 KiB page devices were not verified for this release.
