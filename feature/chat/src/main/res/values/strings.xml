@@ -393,7 +393,7 @@
     <string name="chat_menu_capabilities_subtitle">%1$d 项已激活</string>
     <string name="chat_menu_approval_mode">审批权限模式</string>
     <string name="chat_open_session_list">会话列表</string>
-    <string name="chat_repository">仓库</string>
+    <string name="chat_repository">玉衡 · 仓库</string>
     <string name="chat_repository_no_project">当前对话未绑定项目，请先在「智坊」选择项目。</string>
     <string name="chat_new_session_button">新建会话</string>
     <string name="chat_add_attachment">添加附件</string>
@@ -544,4 +544,10 @@
     <string name="chat_pane_terminal">天玑 · 终端</string>
     <string name="chat_pane_browser">开阳 · 浏览器</string>
     <string name="chat_run_workflow">运行</string>
+    <string name="chat_note_untitled">草稿</string>
+    <string name="chat_text_copied">已复制</string>
+    <string name="chat_event_step_title">步骤 %1$s · %2$s</string>
+    <string name="chat_event_step_status">状态：%1$s</string>
+    <string name="chat_event_approval_request">审批请求</string>
+    <string name="chat_event_approval_result">审批结果</string>
 </resources>

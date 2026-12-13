@@ -191,7 +191,7 @@ internal fun CollapsibleChatWorkbenchStrip(
                 StatusDivider()
                 WorkbenchStatusItem(
                     icon = RuntimeIconName.GitBranch,
-                    label = if (repositoryHighlight) "仓库 •" else stringResource(R.string.chat_repository),
+                    label = stringResource(R.string.chat_repository) + if (repositoryHighlight) " •" else "",
                     tint = if (repositoryHighlight) Color(0xFF2E9E5B) else MaterialTheme.colorScheme.onSurfaceVariant,
                     highlight = repositoryHighlight,
                     onClick = onOpenRepository,
@@ -203,7 +203,7 @@ internal fun CollapsibleChatWorkbenchStrip(
                 StatusDivider()
                 WorkbenchStatusItem(
                     icon = RuntimeIconName.Globe,
-                    label = if (browserHighlight) "浏览器 •" else "浏览器",
+                    label = stringResource(R.string.chat_pane_browser) + if (browserHighlight) " •" else "",
                     tint = if (browserHighlight) Color(0xFF3F8FFF) else MaterialTheme.colorScheme.onSurfaceVariant,
                     highlight = browserHighlight,
                     onClick = onOpenBrowser,
@@ -766,7 +766,7 @@ internal fun RuntimeTimelineSheet(
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = pad.key.ifBlank { "草稿" },
+                                                text = pad.key.ifBlank { stringResource(R.string.chat_note_untitled) },
                                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                                                 color = MaterialTheme.colorScheme.tertiary,
                                             )
@@ -1286,7 +1286,7 @@ private fun PayloadBox(label: String, text: String) {
                 onClick = {
                     val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
                     clipboard?.setPrimaryClip(android.content.ClipData.newPlainText(label, text))
-                    android.widget.Toast.makeText(context, "已复制", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(context, R.string.chat_text_copied, android.widget.Toast.LENGTH_SHORT).show()
                 },
                 modifier = Modifier.size(20.dp),
             ) {
@@ -1437,19 +1437,19 @@ private fun eventVisual(event: HarnessEvent): EventVisual = when (event) {
             "RUNNING" -> MaterialTheme.colorScheme.primary
             else -> Color(0xFF7C4DFF)
         },
-        "工序 ${event.stepId} · ${event.title}",
-        event.resultSummary ?: "状态: ${event.status}",
+        stringResource(R.string.chat_event_step_title, event.stepId, event.title),
+        event.resultSummary ?: stringResource(R.string.chat_event_step_status, event.status),
     )
     is HarnessEvent.ApprovalAsked -> EventVisual(
         RuntimeIconName.Shield,
         MaterialTheme.colorScheme.tertiary,
-        "审批请求",
+        stringResource(R.string.chat_event_approval_request),
         "${event.toolName}: ${event.reason}".takeIf { it.isNotBlank() } ?: event.toolName,
     )
     is HarnessEvent.ApprovalDecided -> EventVisual(
         if (event.outcome == "ALLOWED_ONCE") RuntimeIconName.Check else RuntimeIconName.Stop,
         if (event.outcome == "ALLOWED_ONCE") Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
-        "审批结果",
+        stringResource(R.string.chat_event_approval_result),
         event.outcome,
     )
 }

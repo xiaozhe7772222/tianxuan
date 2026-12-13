@@ -447,7 +447,7 @@
     <!-- Turn anchor bar fallback -->
 
     <!-- Smart Agent Floating Window -->
-    <string name="chat_floating_collapse">Collapse to Float</string>
+    <string name="chat_floating_collapse">Minimize floating chat</string>
     <string name="chat_floating_window">Smart Agent Float</string>
     <string name="chat_floating_permission_title">Enable Floating Window Permission</string>
     <string name="chat_floating_permission_message">Smart Agent Floating Window needs permission to display over other apps so you can converse with the AI, inspect reasoning, and monitor execution while using other apps or the home screen.</string>
@@ -539,4 +539,10 @@
     <string name="chat_artifact_export_short">Export</string>
     <string name="chat_artifact_export_success">Saved to the selected folder</string>
     <string name="chat_artifact_export_failed">Export failed: %1$s</string>
+    <string name="chat_note_untitled">Untitled note</string>
+    <string name="chat_text_copied">Copied</string>
+    <string name="chat_event_step_title">Step %1$s · %2$s</string>
+    <string name="chat_event_step_status">Status: %1$s</string>
+    <string name="chat_event_approval_request">Approval request</string>
+    <string name="chat_event_approval_result">Approval decision</string>
 </resources>
