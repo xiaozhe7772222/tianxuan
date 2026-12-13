@@ -56,6 +56,50 @@ assert.equal(f.fixture.stages(), 0);
 JS
 ```
 
+## 9f77870 的离线构建准入：产物可复现，现有静态树不匹配
+
+本节补验上次缺失的旧资源和生产构建；**没有同步 Android 源资产，也没有构建或验证平板 APK**。固定输入为 `9f778700f0c267593a91a7017049e7926276cd02` 的 `webchat` 树 `563b25cada43c8106707c7f14c006466beeea3cf`。使用 Node 24.24.0、TypeScript 5.9.2、Vite 7.1.7 和已有离线依赖；pnpm 锁文件 SHA-256 为 `da9721ea679286828e3e7cce1cb9c302667a0311fcdaf378c74d92da7ec61e2f`。
+
+1. 逐项匹配 [0b2ee7a](WEBCHAT_WORKSPACE_NOTICE_ASSETS.md) 的 20 个 src 文件及 HTML、CSS、package.json、锁文件、两份构建配置和校验脚本。离线重建的三项资源逐项计算 Git blob ID，与 9f77870 顶层 Android 源资源完全相同，故可在隔离副本中还原旧基准。
+2. 两个独立目录分别核对当前全部 105 个文件、运行项目类型检查和 Vite 生产构建。各转换 46 个模块，三项输出路径和原始字节逐一相同，脚本语法通过，共 284,389 字节。HTML 只改脚本名，CSS 未变。
+3. 两套隔离副本分别使用原资源和临时新资源，十个测试文件各 288/288，不相加。旧基准对新 dist **仍失败**：`Vite bytes or path differ: index.html`。资源单测不能代替构建后比较。另一副本只把第一份 dist 临时放入校验目录，对第二份 dist 及同版合成 ZIP 一起通过；换成旧 ZIP 时如期拒绝。合成包仅含这三项资源，不是 APK。
+
+| 相对 dist 路径 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| `index.html` | 742 | `579b11dc083c0df5baf215ba82399915d6fc58a2ffe6b54b402190a95ca6f2a5` |
+| `assets/index-BaX3duS9.js` | 249000 | `bcf6c9c359e2ed8e140ff3071fc99ccc58ed055ed7137dd4f279486977b8ac23` |
+| `assets/index-CVpL7kL5.css` | 34647 | `da1ab52ddfe490a642fc881055e3b74686e7647420f8a226370bf7b274cc1ff3` |
+
+在固定提交、具备原锁依赖及顶层 Android 旧资产的全新隔离副本中，以下命令从 webchat 目录执行。最后一条在原树应报上述差异。程序化构建同时核实实际输出模块：ContextPane 已进入脚本，但独立只读入口、其样式和控制器没有进入。这些是构建事实，不代表任何手势、真实读取或平板可读性已验收。
+
+```sh
+node node_modules/typescript/bin/tsc --noEmit
+node node_modules/vite/bin/vite.js build
+node --check dist/assets/index-BaX3duS9.js
+node --experimental-strip-types --test tests/*.test.ts
+node --input-type=module <<'JS'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { build } from "vite";
+const { output } = await build({ build: { write: false }, logLevel: "error" });
+assert.equal(output.length, 3);
+for (const item of output) {
+  const bytes = Buffer.from(item.type === "chunk" ? item.code : item.source);
+  assert.ok(bytes.equals(readFileSync("dist/" + item.fileName)), item.fileName);
+}
+const modules = output.filter(item => item.type === "chunk").flatMap(item => item.moduleIds);
+assert.ok(modules.includes(resolve("src/components/ContextPane.tsx")));
+for (const file of ["components/SafeWorkspacePreview.tsx", "components/SafeWorkspacePreview.css", "workspacePreview.ts"]) {
+  assert.ok(!modules.includes(resolve("src/" + file)), file);
+}
+console.log("dist matches; ContextPane present, independent preview absent");
+JS
+node scripts/verifyAndroidAssets.mjs --dist dist
+```
+
+**同步前仍需核对旧引用。** 在 105 项 webchat 输入及还原的 3 个旧静态文件内，旧脚本名仅出现在旧 HTML 和历史说明。当前未逐字节检查全仓 1,947 条路径的内容，不能据此断言其他模块没有引用。未删除旧 JS、修改入口或接入宿主。
+
 下方保留修正前的接点分析和合成反例，便于同条件对照。
 
 在 #22H 的**验证副本**中，独立组件切换目录时会撤下旧面板，但调用方若把 A 已审核的条目继续作为 B 的输入，重新进入 B 后的新按钮仍可展示 A 的正文。这不是对已部署服务或真实权限的结论。
