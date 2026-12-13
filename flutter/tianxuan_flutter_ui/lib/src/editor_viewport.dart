@@ -2,15 +2,14 @@ part of 'ide_shell.dart';
 
 class _DisplayMenu extends StatefulWidget {
   const _DisplayMenu({
-    required this.work,
-    required this.buffer,
+    required this.activation,
     required this.goToLine,
     required this.restore,
   });
   final ValueChanged<EditorBuffer>? restore;
   final VoidCallback goToLine;
-  final WorkspaceController work;
-  final EditorBuffer buffer;
+  final _EditorActivation activation;
+  EditorBuffer get buffer => activation.buffer!;
 
   @override
   State<_DisplayMenu> createState() => _DisplayMenuState();
@@ -108,8 +107,7 @@ class _DisplayMenuState extends State<_DisplayMenu> {
   @override
   void didUpdateWidget(_DisplayMenu oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(widget.work, oldWidget.work) ||
-        !identical(widget.buffer, oldWidget.buffer)) {
+    if (!identical(widget.activation, oldWidget.activation)) {
       _lease?.dispose();
       _lease = null;
     }
@@ -133,9 +131,14 @@ class _DisplayMenuState extends State<_DisplayMenu> {
   }
 
   List<PopupMenuEntry<void>> _items(BuildContext context) {
+    // No route or listener may be created for a retired toolbar. The text
+    // controller can already have been disposed before the next frame.
+    if (!mounted || !widget.activation.current || !widget.buffer.ready) {
+      return const [];
+    }
     _lease?.dispose();
     final owner = widget;
-    final work = owner.work;
+    final work = owner.activation.work;
     final buffer = owner.buffer;
     final lease = _lease = _DisplayLease(work, buffer);
     return [

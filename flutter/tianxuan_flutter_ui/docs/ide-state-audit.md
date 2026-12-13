@@ -315,3 +315,37 @@ UI-18 为 0/9（退出码 1），UI-19 同一文件 9/9（退出码 0）。另 9
 
 
 两份新增用例与恢复、语法和键盘输入的组合共 59 项通过。全部包含在云端 256 项回归内，不重复累加。
+
+## UI-20：标签切换时的旧工具栏操作
+
+### 与 UI-19 的区别
+
+UI-19 保护的是**已展开**的菜单。UI-20 保护**尚未打开菜单**的旧按钮、其他编辑栏命令、行号栏跳转与打开失败提示中的“重试”。原版 `CodeEditorScreen.kt:99–109,139–154,173–219,386–437` 用 `projectName`、`relativePath` 选择文档，复制需要已加载且当前路径相符，保存读取当时的 `editorState.text` 并检查脏状态和保存状态；退出、撤销各自确认。以下问题复现于新的 Flutter 多标签工作台，不归因于原 Compose 页面。
+
+切换工作区控制器的当前缓冲区与绘制新标签之间存在间隔。直接按钮和 Ctrl+S / ⌘S 可能仍持有 A，查找和跳行却会读取最新的 B。另一种路径是手指在 A 的按钮上按下，切换并绘制 B 后再抬起，此时原手势可落到复用该位置的 B 按钮。
+
+| 复现方式 | UI-19 的实际观测 | UI-20 的约束 |
+| --- | --- | --- |
+| 关闭 A 后，重绘前点旧“编辑器选项” | 抛出 `A SyntaxEditingController was used after being disposed`。仅切到 B 后点击，也会额外推入一个浮层。 | 未创建新路由，也未监听已销毁的控制器。 |
+| 切到 B，重绘前点旧复制、保存、关闭，或从旧输入框按 Ctrl+S / ⌘S | 模拟通道收到 A 文本；每个保存用例各发生一次内存写入；干净的 A 被关闭。 | 不产生写入和复制调用，不关闭标签，A 与 B 的内容不变。 |
+| 同一间隔触发文件内查找、行号栏、Ctrl+F、⌘G、旧“重试” | 打开查找框或跳行浮层；旧重试将内存读取次数从 3 增至 4。 | 不打开新输入界面；不读取旧路径。 |
+| A→B→A、关闭后同路径重开、换成同名工作区后调用旧保存 | 旧保存仍写入，或复制已关闭的 A。 | 以本次激活的对象为准，不能只比较名称、路径或最终选中项。 |
+| 在 A 按下，绘出 B 后抬起 | 复制传出合成的 B 文本，保存发生一次写入，关闭、选项、查找、放弃修改可误开界面。 | 六类手势全部作废。新按下的按钮仍能操作当前标签。 |
+
+- 工作台收到切换通知时同步撤销旧激活对象，卸载时也撤销。编辑栏回调检查当前激活；文件内查找和跳行快捷键核对其来源画面。菜单创建监听器前先检查，失效时返回空列表。
+- 操作按钮组和重试区按激活对象区分手势，文件标签条与编辑器正文不放入按钮组的键内。单纯输入、光标变化、目录刷新或窗口尺寸变化不撤销当前激活。UI-19 已展开菜单的正文校验仍单独生效。
+- 同一激活下保存以触发时的最新正文为准。既不缓存旧正文，也不改变 `WorkspaceController.save` 的显式单文档语义。保存已经提交后，切换标签或替换界面不取消已提交快照；后续修改仍是草稿。测试中的旧控制器保留到写入完成，不代表可以提前销毁宿主。
+- 没有改变项目授权、平台剪贴板实现、保存端口或关闭确认规则。所有新增用例仅使用 `MemoryFiles`，测试装载前完整拦截 `SystemChannels.platform`，不向系统转发。真实文件、真实剪贴板、实体键盘、IME 和平板均不在本次验证范围内。
+
+### 离线复测
+
+将 `test/editor_toolbar_stale_test.dart` 单独放入 UI-19 的独立副本。该文件 SHA-256 为 `7c86dfa3e4412164a304224330bdeb2441b82fee339723a79c05c392e77ec785`。前两条分别在旧、新包执行，后两条在新包执行：
+
+```sh
+dart pub get --offline
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/editor_toolbar_stale_test.dart
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/editor_toolbar_stale_test.dart test/editor_toolbar_input_test.dart
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/display_menu_stale_test.dart test/display_menu_input_test.dart test/ide_input_test.dart test/editor_layout_test.dart test/short_layout_test.dart test/save_review_test.dart test/restore_review_test.dart
+```
+
+同一文件 UI-19 为 0/21（退出码 1），UI-20 为 21/21（退出码 0）。另 10 项验证当前帧刚输入的文字可立即保存、重新激活后的复制与关闭、按住按钮时刷新和调整窗口、查找跳行与恢复、重试、在途保存成功或冲突、同名工作区替换、已确认的保存并关闭。两份新增测试合计 31 项；先前的菜单、输入、布局和确认回归 72 项。均包含在 287 项云端 Flutter 整包测试中，不重复累加。
