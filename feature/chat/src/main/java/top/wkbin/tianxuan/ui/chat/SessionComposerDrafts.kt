@@ -101,6 +101,10 @@ internal class SessionComposerDrafts<A>(
 
     fun input(text: String, owner: String = current().owner) = change(owner) { it.copy(text = text) }
 
+    fun restoreQueuedText(owner: String, text: String) = change(owner) {
+        it.copy(text = if (it.text.isEmpty()) text else it.text + "\n\n" + text)
+    }
+
     fun updatePins(owner: String, transform: (Set<String>) -> Set<String>) =
         change(owner) { it.copy(pins = transform(it.pins)) }
 

@@ -20,8 +20,10 @@ class AttachmentImportsTest {
     private val calls = mutableListOf<Pair<String, Long>>()
     private val gate = CompletableDeferred<Unit>()
     private val mb = 1024L * 1024
+    private var ownerExists: (String) -> Boolean = { true }
     private val actions = AttachmentImports<String, String>(
         scope, drafts,
+        ownerExists = { ownerExists(it) },
         size = { when (it) {
             "big" -> ImportSize(50 * mb)
             "heavy" -> ImportSize(40 * mb)
@@ -104,6 +106,35 @@ class AttachmentImportsTest {
         drafts.discard("s")
         actions.picked(listOf("more"), false, "b")
         assertEquals(50 * mb, calls.last().second)
+    }
+
+    @Test fun restoredPickerCannotStageIntoAnAlreadyDeletedSession() {
+        ownerExists = { it == "s" }
+        actions.picked(listOf("stale"), true, "removed-before-process-start")
+        assertTrue(calls.isEmpty())
+        assertTrue(drafts.allPendingFiles().isEmpty())
+        assertTrue(notices.isEmpty())
+    }
+
+    @Test fun externalDeletionBeforeCopyReturnsReleasesTheFile() {
+        actions.picked(listOf("hold"), true, "s")
+        ownerExists = { false }
+        gate.complete(Unit)
+        assertEquals(listOf("hold"), released)
+        assertTrue(drafts.allPendingFiles().isEmpty())
+        assertFalse(drafts.current().processing)
+    }
+
+    @Test fun transientOwnerReadFailureDoesNotLeaveComposerPending() {
+        drafts.input("survive")
+        ownerExists = { error("temporarily unavailable") }
+        actions.picked(listOf("blocked"), false, "s")
+        assertTrue(calls.isEmpty())
+        assertTrue(drafts.current().canSend)
+        assertEquals(listOf(ImportSummary(1, 0)), notices)
+        ownerExists = { true }
+        actions.picked(listOf("retry"), false, "s")
+        assertEquals(listOf("retry"), drafts.current().content.attachments)
     }
 
     @Test fun emptyAndDeletedOwnersCannotConsumeResources() {

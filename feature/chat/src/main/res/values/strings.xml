@@ -524,4 +524,8 @@
     <string name="chat_session_restore_failed">会话操作失败，请重试或新建会话。</string>
     <string name="chat_attachment_limit">已跳过 %1$d 个超限附件。每份草稿最多 9 个，单个不超过 50 MB；请先发送或移除已有附件。</string>
     <string name="chat_distro_switch_failed">切换系统失败，请检查终端和发行版状态后重试。</string>
+    <string name="chat_queue_changed">此消息已离开队列，未执行操作。</string>
+    <string name="chat_queue_edit_media">暂不支持将图片移回输入框，消息仍在队列中。</string>
+    <string name="chat_queue_edit_draft">请先发送或清空当前草稿，再编辑排队消息。</string>
+    <string name="chat_queue_failed">队列操作失败，请刷新后重试。</string>
 </resources>

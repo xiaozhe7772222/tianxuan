@@ -11,6 +11,7 @@ import kotlinx.coroutines.ensureActive
 import androidx.compose.foundation.layout.widthIn
 import android.provider.OpenableColumns
 import top.wkbin.tianxuan.core.common.files.BoundedStreamCopy
+import top.wkbin.tianxuan.core.common.text.safeTakeLast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -87,7 +88,7 @@ object AttachmentHelper {
             // Metadata is optional. The actual input stream remains strictly bounded.
         }
         if (declared > limit) throw top.wkbin.tianxuan.core.common.files.PayloadTooLargeException(limit, declared)
-        name = name.takeLast(160).filterNot { it.isISOControl() }.ifBlank { "attachment" }
+        name = name.safeTakeLast(160).filterNot { it.isISOControl() }.ifBlank { "attachment" }
         val suffix = name.replace(Regex("[^a-zA-Z0-9._-]"), "_")
         val dir = File(context.filesDir, "linux-runtime/attachments").apply { mkdirs() }
         val id = UUID.randomUUID().toString()

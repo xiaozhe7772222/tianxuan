@@ -29,6 +29,15 @@ class ChatSessionNavigationTest {
         assertFalse(navigation.busy.value)
     }
 
+    @Test fun deletingOtherSessionDuringStartupDoesNotSuppressFirstRestore() {
+        navigation.restore({ ready.await(); "active" }) { ids.value = it!!; loaded += it }
+        navigation.mutate { loaded += "delete other" }
+        ready.complete(Unit)
+        assertEquals("active", ids.value)
+        assertEquals(listOf("active", "delete other"), loaded)
+        assertFalse(navigation.busy.value)
+    }
+
     @Test fun selectionDuringLoadCannotInterleaveHalfCreatedSessions() {
         navigation.restore({ null }) { loaded += "create"; ready.await(); loaded += "saved" }
         navigation.select { loaded += "switch" }

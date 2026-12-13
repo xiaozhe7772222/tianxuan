@@ -25,6 +25,7 @@ internal data class ImportSummary(val failed: Int, val limited: Int)
 internal class AttachmentImports<U, A>(
     private val scope: CoroutineScope,
     private val drafts: SessionComposerDrafts<A>,
+    private val ownerExists: suspend (String) -> Boolean,
     private val size: (A) -> ImportSize,
     private val copy: suspend (U, Boolean, Long) -> A?,
     private val release: (A) -> Unit,
@@ -33,6 +34,17 @@ internal class AttachmentImports<U, A>(
 ) {
     private val serial = Mutex()
 
+    private suspend fun validOwner(owner: String, count: Int): Boolean {
+        return try {
+            ownerExists(owner)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            if (drafts.current().owner == owner) notify(ImportSummary(count, 0))
+            false
+        }
+    }
+
     fun picked(uris: List<U>, image: Boolean, owner: String) {
         if (uris.isEmpty() || !scope.isActive) return
         val lease = drafts.beginImport(owner) ?: return
@@ -40,7 +52,8 @@ internal class AttachmentImports<U, A>(
             val staged = mutableListOf<A>()
             try {
                 serial.withLock {
-                    if (!scope.isActive) return@withLock
+                    // The picker may outlive the process and its in-memory deletion set.
+                    if (!scope.isActive || !validOwner(owner, uris.size)) return@withLock
                     val existing = drafts.pendingFiles(lease) ?: return@withLock
                     val open = (MAX_FILES - existing.size).coerceAtLeast(0)
                     val all = drafts.allPendingFiles().map(size)
@@ -82,6 +95,7 @@ internal class AttachmentImports<U, A>(
                         }
                     }
                     currentCoroutineContext().ensureActive()
+                    if (!validOwner(owner, uris.size)) return@withLock
                     val accepted = drafts.finish(lease, staged)
                     if (accepted && drafts.current().owner == owner && (failed > 0 || limited > 0)) {
                         notify(ImportSummary(failed, limited))

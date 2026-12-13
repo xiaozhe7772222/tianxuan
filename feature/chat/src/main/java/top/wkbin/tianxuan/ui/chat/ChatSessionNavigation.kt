@@ -36,6 +36,9 @@ internal class ChatSessionNavigation(
         enqueue(action)
     }
 
+    /** A rename or deletion is not a request to choose the foreground session. */
+    fun mutate(action: suspend () -> Unit) = enqueue(action)
+
     private fun enqueue(action: suspend () -> Unit) {
         if (!scope.isActive) return
         scope.launch(start = CoroutineStart.UNDISPATCHED) {

@@ -945,6 +945,7 @@ class ChatViewModel(
 
     private val attachmentImports = AttachmentImports<Uri, ChatAttachment>(
         viewModelScope, drafts,
+        ownerExists = { sessionDao.findById(it) != null },
         size = { ImportSize(it.sizeBytes, it.base64DataUrl?.length ?: 0) },
         copy = { uri, image, limit -> AttachmentHelper.processUri(context, uri, image, limit) },
         release = { AttachmentHelper.release(context, it) },
@@ -1074,27 +1075,21 @@ class ChatViewModel(
 
     fun stop() = harnessLoop.cancel()
 
-    fun removePendingMessage(index: Int) = harnessLoop.removePendingMessage(index)
-
-    fun removeQueuedPrompt(prompt: QueuedPrompt) {
-        val sameQueue = queuedPrompts.value.filter { it.queue == prompt.queue }
-        val index = sameQueue.indexOfFirst { it.id == prompt.id }
-        if (index >= 0) harnessLoop.removeQueuedPrompt(prompt.queue, index)
+    private val queueActions = QueuedPromptActions(
+        viewModelScope, currentSessionId, initializing, queuedPrompts, drafts,
+        take = { id, owner -> harnessLoop.takeQueuedPrompt(id, targetSessionId = owner) },
+        convert = { id, owner -> harnessLoop.convertQueuedPromptToSteer(id, targetSessionId = owner) },
+    ) { problem ->
+        _notice.value = context.getString(when (problem) {
+            QueueNotice.CHANGED -> R.string.chat_queue_changed
+            QueueNotice.EDIT_MEDIA -> R.string.chat_queue_edit_media
+            QueueNotice.EDIT_DRAFT -> R.string.chat_queue_edit_draft
+            QueueNotice.FAILURE -> R.string.chat_queue_failed
+        })
     }
 
-    /** 将排队消息转为即时修正（Steer）指令并插入下一轮 */
-    fun convertQueuedPromptToSteer(prompt: QueuedPrompt) {
-        removeQueuedPrompt(prompt)
-        harnessLoop.steer(prompt.message.text, imageUrls = prompt.message.imageUrls)
-    }
-
-    /** 编辑排队消息：先移出队列（不发送），把原文回显到输入框，修改后由用户手动发送。 */
-    fun editQueuedPrompt(prompt: QueuedPrompt) {
-        removeQueuedPrompt(prompt)
-        setInput(prompt.message.text)
-    }
-
-    fun clearPendingMessages() = harnessLoop.clearPendingMessages()
+    internal fun queueAction(action: QueueAction, owner: String, id: String) =
+        queueActions.dispatch(action, owner, id)
 
     fun clearError() = harnessLoop.clearError()
 
@@ -1110,7 +1105,7 @@ class ChatViewModel(
     }
 
     fun deleteSession(id: String) {
-        navigation.select { harnessLoop.deleteSession(id); drafts.discard(id) }
+        navigation.mutate { harnessLoop.deleteSession(id); drafts.discard(id) }
     }
 
     fun renameSession(id: String, title: String) {
