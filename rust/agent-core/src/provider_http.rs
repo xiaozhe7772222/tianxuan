@@ -325,3 +325,116 @@ pub fn invalid_output_tokens(raw_body: &str) -> bool {
         ],
     ) && !context_overflow(raw_body)
 }
+
+/// An optional enhancement, deliberately separate from classify_v0460.
+/// Never infer a temporary retry from a localized wrapper or Retry-After alone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum QuotaEvidence {
+    /// An explicit quota/balance marker takes priority over frequency hints.
+    Exhaustion,
+    TemporaryLimit,
+    /// Missing, malformed, truncated, unrecognized or unstructured detail.
+    Unknown,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct QuotaReview {
+    pub legacy: Classification,
+    pub evidence: QuotaEvidence,
+}
+
+impl QuotaReview {
+    /// No candidate means the host must not schedule a retry from this review.
+    /// Even a known candidate still needs a live host and the R10 budget.
+    pub fn candidate(self) -> Option<Classification> {
+        let quota_exhausted = match self.evidence {
+            QuotaEvidence::Exhaustion => true,
+            QuotaEvidence::TemporaryLimit => false,
+            QuotaEvidence::Unknown => return None,
+        };
+        Some(Classification {
+            kind: Kind::RateLimit { quota_exhausted },
+            ..self.legacy
+        })
+    }
+}
+
+impl ErrorResponse<'_> {
+    /// Optional, explicit comparison for 429 only. This does not change the
+    /// original decision or initiate an HTTP request / credential rotation.
+    pub fn review_rate_limit(
+        &self,
+        decode_date: impl FnOnce(&str) -> Option<i64>,
+    ) -> Option<QuotaReview> {
+        if self.status != 429 {
+            return None;
+        }
+        let legacy = self.classify_v0460(decode_date)?;
+        let evidence = if self.streaming
+            && self.api != Api::Anthropic
+            && self.body.encode_utf16().take(513).count() > 512
+        {
+            QuotaEvidence::Unknown
+        } else {
+            server_evidence(self.body, self.api)
+        };
+        Some(QuotaReview { legacy, evidence })
+    }
+}
+
+fn server_evidence(body: &str, api: Api) -> QuotaEvidence {
+    let Ok(root) = serde_json::from_str::<Value>(strip_bom(body)) else {
+        return QuotaEvidence::Unknown;
+    };
+    let error = root.get("error").and_then(Value::as_object).or_else(|| {
+        if api == Api::Responses {
+            root.get("response")?.get("error")?.as_object()
+        } else {
+            None
+        }
+    });
+    let Some(error) = error else {
+        return QuotaEvidence::Unknown;
+    };
+    let mut temporary = false;
+    for field in ["code", "type", "message"] {
+        let Some(value) = error.get(field).and_then(Value::as_str) else {
+            continue;
+        };
+        let lower = value.trim_matches(jvm_whitespace).to_lowercase();
+        if quota_marker(&lower)
+            || contains_marker(
+                &lower,
+                &[
+                    "insufficient balance",
+                    "insufficient_balance",
+                    "quota_exceeded",
+                    "quota_exhausted",
+                    "额度已耗尽",
+                ],
+            )
+        {
+            return QuotaEvidence::Exhaustion;
+        }
+        temporary |= match field {
+            "message" => contains_marker(
+                &lower,
+                &[
+                    "rate limit",
+                    "too many requests",
+                    "请求频率超限",
+                    "请求过于频繁",
+                ],
+            ),
+            _ => matches!(
+                lower.as_str(),
+                "rate_limit_error" | "rate_limit_exceeded" | "too_many_requests"
+            ),
+        };
+    }
+    if temporary {
+        QuotaEvidence::TemporaryLimit
+    } else {
+        QuotaEvidence::Unknown
+    }
+}

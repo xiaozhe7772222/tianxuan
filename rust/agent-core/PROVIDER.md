@@ -69,3 +69,13 @@ node tools/retry-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/retry.ts
 ```
 
 固定 7 个 Kotlin 文件，复核 3 个协议的 6 条传输入口及取消注册。[源表](tests/fixtures/provider-http.tsv)提取 18 条上下文标记、7 条耗尽标记、4 个字段和 8 种措辞、11 个原版正反例及 429 的模板前缀。11 个 Rust 测试另含全部 100 种 5xx 状态 × 6 条入口、传输体截断、内外重试顺序、取消和诊断不返显样本文本。没有运行 JVM 或真实网络。
+
+## R12 · 可选增强：把服务端 429 证据与本地模板分开
+
+**这不是 v0.46.0 的等价行为，也没有自动启用。** R11 的兼容函数和原测试不变。`review_rate_limit` 仅在 HTTP 429 时附加一份对照，原版分类保留在 `legacy`。调用方可显式取 `candidate()`，但它不创建请求，也不覆盖取消、预算和密钥轮换。
+
+- 只看供应商 JSON 的 error.code、error.type、error.message；Responses 缺少顶层 error 对象时才看 response.error。客户端拼出的中文前缀、无关字段、HTML、Retry-After 头都不能单独证明可重试。
+- 保留 7 条原始耗尽标记，另外识别余额不足和常见下划线错误码。只要识别到耗尽标记，就优先于频率提示。明确的频率错误码或中英文限流措辞可以生成临时限流候选。这是保守的候选策略，不保证覆盖所有供应商的语义；resource_exhausted 仍按原版作为耗尽信号。
+- 对解析失败、已截断、未知或证据不足的错误，标记 Unknown 且不生成候选。若取到临时限流候选，仍须经过 R10 的共用次数和活动状态检查；停止后不可重发。
+
+Rust 1.85.1：`cargo test --locked --offline --test quota_review`。5 个测试覆盖 6 条入口、精确错误码、混合信号、截断、未知、嵌套响应、取消及大上下文重试上限。只使用合成文本，不做网络或真实账户实验。
