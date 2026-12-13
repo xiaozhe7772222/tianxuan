@@ -1,0 +1,168 @@
+coordinate	pomTier	pomBytes	priorPomLine	priorModuleLine	priorJarLine	priorFixturesLine	otherTier	probeGroups
+org.jetbrains.kotlin:kotlin-gradle-plugin-idea-proto:2.4.10	unproven	1591	3		2		unproven	-
+org.jetbrains.kotlin:kotlin-gradle-plugin-idea-proto:2.4.20	unproven	1591	5		4		unproven	-
+org.jetbrains.kotlin:kotlin-gradle-plugin-idea:2.2.10	unproven	2412	9	8	7	6	unproven	-
+org.jetbrains.kotlin:kotlin-gradle-plugin-idea:2.2.20	unproven	2391	13	12	11	10	unproven	-
+org.jetbrains.kotlin:kotlin-gradle-plugin-idea:2.3.20	unproven	2610	17	16	15	14	unproven	-
+org.jetbrains.kotlin:kotlin-gradle-plugin-idea:2.4.10	unproven	2610	21	20	19	18	unproven	-
+org.jetbrains.kotlin:kotlin-gradle-plugin-idea:2.4.20	unproven	2610	25	24	23	22	unproven	-
+org.jetbrains.kotlin:kotlin-gradle-plugin-model:2.2.10	unproven	2990	28	27	26		unproven	-
+org.jetbrains.kotlin:kotlin-gradle-plugin-model:2.2.20	unproven	2969	31	30	29		unproven	-
+org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.10	different-version	13055	34	33	32		different-version	-
+org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.20	different-version	13034	37	36	35		different-version	-
+org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.20	actual-pom	11929	40	39	38		same-coordinate-other	included-markers
+org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.10	probe-only-pom	10837	43	42	41		same-coordinate-other	flutter-compile,flutter-implementation
+org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.20	probe-only-pom	10837	46	45	44		same-coordinate-other	app-markers
+org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.2.10	probe-only-pom	4623	48	47			same-coordinate-other	app-markers,flutter-compile
+org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.2.20	unproven	4787	50	49			unproven	-
+org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.3.20	actual-pom	4606	52	51			same-coordinate-other	included-markers
+org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.4.10	unproven	4606	54	53			unproven	-
+org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.4.20	unproven	4606	56	55			unproven	-
+org.jetbrains.kotlin:kotlin-klib-commonizer-api:2.2.10	unproven	1593	58		57		unproven	-
+org.jetbrains.kotlin:kotlin-klib-commonizer-api:2.2.20	unproven	1572	60		59		unproven	-
+org.jetbrains.kotlin:kotlin-klib-commonizer-api:2.3.20	unproven	1572	62		61		unproven	-
+org.jetbrains.kotlin:kotlin-klib-commonizer-api:2.4.10	unproven	1572	64		63		unproven	-
+org.jetbrains.kotlin:kotlin-klib-commonizer-api:2.4.20	unproven	1572	66		65		unproven	-
+org.jetbrains.kotlin:kotlin-native-utils:2.2.10	unproven	1887	68		67		unproven	-
+org.jetbrains.kotlin:kotlin-native-utils:2.2.20	unproven	1866	70		69		unproven	-
+org.jetbrains.kotlin:kotlin-native-utils:2.3.20	unproven	1866	72		71		unproven	-
+org.jetbrains.kotlin:kotlin-native-utils:2.4.10	unproven	1866	74		73		unproven	-
+org.jetbrains.kotlin:kotlin-native-utils:2.4.20	unproven	1866	76		75		unproven	-
+org.jetbrains.kotlin:kotlin-reflect:1.6.10	unproven	1375	78		77		unproven	-
+org.jetbrains.kotlin:kotlin-reflect:2.2.10	probe-only-pom	1372	80		79		same-coordinate-other	app-markers
+org.jetbrains.kotlin:kotlin-reflect:2.3.20	unproven	1351	81					-
+org.jetbrains.kotlin:kotlin-sam-with-receiver-compiler-plugin-embeddable:2.3.20	unproven	1224	83		82		unproven	-
+org.jetbrains.kotlin:kotlin-sam-with-receiver:2.3.20	actual-pom	2963	86	85	84		same-coordinate-other	included-markers
+org.jetbrains.kotlin:kotlin-script-runtime:2.2.10	unproven	1155	88		87		unproven	-
+org.jetbrains.kotlin:kotlin-script-runtime:2.2.20	unproven	1134	90		89		unproven	-
+org.jetbrains.kotlin:kotlin-script-runtime:2.3.20	unproven	1134	91					-
+org.jetbrains.kotlin:kotlin-script-runtime:2.4.10	unproven	1134	93		92		unproven	-
+org.jetbrains.kotlin:kotlin-script-runtime:2.4.20	unproven	1134	95		94		unproven	-
+org.jetbrains.kotlin:kotlin-scripting-common:2.3.20	unproven	1362	96					-
+org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable:2.3.20	unproven	2031	97					-
+org.jetbrains.kotlin:kotlin-scripting-compiler-impl-embeddable:2.3.20	unproven	1838	98					-
+org.jetbrains.kotlin:kotlin-scripting-jvm:2.3.20	unproven	1745	99					-
+org.jetbrains.kotlin:kotlin-stdlib-common:1.3.41	unproven	1607	101		100		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib-common:1.3.71	unproven	1607	103		102		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib-common:1.6.10	unproven	1161	105		104		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib-common:1.6.21	unproven	1162	107		106		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib-common:1.7.10	unproven	1162	109		108		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib-common:1.8.0	unproven	1161	111		110		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib-common:1.8.10	unproven	1162	113		112		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib-common:1.8.20	unproven	1162	115		114		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib-common:1.8.22	unproven	1162	117		116		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib-common:2.4.20	unproven	1821	119	118			unproven	-
+org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.6.21	unproven	1389	121		120		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.20	unproven	1389	123		122		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.10	unproven	1389	125		124		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.6.21	unproven	1581	127		126		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.20	unproven	1581	129		128		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.10	probe-only-pom	1581	131		130		same-coordinate-other	app-markers
+org.jetbrains.kotlin:kotlin-stdlib:1.3.41	unproven	1762	133		132		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib:1.3.71	unproven	1762	135		134		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib:1.6.10	unproven	1553	137		136		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib:1.6.21	unproven	1554	139		138		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib:1.7.10	unproven	1554	141		140		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib:1.8.0	unproven	1552	143		142		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib:1.8.10	unproven	1554	145		144		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib:1.8.20	unproven	1554	147		146		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib:1.8.22	unproven	1554	149		148		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib:1.9.21	unproven	2847	152	151	150		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib:1.9.24	probe-only-pom	2847	155	154	153		same-coordinate-other	flutter-compile
+org.jetbrains.kotlin:kotlin-stdlib:2.0.0	unproven	2842	158	157	156		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib:2.0.21	unproven	2322	161	160	159		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib:2.1.21	unproven	2322	164	163	162		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib:2.2.10	probe-only-pom	2322	167	166	165		same-coordinate-other	app-markers
+org.jetbrains.kotlin:kotlin-stdlib:2.2.20	unproven	2301	170	169	168		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib:2.2.21	unproven	2301	173	172	171		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib:2.3.20	actual-pom	2301	175	174			same-coordinate-other	included-markers
+org.jetbrains.kotlin:kotlin-stdlib:2.4.10	unproven	2301	178	177	176		unproven	-
+org.jetbrains.kotlin:kotlin-stdlib:2.4.20	unproven	2301	181	180	179		unproven	-
+org.jetbrains.kotlin:kotlin-test-junit5:2.1.21	unproven	2321	196	195	194		unproven	-
+org.jetbrains.kotlin:kotlin-test-junit5:2.2.10	unproven	2321	199	198	197		unproven	-
+org.jetbrains.kotlin:kotlin-test-junit5:2.2.20	unproven	2300	202	201	200		unproven	-
+org.jetbrains.kotlin:kotlin-test-junit5:2.2.21	unproven	2300	205	204	203		unproven	-
+org.jetbrains.kotlin:kotlin-test-junit:2.1.21	unproven	1908	184	183	182		unproven	-
+org.jetbrains.kotlin:kotlin-test-junit:2.2.10	unproven	1908	187	186	185		unproven	-
+org.jetbrains.kotlin:kotlin-test-junit:2.2.20	unproven	1887	190	189	188		unproven	-
+org.jetbrains.kotlin:kotlin-test-junit:2.2.21	unproven	1887	193	192	191		unproven	-
+org.jetbrains.kotlin:kotlin-test-testng:2.1.21	unproven	1916	208	207	206		unproven	-
+org.jetbrains.kotlin:kotlin-test-testng:2.2.10	unproven	1916	211	210	209		unproven	-
+org.jetbrains.kotlin:kotlin-test-testng:2.2.20	unproven	1895	214	213	212		unproven	-
+org.jetbrains.kotlin:kotlin-test-testng:2.2.21	unproven	1895	217	216	215		unproven	-
+org.jetbrains.kotlin:kotlin-test:2.1.21	unproven	2178	220	219	218		unproven	-
+org.jetbrains.kotlin:kotlin-test:2.2.10	unproven	2178	223	222	221		unproven	-
+org.jetbrains.kotlin:kotlin-test:2.2.20	unproven	2157	226	225	224		unproven	-
+org.jetbrains.kotlin:kotlin-test:2.2.21	unproven	2157	229	228	227		unproven	-
+org.jetbrains.kotlin:kotlin-tooling-core:2.2.10	unproven	1149	231		230		unproven	-
+org.jetbrains.kotlin:kotlin-tooling-core:2.2.20	unproven	1128	233		232		unproven	-
+org.jetbrains.kotlin:kotlin-tooling-core:2.3.20	unproven	1128	235		234		unproven	-
+org.jetbrains.kotlin:kotlin-tooling-core:2.4.10	unproven	1128	237		236		unproven	-
+org.jetbrains.kotlin:kotlin-tooling-core:2.4.20	unproven	1128	239		238		unproven	-
+org.jetbrains.kotlin:kotlin-util-io:2.2.10	unproven	1356	241		240		unproven	-
+org.jetbrains.kotlin:kotlin-util-io:2.2.20	unproven	1335	243		242		unproven	-
+org.jetbrains.kotlin:kotlin-util-io:2.3.20	unproven	1335	245		244		unproven	-
+org.jetbrains.kotlin:kotlin-util-io:2.4.10	unproven	1335	247		246		unproven	-
+org.jetbrains.kotlin:kotlin-util-io:2.4.20	unproven	1335	249		248		unproven	-
+org.jetbrains.kotlin:kotlin-util-klib-metadata:2.2.10	unproven	1780	251		250		unproven	-
+org.jetbrains.kotlin:kotlin-util-klib-metadata:2.2.20	unproven	1759	253		252		unproven	-
+org.jetbrains.kotlin:kotlin-util-klib-metadata:2.3.20	unproven	1759	255		254		unproven	-
+org.jetbrains.kotlin:kotlin-util-klib-metadata:2.4.10	unproven	1759	257		256		unproven	-
+org.jetbrains.kotlin:kotlin-util-klib-metadata:2.4.20	unproven	1759	259		258		unproven	-
+org.jetbrains.kotlin:kotlin-util-klib:2.2.10	unproven	1563	261		260		unproven	-
+org.jetbrains.kotlin:kotlin-util-klib:2.2.20	unproven	1542	263		262		unproven	-
+org.jetbrains.kotlin:kotlin-util-klib:2.3.20	unproven	1542	265		264		unproven	-
+org.jetbrains.kotlin:kotlin-util-klib:2.4.10	unproven	1542	267		266		unproven	-
+org.jetbrains.kotlin:kotlin-util-klib:2.4.20	unproven	1542	269		268		unproven	-
+org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4	unproven	2226	272	271	270		unproven	-
+org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.1	unproven	2226	275	274	273		unproven	-
+org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.6.4	unproven	4291	276					-
+org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.7.1	unproven	4291	277					-
+org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.8.0	unproven	4291	278					-
+org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.9.0	unproven	4291	279					-
+org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.6.4	unproven	2217	282	281	280		unproven	-
+org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.7.1	unproven	2395	285	284	283		unproven	-
+org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.0	unproven	2196	288	287	286		unproven	-
+org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.9.0	unproven	2195	291	290	289		unproven	-
+org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.4	unproven	2057	293	292			unproven	-
+org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.1	unproven	2057	295	294			unproven	-
+org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0	probe-only-pom	2057	297	296			same-coordinate-other	app-markers
+org.jetbrains.kotlinx:kotlinx-serialization-bom:1.11.0	unproven	4132	298					-
+org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.11.0	unproven	2068	301	300	299		unproven	-
+org.jetbrains.kotlinx:kotlinx-serialization-core:1.11.0	unproven	2112	303	302			unproven	-
+org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.11.0	unproven	2279	306	305	304		unproven	-
+org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0	probe-only-pom	2112	308	307			same-coordinate-other	flutter-compile,flutter-implementation
+org.jspecify:jspecify:1.0.0	unproven	1511	311	310	309		unproven	-
+org.junit.jupiter:junit-jupiter-api:5.10.1	unproven	3184	320	319	318		unproven	-
+org.junit.jupiter:junit-jupiter-engine:5.10.1	unproven	3203	323	322	321		unproven	-
+org.junit.platform:junit-platform-commons:1.10.1	unproven	2833	326	325	324		unproven	-
+org.junit.platform:junit-platform-engine:1.10.1	unproven	3205	329	328	327		unproven	-
+org.junit.platform:junit-platform-launcher:1.10.1	unproven	3029	332	331	330		unproven	-
+org.junit:junit-bom:5.10.1	unproven	5649	313	312			unproven	-
+org.junit:junit-bom:5.10.2	probe-only-pom	5649	315	314			same-coordinate-other	app-markers
+org.junit:junit-bom:5.11.0-M2	probe-only-pom	5706	317	316			same-coordinate-other	app-markers
+org.jvnet.staxex:stax-ex:1.8.1	probe-only-pom	15152	334		333		same-coordinate-other	app-markers
+org.opentest4j:opentest4j:1.3.0	unproven	2035	337	336	335		unproven	-
+org.ow2.asm:asm-analysis:8.0.1	unproven	3166	339		338		unproven	-
+org.ow2.asm:asm-analysis:9.9	probe-only-pom	2621	341		340		same-coordinate-other	app-markers
+org.ow2.asm:asm-commons:8.0.1	unproven	3680	343		342		unproven	-
+org.ow2.asm:asm-commons:9.9	probe-only-pom	2788	344					app-markers
+org.ow2.asm:asm-tree:8.0.1	unproven	3137	346		345		unproven	-
+org.ow2.asm:asm-tree:9.9	unproven	2592	347					-
+org.ow2.asm:asm-util:8.0.1	unproven	3663	349		348		unproven	-
+org.ow2.asm:asm-util:9.9	probe-only-pom	2938	351		350		same-coordinate-other	app-markers
+org.ow2.asm:asm:8.0.1	unproven	2948	353		352		unproven	-
+org.ow2.asm:asm:9.9	probe-only-pom	2370	354					app-markers,flutter-compile
+org.ow2:ow2:1.5	unproven	11230	356					-
+org.ow2:ow2:1.5.1	unproven	11290	355					-
+org.slf4j:slf4j-api:1.7.30	probe-only-pom	3835	358		357		same-coordinate-other	app-markers
+org.slf4j:slf4j-api:1.7.36	unproven	2743	360		359		unproven	-
+org.slf4j:slf4j-parent:1.7.30	unproven	13806	361					-
+org.slf4j:slf4j-parent:1.7.36	unproven	14093	362					-
+org.sonatype.oss:oss-parent:7	probe-only-pom	4824	363					app-markers,flutter-compile
+org.sonatype.oss:oss-parent:9	probe-parent-no-locations	6569	364					app-markers
+org.tensorflow:tensorflow-lite-metadata:0.2.0	probe-only-pom	1988	366		365		same-coordinate-other	app-markers
+org.testng:testng:7.0.0	unproven	3441	368		367		unproven	-
+org.testng:testng:7.5.1	unproven	2910	371	370	369		unproven	-
+org.webjars:jquery:3.5.1	unproven	7385	373		372		unproven	-
+org.yaml:snakeyaml:1.21	unproven	37798	375		374		unproven	-

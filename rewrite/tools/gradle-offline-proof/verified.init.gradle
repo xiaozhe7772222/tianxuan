@@ -1,0 +1,56 @@
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+// Move known repository roots to local files. Never substitute requests, versions or artifacts.
+if (!gradle.startParameter.offline) throw new GradleException("Requires Gradle --offline")
+def mirror = new File(System.getenv("TX_VERIFIED_MIRROR")).canonicalFile
+def names = ['google','central','plugin','flutter']
+def destinations = names.collectEntries { k -> [(k): new File(mirror, k).canonicalFile] }
+if (!destinations.values().every { it.directory }) throw new GradleException("Missing repository")
+def original = [
+  'https://dl.google.com/dl/android/maven2':'google',
+  'https://maven.google.com':'google',
+  'https://repo.maven.apache.org/maven2':'central',
+  'https://plugins.gradle.org/m2':'plugin',
+  'https://storage.googleapis.com/download.flutter.io':'flutter'
+]
+def guard = { repos, inject ->
+    repos.all { repo ->
+        if (repo.getClass().name == 'org.gradle.plugin.use.internal.PluginArtifactRepository') {
+            def d = repo.descriptor
+            if (d.getClass().name != 'org.gradle.api.internal.artifacts.repositories.descriptor.MavenRepositoryDescriptor'
+               || d.url.scheme != 'file' || d.authenticated || !destinations.values().contains(new File(d.url).canonicalFile))
+                throw new GradleException("Wrapped repository outside verified roots")
+            return
+        }
+        if (!(repo instanceof MavenArtifactRepository))
+            throw new GradleException("Unexpected repository type " + repo.getClass().name)
+        URI url = repo.url
+        if (url == null) throw new GradleException("Missing repository URL")
+        if (url.scheme != 'file') {
+            String alias = original[url.toString().replaceAll('/+$','')]
+            if (alias == null) throw new GradleException("Unrecognized repository")
+            repo.setUrl(destinations[alias])
+        }
+        if (!destinations.values().contains(new File(repo.url).canonicalFile) || !repo.artifactUrls.empty)
+            throw new GradleException("Repository outside verified roots")
+    }
+    if (inject) {
+        names.each { key ->
+            repos.maven { name = "tx-local-" + key; url = destinations[key].toURI() }
+        }
+    }
+}
+println("TX-GRADLE " + gradle.gradleVersion + " offline=" + gradle.startParameter.offline + " workers=" + gradle.startParameter.maxWorkerCount)
+gradle.beforeSettings { s ->
+    guard(s.pluginManagement.repositories, true)
+    guard(s.dependencyResolutionManagement.repositories, true)
+    println("TX-SETTINGS " + s.settingsDir.name + " verified-repositories=google,central,plugin,flutter")
+}
+gradle.beforeProject { p ->
+    guard(p.repositories, false)
+    guard(p.buildscript.repositories, false)
+}
+gradle.taskGraph.whenReady { graph ->
+    if (graph.allTasks.any { task -> task.name.toLowerCase().matches('.*(sign|publish|assemble|install|packagerelease|deploy).*') })
+        throw new GradleException("Packaging and signing tasks are forbidden")
+}

@@ -1,0 +1,115 @@
+{
+  "schema": "tianxuan.offline-gradle-resolution.v1",
+  "commit": "ac9883508685717e4e490009c24c1fcad10776c1",
+  "version": "0.1.10+11",
+  "requestedTask": [
+    ":app:dependencies",
+    "--configuration",
+    "releaseRuntimeClasspath"
+  ],
+  "gradle": "9.5.0",
+  "java": "Temurin 21.0.13.1+2",
+  "network": "loopback-only",
+  "offline": true,
+  "freshGradleHomes": true,
+  "rootConfigurationFailed": true,
+  "applicationRuntimeGraphReached": false,
+  "cause": "Included Flutter build :gradle classpath resolution",
+  "allGradleExitCodes": 1,
+  "groups": {
+    "included-markers": {
+      "roots": [
+        "org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.5.7",
+        "org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin:2.2.20"
+      ],
+      "edges": 6,
+      "affectedGavs": 4,
+      "artifactFailures": 6,
+      "availableArtifacts": 1,
+      "reachedComponents": 3
+    },
+    "app-markers": {
+      "roots": [
+        "com.android.application:com.android.application.gradle.plugin:9.3.1",
+        "org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin:2.4.20"
+      ],
+      "edges": 56,
+      "affectedGavs": 17,
+      "artifactFailures": 30,
+      "availableArtifacts": 64,
+      "reachedComponents": 66
+    },
+    "flutter-implementation": {
+      "roots": [
+        "org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.10",
+        "org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0"
+      ],
+      "edges": 2,
+      "affectedGavs": 2,
+      "artifactFailures": 2,
+      "availableArtifacts": 0,
+      "reachedComponents": 0
+    },
+    "flutter-compile": {
+      "roots": [
+        "org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.10",
+        "org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0",
+        "androidx.annotation:annotation-jvm:1.9.1",
+        "com.android.tools.build:gradle:9.1.1"
+      ],
+      "edges": 6,
+      "affectedGavs": 6,
+      "artifactFailures": 6,
+      "availableArtifacts": 10,
+      "reachedComponents": 10
+    }
+  },
+  "tiers": {
+    "actual-pom": {
+      "files": 4,
+      "bytes": 21799
+    },
+    "probe-only-pom": {
+      "files": 19,
+      "bytes": 86459
+    },
+    "probe-parent-no-locations": {
+      "files": 1,
+      "bytes": 6569
+    },
+    "same-coordinate-other": {
+      "files": 26,
+      "bytes": 90727947
+    },
+    "different-version": {
+      "files": 6,
+      "bytes": 47332560
+    },
+    "unproven": {
+      "files": 318,
+      "bytes": 58604135
+    }
+  },
+  "verifiedMirrorFiles": 721,
+  "mirrorLedgerCount": 1095,
+  "missingSnapshotSha256": "291d07a0e3a25e10e469e04902f7b97a201944a87cdf1207c830245427685af5",
+  "requiredFileCount": null,
+  "privateLogSha256": {
+    "actual-1": "e7c84c767e2e4e37388b975ae117600ec6caefff180c366397bec74fd3f58f0c",
+    "actual-2": "0a36cf551cfae60c5d617fcd7d3fddea7392017aef2759a717aa893aa34acf09",
+    "metadata-1": "33bd3c62ad9fb1dd454264493b334b86f8c60fee158a8a1e16c93992c719f055",
+    "metadata-2": "13d1a4fa40c8e9453935f6e997ed54e27a4d7d7c4c5e12910bc5c3edec245f4a"
+  },
+  "noLocationEvidence": {
+    "gav": "org.sonatype.oss:oss-parent:9",
+    "declaredParentOf": "com.google.guava:guava-parent:26.0-android",
+    "referencingPomSha256": "f8698ab46ca996ce889c1afc8ca4f25eb8ac6b034dc898d4583742360016cc04",
+    "lines": [
+      7,
+      11
+    ]
+  },
+  "apk": null,
+  "signingStarted": false,
+  "deviceVerified": false
+}

@@ -1,0 +1,83 @@
+import org.gradle.api.attributes.*
+import groovy.json.JsonOutput
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
+import org.gradle.api.attributes.java.TargetJvmVersion
+import org.gradle.api.attributes.plugin.GradlePluginApiVersion
+
+// Standalone Java attributes; no Android, Flutter or Kotlin plugins, forced versions or substitutions.
+plugins { id 'java-base' }
+def causes
+causes = { Throwable ex ->
+    def children = ex instanceof org.gradle.internal.exceptions.MultiCauseException ? ex.causes :
+        (ex.cause ? [ex.cause] : [])
+    def text = (ex.message ?: ex.class.name).replace(System.getenv('TX_VERIFIED_MIRROR'), '<MIRROR>')
+    [[type:ex.class.simpleName, message:text]] + children.collectMany { causes(it) }
+}
+// Groups are taken from ac98835 app settings and Flutter SDK plugin scripts, plus Gradle's marker.
+def groups = [
+ 'included-markers': [
+   'org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.5.7',
+   'org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin:2.2.20'
+ ],
+ 'app-markers': [
+   'com.android.application:com.android.application.gradle.plugin:9.3.1',
+   'org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin:2.4.20'
+ ],
+ 'flutter-implementation': [
+   'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.10',
+   'org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0'
+ ],
+ 'flutter-compile': [
+   'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.10',
+   'org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0',
+   'androidx.annotation:annotation-jvm:1.9.1',
+   'com.android.tools.build:gradle:9.1.1'
+ ]
+]
+def probes = groups.collectEntries { label, requests ->
+    def cfg = configurations.detachedConfiguration(*requests.collect { dependencies.create(it) })
+    cfg.attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, label == 'flutter-compile' ? Usage.JAVA_API : Usage.JAVA_RUNTIME))
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+        attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements, LibraryElements.JAR))
+        attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling, Bundling.EXTERNAL))
+        attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, label.endsWith('markers') ? 21 : 11)
+        if (label.endsWith('markers'))
+            attribute(GradlePluginApiVersion.GRADLE_PLUGIN_API_VERSION_ATTRIBUTE, objects.named(GradlePluginApiVersion, gradle.gradleVersion))
+    }
+    [(label):cfg]
+}
+
+tasks.register('diagnose') {
+    doLast {
+        boolean incomplete = false
+        probes.each { label, cfg ->
+            def report = cfg.incoming.resolutionResult
+            def root = report.rootComponent.get()
+            def pending = [[node:root,chain:[]]]
+            def seen = [] as Set
+            def unresolved = []
+            while(!pending.empty) {
+                def item = pending.remove(0)
+                def component = item.node
+                if (!seen.add(component.id.displayName)) continue
+                component.dependencies.each { dep ->
+                    if (dep instanceof UnresolvedDependencyResult) {
+                        unresolved.add([from:item.chain, requested:dep.requested.displayName,
+                            attempted:dep.attempted.displayName, reason:dep.failure.message.readLines().first(), causes:causes(dep.failure)])
+                    } else if (dep instanceof ResolvedDependencyResult) {
+                        pending.add([node:dep.selected, chain:item.chain+[dep.selected.id.displayName]])
+                    } else throw new GradleException("Unexpected dependency result")
+                }
+            }
+            def view = cfg.incoming.artifactView { lenient = true }.artifacts
+            def failures = view.failures.collect { causes(it) }
+            def artifacts = view.artifacts.collect { it.id.componentIdentifier.displayName }.sort()
+            println("TX-WALK " + JsonOutput.toJson([label:label, roots:groups[label], reportedEdges:unresolved,
+                resolvedComponents:seen.size()-1, availableArtifacts:artifacts, artifactFailures:failures]))
+            if (!unresolved.empty || !failures.empty) incomplete = true
+        }
+        if (incomplete) throw new GradleException("Offline dependency diagnostics incomplete (not an application build)")
+    }
+}

@@ -1,0 +1,60 @@
+TX-NET distinct=1 interfaces=lo
+TX-GRADLE 9.5.0 offline=true workers=1
+TX-SETTINGS android verified-repositories=google,central,plugin,flutter
+TX-GRADLE 9.5.0 offline=true workers=1
+TX-SETTINGS gradle verified-repositories=google,central,plugin,flutter
+
+* Where:
+Settings file '<WORK>/src/tablet_app/android/settings.gradle.kts' line: 20
+
+* What went wrong:
+Error resolving plugin [id: 'dev.flutter.flutter-plugin-loader', version: '1.0.0']
+> A problem occurred configuring project ':gradle'.
+   > Could not resolve all artifacts for configuration 'classpath'.
+      > Could not find org.jetbrains.kotlin:kotlin-stdlib:2.3.20.
+        Searched in the following locations:
+          - file:<MIRROR>/google/org/jetbrains/kotlin/kotlin-stdlib/2.3.20/kotlin-stdlib-2.3.20.pom
+          - file:<MIRROR>/central/org/jetbrains/kotlin/kotlin-stdlib/2.3.20/kotlin-stdlib-2.3.20.pom
+          - file:<MIRROR>/plugin/org/jetbrains/kotlin/kotlin-stdlib/2.3.20/kotlin-stdlib-2.3.20.pom
+          - file:<MIRROR>/flutter/org/jetbrains/kotlin/kotlin-stdlib/2.3.20/kotlin-stdlib-2.3.20.pom
+        Required by:
+            buildscript of project ':gradle'
+            buildscript of project ':gradle' > org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.5.7 > org.gradle.kotlin:gradle-kotlin-dsl-plugins:6.5.7
+      > Could not find org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.20.
+        Searched in the following locations:
+          - file:<MIRROR>/google/org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.20/kotlin-gradle-plugin-2.3.20.pom
+          - file:<MIRROR>/central/org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.20/kotlin-gradle-plugin-2.3.20.pom
+          - file:<MIRROR>/plugin/org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.20/kotlin-gradle-plugin-2.3.20.pom
+          - file:<MIRROR>/flutter/org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.20/kotlin-gradle-plugin-2.3.20.pom
+        Required by:
+            buildscript of project ':gradle' > org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin:2.2.20
+      > Could not find org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.20.
+        Searched in the following locations:
+          - file:<MIRROR>/google/org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.20/kotlin-gradle-plugin-2.3.20.pom
+          - file:<MIRROR>/central/org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.20/kotlin-gradle-plugin-2.3.20.pom
+          - file:<MIRROR>/plugin/org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.20/kotlin-gradle-plugin-2.3.20.pom
+          - file:<MIRROR>/flutter/org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.20/kotlin-gradle-plugin-2.3.20.pom
+        Required by:
+            buildscript of project ':gradle' > org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.5.7 > org.gradle.kotlin:gradle-kotlin-dsl-plugins:6.5.7
+      > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin-api:2.3.20.
+        Required by:
+            buildscript of project ':gradle' > org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.5.7 > org.gradle.kotlin:gradle-kotlin-dsl-plugins:6.5.7
+         > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin-api:2.3.20.
+            > Could not parse POM <MIRROR>/central/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.3.20/kotlin-gradle-plugin-api-2.3.20.pom
+               > Could not find org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.3.20.
+                 Searched in the following locations:
+                   - file:<MIRROR>/google/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.20/kotlin-gradle-plugins-bom-2.3.20.pom
+                   - file:<MIRROR>/central/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.20/kotlin-gradle-plugins-bom-2.3.20.pom
+                   - file:<MIRROR>/plugin/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.20/kotlin-gradle-plugins-bom-2.3.20.pom
+                   - file:<MIRROR>/flutter/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.20/kotlin-gradle-plugins-bom-2.3.20.pom
+      > Could not find org.jetbrains.kotlin:kotlin-sam-with-receiver:2.3.20.
+        Searched in the following locations:
+          - file:<MIRROR>/google/org/jetbrains/kotlin/kotlin-sam-with-receiver/2.3.20/kotlin-sam-with-receiver-2.3.20.pom
+          - file:<MIRROR>/central/org/jetbrains/kotlin/kotlin-sam-with-receiver/2.3.20/kotlin-sam-with-receiver-2.3.20.pom
+          - file:<MIRROR>/plugin/org/jetbrains/kotlin/kotlin-sam-with-receiver/2.3.20/kotlin-sam-with-receiver-2.3.20.pom
+          - file:<MIRROR>/flutter/org/jetbrains/kotlin/kotlin-sam-with-receiver/2.3.20/kotlin-sam-with-receiver-2.3.20.pom
+        Required by:
+            buildscript of project ':gradle' > org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.5.7 > org.gradle.kotlin:gradle-kotlin-dsl-plugins:6.5.7
+> There is 1 more failure with an identical cause.
+
+BUILD FAILED in 23s
