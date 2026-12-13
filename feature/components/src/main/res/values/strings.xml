@@ -4,11 +4,17 @@
     <string name="components_nav_agent">天枢</string>
     <string name="components_nav_workspace">天璇</string>
     <string name="components_nav_settings">摇光</string>
+    <string name="components_tab_home">首页</string>
+    <string name="components_tab_chat">对话</string>
+    <string name="components_tab_projects">项目</string>
+    <string name="components_tab_settings">设置</string>
+    <string name="components_tab_work">项目</string>
+    <string name="components_tab_setup">设置</string>
     <string name="components_back">返回</string>
     <string name="components_tianxuan_logo">天玄 Logo</string>
     <string name="components_close">关闭</string>
     <string name="components_guide_confirm">知道了</string>
-    <!-- 底部导航副标题 -->
+    <!-- 侧栏功能名 -->
     <string name="components_nav_subtitle_home">系统概览</string>
     <string name="components_nav_subtitle_agent">AI 对话</string>
     <string name="components_nav_subtitle_workspace">项目工坊</string>

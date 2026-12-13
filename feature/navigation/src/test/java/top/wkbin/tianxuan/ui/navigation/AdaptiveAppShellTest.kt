@@ -26,6 +26,7 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -49,6 +50,7 @@ import top.wkbin.tianxuan.ui.components.NAV_ITEM_TEST_TAG
 import top.wkbin.tianxuan.ui.components.MainDestination
 import top.wkbin.tianxuan.ui.components.RuntimeBottomBar
 import top.wkbin.tianxuan.ui.components.TianXuanWidthClass
+import top.wkbin.tianxuan.ui.components.navigationTitle
 import top.wkbin.tianxuan.ui.theme.LocalLiquidGlassBackdrop
 
 /**
@@ -158,7 +160,7 @@ class AdaptiveAppShellTest {
                 LocalLiquidGlassBackdrop provides if (glass) rememberLayerBackdrop() else null,
             ) {
                 MainDestination.entries.forEach {
-                    labels[it] = stringResource(it.labelRes) + " · " + stringResource(it.subtitleRes)
+                    labels[it] = it.navigationTitle(compact = width < 600) + " · " + stringResource(it.labelRes)
                 }
                 AdaptiveNavigationScaffold(
                     selected = selected,
@@ -173,6 +175,48 @@ class AdaptiveAppShellTest {
                 }
             }
         }
+    }
+
+    @Test
+    @Config(qualifiers = "zh-rCN-w360dp-h640dp")
+    fun compactActionsAndWideRailLeadWithTheirFunctionAndRetainStars() {
+        renderNavigation()
+        val stars = listOf("星图", "天枢", "天璇", "摇光")
+        val tasks = listOf("首页", "对话", "项目", "设置")
+        val full = listOf("系统概览", "AI 对话", "项目工坊", "应用设置")
+        for (i in tasks.indices) {
+            compose.onNodeWithContentDescription("${tasks[i]} · ${stars[i]}")
+                .assertTextEquals(tasks[i]).assertHasClickAction()
+        }
+        compose.runOnIdle { width = 840 }
+        for (i in full.indices) {
+            compose.onNodeWithContentDescription("${full[i]} · ${stars[i]}")
+                .assertTextEquals(full[i], stars[i]).assertHasClickAction()
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w320dp-h640dp")
+    fun compactEnglishShowsProjectAndSettingsRatherThanStarNames() {
+        width = 320
+        renderNavigation()
+        compose.onNodeWithContentDescription("Home · Star Chart").assertTextEquals("Home")
+        compose.onNodeWithContentDescription("Chat · Tiānshū").assertTextEquals("Chat")
+        compose.onNodeWithContentDescription("Projects · Tiānxuán").assertTextEquals("Projects")
+        compose.onNodeWithContentDescription("Settings · Yáoguāng").assertTextEquals("Settings")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w320dp-h640dp")
+    fun narrowGlassTabsKeepVisibleActionsAndLabelsInSyncAtDoubleFontScale() {
+        width = 320
+        renderNavigation(glass = true, fontScale = 2f)
+        compose.onAllNodes(tab).assertCountEquals(4)
+        compose.onNodeWithContentDescription("Work · Tiānxuán")
+            .assertTextEquals("Work").assertHeightIsAtLeast(48.dp).performClick().assertIsSelected()
+        compose.onNodeWithContentDescription("Setup · Yáoguāng")
+            .assertTextEquals("Setup").assertWidthIsAtLeast(48.dp).performClick().assertIsSelected()
+        assertEquals(listOf(MainDestination.Workspace, MainDestination.Settings), events)
     }
 
     @Test

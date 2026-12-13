@@ -166,7 +166,7 @@ import top.wkbin.tianxuan.ui.theme.LocalLiquidGlassSurfaceBackdrop
 
 /**
  * 天玄 (TianXuan) 四大核心中枢导航定义：
- * 天玄（开辟画布）· 智枢（AI 结对）· 智坊（工作区）· 摇光（设置与模型）
+ * labelRes 保留星名，subtitleRes 是宽栏任务名，底栏用 navigationTitle 的短文案。
  */
 enum class MainDestination(val labelRes: Int, val subtitleRes: Int, val icon: RuntimeIconName) {
     Home(R.string.components_nav_home, R.string.components_nav_subtitle_home, RuntimeIconName.NavDashboard),
@@ -237,7 +237,7 @@ private fun StandardBottomBar(
                 icon = { RuntimeIcon(destination.icon, Modifier.size(24.dp)) },
                 label = {
                     Text(
-                        text = stringResource(destination.labelRes),
+                        text = destination.navigationTitle(compact = true),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.labelMedium.copy(

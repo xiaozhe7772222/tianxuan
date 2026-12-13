@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import top.wkbin.tianxuan.feature.components.R
 
 /**
  * 天玄 · 宽屏常驻导航侧栏。
@@ -130,7 +132,7 @@ private fun NavRailItem(
             .testTag(NAV_ITEM_TEST_TAG)
             .clip(MaterialTheme.shapes.large)
             .background(container)
-            .navDescription(destination)
+            .navDescription(destination, compact = false)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .heightIn(min = 56.dp)
             .padding(vertical = 10.dp, horizontal = if (showLabel) 16.dp else 8.dp),
@@ -141,15 +143,15 @@ private fun NavRailItem(
         if (showLabel) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(destination.labelRes),
+                    text = destination.navigationTitle(compact = false),
                     style = MaterialTheme.typography.titleSmall,
                     color = content,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = stringResource(destination.subtitleRes),
+                    text = stringResource(destination.labelRes),
                     style = MaterialTheme.typography.labelMedium,
                     color = content,
                     maxLines = 1,
@@ -160,12 +162,31 @@ private fun NavRailItem(
     }
 }
 
-/** 窄侧栏只有图标；底栏只有星名。读屏始终能读到完整的星名和功能。 */
+/**
+ * 功能名是导航第一层。四格底栏给窄窗和大字号更短的文案，避免英文只剩首字母。
+ * 按玻璃底栏两侧 14dp 外边距和 4dp 内边距取保守值，保证两种主题文案一致。
+ */
 @Composable
-internal fun Modifier.navDescription(destination: MainDestination): Modifier {
-    val label = stringResource(destination.labelRes)
-    val purpose = stringResource(destination.subtitleRes)
-    return semantics { contentDescription = "$label · $purpose" }
+fun MainDestination.navigationTitle(compact: Boolean): String {
+    if (!compact) return stringResource(subtitleRes)
+    val itemWidth = (LocalConfiguration.current.screenWidthDp - 36) / MainDestination.entries.size
+    val narrow = itemWidth / LocalDensity.current.fontScale.coerceAtLeast(1f) < 60f
+    return stringResource(
+        when (this) {
+            MainDestination.Home -> R.string.components_tab_home
+            MainDestination.Agent -> R.string.components_tab_chat
+            MainDestination.Workspace -> if (narrow) R.string.components_tab_work else R.string.components_tab_projects
+            MainDestination.Settings -> if (narrow) R.string.components_tab_setup else R.string.components_tab_settings
+        },
+    )
+}
+
+/** 先读屏幕上的功能，再报星名；无文字的中等宽度侧栏也要有完整含义。 */
+@Composable
+internal fun Modifier.navDescription(destination: MainDestination, compact: Boolean = true): Modifier {
+    val purpose = destination.navigationTitle(compact)
+    val star = stringResource(destination.labelRes)
+    return semantics { contentDescription = "$purpose · $star" }
 }
 
 /** 玻璃底栏的显示层和折射层共用排版，避免大字号下两层错位。 */
@@ -173,7 +194,7 @@ internal fun Modifier.navDescription(destination: MainDestination): Modifier {
 internal fun GlassTabLabel(destination: MainDestination, tint: Color) {
     RuntimeIcon(destination.icon, Modifier.size(22.dp), tint = tint)
     Text(
-        text = stringResource(destination.labelRes),
+        text = destination.navigationTitle(compact = true),
         color = tint,
         fontSize = 11.sp,
         lineHeight = 14.sp,

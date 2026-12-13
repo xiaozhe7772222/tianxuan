@@ -4,11 +4,17 @@
     <string name="components_nav_agent">Tiānshū</string>
     <string name="components_nav_workspace">Tiānxuán</string>
     <string name="components_nav_settings">Yáoguāng</string>
+    <string name="components_tab_home">Home</string>
+    <string name="components_tab_chat">Chat</string>
+    <string name="components_tab_projects">Projects</string>
+    <string name="components_tab_settings">Settings</string>
+    <string name="components_tab_work">Work</string>
+    <string name="components_tab_setup">Setup</string>
     <string name="components_back">Back</string>
     <string name="components_tianxuan_logo">TianXuan logo</string>
     <string name="components_close">Close</string>
     <string name="components_guide_confirm">Got it</string>
-    <!-- Bottom navigation subtitles -->
+    <!-- Navigation rail actions -->
     <string name="components_nav_subtitle_home">Dashboard</string>
     <string name="components_nav_subtitle_agent">AI Chat</string>
     <string name="components_nav_subtitle_workspace">Workspace</string>
