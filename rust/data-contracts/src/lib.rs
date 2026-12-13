@@ -1,9 +1,10 @@
-//! Typed compatibility for v0.46.0 model profiles, blob decisions and session rows.
+//! Typed v0.46.0 compatibility for model profiles, blobs, session rows and legacy message links.
 //! No JSON parser, file access, FFI, network, decryption, key generation, or database writes.
 //! Input/output may include private URLs and headers. These types intentionally lack Debug.
 #![forbid(unsafe_code)]
 
 pub mod blob;
+pub mod legacy_chain;
 pub mod session;
 
 use std::collections::{HashMap, HashSet};
