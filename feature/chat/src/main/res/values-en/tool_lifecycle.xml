@@ -1,0 +1,5 @@
+<resources>
+    <string name="chat_tool_waiting">Awaiting input</string>
+    <string name="chat_tool_no_result">No result</string>
+    <string name="chat_tool_unknown">Verify outcome</string>
+</resources>

@@ -12,6 +12,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.RemoteInput
@@ -32,7 +33,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlin.math.absoluteValue
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -51,10 +54,10 @@ class AgentForegroundService : Service() {
     private var collecting = false
     /** 当前向 RuntimeLifecycleSupervisor 持有的保活租约（任意会话运行时持有）。 */
     private var powerLease: ProcessingPowerLease? = null
-    private val activeNotifSessionIds = mutableSetOf<String>()
-    /** 记录每个会话开始运行的时间戳，用于通知中显示已运行时长。 */
-    private val sessionStartTimes = mutableMapOf<String, Long>()
-    /** 定时刷新通知的 Job，运行期间每 30 秒更新一次，降低被系统判定为闲置服务的概率。 */
+    private data class Display(val started: Long, val title: String, val status: String)
+
+    // Main dispatcher only. The first running session owns the untagged foreground slot.
+    private val displays = linkedMapOf<String, Display>()
     private var notificationRefreshJob: Job? = null
 
     override fun onCreate() {
@@ -83,18 +86,17 @@ class AgentForegroundService : Service() {
         when (intent?.action) {
             ACTION_STOP -> {
                 runCatching {
-                    if (!targetSessionId.isNullOrBlank()) {
-                        harnessLoop.cancel(targetSessionId)
-                    } else {
-                        harnessLoop.cancel()
-                    }
+                    if (!targetSessionId.isNullOrBlank() &&
+                        harnessLoop.sessionRunStates.value[targetSessionId] == SessionRunState.RUNNING
+                    ) harnessLoop.cancel(targetSessionId)
                 }.onFailure { Log.w(TAG, "取消 Agent 失败", it) }
+                if (!collecting) stopSelfResult(startId)
                 return START_NOT_STICKY
             }
             else -> {
-                safeStartForeground(PRIMARY_NOTIFICATION_ID, placeholderNotification(getString(R.string.tianxuan_agent_ready)))
-                acquireLease()
                 if (!collecting) {
+                    safeStartForeground(PRIMARY_NOTIFICATION_ID, placeholderNotification(getString(R.string.tianxuan_agent_ready)))
+                    acquireLease()
                     collecting = true
                     serviceScope.launch {
                         combine(
@@ -103,38 +105,26 @@ class AgentForegroundService : Service() {
                         ) { runStates, statuses ->
                             runStates to statuses
                         }.collectLatest { (runStates, statuses) ->
-                            val runningEntries = runStates.filter { it.value == SessionRunState.RUNNING }
-                            if (runningEntries.isNotEmpty()) {
+                            // Complete all asynchronous work before mutating the display set. If this
+                            // collector is superseded, no half-applied removal can escape.
+                            val titles = runStates.filterValues { it == SessionRunState.RUNNING }.keys.associateWith { id ->
+                                try {
+                                    sessionDao.findById(id)?.title
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
+                                } catch (_: Exception) {
+                                    null
+                                } ?: displays[id]?.title ?: getString(R.string.tianxuan_agent_default_title)
+                            }
+                            currentCoroutineContext().ensureActive()
+                            if (runStates != harnessLoop.sessionRunStates.value) return@collectLatest
+                            if (updateNotifications(runStates, statuses, titles)) {
                                 acquireLease()
-                                val now = System.currentTimeMillis()
-                                runningEntries.forEach { (sessionId, _) ->
-                                    activeNotifSessionIds.add(sessionId)
-                                    sessionStartTimes.putIfAbsent(sessionId, now)
-                                    val notifId = sessionNotificationId(sessionId)
-                                    val sessionTitle = sessionDao.findById(sessionId)?.title ?: getString(R.string.tianxuan_agent_default_title)
-                                    val statusText = statuses[sessionId]?.takeIf { it.isNotBlank() } ?: getString(R.string.tianxuan_agent_thinking)
-                                    latestSessionStatuses[sessionId] = statusText
-                                    val startTime = sessionStartTimes[sessionId] ?: now
-                                    val elapsedSeconds = (now - startTime) / 1000L
-                                    val notif = sessionNotification(sessionId, sessionTitle, statusText, elapsedSeconds)
-                                    safeNotify(notifId, notif)
-                                }
                                 startNotificationRefresh()
                             } else {
                                 stopNotificationRefresh()
-                                val previouslyRunning = activeNotifSessionIds.toList()
-                                activeNotifSessionIds.clear()
-                                sessionStartTimes.clear()
-                                previouslyRunning.forEach { sessionId ->
-                                    // 等待审批不是完成：批准后立即续跑，不发完成通知弹窗，
-                                    // 常驻通知保持最后一次状态（通常是"等待用户批准"）直到恢复运行。
-                                    if (runStates[sessionId] == SessionRunState.WAITING_APPROVAL) return@forEach
-                                    val notifId = sessionNotificationId(sessionId)
-                                    val sessionTitle = sessionDao.findById(sessionId)?.title ?: getString(R.string.tianxuan_agent_default_title)
-                                    safeNotify(notifId, completedNotification(sessionId, sessionTitle))
-                                }
                                 releaseLease()
-                                stopForegroundSafely(STOP_FOREGROUND_DETACH)
+                                stopForegroundSafely(STOP_FOREGROUND_REMOVE)
                                 stopSelf()
                             }
                         }
@@ -149,36 +139,61 @@ class AgentForegroundService : Service() {
 
     override fun onDestroy() {
         stopNotificationRefresh()
+        displays.keys.forEach(::clearTagged)
+        displays.clear()
         releaseLease()
         serviceScope.cancel()
         super.onDestroy()
     }
 
-    private val latestSessionStatuses = mutableMapOf<String, String>()
+    /** Remove an ended session immediately, without stopping another session's foreground slot. */
+    internal fun updateNotifications(
+        states: Map<String, SessionRunState>,
+        statuses: Map<String, String>,
+        titles: Map<String, String>,
+        now: Long = SystemClock.elapsedRealtime(),
+    ): Boolean {
+        val previousPrimary = displays.keys.firstOrNull()
+        val retired = displays.filterKeys { states[it] != SessionRunState.RUNNING }
+        displays.keys.removeAll(retired.keys)
+        states.forEach { (id, state) ->
+            if (state != SessionRunState.RUNNING || id.isBlank()) return@forEach
+            displays[id] = Display(
+                displays[id]?.started ?: now,
+                titles[id] ?: getString(R.string.tianxuan_agent_default_title),
+                statuses[id]?.takeIf(String::isNotBlank) ?: getString(R.string.tianxuan_agent_thinking),
+            )
+        }
+        // A promoted session already had a secondary slot. Remove only the tagged copy.
+        displays.keys.firstOrNull()?.takeIf { it != previousPrimary }?.let(::clearTagged)
+        refreshNotifications(states, now)
+        retired.forEach { (id, display) ->
+            if (states[id] == SessionRunState.COMPLETED) {
+                safeNotify(sessionTag(id), completedNotification(id, display.title))
+            } else {
+                // Waiting, cancelled, failed or deleted is not a successful completion.
+                clearTagged(id)
+            }
+        }
+        return displays.isNotEmpty()
+    }
+
+    internal fun refreshNotifications(states: Map<String, SessionRunState>, now: Long = SystemClock.elapsedRealtime()) {
+        val primary = displays.keys.firstOrNull()
+        displays.forEach { (id, display) ->
+            if (states[id] != SessionRunState.RUNNING) return@forEach
+            val elapsed = (now - display.started).coerceAtLeast(0L) / 1_000L
+            val tag = if (id == primary) null else sessionTag(id)
+            safeNotify(tag, sessionNotification(id, display.title, display.status, elapsed))
+        }
+    }
 
     private fun startNotificationRefresh() {
         if (notificationRefreshJob?.isActive == true) return
-        notificationRefreshJob = serviceScope.launch(Dispatchers.IO) {
+        notificationRefreshJob = serviceScope.launch {
             while (isActive) {
                 delay(NOTIFICATION_REFRESH_INTERVAL_MS.milliseconds)
-                val snapshot = activeNotifSessionIds.toList()
-                if (snapshot.isEmpty()) break
-                val now = System.currentTimeMillis()
-                snapshot.forEach { sessionId ->
-                    val startTime = sessionStartTimes[sessionId] ?: continue
-                    val elapsedSeconds = (now - startTime) / 1000L
-                    val notifId = sessionNotificationId(sessionId)
-                    val sessionTitle = runCatching { sessionDao.findById(sessionId)?.title }
-                        .getOrNull() ?: getString(R.string.tianxuan_agent_default_title)
-                    val currentStatus = latestSessionStatuses[sessionId] ?: getString(R.string.tianxuan_agent_thinking)
-                    val notif = sessionNotification(
-                        sessionId = sessionId,
-                        title = sessionTitle,
-                        status = currentStatus,
-                        elapsedSeconds = elapsedSeconds,
-                    )
-                    safeNotify(notifId, notif)
-                }
+                refreshNotifications(harnessLoop.sessionRunStates.value)
             }
         }
     }
@@ -186,7 +201,6 @@ class AgentForegroundService : Service() {
     private fun stopNotificationRefresh() {
         notificationRefreshJob?.cancel()
         notificationRefreshJob = null
-        latestSessionStatuses.clear()
     }
 
     /** 向 [RuntimeLifecycleSupervisor] 申请租约（幂等，已持有时跳过）。 */
@@ -203,29 +217,18 @@ class AgentForegroundService : Service() {
         Log.i(TAG, "Released power lease from RuntimeLifecycleSupervisor")
     }
 
-    private fun sessionNotificationId(sessionId: String): Int {
-        val primary = activeNotifSessionIds.firstOrNull()
-        return if (primary == null || primary == sessionId) {
-            PRIMARY_NOTIFICATION_ID
-        } else {
-            PRIMARY_NOTIFICATION_ID + (sessionId.hashCode().absoluteValue % 9000) + 1
-        }
+    private fun sessionTag(sessionId: String) = "tianxuan-agent:$sessionId"
+
+    private fun clearTagged(sessionId: String) {
+        runCatching { getSystemService(NotificationManager::class.java).cancel(sessionTag(sessionId), SESSION_NOTIFICATION_ID) }
+            .onFailure { Log.w(TAG, "清理会话通知失败", it) }
     }
 
-    private fun placeholderNotification(status: String): Notification {
-        val stopPending = PendingIntent.getService(
-            this,
-            PRIMARY_NOTIFICATION_ID,
-            Intent(this, AgentForegroundService::class.java)
-                .setAction(ACTION_STOP),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        return runningNotification(
-            title = getString(R.string.tianxuan_agent_default_title),
-            contentText = status,
-            stopPendingIntent = stopPending,
-        )
-    }
+    private fun placeholderNotification(status: String) = runningNotification(
+        title = getString(R.string.tianxuan_agent_default_title),
+        contentText = status,
+        stopPendingIntent = null,
+    )
 
     private fun sessionNotification(
         sessionId: String,
@@ -235,9 +238,10 @@ class AgentForegroundService : Service() {
     ): Notification {
         val stopPending = PendingIntent.getService(
             this,
-            sessionNotificationId(sessionId),
+            SESSION_NOTIFICATION_ID,
             Intent(this, AgentForegroundService::class.java)
                 .setAction(ACTION_STOP)
+                .setIdentifier(sessionTag(sessionId))
                 .putExtra(EXTRA_SESSION_ID, sessionId),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -257,7 +261,7 @@ class AgentForegroundService : Service() {
     private fun runningNotification(
         title: String,
         contentText: String,
-        stopPendingIntent: PendingIntent,
+        stopPendingIntent: PendingIntent?,
     ): Notification = NotificationCompat.Builder(this, CHANNEL_ID)
         .setSmallIcon(R.drawable.tianxuan_notification)
         .setContentTitle(title)
@@ -269,13 +273,11 @@ class AgentForegroundService : Service() {
         .setPriority(NotificationCompat.PRIORITY_MAX)
         .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
         .setProgress(0, 0, true)
-        .addAction(
-            NotificationCompat.Action(
-                R.drawable.tianxuan_notification,
-                getString(R.string.tianxuan_notification_stop),
-                stopPendingIntent,
-            ),
-        )
+        .apply {
+            if (stopPendingIntent != null) addAction(
+                R.drawable.tianxuan_notification, getString(R.string.tianxuan_notification_stop), stopPendingIntent,
+            )
+        }
         .build()
 
     private fun completedNotification(sessionId: String, title: String): Notification {
@@ -286,8 +288,9 @@ class AgentForegroundService : Service() {
         }
         val replyPending = PendingIntent.getBroadcast(
             this,
-            sessionNotificationId(sessionId),
+            SESSION_NOTIFICATION_ID,
             Intent(this, AgentReplyReceiver::class.java)
+                .setIdentifier(sessionTag(sessionId))
                 .putExtra(EXTRA_SESSION_ID, sessionId),
             flags,
         )
@@ -330,9 +333,10 @@ class AgentForegroundService : Service() {
             .onFailure { Log.w(TAG, "stopForeground 失败", it) }
     }
 
-    private fun safeNotify(id: Int, notification: Notification) {
+    private fun safeNotify(tag: String?, notification: Notification) {
         runCatching {
-            getSystemService(NotificationManager::class.java).notify(id, notification)
+            val id = if (tag == null) PRIMARY_NOTIFICATION_ID else SESSION_NOTIFICATION_ID
+            getSystemService(NotificationManager::class.java).notify(tag, id, notification)
         }.onFailure { Log.w(TAG, "发布通知失败", it) }
     }
 
@@ -344,6 +348,7 @@ class AgentForegroundService : Service() {
         private const val CHANNEL_ID = "tianxuan-agent-v5"
         private const val LEGACY_CAPSULE_CHANNEL_ID = "tianxuan-agent-capsule-v4"
         private const val PRIMARY_NOTIFICATION_ID = 2001
+        private const val SESSION_NOTIFICATION_ID = 2002
         private const val TAG = "AgentForegroundService"
         private const val LEASE_HOLDER_ID = "agent"
         /** 运行期间通知刷新间隔：2 秒，平滑更新状态与运行时长。 */

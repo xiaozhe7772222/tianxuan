@@ -80,6 +80,7 @@ private val ExpandedOverridesSaver = Saver<Map<String, Boolean>, ArrayList<Pair<
 internal fun ChatMessageList(
     modifier: Modifier = Modifier,
     listState: LazyListState,
+    activity: ChatToolActivity,
     messages: List<HarnessMessage>,
     toolResults: Map<String, ToolResult>,
     initializing: Boolean,
@@ -246,6 +247,7 @@ internal fun ChatMessageList(
                                     SubagentCard(
                                         call = message,
                                         result = toolResults[message.id],
+                                        phase = activity.phase(message.id),
                                         subagentBranches = subagentBranches,
                                         onOpenSubagent = onOpenSubagent,
                                         onViewDetails = onViewSubagentLanes,
@@ -254,6 +256,7 @@ internal fun ChatMessageList(
                                     ToolCard(
                                         call = message,
                                         result = toolResults[message.id],
+                                        phase = activity.phase(message.id),
                                         workspace = workspace,
                                         onOpenFile = onOpenFile,
                                         running = running,

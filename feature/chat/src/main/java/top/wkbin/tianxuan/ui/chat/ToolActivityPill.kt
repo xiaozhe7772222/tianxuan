@@ -61,11 +61,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import top.wkbin.tianxuan.feature.chat.R
-import top.wkbin.tianxuan.harness.HarnessMessage
 import top.wkbin.tianxuan.harness.HarnessTool
 import top.wkbin.tianxuan.harness.ToolCall
-import top.wkbin.tianxuan.harness.ToolResult
-import top.wkbin.tianxuan.harness.UserMessage
 import top.wkbin.tianxuan.ui.components.RuntimeIcon
 import top.wkbin.tianxuan.ui.components.RuntimeIconName
 import top.wkbin.tianxuan.ui.components.RuntimeTextButton
@@ -77,39 +74,23 @@ import top.wkbin.tianxuan.ui.components.StatusBadge
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ToolActivityPill(
+internal fun ToolActivityPill(
     running: Boolean,
     status: String?,
-    messages: List<HarnessMessage>,
-    toolResults: Map<String, ToolResult>,
+    activity: ChatToolActivity,
+    sessionId: String,
     workspace: String,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showDetailSheet by remember { mutableStateOf(false) }
-
-    val activeToolCall = remember(messages, running, toolResults) {
-        if (!running) null
-        else messages.filterIsInstance<ToolCall>().lastOrNull { call ->
-            !toolResults.containsKey(call.id)
-        }
+    val activeToolCall = activity.latest
+    val prompt = activity.prompt
+    var showDetailSheet by remember(sessionId, prompt?.id, activeToolCall?.id) { mutableStateOf(false) }
+    val timingStart = remember(sessionId, running, prompt, activeToolCall) {
+        if (!running) 0L else activeToolCall?.createdAt ?: prompt?.createdAt ?: System.currentTimeMillis()
     }
+    var elapsedMillis by remember(timingStart) { mutableLongStateOf(0L) }
 
-    val roundStart = remember(messages.size, running) {
-        if (!running) 0L
-        else messages.lastOrNull { it is UserMessage }?.createdAt ?: System.currentTimeMillis()
-    }
-
-    // 运行耗时秒数计算（若有活跃工具则计算该工具耗时，否则计算本轮耗时）
-    val timingStart = remember(activeToolCall?.id, roundStart, running) {
-        activeToolCall?.createdAt ?: roundStart
-    }
-    var elapsedMillis by remember { mutableLongStateOf(0L) }
-
-    // 仅在用户手动点击胶囊时弹窗；工具切换或执行完成时重置状态，绝不自动弹窗
-    LaunchedEffect(activeToolCall?.id) {
-        showDetailSheet = false
-    }
     LaunchedEffect(running) {
         if (!running) {
             showDetailSheet = false

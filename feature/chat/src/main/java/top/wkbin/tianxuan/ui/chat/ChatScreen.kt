@@ -241,15 +241,7 @@ fun ChatScreen(
             .getOrDefault(activeDistroId)
     }
 
-    // 性能：不再直接依赖 `messages` 整个 list 引用（流式输出时每个 token 块都会换新引用，
-    // 导致这几处 O(n) 派生每帧重算）。改为依赖「由消息列表推导出的、真正影响结果的稳定键」。
-    val toolResults = remember(
-        // ToolResult 的数量 + 末条内容长度：只要没有新增/更新工具结果，就不需要重算映射。
-        messages.count { it is ToolResult },
-        messages.lastOrNull { it is ToolResult }?.let { (it as ToolResult).output.length },
-    ) {
-        messages.filterIsInstance<ToolResult>().associateBy { it.toolCallId }
-    }
+    val toolResults = rememberChatToolResults(messages)
     val lastAssistantMessageId = remember(
         // 只有「新增了一条 AssistantText」才会改变结果，故依赖其数量与末条 id。
         messages.count { it is AssistantText },
@@ -932,6 +924,9 @@ internal fun ChatPaneContent(
     onApplySkillSuggestion: (top.wkbin.tianxuan.harness.SkillSuggestion, Boolean) -> Unit = { _, _ -> },
     onDismissSkillSuggestion: (String) -> Unit = {},
 ) {
+    val activity = remember(messages, running, toolResults, pendingApprovals, initializing) {
+        chatToolActivity(messages, toolResults, running && !initializing, pendingApprovals.mapTo(mutableSetOf()) { it.toolCallId })
+    }
     Column(modifier = modifier) {
         ChatScrollHost(
             state = chatScroll,
@@ -941,6 +936,7 @@ internal fun ChatPaneContent(
             ChatMessageList(
                 modifier = Modifier.fillMaxSize(),
                 listState = chatScroll.listState,
+                activity = activity,
                 messages = messages,
                 toolResults = toolResults,
                 initializing = initializing,
@@ -1037,8 +1033,7 @@ internal fun ChatPaneContent(
             running = running,
             initializing = initializing,
             status = status,
-            messages = messages,
-            toolResults = toolResults,
+            activity = activity,
             workspace = workspace,
             input = input,
             onInputChanged = onInputChanged,

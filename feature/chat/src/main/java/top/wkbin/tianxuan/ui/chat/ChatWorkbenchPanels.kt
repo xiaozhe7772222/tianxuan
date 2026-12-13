@@ -428,6 +428,7 @@ internal fun SubagentResultSheet(
     val toolResults = remember(state.messages) {
         state.messages.filterIsInstance<ToolResult>().associateBy { it.toolCallId }
     }
+    val activity = remember(state.messages, branch.isBusy) { chatToolActivity(state.messages, toolResults, branch.isBusy) }
     // 悬挂工具调用（发起但没落结果）说明 lane 是被超时/异常打断的，最后一条助手文本只是中途独白，
     // 不是结论——标题与提示要换掉，避免把"Let me verify…"这类过程话当成最终成果。
     val interrupted = branch.faulted || state.messages.filterIsInstance<ToolCall>()
@@ -596,6 +597,7 @@ internal fun SubagentResultSheet(
                                 workspace = "",
                                 onOpenFile = null,
                                 running = branch.isBusy,
+                                phase = activity.phase(message.id),
                                 liveStatus = null,
                             )
                             is CapabilityEvent -> Unit

@@ -71,6 +71,7 @@ private val DiffDeletedColor = Color(0xFFC62828)
 internal fun ToolCard(
     call: ToolCall,
     result: ToolResult?,
+    phase: ToolPhase,
     workspace: String,
     onOpenFile: ((String, String) -> Unit)?,
     running: Boolean,
@@ -80,19 +81,15 @@ internal fun ToolCard(
     onRetry: () -> Unit = {},
 ) {
     var expanded by remember(call.id) { mutableStateOf(false) }
-    val dotColor = when {
-        result == null && running -> DotRunning
-        result?.success == true -> DotSuccess
-        result?.success == false -> DotFailed
+    val active = phase == ToolPhase.RUNNING
+    val dotColor = when (phase) {
+        ToolPhase.RUNNING, ToolPhase.WAITING -> DotRunning
+        ToolPhase.SUCCESS -> DotSuccess
+        ToolPhase.FAILURE -> DotFailed
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    // 状态点补充文本语义，避免 TalkBack 只感知到一块颜色
-    val dotDesc = when {
-        result == null && running -> stringResource(R.string.chat_tool_state_running)
-        result?.success == true -> stringResource(R.string.chat_tool_state_success)
-        result?.success == false -> stringResource(R.string.chat_tool_state_failed)
-        else -> null
-    }
+    val stateLabel = stringResource(phase.label)
+    val showState = phase != ToolPhase.SUCCESS && phase != ToolPhase.FAILURE && !active
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
         Column(
             Modifier.fillMaxWidth(),
@@ -121,7 +118,7 @@ internal fun ToolCard(
                     modifier = Modifier.size(16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    val dotModifier = if (dotDesc != null) Modifier.semantics { contentDescription = dotDesc } else Modifier
+                    val dotModifier = if (showState) Modifier else Modifier.semantics { contentDescription = stateLabel }
                     Box(dotModifier.size(6.dp).clip(CircleShape).background(dotColor))
                 }
                 Text(
@@ -154,9 +151,9 @@ internal fun ToolCard(
                 diffStat?.let { (added, deleted) ->
                     DiffStatBadge(added = added, deleted = deleted)
                 }
-                val durationText = if (result != null) {
+                val durationText = if (showState) stateLabel else if (result != null) {
                     formatChatDuration(result.durationMs ?: (result.createdAt - call.createdAt).coerceAtLeast(0L))
-                } else if (running) {
+                } else if (active) {
                     var elapsed by remember(call.id) { mutableStateOf(0L) }
                     LaunchedEffect(call.id) {
                         while (true) {
@@ -187,7 +184,7 @@ internal fun ToolCard(
             val downloadingPrefix = stringResource(R.string.chat_downloading_prefix)
             val verifyingDownload = stringResource(R.string.chat_verifying_download)
             val downloadStatus = liveStatus?.takeIf {
-                call.tool == HarnessTool.DOWNLOAD && result == null && running &&
+                call.tool == HarnessTool.DOWNLOAD && active &&
                     (it.startsWith(downloadingPrefix) || it.startsWith(verifyingDownload))
             }
             if (downloadStatus != null) {
@@ -226,7 +223,7 @@ internal fun ToolCard(
                     workspace = workspace,
                     onOpenFile = onOpenFile,
                 )
-                if (result != null && !running) {
+                if (result != null && !running && phase != ToolPhase.WAITING && phase != ToolPhase.UNKNOWN) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         TextButton(onClick = onRetry) {
                             RuntimeIcon(RuntimeIconName.Refresh, Modifier.size(13.dp), MaterialTheme.colorScheme.primary)

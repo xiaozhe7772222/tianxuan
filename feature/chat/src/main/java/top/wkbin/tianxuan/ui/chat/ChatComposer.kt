@@ -47,8 +47,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import top.wkbin.tianxuan.core.database.AiModelEntity
-import top.wkbin.tianxuan.harness.HarnessMessage
-import top.wkbin.tianxuan.harness.ToolResult
 import top.wkbin.tianxuan.ui.components.RuntimeIcon
 import top.wkbin.tianxuan.ui.components.RuntimeIconName
 import androidx.compose.foundation.text.BasicTextField
@@ -63,8 +61,7 @@ internal fun ChatComposer(
     running: Boolean,
     initializing: Boolean,
     status: String?,
-    messages: List<HarnessMessage>,
-    toolResults: Map<String, ToolResult>,
+    activity: ChatToolActivity,
     workspace: String,
     input: String,
     onInputChanged: (String) -> Unit,
@@ -168,8 +165,8 @@ internal fun ChatComposer(
     ToolActivityPill(
         running = running,
         status = status,
-        messages = messages,
-        toolResults = toolResults,
+        activity = activity,
+        sessionId = sessionId,
         workspace = workspace,
         onStop = onStop,
     )

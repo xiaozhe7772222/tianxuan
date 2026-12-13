@@ -58,9 +58,10 @@ import top.wkbin.tianxuan.ui.components.RuntimeIconName
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SubagentCard(
+internal fun SubagentCard(
     call: ToolCall,
     result: ToolResult?,
+    phase: ToolPhase,
     modifier: Modifier = Modifier,
     subagentBranches: List<ConversationBranch> = emptyList(),
     onOpenSubagent: ((ConversationBranch) -> Unit)? = null,
@@ -78,8 +79,12 @@ fun SubagentCard(
         }
     }
 
-    val isFinished = result != null
-    val isSuccess = result?.success ?: true
+    val active = phase == ToolPhase.RUNNING
+    val stateLabel = stringResource(when (phase) {
+        ToolPhase.RUNNING -> R.string.chat_parallel_running
+        ToolPhase.SUCCESS -> R.string.chat_completed
+        else -> phase.label
+    })
 
     val taskBranches = remember(subagentBranches, tasks) {
         tasks.map { (taskName, role, _) -> matchSubagentBranch(subagentBranches, taskName, role) }
@@ -88,17 +93,17 @@ fun SubagentCard(
     val failedCount = taskBranches.count { it?.faulted == true }
     val hasProgress = taskBranches.any { it != null }
 
-    val cardBorderColor = if (isFinished) {
-        if (isSuccess) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-        else MaterialTheme.colorScheme.error.copy(alpha = 0.4f)
-    } else {
-        Color(0xFFF59E0B).copy(alpha = 0.5f)
+    val stateColor = when (phase) {
+        ToolPhase.RUNNING, ToolPhase.WAITING -> MaterialTheme.colorScheme.tertiary
+        ToolPhase.SUCCESS -> MaterialTheme.colorScheme.primary
+        ToolPhase.FAILURE -> MaterialTheme.colorScheme.error
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     Surface(
         shape = RoundedCornerShape(10.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.5f),
-        border = androidx.compose.foundation.BorderStroke(0.6.dp, cardBorderColor.copy(alpha = 0.35f)),
+        border = androidx.compose.foundation.BorderStroke(0.6.dp, stateColor.copy(alpha = 0.35f)),
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
@@ -145,15 +150,13 @@ fun SubagentCard(
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Surface(
-                                color = if (isFinished) {
-                                    if (isSuccess) Color(0xFF10B981).copy(alpha = 0.15f) else Color(0xFFEF4444).copy(alpha = 0.15f)
-                                } else Color(0xFFF59E0B).copy(alpha = 0.15f),
+                                color = stateColor.copy(alpha = 0.12f),
                                 shape = RoundedCornerShape(4.dp),
                             ) {
                                 Text(
-                                    text = stringResource(if (isFinished) (if (isSuccess) R.string.chat_completed else R.string.chat_interrupted) else R.string.chat_parallel_running),
+                                    text = stateLabel,
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.SemiBold),
-                                    color = if (isFinished) (if (isSuccess) Color(0xFF10B981) else Color(0xFFEF4444)) else Color(0xFFF59E0B),
+                                    color = stateColor,
                                     modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
                                 )
                             }
@@ -217,10 +220,10 @@ fun SubagentCard(
                     val statusColor = when {
                         targetBranch == null -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
                         targetBranch.faulted -> Color(0xFFEF4444)
-                        targetBranch.isBusy -> Color(0xFFF59E0B)
+                        targetBranch.isBusy -> if (active) Color(0xFFF59E0B) else MaterialTheme.colorScheme.onSurfaceVariant
                         else -> Color(0xFF10B981)
                     }
-                    val pulseAlpha = if (targetBranch?.isBusy == true) {
+                    val pulseAlpha = if (active && targetBranch?.isBusy == true) {
                         val transition = rememberInfiniteTransition(label = "subagent_task_pulse")
                         transition.animateFloat(
                             initialValue = 0.35f,
@@ -302,7 +305,7 @@ fun SubagentCard(
                         }
                     } else {
                         Text(
-                            stringResource(R.string.chat_subagent_running),
+                            if (active) stringResource(R.string.chat_subagent_running) else stateLabel,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 4.dp),

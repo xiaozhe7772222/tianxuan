@@ -119,7 +119,7 @@ class ComposerOwnershipTest {
                 Column {
                     ChatComposer(
                         sessionId = owner, running = false, initializing = false, status = null,
-                        messages = emptyList(), toolResults = emptyMap(), workspace = "",
+                        activity = chatToolActivity(emptyList(), emptyMap(), false), workspace = "",
                         input = draft.content.text, onInputChanged = { drafts.input(it, owner) },
                         onSend = {}, onStop = {}, sendMode = ComposerSendMode.NEXT_RUN,
                         matchingCommands = emptyList(), onApplyCommand = {},

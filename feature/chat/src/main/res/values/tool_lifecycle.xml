@@ -1,0 +1,5 @@
+<resources>
+    <string name="chat_tool_waiting">等待确认</string>
+    <string name="chat_tool_no_result">无结果记录</string>
+    <string name="chat_tool_unknown">结果待核实</string>
+</resources>
