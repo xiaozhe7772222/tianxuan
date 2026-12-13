@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_about_unknown_version">版本号未知</string>
+    <string name="settings_about_workbench">%1$s · 工作台预览</string>
+    <string name="settings_about_summary">版本说明、开源许可与社区</string>
+    <string name="settings_about_description">在 Android 上运行 Linux 沙箱，让 AI 和你一起写代码、管理项目。</string>
+    <string name="settings_about_notes">本版更新日志</string>
+    <string name="settings_about_preview_notes">离线查看此工作台预览版的更新内容</string>
+    <string name="settings_about_release_notes">查看当前版本的更新内容与改进</string>
+    <string name="settings_about_no_notes">未找到此版本的更新日志。</string>
+    <string name="settings_about_history">历史版本</string>
+    <string name="settings_about_update_source">从 GitHub Releases 检查并下载更新</string>
+    <string name="settings_about_guides">重看功能引导</string>
+    <string name="settings_about_guides_description">下次进入插件中心、工作坊或多会话终端时，重新显示使用引导</string>
+    <string name="settings_about_guides_reset">已重置引导，下次进入相应页面时会重新显示。</string>
+    <string name="settings_about_github">GitHub 项目主页</string>
+    <string name="settings_about_sponsor">赞助天玄</string>
+    <string name="settings_about_sponsor_description">支持天玄的持续开发</string>
+</resources>

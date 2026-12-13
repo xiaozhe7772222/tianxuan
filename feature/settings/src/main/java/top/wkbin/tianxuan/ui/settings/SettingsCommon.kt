@@ -65,6 +65,7 @@ internal fun SettingsRow(
     subtitle: String,
     value: String? = null,
     onClick: (() -> Unit)? = null,
+    wrapText: Boolean = false,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val rowModifier = if (onClick == null) Modifier else Modifier.clickable(onClick = onClick)
@@ -86,14 +87,14 @@ internal fun SettingsRow(
                 title,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+                maxLines = if (wrapText) Int.MAX_VALUE else 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 subtitle,
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
+                maxLines = if (wrapText) Int.MAX_VALUE else 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

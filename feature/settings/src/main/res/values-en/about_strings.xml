@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_about_unknown_version">Unknown version</string>
+    <string name="settings_about_workbench">%1$s · Workbench preview</string>
+    <string name="settings_about_summary">Release notes, license and community</string>
+    <string name="settings_about_description">Run a Linux sandbox on Android and work with AI to write code and manage projects.</string>
+    <string name="settings_about_notes">Release notes</string>
+    <string name="settings_about_preview_notes">Read the notes bundled with this preview offline</string>
+    <string name="settings_about_release_notes">See what changed in this version</string>
+    <string name="settings_about_no_notes">No release notes were found for this version.</string>
+    <string name="settings_about_history">Past releases</string>
+    <string name="settings_about_update_source">Check for and download updates from GitHub Releases</string>
+    <string name="settings_about_guides">Replay guides</string>
+    <string name="settings_about_guides_description">Show tips the next time you open plugins, the workshop or the terminal</string>
+    <string name="settings_about_guides_reset">Tips will appear again when you next open those screens.</string>
+    <string name="settings_about_github">Project on GitHub</string>
+    <string name="settings_about_sponsor">Sponsor TianXuan</string>
+    <string name="settings_about_sponsor_description">Support continued development</string>
+</resources>

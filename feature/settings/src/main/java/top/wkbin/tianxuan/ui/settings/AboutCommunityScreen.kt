@@ -4,24 +4,20 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,7 +44,7 @@ import top.wkbin.tianxuan.ui.components.RuntimeIconName
 import top.wkbin.tianxuan.ui.components.RuntimeLinearProgressIndicator as LinearProgressIndicator
 import top.wkbin.tianxuan.ui.components.RuntimeOutlinedButton as OutlinedButton
 import top.wkbin.tianxuan.ui.components.RuntimeTextButton as TextButton
-import top.wkbin.tianxuan.ui.components.RuntimeTopBar
+import top.wkbin.tianxuan.ui.components.TianXuanBrandBadge
 import top.wkbin.tianxuan.ui.settings.LocalizedText as Text
 
 /**
@@ -70,9 +66,13 @@ fun AboutCommunityScreen(
     val currentReleaseNotes by viewModel.currentReleaseNotes.collectAsStateWithLifecycle()
     val isLoadingReleaseNotes by viewModel.isLoadingReleaseNotes.collectAsStateWithLifecycle()
     val currentVersion = rememberAppVersion()
-    val workbenchPreview = context.packageName.endsWith(".workbench")
+    val workbenchPreview = isWorkbenchPreview(context.packageName)
+    val openNotes = {
+        if (!workbenchPreview && !isLoadingReleaseNotes) viewModel.loadCurrentReleaseNotes(currentVersion)
+        showReleaseNotesDialog = true
+    }
 
-    when (val state = updateCheckState) {
+    if (!workbenchPreview) when (val state = updateCheckState) {
         is UpdateCheckState.Success -> {
             if (state.info.hasUpdate) {
                 UpdateInfoDialog(
@@ -97,8 +97,7 @@ fun AboutCommunityScreen(
                     dismissButton = {
                         TextButton(onClick = {
                             viewModel.clearUpdateState()
-                            viewModel.loadCurrentReleaseNotes(currentVersion)
-                            showReleaseNotesDialog = true
+                            openNotes()
                         }) {
                             Text("本版日志")
                         }
@@ -129,16 +128,20 @@ fun AboutCommunityScreen(
 
     if (showAboutDialog) {
         AboutAppDialog(
+            buildLabel = aboutBuildLabel(currentVersion, workbenchPreview),
             onDismiss = { showAboutDialog = false },
             onOpenReleaseNotes = {
                 showAboutDialog = false
-                viewModel.loadCurrentReleaseNotes(currentVersion)
-                showReleaseNotesDialog = true
+                openNotes()
             },
         )
     }
 
     if (showReleaseNotesDialog) {
+        // Restore offline notes after process recreation without implicitly refreshing a stable build.
+        if (workbenchPreview) {
+            LaunchedEffect(currentVersion) { viewModel.loadCurrentReleaseNotes(currentVersion) }
+        }
         VersionReleaseNotesDialog(
             version = currentVersion,
             releaseNotes = currentReleaseNotes,
@@ -148,136 +151,43 @@ fun AboutCommunityScreen(
         )
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = { RuntimeTopBar("关于与社区", onBack) },
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            item {
-                Text(
-                    text = "应用版本与更新",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
-                )
-                SettingsGroup {
-                    if (workbenchPreview) {
-                        WorkbenchUpdatesRow(currentVersion) { openBrowser(context, "$REPO_URL/releases") }
-                    } else {
-                        SettingsRow(
-                            icon = RuntimeIconName.Update,
-                            title = "检查新版本",
-                            subtitle = "基于 GitHub Releases 自动检测与在线升级",
-                            value = if (updateCheckState is UpdateCheckState.Checking) "检查中…" else "v$currentVersion",
-                            onClick = {
-                                if (updateCheckState !is UpdateCheckState.Checking) viewModel.checkForUpdates(currentVersion)
-                            },
-                        )
-                    }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    SettingsRow(
-                        icon = RuntimeIconName.Document,
-                        title = "版本更新日志",
-                        subtitle = "查看当前版本 (v$currentVersion) 的更新说明与功能亮点",
-                        onClick = {
-                            viewModel.loadCurrentReleaseNotes(currentVersion)
-                            showReleaseNotesDialog = true
-                        },
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    if (!workbenchPreview) {
-                        ToggleRow(
-                            icon = RuntimeIconName.Update,
-                            title = "启动时自动检查更新",
-                            subtitle = "应用启动时在后台静默检测新版本",
-                            checked = autoCheckUpdates,
-                            change = viewModel::setAutoCheckUpdates,
-                        )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    }
-                    SettingsRow(
-                        icon = RuntimeIconName.Sparkles,
-                        title = "重看功能引导",
-                        subtitle = "重新展示插件中心、工作坊、多会话终端等首次使用引导",
-                        onClick = {
-                            viewModel.replayFirstUseGuides()
-                            Toast.makeText(
-                                context,
-                                "已重置功能引导，下次进入相应页面会重新展示",
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                        },
-                    )
-                }
-            }
-
-            item {
-                Text(
-                    text = "官方社区与动态",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
-                )
-                SettingsGroup {
-                    SettingsRow(
-                        icon = RuntimeIconName.Github,
-                        title = "GitHub 项目主页",
-                        // 源码为私有仓库，此处只作为版本动态与发布记录的公示入口，
-                        // 不写「开源」「欢迎 Star」—— 与实际可见性矛盾
-                        subtitle = "$REPO_URL · 版本发布与更新公告",
-                        onClick = { openBrowser(context, REPO_URL) },
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    SettingsRow(
-                        icon = RuntimeIconName.Qq,
-                        title = "官方 QQ 交流群",
-                        subtitle = Community.QQ_GROUP_LABEL_ZH,
-                        value = Community.QQ_GROUP_ID,
-                        onClick = { joinQqGroup(context) },
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    SettingsRow(
-                        icon = RuntimeIconName.Sponsor,
-                        title = "赞助支持",
-                        subtitle = "赞助天玄 · 助力开源持续开发",
-                        onClick = onOpenSponsor,
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    SettingsRow(
-                        icon = RuntimeIconName.Info,
-                        title = "关于天玄 · TianXuan",
-                        subtitle = "Android 原生 Linux PRoot 沙箱与 AI 结对中枢",
-                        onClick = { showAboutDialog = true },
-                    )
-                }
-            }
-        }
-    }
+    AboutCommunityContent(
+        version = currentVersion,
+        workbenchPreview = workbenchPreview,
+        checking = updateCheckState is UpdateCheckState.Checking,
+        autoCheckUpdates = autoCheckUpdates,
+        onBack = onBack,
+        onOpenAbout = { showAboutDialog = true },
+        onOpenSponsor = onOpenSponsor,
+        onOpenNotes = openNotes,
+        onOpenReleases = { openBrowser(context, "$REPO_URL/releases") },
+        onCheckUpdates = { viewModel.checkForUpdates(currentVersion) },
+        onAutoCheckChange = viewModel::setAutoCheckUpdates,
+        onReplayGuides = {
+            viewModel.replayFirstUseGuides()
+            Toast.makeText(context, R.string.settings_about_guides_reset, Toast.LENGTH_SHORT).show()
+        },
+    )
 }
 
 @Composable
-private fun AboutAppDialog(onDismiss: () -> Unit, onOpenReleaseNotes: () -> Unit) {
+internal fun AboutAppDialog(buildLabel: String, onDismiss: () -> Unit, onOpenReleaseNotes: () -> Unit) {
     val context = LocalContext.current
-    val appVersion = rememberAppVersion()
     var showLicense by rememberSaveable { mutableStateOf(false) }
     if (showLicense) return TianXuanLicenseDialog { showLicense = false }
     RuntimeAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                RuntimeIcon(name = RuntimeIconName.Package, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
-                Text("天玄 · TianXuan", fontWeight = FontWeight.Bold)
+                TianXuanBrandBadge(36.dp)
+                Text(stringResource(R.string.settings_legacy_0015), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             }
         },
         text = {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Android 原生 Linux PRoot 沙箱与 AI 结对编程中枢", style = MaterialTheme.typography.bodyMedium)
-                Text("版本: v$appVersion (Material 3 Expressive)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Text("架构: aarch64 · chroot-less user-space virtualization", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.settings_about_description), style = MaterialTheme.typography.bodyMedium)
+                Text(buildLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text("ARM64 · PRoot · Material 3", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 TextButton(onClick = { showLicense = true }) {
                     Text(stringResource(R.string.settings_text_0066))
                 }
@@ -288,7 +198,7 @@ private fun AboutAppDialog(onDismiss: () -> Unit, onOpenReleaseNotes: () -> Unit
                 ) {
                     RuntimeIcon(RuntimeIconName.Document, Modifier.size(16.dp), MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(8.dp))
-                    Text("本版更新日志")
+                    Text(stringResource(R.string.settings_about_notes))
                 }
                 OutlinedButton(
                     onClick = { joinQqGroup(context) },
@@ -297,7 +207,7 @@ private fun AboutAppDialog(onDismiss: () -> Unit, onOpenReleaseNotes: () -> Unit
                 ) {
                     RuntimeIcon(RuntimeIconName.Chat, Modifier.size(16.dp), MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(8.dp))
-                    Text(Community.QQ_JOIN_LABEL_ZH)
+                    Text(stringResource(R.string.settings_dynamic_qq_join, Community.QQ_GROUP_ID))
                 }
             }
         },
@@ -410,7 +320,7 @@ private fun VersionReleaseNotesDialog(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 RuntimeIcon(RuntimeIconName.Document, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
-                Text("天玄 v$version 更新说明", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.settings_about_notes), fontWeight = FontWeight.Bold)
             }
         },
         text = {
@@ -420,6 +330,7 @@ private fun VersionReleaseNotesDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                Text(aboutBuildLabel(version, isWorkbenchPreview(LocalContext.current.packageName)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 if (isLoading && releaseNotes.isNullOrBlank()) {
                     Box(
                         modifier = Modifier
@@ -441,7 +352,7 @@ private fun VersionReleaseNotesDialog(
                         )
                     }
                 } else {
-                    Text("暂无当前版本的更新日志", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.settings_about_no_notes), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         },
@@ -449,7 +360,7 @@ private fun VersionReleaseNotesDialog(
             TextButton(onClick = onDismiss) { Text("确定") }
         },
         dismissButton = {
-            TextButton(onClick = onOpenHistory) { Text("查看全部历史") }
+            TextButton(onClick = onOpenHistory) { Text(stringResource(R.string.settings_about_history)) }
         },
     )
 }

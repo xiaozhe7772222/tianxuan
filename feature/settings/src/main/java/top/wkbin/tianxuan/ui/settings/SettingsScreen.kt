@@ -225,8 +225,8 @@ fun SettingsScreen(
                     icon = RuntimeIconName.Community,
                     accent = MaterialTheme.colorScheme.secondary,
                     title = "关于、更新与官方社区",
-                    subtitle = "检查新版本 · GitHub 开源仓库 · 官方 QQ 交流群",
-                    badge = if (appVersionName == "unknown") "版本号未知 · 稳定版" else "v$appVersionName 稳定版",
+                    subtitle = stringResource(R.string.settings_about_summary),
+                    badge = aboutBuildLabel(appVersionName, isWorkbenchPreview(context.packageName)),
                     onClick = onOpenAboutCommunity,
                 )
             }
