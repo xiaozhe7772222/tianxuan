@@ -7,6 +7,11 @@ class _QuickEntry {
   final String path;
   final bool folder;
   final EditorBuffer? tab;
+
+  // A tab and the file beneath it have the same path but different actions.
+  static bool sameTarget(_QuickEntry? a, _QuickEntry? b) =>
+      a?.path == b?.path && a?.folder == b?.folder && identical(a?.tab, b?.tab);
+
   String get name => path.split('/').last;
   String get detail {
     if (folder) return '文件夹';
@@ -17,6 +22,7 @@ class _QuickEntry {
 }
 
 typedef _Pick = ({_QuickEntry entry, bool keyboard});
+typedef _QuickInput = ({int selection, int results, _QuickEntry? entry});
 
 /// Filtering never scans the filesystem. A folder is read only after an explicit
 /// choice. Preview requests use a disposable, independent directory owner so
@@ -36,9 +42,12 @@ class _QuickOpenState extends State<_QuickOpen> {
   WorkspaceController? _preview;
   WorkspaceController get _folder => _preview ?? widget.work;
   int _index = 0;
+  int _selectionRevision = 0;
+  int _resultsRevision = 0;
   double _rowHeight = 56;
   bool _done = false;
   List<_QuickEntry> _hits = const [];
+  _QuickEntry? get _selected => _index < _hits.length ? _hits[_index] : null;
 
   @override
   void initState() {
@@ -60,7 +69,7 @@ class _QuickOpenState extends State<_QuickOpen> {
 
   void _rebuildHits({bool initial = false, bool reset = false}) {
     if (!mounted || _done) return;
-    final previous = !reset && _index < _hits.length ? _hits[_index] : null;
+    final previous = reset ? null : _selected;
     final search = _query.text.toLowerCase();
     final groups = List.generate(4, (_) => <_QuickEntry>[]);
     void add(_QuickEntry entry) {
@@ -91,7 +100,18 @@ class _QuickOpenState extends State<_QuickOpen> {
         add(_QuickEntry(path, folder: item.isDirectory));
       }
     }
-    _hits = groups.expand((group) => group).toList(growable: false);
+    final results = groups.expand((group) => group).toList(growable: false);
+    // A held pointer belongs to one continuous row, not just its displayed
+    // name. Keep unchanged slots alive across unrelated host notifications.
+    var changed = results.length != _hits.length;
+    for (var i = 0; i < results.length && i < _hits.length; i++) {
+      if (_QuickEntry.sameTarget(_hits[i], results[i])) {
+        results[i] = _hits[i];
+      } else {
+        changed = true;
+      }
+    }
+    _hits = results;
     final retained = previous == null
         ? -1
         : _hits.indexWhere(
@@ -100,6 +120,13 @@ class _QuickOpenState extends State<_QuickOpen> {
           );
     _index = retained < 0 ? 0 : retained;
     if (!initial) {
+      // Host/preview updates are synchronous, the next frame is not. Retire
+      // the old input handlers even if the old path returns before that frame.
+      // Explicit typing and arrow moves can still be submitted immediately.
+      if (!reset) {
+        if (changed) _resultsRevision++;
+        if (!_QuickEntry.sameTarget(previous, _selected)) _selectionRevision++;
+      }
       setState(() {});
       _reveal();
     }
@@ -145,8 +172,19 @@ class _QuickOpenState extends State<_QuickOpen> {
     _browse(slash < 0 ? '' : path.substring(0, slash));
   }
 
+  void _submit(_QuickInput input, {bool keyboard = false}) {
+    if (!mounted || input.selection != _selectionRevision || _composing) return;
+    // A stable active tab may survive a reorder. It can still be selected,
+    // but an immediate arrow or filter must not submit an unseen neighbor.
+    if (input.results != _resultsRevision &&
+        !_QuickEntry.sameTarget(input.entry, _selected)) {
+      return;
+    }
+    _activate(_index, keyboard: keyboard);
+  }
+
   void _activate(int index, {bool keyboard = false}) {
-    if (_done || index < 0 || index >= _hits.length) return;
+    if (!mounted || _done || index < 0 || index >= _hits.length) return;
     final entry = _hits[index];
     if (entry.folder) {
       _browse(entry.path);
@@ -165,8 +203,10 @@ class _QuickOpenState extends State<_QuickOpen> {
   bool get _composing =>
       _query.value.composing.isValid && !_query.value.composing.isCollapsed;
 
-  KeyEventResult _key(FocusNode node, KeyEvent event) {
-    if (event is KeyUpEvent || !_input.hasFocus) return KeyEventResult.ignored;
+  KeyEventResult _key(KeyEvent event, _QuickInput input) {
+    if (!mounted || event is KeyUpEvent || !_input.hasFocus) {
+      return KeyEventResult.ignored;
+    }
     final key = event.logicalKey;
     // Let an IME accept or dismiss its candidate before the picker can act.
     if (_composing) return KeyEventResult.skipRemainingHandlers;
@@ -197,7 +237,7 @@ class _QuickOpenState extends State<_QuickOpen> {
     }
     if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter) {
-      if (event is KeyDownEvent) _activate(_index, keyboard: true);
+      if (event is KeyDownEvent) _submit(input, keyboard: true);
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -207,11 +247,17 @@ class _QuickOpenState extends State<_QuickOpen> {
   Widget build(BuildContext context) {
     final directory = _folder.directory;
     final title = directory.isEmpty ? widget.work.project : directory;
-    final count = _hits.length;
+    final results = _hits;
+    final count = results.length;
     final loading = _folder.loading;
     final fault = _folder.listFault;
     final limited = _folder.snapshot?.limited == true;
-    final selected = count == 0 ? null : _hits[_index];
+    final selected = _selected;
+    final input = (
+      selection: _selectionRevision,
+      results: _resultsRevision,
+      entry: selected,
+    );
     _rowHeight = 22 + MediaQuery.textScalerOf(context).scale(34);
     return Dialog(
       key: const ValueKey('ide.finder'),
@@ -272,7 +318,7 @@ class _QuickOpenState extends State<_QuickOpen> {
                     Expanded(
                       child: Focus(
                         canRequestFocus: false,
-                        onKeyEvent: _key,
+                        onKeyEvent: (_, event) => _key(event, input),
                         child: TextField(
                           key: const ValueKey('ide.finder.input'),
                           controller: _query,
@@ -280,9 +326,7 @@ class _QuickOpenState extends State<_QuickOpen> {
                           autofocus: true,
                           textInputAction: TextInputAction.go,
                           onEditingComplete: () {},
-                          onSubmitted: (_) {
-                            if (!_composing) _activate(_index);
-                          },
+                          onSubmitted: (_) => _submit(input),
                           onChanged: (_) => _rebuildHits(reset: true),
                           enableSuggestions: false,
                           autocorrect: false,
@@ -369,8 +413,8 @@ class _QuickOpenState extends State<_QuickOpen> {
                             itemExtent: _rowHeight,
                             itemCount: count,
                             itemBuilder: (context, i) {
-                              final entry = _hits[i];
-                              final active = i == _index;
+                              final entry = results[i];
+                              final active = identical(entry, selected);
                               void choose() {
                                 if (i < _hits.length &&
                                     identical(_hits[i], entry))
@@ -378,6 +422,7 @@ class _QuickOpenState extends State<_QuickOpen> {
                               }
 
                               return Semantics(
+                                key: ObjectKey(entry),
                                 selected: active,
                                 button: true,
                                 onTap: choose,
