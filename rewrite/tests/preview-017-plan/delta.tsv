@@ -1,0 +1,72 @@
+file	test	checkpoint
+flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	a failed save cannot promote the unsaved draft or erase conflict evidence	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	cancel via back preserves the original reversed selection and idle keyboard	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	cancel via escape preserves the original reversed selection and idle keyboard	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	cancel via 继续编辑 preserves the original reversed selection and idle keyboard	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	confirmed restore changes only this control and never re-reads a changed file	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	empty baseline is valid; a later restore uses the last successful save	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	late successful save updates the baseline, not the newer draft until fresh confirmation	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	long path, large text and 96 dp after insets keep both confirmation actions reachable	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	restoring while resizing keeps the active editor and can be edited again	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_review_test.dart	a changed body invalidates the painted decision even after undo: false	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_review_test.dart	a changed body invalidates the painted decision even after undo: true	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_review_test.dart	a clean tab has no action and restoring never consumes the next close decision	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_review_test.dart	a pending compact menu choice cannot run against a save in flight	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_review_test.dart	a write that starts during review revokes it; further edits survive the commit	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_review_test.dart	an edit during Navigator.pop still beats the earlier decision	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_review_test.dart	an old narrow menu cannot restore a newer active tab	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_review_test.dart	closing then reopening at the same path cannot affect the replacement	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_review_test.dart	composition disables restore and cancels an open review without committing	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_review_test.dart	even a failed independent save permanently revokes its previous restore dialog	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_review_test.dart	same project name on a different controller retires only its predecessor dialog	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_review_test.dart	selection, layout and directory refresh do not replace the reviewed document	ui18-green
+flutter/tianxuan_flutter_ui/test/restore_review_test.dart	switching to another dirty tab and back revokes the confirmation	ui18-green
+flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	Tab, Enter, space and Escape reach, apply or cancel the visible menu	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	a project replaced before the first menu frame cannot leave a live status listener	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	a synchronous tab switch inside Navigator.pop prevents a stale selection	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	cancelled and consumed callbacks cannot be reused against a new menu	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	closing then reopening an identical path never redirects a captured copy	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	draft change then undo revokes every old action, even if input text now agrees	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	normal touch actions, mock copy, line jump and selection stay on A	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	retiring a menu below a newer modal does not pop the top route	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	selection, same-source refresh and resizing do not invalidate an open action	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	A to B to A invalidates the original choice even before the next frame	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	a visible stale tap before repaint cannot change the old tab either	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	display menu opened on A cannot redirect copy to B after rebuild	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	display menu opened on A cannot redirect larger to B after rebuild	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	display menu opened on A cannot redirect line.menu to B after rebuild	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	display menu opened on A cannot redirect resetSize to B after rebuild	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	display menu opened on A cannot redirect smaller to B after rebuild	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	display menu opened on A cannot redirect wrap to B after rebuild	ui19-green
+flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	same-name project replacement leaves no orphaned display menu	ui19-green
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	a replaced workbench cannot use a captured save on the old project	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	a stale retry cannot reopen a failed document over the current draft	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	an old options button cannot observe a disposed editor before repaint	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: A to B and back does not revive a save	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: Cmd+G from the old field cannot target A or B	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: Cmd+S from the old field cannot target A or B	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: Ctrl+F from the old field cannot target A or B	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: Ctrl+S from the old field cannot target A or B	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: stale close cannot act on either tab	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: stale copy cannot act on either tab	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: stale find cannot act on either tab	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: stale go to line cannot act on either tab	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: stale options cannot act on either tab	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: stale save cannot act on either tab	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	pointer down on A then release over rendered B cannot redirect close	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	pointer down on A then release over rendered B cannot redirect copy	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	pointer down on A then release over rendered B cannot redirect find	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	pointer down on A then release over rendered B cannot redirect options	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	pointer down on A then release over rendered B cannot redirect restore	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	pointer down on A then release over rendered B cannot redirect save	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	reopening the same path does not copy the closed draft	ui19-red
+flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	Cmd+S saves latest input without waiting for a dirty or layout frame	ui20-controls
+flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	Ctrl+S saves latest input without waiting for a dirty or layout frame	ui20-controls
+flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	a fresh toolbar after A to B to A copies the full current text and saves only A	ui20-controls
+flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	a submitted save continues after replacing the workbench with the same name	ui20-controls
+flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	normal keyboard find, gutter jump, options and restore still resolve on rendered B	ui20-controls
+flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	old buttons cannot bypass an in-flight confirmed save or close the newer draft	ui20-controls
+flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	retry on the still-current failed tab reloads exactly once	ui20-controls
+flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	same active tab: refresh, cursor and width changes keep the ongoing press valid	ui20-controls
+flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	submitted A save conflict after editing A and selecting B keeps both newer drafts	ui20-controls
+flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	submitted A save success after editing A and selecting B keeps both newer drafts	ui20-controls
