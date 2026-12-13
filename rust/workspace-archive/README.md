@@ -1,9 +1,10 @@
 # TianXuan 工作区归档兼容层
 
-本 crate 处理原版 [项目标记、ZIP 成员预检与字节流校验](evidence/README.md)，并串接归档导入与回滚的纯内存状态。它不是完整 ZIP 导入器。无外部依赖、无文件读写和网络调用。原始归档标记绝不等于受信任项目身份。
+本 crate 处理原版 [项目标记、ZIP 成员预检与字节流校验](evidence/README.md)，并串接归档导入与回滚的纯内存状态，支持从目录快照推导重建索引的候选项。它不是完整 ZIP 导入器。无外部依赖、无文件读写和网络调用。原始归档标记绝不等于受信任项目身份。
 
 ## 接口
 
+- `discovery::discover` 仅处理[虚拟目录快照](evidence/DISCOVERY.md)，按旧版顺序返回候选名称与目录标识。候选一律不拥有目录，不代表用户授权、已登记、可读写或可删除。
 - `progress::Timeline` 单独复现[进度节流与取消时序](evidence/PROGRESS.md)。只消费事件和合成的带符号纳秒值。回调既不是校验凭据，也不是提交成功信号。
 - `pipeline::begin` 是本地导入流程的组合入口。接收宿主已核实空目标的事务记录，依次核对输入关闭、预检、各文件实际长度与 CRC、归档关闭和目标复核。只有全部通过后才提供只读提升布局；必须按宿主实际顺序登记直接子项、确认暂存清理，再交回事务记录。见 [内存全流程验证](evidence/PIPELINE.md)。
 - `transaction::Import` 和 `ExportPhase` 单独描述成功回执与 [失败清理尝试](evidence/TRANSACTION.md)，不验证字节也不执行清理。不可手工补一条 `TreeValidated` 代替组合流程。
@@ -19,8 +20,8 @@
 在 crate 根目录，使用 Rust 1.85.1、Node 24 和已安装的 Android ARM64 Rust 标准库：
 
 ```sh
-node --check evidence/verify-progress.mjs
-node evidence/verify-progress.mjs /path/to/tianxuan-v0.46.0
+node --check evidence/verify-discovery.mjs
+node evidence/verify-discovery.mjs /path/to/tianxuan-v0.46.0
 cargo fmt --all -- --check
 cargo test --locked --offline
 cargo test --locked --offline --release

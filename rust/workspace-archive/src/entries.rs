@@ -15,6 +15,10 @@ const LEGACY_STAGE: &str = ".tianxuan-import-staging";
 const STAGE_PREFIX: &str = ".tianxuan-import-staging-";
 const MACOS: &str = "__MACOSX";
 
+pub(crate) fn is_staging(name: &str) -> bool {
+    name == LEGACY_STAGE || name.starts_with(STAGE_PREFIX)
+}
+
 /// Use the ZIP reader's decoded entry name (before normalization), declared length and CRC.
 /// Java ZipEntry uses -1 for missing size and CRC; do not convert it to an unsigned value.
 #[derive(Clone, Copy)]
@@ -178,8 +182,7 @@ fn normalized(raw: &str) -> Result<String, Rejected> {
         let bytes = component.as_bytes();
         if i >= MAX_DEPTH
             || component == ".."
-            || component == LEGACY_STAGE
-            || component.starts_with(STAGE_PREFIX)
+            || is_staging(component)
             || (bytes[0].is_ascii_alphabetic() && bytes.get(1) == Some(&b':'))
         {
             return Err(Rejected::Path);
