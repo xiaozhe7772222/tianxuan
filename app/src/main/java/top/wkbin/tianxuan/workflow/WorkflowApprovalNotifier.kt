@@ -30,7 +30,8 @@ class WorkflowApprovalNotifier(
     private val foregroundTracker: AppForegroundTracker,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val notifiedKeys = mutableSetOf<String>()
+    // 每个运行只有一张审批卡。只记录平台已接受的节点，手动划掉不因其他运行更新而重发。
+    private val notifiedNodes = mutableMapOf<String, String>()
     private var started = false
 
     fun start(context: Context) {
@@ -42,38 +43,35 @@ class WorkflowApprovalNotifier(
                 approvals to foreground
             }.collect { (approvals, foreground) ->
                 if (foreground) {
-                    // 前台时页面弹审批对话框，撤掉所有审批通知避免双份打扰；
-                    // 同时清掉已发布标记，回后台时同一审批要能重新发布
-                    approvals.keys.forEach { revoke(appContext, it) }
-                    notifiedKeys.clear()
+                    // 前台与审批结束可能合并在同一个快照里，也要撤回已不在待批列表中的旧卡。
+                    (notifiedNodes.keys + approvals.keys).forEach { revoke(appContext, it) }
+                    notifiedNodes.clear()
                     return@collect
                 }
+                (notifiedNodes.keys - approvals.keys).forEach { executionId ->
+                    notifiedNodes.remove(executionId)
+                    revoke(appContext, executionId)
+                }
                 approvals.forEach { (executionId, request) ->
-                    val key = "$executionId:${request.nodeId}"
-                    if (notifiedKeys.add(key)) {
-                        notifyApproval(appContext, executionId, request.nodeId, request.title)
+                    val previous = notifiedNodes[executionId]
+                    if (previous == request.nodeId) return@forEach
+                    if (notifyApproval(appContext, executionId, request.nodeId, request.title)) {
+                        notifiedNodes[executionId] = request.nodeId
+                    } else if (previous != null) {
+                        // 新节点发布失败时不保留旧节点的操作。仅在后续快照到来时再尝试。
+                        notifiedNodes.remove(executionId)
+                        revoke(appContext, executionId)
                     }
                 }
-                // 已处理的审批撤通知：遍历已发布标记（快照，避免边遍历边删），
-                // executionId 已不在 pending 集合中的说明审批已被处理，撤销其通知。
-                // 注意不能遍历 approvals.keys——那里面全是仍待审批的 execution，
-                // 旧实现导致撤销分支恒不可达，通知处理完仍常驻。
-                notifiedKeys.toList()
-                    .forEach { key ->
-                        val executionId = key.substringBefore(':')
-                        if (executionId !in approvals.keys) {
-                            notifiedKeys.remove(key)
-                            revoke(appContext, executionId)
-                        }
-                    }
             }
         }
     }
 
-    private fun notifyApproval(context: Context, executionId: String, nodeId: String, title: String) {
-        if (!hasNotificationPermission(context)) return
-        runCatching {
+    private fun notifyApproval(context: Context, executionId: String, nodeId: String, title: String): Boolean {
+        return runCatching {
+            if (!hasNotificationPermission(context)) return false
             val manager = context.getSystemService(NotificationManager::class.java)
+            if (!manager.areNotificationsEnabled()) return false
             manager.createNotificationChannel(
                 NotificationChannel(CHANNEL_ID, "工作流审批", NotificationManager.IMPORTANCE_HIGH).apply {
                     description = "工作流执行到人工审批节点时的提醒"
@@ -125,7 +123,7 @@ class WorkflowApprovalNotifier(
                 .addAction(NotificationCompat.Action(top.wkbin.tianxuan.R.drawable.tianxuan_notification, "拒绝", denyPending))
                 .build()
             manager.notify(notificationId(executionId), notification)
-        }.onFailure { Log.w(TAG, "发布审批通知失败", it) }
+        }.onFailure { Log.w(TAG, "发布审批通知失败", it) }.isSuccess
     }
 
     private fun revoke(context: Context, executionId: String) {
