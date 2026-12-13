@@ -555,3 +555,6 @@ fn all_seventeen_v1_outcomes_are_accounted_for_without_promoting_a_detached_repo
     }
     assert_eq!((displayed, invalidated), (6, 11));
 }
+
+#[path = "support/id_presentation.rs"]
+mod presentation;

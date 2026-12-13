@@ -5,7 +5,7 @@
 
 use super::{verify_release, Denied, Registration, Report, MAX_OS_RELEASE_BYTES};
 use crate::registered_target::{
-    Closed, Compared, Generation, Guard, Pending, Rejected, Snapshot, Stop,
+    Closed, Compared, Fault, Generation, Guard, Pending, Rejected, Slot, Snapshot, Stop,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -67,6 +67,54 @@ impl Request {
 struct Prepared {
     compared: Compared,
     json: String,
+    matched: bool,
+}
+
+/// For one metadata-only notice, never a runtime capability or grant.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IdState {
+    Unknown,
+    Expired,
+    Revoked,
+    WrongSelection,
+    Matched,
+}
+
+/// A borrowed display decision. No identity, receipt text, backend or action
+/// is exposed. A copied state or code is not fresh evidence or valid input.
+#[must_use]
+pub struct IdPresentation<'g>(Result<Option<&'g Prepared>, Error>);
+
+impl IdPresentation<'_> {
+    pub fn scope(&self) -> &'static str {
+        super::CAPABILITY
+    }
+
+    pub fn state(&self) -> IdState {
+        match self.0 {
+            Ok(Some(item)) if item.matched => IdState::Matched,
+            Err(Error::Expired) => IdState::Expired,
+            Err(Error::InvalidTarget(Closed::Revoked)) => IdState::Revoked,
+            Err(Error::InvalidTarget(
+                Closed::DifferentSelection
+                | Closed::Stopped(Stop::TargetReplaced)
+                | Closed::Object(Slot::SelectedRoot | Slot::SelectedRelease, Fault::DifferentObject),
+            )) => IdState::WrongSelection,
+            // Missing or denied content, grant drift and clock faults do not
+            // establish a specific reason, user revocation or a selected ID.
+            _ => IdState::Unknown,
+        }
+    }
+
+    pub fn code(&self) -> &'static str {
+        match self.state() {
+            IdState::Unknown => "unknown",
+            IdState::Expired => "expired",
+            IdState::Revoked => "revoked",
+            IdState::WrongSelection => "wrong_selection",
+            IdState::Matched => "matched",
+        }
+    }
 }
 
 /// One generation and one exclusive deadline in trusted monotonic milliseconds.
@@ -174,6 +222,7 @@ impl<'a> Gate<'a> {
         self.prepared = Some(Prepared {
             compared,
             json: report.receipt_json(),
+            matched: matches!(report, Report::Supported(_)),
         });
         Ok(())
     }
@@ -199,12 +248,34 @@ impl<'a> Gate<'a> {
     /// }
     /// ```
     pub fn current(&mut self, now: &Snapshot<'_>, now_ms: u64) -> Result<Option<&str>, Error> {
+        self.recheck(now, now_ms)
+            .map(|entry| entry.map(|item| item.json.as_str()))
+    }
+
+    /// Alternative to current, not a second view of the same snapshot. Each
+    /// call consumes a new serial. Drop the notice on refresh or host changes.
+    /// The observation source must still be the trusted, current owner.
+    ///
+    /// ```compile_fail,E0499
+    /// use tianxuan_runtime_core::chroot_probe::gated_receipt::Gate;
+    /// use tianxuan_runtime_core::registered_target::{Snapshot,Stop};
+    /// fn reuse(gate: &mut Gate<'_>, now: &Snapshot<'_>) {
+    ///     let notice = gate.presentation(now, 12);
+    ///     gate.stop(Stop::Disposed);
+    ///     let _ = notice.state();
+    /// }
+    /// ```
+    pub fn presentation(&mut self, now: &Snapshot<'_>, now_ms: u64) -> IdPresentation<'_> {
+        IdPresentation(self.recheck(now, now_ms))
+    }
+
+    fn recheck(&mut self, now: &Snapshot<'_>, now_ms: u64) -> Result<Option<&Prepared>, Error> {
         let result = match &self.prepared {
             Some(item) => self.guard.recheck(&item.compared, now),
             None => self.guard.observe(now).map_err(Rejected::Closed),
         };
         self.checked(result, now_ms)?;
-        Ok(self.prepared.as_ref().map(|item| item.json.as_str()))
+        Ok(self.prepared.as_ref())
     }
 
     pub fn stop(&mut self, reason: Stop) {

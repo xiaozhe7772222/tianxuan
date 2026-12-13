@@ -1,0 +1,5 @@
+{"scope":"read_registered_os_release_id","state":"unknown"}
+{"scope":"read_registered_os_release_id","state":"expired"}
+{"scope":"read_registered_os_release_id","state":"revoked"}
+{"scope":"read_registered_os_release_id","state":"wrong_selection"}
+{"scope":"read_registered_os_release_id","state":"matched"}
