@@ -304,3 +304,12 @@ impl Claim<'_> {
         Ok(())
     }
 }
+
+impl<'a> Claim<'a> {
+    /// Only the host's settlement path can pass a valid non-question tool
+    /// decision to the in-process grant cache. No field is exported publicly.
+    pub(crate) fn into_grant_candidate(self) -> Option<Request<'a>> {
+        (self.follow_up() == FollowUp::RecheckTool && self.verdict.claim_status == State::Approved)
+            .then_some(self.frozen)
+    }
+}

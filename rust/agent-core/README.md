@@ -94,3 +94,21 @@ node tools/approval-fixture.mjs "$TIANXUAN_V0460" --hashes | diff -u tests/fixtu
 ```
 
 本步只验证纯逻辑。`compare_and_claim` 是内存条件更新，不能替代 Room 原子写入及行数检查；会话槽互斥、变更锁、JSON 对象校验、不可重放操作的意图记录、取消清理及实际执行仍未接入。没有调用模型或工具。
+
+## R9 · 仅本会话的精确授权
+
+| 源码 | 本步对应行为 |
+| --- | --- |
+| `approval/SessionApprovalGrants.kt:12–57` | [31 项逐工具对照](tests/fixtures/grants.tsv)。仅有普通风险 `normal` 下的 write、edit、base、process、download、build_script 能记住。会话、工作区和 SHA-256 摘要不得为空；原请求必须 pending。 |
+| `ApprovalRequestCard.kt:75–86,107–142` | 勾选默认关闭，`can_remember` 只判断资格；展示、勾选、重新检查到期时间和防重复提交仍是 UI 的职责。 |
+| `HarnessLoop.kt:1483–1509` | 仅消费 R8 原始的有效工具批准。必须用户明确勾选、执行成功、结果已提交且最终审批状态写入成功；记忆时再次核对截止时间和原始参数摘要。失败、拒绝、用户问答和未落库都不记。 |
+| `ToolExecutor.kt:143–194` | PLAN 硬拦截先于授权；后台任务不继承授权；会话记录须新鲜且工作区一致；原始工具名若存在必须逐字匹配规范名。查询参数取自当前 `JsonObject.toString()`，不能直接使用供应商原始文本。 |
+| `KoinModule.kt:332`、`HarnessLoop.kt:527–549` | 单进程共享实例；删除会话时撤销。每会话最多 64 条，重复确认移到末尾，命中查询不刷新。保存工作区、工具、风险和摘要，不存参数原文。授权写入后不使用请求的等待截止时间来定期淘汰。 |
+
+```sh
+cargo test --locked --offline --test grants
+node tools/replay-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/tool-policy.tsv -
+node tools/grants-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/grants.tsv -
+```
+
+7 份源码及测试文件按 Git blob 校验。8 个 Rust 测试覆盖全部 31 种工具 × 2 种原名形态 × 7 种风险输入、授权写入的 24 个组合、执行前门槛的 40 个组合、目录与命令不得扩大匹配、容量、撤销和重启。未启动 Room、Robolectric、外部工具或进程。`Settlement`、`Gates` 必须由可信宿主提供，不能从模型接收。缓存不代替审批策略或实际提交，跨线程共享时宿主仍须加锁。

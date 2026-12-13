@@ -4,6 +4,7 @@
 pub mod approval;
 pub mod event;
 pub mod event_bus;
+pub mod grants;
 pub mod operation;
 pub mod recovery;
 pub mod replay;
