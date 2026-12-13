@@ -25,3 +25,9 @@
 子会话在纯聊天、禁用工具或只允许给结论的最后一轮拒绝额外调用。已有对话可能含历史工具记录；记录不是新权限。
 
 后续优先完成真实提供商的无敏感数据工具测试，增加“最后一次连接检查”与“最后一次调用结果”的可见记录，再补签名一致的覆盖安装、平板真机和 16 KiB 系统的验收。
+
+## 与太墟 1.18.0 的源码对照
+
+本轮没有导入上游代码，优先考虑下面两个可单独验收的工作：
+- [太墟原生 PDF 附件预览](https://github.com/taixu-lab/taixu/blob/50bccfee5db6fda36a4547e7fea3037a788a80ee/feature/chat/src/main/java/top/wkbin/taixu/ui/chat/AttachmentDocumentPreparation.kt#L38-L50)：可以加到天玄，但本地页预览、PDF 文本抽取和扫描件 OCR 是不同功能，不能通过一句提示词假装都有。
+- [太墟对话记忆混合排序](https://github.com/taixu-lab/taixu/blob/50bccfee5db6fda36a4547e7fea3037a788a80ee/harness/src/main/java/top/wkbin/taixu/harness/memory/HybridMemoryRanker.kt#L22-L49)：天玄已有知识库向量检索，不等于对话记忆已使用同一算法。默认保留本地关键词检索；语义排序适合另做可选、可关闭的实验。
