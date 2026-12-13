@@ -1,148 +1,48 @@
-<p align="center">
-  <img src="assets/logo/tianxuan-launcher.png" width="96" alt="TianXuan Logo" />
-</p>
+<p align="center"><img src="assets/logo/tianxuan-launcher.png" width="104" alt="TianXuan icon: the Northern Dipper and a crescent" /></p>
 
-<h1 align="center">TianXuan · 天玄</h1>
+# TianXuan · 天玄
 
-<p align="center"><strong>The Myriad Manifestations in the Great Void.</strong></p>
+**An Android development desk, guided by the Northern Dipper.** Review an agent's plan and tool results in chat, watch real processes in the terminal, and inspect changes in the workspace before building or shipping them.
 
-<p align="center">
-  Android No-Root Linux Runtime · Native Agent Harness · PTY Terminal · Mobile Dev Workspace · Wireless ADB Diagnostics
-</p>
+[Latest stable APK](https://github.com/xiaozhe7772222/tianxuan/releases/latest) · [0.42.0 release notes (中文)](docs/releases/v0.42.0.md) · [Issues](https://github.com/xiaozhe7772222/tianxuan/issues) · [简体中文](README.md)
 
-<p align="center">
-  <code>v0.36.0</code> · <code>Android 10+ (SDK 29+)</code> · <code>arm64-v8a</code> · <code>Kotlin 2.4.10</code> · <code>Jetpack Compose</code>
-</p>
+**Android 10+ · ARM64 · No Root required for the basic Linux workspace**
 
-<p align="center">
-  <a href="README.md">简体中文</a> · <strong>English</strong>
-</p>
+| View | What it does |
+| --- | --- |
+| **Chat** | Connect a supported model provider. See plans, tool calls, approvals and outcomes. |
+| **Terminal** | Open an interactive PTY in a local ARM64 Linux environment and verify the selected distribution and workspace. |
+| **Workspace** | Open, import or clone projects, inspect files and Git diffs, and view build logs. |
 
----
+## Start here
 
-## 🌌 Prologue: What is TianXuan
+1. Download the **stable ARM64 APK** and its SHA-256 file. Versions 0.41.0 and 0.42.0 stable use the same package and certificate. Older builds with a different signer cannot be updated in place; back up your workspace before switching.
+2. In setup, download a distribution or import a trusted compatible ARM64 RootFS archive. Connecting, downloading and unpacking are separate stages; unknown file sizes are not shown as a percentage.
+3. Open a workspace and check your distribution and path in the terminal. The terminal can be used without configuring a model.
+4. To use the agent, configure your model endpoint and credentials. Start with a read-only project summary before approving any changes. Enable MCP connections and device permissions only as needed.
 
-In *Liezi: Questions of Tang*, it is written:
+**Already rooted or running DroidSpaces?** TianXuan runs its own PRoot environment. A compatible archive can be imported as a separate copy without Root; an existing container, disk image or host configuration is not automatically adopted. See the [RootFS import guide (中文)](docs/ROOTFS_IMPORT.md).
 
-> To the east of the Bohai Sea... there is a vast ravine, indeed a bottomless valley. Its depths are unfathomable, and it is called GuiXu (The Return to the Void). The waters of the eight horizons and nine heavens, the flow of the celestial river, all pour into it, yet it neither increases nor diminishes.
+## What to expect
 
-**TianXuan (天玄)** borrows its name and spirit from this: within the strictly sandboxed boundaries of Android, it builds a **runnable, observable, self-healing, and continuously evolving** Linux world.
+- A workspace or distribution that no longer matches is reported instead of silently substituted.
+- Stopping, waiting for approval and an unconfirmed outcome are distinct states. Notifications stay with their own sessions.
+- A remembered approval is scoped to the same session, workspace, tool, arguments and risk level. It does not grant Android system permissions.
+- PRoot is not a virtual machine or a hardened isolation boundary. Android background limits still apply. Real-tablet boot and 16 KiB page device compatibility were not verified for this release.
 
-It is neither a superficial chat wrapper nor a toy terminal emulator. It allows LLMs, MCP tools, the Linux user space, native PTY terminals, and project workspaces to share an isomorphic execution context and causality chain—turning natural language intent into verifiable files, living processes, validated code, and deliverable Android / Flutter build artifacts.
+## Build and contribute
 
-> Establish the pole in the Great Void; create the world within an inch.
+Kotlin 2.4.21 · Gradle Wrapper 9.8.1 · AGP 9.4.1 · Android API 29 minimum / 37 target. Configure the Android SDK and follow the release build's JDK 17/25 setup. Use a complete checkout with the bundled local AARs and prebuilt ARM64 libraries.
 
-```text
-Human Intent ─→ Task Decomposition (TaskPlan) ─→ Tools / MCP / Linux / Browser ─→ Verification
-                           ↑                                                            ↓
-                           └────────────────── Continue if unfinished ──────────────────┘
-```
+Run `./gradlew architectureCheck :app:assembleDebug` (or `gradlew.bat` on Windows). Outputs are under `app/build/outputs/apk/debug/`. A debug APK is not a signed stable release.
 
----
+[Architecture](docs/ARCHITECTURE.md) · [Build and test commands](docs/COMMANDS.md) · [0.42 engineering comparison](docs/engineering/v0.42-comparison.md) · [Release notes policy](docs/releases/POLICY.md)
 
-## ⚡ Full Capabilities Matrix
+## Credits
 
-| Domain | Core Capabilities & Technical Highlights |
-| :--- | :--- |
-| **Linux Sandbox** | Runs 10 ARM64 Linux distributions (Ubuntu 24.04, Debian 12, Kali, Arch, Fedora, Alpine, etc.) in user space via **PRoot**; OCI Registry layer pulling & SHA-256 verification; two-phase commit rollback, persistent bindings, and Android shared storage mounting. |
-| **Agent Harness** | Compatible with **OpenAI standards** and **Anthropic Messages API**; SSE streaming, chain-of-thought (`reasoning_content` / DeepSeek / Claude), task plan progress cards (TaskPlanCard), and multi-tier tool approval workflows. |
-| **Dialogue Rewind & Checkpoints** | One-click **Dialogue Rewind** based on **SessionFork tree branching**; automatic disk-persisted **file snapshots (Checkpoints)** before each conversational turn for instant rollback of risky refactoring. |
-| **Semantic Memory & Subagents** | Semantic memory model (conflict resolution, revisions, pinned items, recency scoring); multi-subagent coordination with **write-lease wave scheduling**, structured facts pack aggregation, and pagination spill-over protection. |
-| **Native PTY Terminal** | Low-level JNI `openpty`/`forkpty` bridge (`libtianxuan_pty.so`) with real process lifecycles, control terminals, ANSI/VT100 state machines, haptic keybars, and multi-session persistence; fallback to `script` PTY if needed. |
-| **In-App Browser & CDP DevTools** | Integrated WebView multi-tab pool and in-process Browser MCP; script-based **injection Hook engine**, **CDP breakpoints**, **Worker-level Fetch interception**, and visual Network Timeline inspector. |
-| **Wireless ADB & Diagnostics** | Dedicated first-tier **Wireless ADB Workbench**; **notification bar pairing code input** without leaving current screen, mDNS local discovery, unified PRoot / Android logcat streaming, and one-click hardware health checks. |
-| **Workspaces & Build Engine** | Empty project creation, ZIP import (with Zip Slip security validation), and **GitHub repo import with live clone progress**; code browsing, line-level visual Diff, background Gradle / Flutter compilation, and APK signing. |
-| **Tool Ecosystem & MCP** | Offline plugin package imports, built-in/signed Registry, recipe transaction manager, and dependency resolution; built-in **Open-WebSearch**, CodeGraph knowledge graph, and full Stdio / SSE / Streamable HTTP MCP support. |
-| **End-Side Collaboration & Floating UI** | **Global desktop floating window** for cross-app multitasking, local LAN WebChat, built-in FTP file server, offline `llama.cpp` GGUF execution, and FGS wake/Wi-Fi lock background persistence. |
+- **TianXuan GitHub repository maintainer:** [@xiaozhe7772222](https://github.com/xiaozhe7772222). Other credited work is recorded in the [GitHub contributors graph](https://github.com/xiaozhe7772222/tianxuan/graphs/contributors) and commit history.
+- **Recorded GitHub contribution history:** [@MonkeyCode-AI](https://github.com/MonkeyCode-AI) also has attributed commits. See the repository for the complete record.
+- **Release engineering support:** Codex. Model, division of work and verified scope are listed in individual release notes. This does not replace author attribution or copyright notices.
+- [GPLv3 and existing copyright notices](LICENSE) · [Third-party licenses](docs/THIRD_PARTY_LICENSES.md)
 
----
-
-## 🚀 Quick Start
-
-1. **Install & Launch**: Download and install the [Latest Release APK](https://github.com/wkbin/tianxuan/releases) on an ARM64 Android 10+ device (Android 12+ recommended).
-2. **Initialize Sandbox**: Follow the Onboarding Wizard to select a distribution (e.g., Ubuntu 24.04) and complete the initial RootFS setup over network.
-3. **Configure Model**: Add your LLM API Key (DeepSeek, Claude, OpenAI, SiliconFlow, etc.) in Settings, or run local GGUF models via `llama.cpp` in the sandbox.
-4. **Open Workspace**: Create a project in the Workshop or import an existing repository from GitHub / local ZIP.
-5. **Intent-Driven Engineering**: Describe your goal to the Agent; it will autonomously plan steps, invoke Linux/MCP tools, edit code, run builds, and verify outcomes.
-
----
-
-## 🛠️ Build from Source
-
-### Requirements
-
-- **JDK**: Java 17 or Java 21 (Android Studio JBR recommended)
-- **Android SDK**: compileSdk 37 / targetSdk 37 / minSdk 29
-- **Android NDK**: `30.0.15729638`
-- **CMake**: `3.22.1`
-- **Build System**: Gradle 9.7.0 / AGP 9.3.1 / Kotlin 2.4.10
-
-### Build Commands
-
-```powershell
-# 1. Prepare PRoot ARM64 native runtime binaries
-.\tools\prepare-proot-runtime.ps1
-
-# 2. Set JAVA_HOME and run architecture compliance check & unit tests
-$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
-.\gradlew.bat architectureCheck --console=plain
-.\gradlew.bat testDebugUnitTest --console=plain
-
-# 3. Assemble Debug APK
-.\gradlew.bat assembleDebug --console=plain
-```
-
-Debug APK output: `app/build/outputs/apk/debug/tianxuan-v0.36.0-debug.apk`
-
-> 📦 **TianXuanDev Dual-Package Build**: Set `$env:TIANXUAN_DEV_BUILD="1"` in CI or local environment to build the preview APK `top.wkbin.tianxuan.dev`, which can be installed side-by-side with the release package.
-
----
-
-## 📐 Architecture Topology
-
-```text
-TianXuan/
-├── app/                  # Host application: MainActivity, Koin DI, JNI C code, Foreground Service
-├── core/
-│   ├── model/           # Pure Kotlin data models (Strictly decoupled from Android SDK)
-│   ├── common/          # Coroutine dispatchers, logging, Global Navigation Bus
-│   ├── database/        # Room Database: Sessions, message streams, Checkpoints, tool history
-│   ├── datastore/       # Jetpack DataStore: Preferences, mounts, themes, onboarding state
-│   ├── network/         # OkHttp client, SSE streaming parser, security policies
-│   └── security/        # API Key secure encryption storage
-├── runtime/              # Linux sandbox core: PRoot bindings, process registry, PTY sessions, build engine
-│   └── browser/         # In-App Browser: WebView pool, Hook engine, CDP breakpoints, Browser MCP
-├── project-template/     # Project template manifest parser, dynamic variable forms & materializer
-├── harness/              # Agent engine: Agent loop, streaming inference, tool dispatcher, subagents, MCP, rewind
-├── tools/                # Ecosystem: Plugin Registry, Recipe transaction manager, Provider repositories
-└── feature/              # Jetpack Compose UI modules
-    ├── components/      # Material 3 Expressive design system, Lucide icons, Spotlight Guide overlays
-    ├── theme/           # Theme palettes & wallpaper background support
-    ├── home/            # Runtime dashboard, system resource monitors & hardware health check
-    ├── chat/            # Agent conversation UI: Task decomposition cards, Diff view, floating window
-    ├── terminal/        # Native terminal UI, haptic keybars & multi-session management
-    ├── workspace/       # Workshop project manager, code tree browser, build logs & APK installer
-    ├── settings/        # Settings center: Model profiles, ADB workbench, plugin manager
-    ├── developer/       # Developer sandbox & low-level diagnostic panels
-    └── onboarding/      # First-launch onboarding wizard & RootFS setup flow
-```
-
----
-
-## ⚠️ Boundaries & Known Limitations
-
-- **Architecture**: Officially supports `arm64-v8a` only. Other ABIs will halt during initialization.
-- **User-Space PRoot**: PRoot intercepts system calls via `ptrace`. It is not hardware virtualization or a KVM instance and does not provide Root privileges or custom kernel modules.
-- **Compatibility**: Complex TUIs and heavy compilation tasks depend on device RAM and CPU performance.
-- **Security**: Remote APIs and download endpoints require HTTPS; never commit sensitive API keys or credentials to public repositories.
-
----
-
-## 📜 Philosophical Footnote
-
-> Mount Sumeru is contained within a mustard seed; the Great Void is contained within the palm.
-
-Constraints never truly disappear; but the freedom that engineering provides often comes from understanding boundaries, establishing laws within them, and possessing the ability to construct our own world.
-
-Welcome to submit Issues, Pull Requests, or share your real-device experiences!
-
+When filing a bug, include the TianXuan version, device and Android version, Linux distribution and reproduction steps. Remove credentials and private data from logs first.
