@@ -47,6 +47,30 @@ class SessionTreeStore(
     suspend fun laneLeafId(sessionId: String, laneName: String = MAIN_LANE): String? =
         runCatching { repository.findLane(sessionId, laneName)?.leafId }.getOrNull()
 
+    /** Current branch window, not a delta. Missing lanes are not created while observing. */
+    internal data class ProjectionWindow(
+        val messages: List<HarnessMessage>,
+        val throughSequence: Long,
+        val truncated: Boolean = false,
+    )
+
+    internal suspend fun projectionWindow(sessionId: String): ProjectionWindow? =
+        withRetainedLaneLock(sessionId, MAIN_LANE) {
+            val lane = repository.findLane(sessionId, MAIN_LANE) ?: return@withRetainedLaneLock null
+            val entries = repository.branchTail(sessionId, lane.leafId, MAX_LIVE_ENTRIES)
+            check(lane.leafId == entries.lastOrNull()?.id) { "Missing projection leaf" }
+            val truncated = entries.firstOrNull()?.parentId != null
+            check(!truncated || entries.size == MAX_LIVE_ENTRIES) { "Incomplete projection branch" }
+            entries.forEachIndexed { index, entry ->
+                check(entry.sessionId == sessionId && (index == 0 || entry.parentId == entries[index - 1].id)) {
+                    "Disconnected projection window"
+                }
+            }
+            // A malformed message is not evidence of an empty window. Preserve the last frame.
+            val messages = entries.filter { it.entryType == "message" }.map { checkNotNull(decode(it)) }
+            ProjectionWindow(messages, entries.lastOrNull()?.sequence ?: -1L, truncated)
+        }
+
     suspend fun load(sessionId: String, laneName: String = MAIN_LANE): List<HarnessMessage> = runCatching {
         val lane = repository.ensureLane(sessionId, laneName)
         repository.branchTail(sessionId, lane.leafId, MAX_LIVE_ENTRIES).mapNotNull(::decode)

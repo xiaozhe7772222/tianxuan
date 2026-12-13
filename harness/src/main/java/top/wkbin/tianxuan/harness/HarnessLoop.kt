@@ -55,6 +55,7 @@ import top.wkbin.tianxuan.harness.queue.PromptQueueManager
 import top.wkbin.tianxuan.harness.effects.DanglingToolCallPlanner
 import top.wkbin.tianxuan.harness.events.AgentEventLogger
 import top.wkbin.tianxuan.harness.projection.CurrentSessionTracker
+import top.wkbin.tianxuan.harness.projection.refreshCompletedSession
 import top.wkbin.tianxuan.harness.projection.SessionMessageProjector
 import top.wkbin.tianxuan.harness.projection.SessionStateMirrors
 import top.wkbin.tianxuan.harness.skill.SkillEvolutionAdvisor
@@ -536,6 +537,7 @@ class HarnessLoop(
         sessionJobs[id]?.cancelAndJoin()
         _sessionPendingMessages.remove(id)
         turnCoordinator.evictSession(id)
+        projectionRegistry?.removeSession(id)
         messageProjector.removeSession(id)
         stateMirrors.removeSession(id)
 
@@ -1024,6 +1026,7 @@ class HarnessLoop(
         block: suspend () -> RunResult,
     ) {
         val selfJob = requireNotNull(currentCoroutineContext()[Job])
+        var observingCompletion = false
         try {
             turnCoordinator.withSessionTurn(sessId, priority) {
                 stateMirrors.setRunState(sessId, SessionRunState.RUNNING)
@@ -1038,25 +1041,13 @@ class HarnessLoop(
                         skillEvolutionAdvisor?.maybeSuggest(sessId)
                         // 会话投影驱动（对齐 DSH session-projection）：每轮完成后驱动注册的投影单元。
                         // 失败与取消路径不驱动——投影是"已完成工作"的只读视图，未完成轮次不产生投影更新。
-                        if (projectionRegistry != null) {
+                        projectionRegistry?.let { registry ->
+                            observingCompletion = true
                             runCatching {
-                                val header = runCatching { sessionDao.findById(sessId) }.getOrNull()
-                                val messages = messageStore.load(sessId)
-                                projectionRegistry?.drive(
-                                    sessId,
-                                    top.wkbin.tianxuan.harness.projection.ProjectionSessionMeta(
-                                        id = sessId,
-                                        createdAt = header?.createdAt ?: System.currentTimeMillis(),
-                                        cwd = header?.workspace,
-                                        parentSessionId = header?.parentSessionId,
-                                        isSeeded = header?.isSeeded ?: false,
-                                        origin = header?.origin,
-                                        delegationDepth = header?.delegationDepth,
-                                    ),
-                                    messages,
-                                )
+                                registry.refreshCompletedSession(sessId, sessionDao, messageStore)
                             }.onFailure {
-                                logger.w("Session projection drive failed for $sessId: ${it.message}")
+                                if (it is CancellationException) throw it
+                                logger.w("Session projection refresh failed for $sessId: ${it.message}")
                             }
                         }
                     }
@@ -1087,7 +1078,10 @@ class HarnessLoop(
                     }
                 }
             }
-        } catch (_: CancellationException) {
+        } catch (cancelled: CancellationException) {
+            // Observation comes after durable completion. Its cancellation must not
+            // abort a completed operation or append a spurious interruption message.
+            if (observingCompletion) throw cancelled
             // cancel() 先入 cancellingSessions 再 cancel job、cancelAndJoin 之后才移除，
             // 因此在本 catch（属于被取消 job 的收尾段，join 会等它跑完）里该集合的
             // 成员关系可判定"是否用户主动停止"。会话删除走 tombstoneSessions 而非

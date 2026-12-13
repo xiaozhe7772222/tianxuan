@@ -2,6 +2,7 @@ package top.wkbin.tianxuan.harness.projection
 
 import kotlinx.serialization.json.Json
 import top.wkbin.tianxuan.harness.HarnessMessage
+import top.wkbin.tianxuan.harness.session.SessionTreeStore
 
 /**
  * 投影初始化的不可变会话元数据（对齐 DSH SessionHeader 的最小投影面）。
@@ -37,6 +38,9 @@ interface ProjectionDefinition<K : Any, S> {
     /** 此单元拥有的投影键。 */
     val key: K
 
+    /** Only window-relative units may fold without their prefix; a plan mode could predate the window. */
+    val supportsTruncatedHistory: Boolean get() = false
+
     /** 空日志及不可变会话元数据的初始状态。 */
     fun init(header: ProjectionSessionMeta, inheritedEventCount: Int): S
 
@@ -52,15 +56,14 @@ interface ProjectionDefinition<K : Any, S> {
 
     /**
      * 客户端视图（host-only 单元可省略）。
-     * 活跃驱动保留最近两个原始结果用引用比较；对象值视图必须重用
-     * 其引用以抑制内部状态变更的发布。
+     * 不可变视图按值比较，重复快照不重复发布。
      */
     fun view(state: S): Any?
 }
 
 /**
- * 变更监听器：一个单元的原始 view 结果因引用不等而对一个会话改变。
- * [value] 是 schema 校验后的输出；[seq] 是发射时该单元的水位线。
+ * 变更监听器：仅发布当前窗口内变更的视图。
+ * [value] 是视图值，前缀不完整而无法继续提供该视图时为 null；[seq] 是快照的分支末端序列号或独立增量流的逻辑序号。
  */
 typealias ProjectionChangeListener = (value: Any?, seq: Long) -> Unit
 
@@ -75,14 +78,17 @@ typealias ProjectionChangeListener = (value: Any?, seq: Long) -> Unit
 class SessionProjectionRegistry(
     private val json: Json,
 ) {
-    /** 每个会话的投影状态缓存。 */
+    private data class Frame(
+        val states: Map<String, Any> = emptyMap(),
+        val through: Long = -1L,
+        val snapshot: Boolean = false,
+    )
+
     private class SessionProjections {
-        /** 各单元的状态，key = 投影键的规范名。 */
-        val states = java.util.concurrent.ConcurrentHashMap<String, Any>()
-        /** 各单元的变更监听器；CopyOnWriteArrayList 支持读多写少的并发遍历。 */
+        @Volatile var frame = Frame()
+        // Per-key stamps let an unchanged reentrant refresh finish notifying other listeners.
+        val lastChange = mutableMapOf<String, Any>()
         val listeners = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CopyOnWriteArrayList<ProjectionChangeListener>>()
-        /** 最后处理的会话事件 seq（--1 = 尚未处理）。 */
-        var watermarkSeq: Long = -1
     }
 
     private val definitions = java.util.concurrent.ConcurrentHashMap<String, ProjectionDefinition<*, *>>()
@@ -93,45 +99,59 @@ class SessionProjectionRegistry(
      */
     fun register(definition: ProjectionDefinition<*, *>) {
         val key = definition.key.toString()
-        require(!definitions.containsKey(key)) { "Projection key \"$key\" already registered" }
-        definitions[key] = definition
+        require(definitions.putIfAbsent(key, definition) == null) { "Projection key \"$key\" already registered" }
     }
 
-    /**
-     * 对一个会话驱动所有注册的投影单元。
-     *
-     * @param sessionId 会话 ID
-     * @param header 会话不可变元数据
-     * @param events 按序提交的会话事件
-     */
+    /** Delta only. The caller supplies each new message once, in order, on an unchanged branch.
+     * Standalone delta streams count positions from zero; they are not database sequence numbers. */
     fun drive(sessionId: String, header: ProjectionSessionMeta, events: List<HarnessMessage>) {
-        val projections = sessions.computeIfAbsent(sessionId) { SessionProjections() }
+        require(sessionId == header.id)
+        if (events.isNotEmpty()) publish(header, events, null)
+    }
 
-        for ((key, definition) in definitions) {
-            val untypedDef = definition as ProjectionDefinition<Any, Any>
-            val currentState = projections.states[key]
-            val newState = if (currentState == null) {
-                untypedDef.init(header, 0)
-            } else {
-                currentState
-            }
+    /** Replace the bounded branch window in full, even after rewinds, truncation or equal-length forks.
+     * The Room watermark may decrease. Never infer an unseen prefix from a count or timestamp. */
+    internal fun replaceSnapshot(header: ProjectionSessionMeta, window: SessionTreeStore.ProjectionWindow) {
+        publish(header, window.messages, window.throughSequence, window.truncated)
+    }
 
-            var state = newState
-            for (event in events) {
-                state = untypedDef.apply(state, event)
-            }
-
-            if (state !== currentState) {
-                projections.states[key] = state
-                val view = untypedDef.view(state)
-                if (view != null) {
-                    val listeners = projections.listeners[key]
-                    if (listeners != null) {
-                        for (listener in listeners) {
-                            runCatching { listener(view, projections.watermarkSeq) }
-                        }
-                    }
+    @Suppress("UNCHECKED_CAST")
+    private fun publish(
+        header: ProjectionSessionMeta,
+        events: List<HarnessMessage>,
+        through: Long?,
+        truncated: Boolean = false,
+    ) {
+        val projections = sessions.computeIfAbsent(header.id) { SessionProjections() }
+        val changed = mutableMapOf<String, Any?>()
+        val stamp = Any()
+        val frame = synchronized(projections) {
+            val previous = projections.frame
+            check(through != null || !previous.snapshot) { "Cannot append a delta to a Room snapshot" }
+            val next = mutableMapOf<String, Any>()
+            for ((key, definition) in definitions) {
+                val unit = definition as ProjectionDefinition<Any, Any>
+                val old = previous.states[key]
+                if (truncated && !unit.supportsTruncatedHistory) {
+                    if (old != null && unit.view(old) != null) changed[key] = null
+                    continue
                 }
+                val initial = if (through == null && old != null) old else unit.init(header, 0)
+                val state = events.fold(initial, unit::apply)
+                next[key] = state
+                val view = unit.view(state)
+                if (view != null && (old == null || unit.view(old) != view)) changed[key] = view
+            }
+            // Commit all units together; no partial update if a fold fails.
+            changed.keys.forEach { projections.lastChange[it] = stamp }
+            Frame(next, through ?: (previous.through + events.size), through != null).also { projections.frame = it }
+        }
+        // A callback may read all units or re-enter. Never hold the writer lock around external code.
+        for ((key, view) in changed) {
+            for (listener in projections.listeners[key].orEmpty()) {
+                if (sessions[header.id] !== projections) return
+                if (synchronized(projections) { projections.lastChange[key] !== stamp }) break
+                runCatching { listener(view, frame.through) }
             }
         }
     }
@@ -141,7 +161,7 @@ class SessionProjectionRegistry(
      */
     fun <S> stateOf(sessionId: String, key: Any): S? {
         val projections = sessions[sessionId] ?: return null
-        return projections.states[key.toString()] as? S
+        return projections.frame.states[key.toString()] as? S
     }
 
     /**
@@ -149,7 +169,7 @@ class SessionProjectionRegistry(
      */
     fun <V> viewOf(sessionId: String, key: Any): V? {
         val projections = sessions[sessionId] ?: return null
-        val state = projections.states[key.toString()] ?: return null
+        val state = projections.frame.states[key.toString()] ?: return null
         val definition = definitions[key.toString()] as? ProjectionDefinition<Any, Any> ?: return null
         return definition.view(state) as? V
     }

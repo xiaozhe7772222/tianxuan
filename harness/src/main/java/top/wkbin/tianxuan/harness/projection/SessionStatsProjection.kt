@@ -6,22 +6,13 @@ import top.wkbin.tianxuan.harness.ToolCall
 import top.wkbin.tianxuan.harness.ToolResult
 import top.wkbin.tianxuan.harness.UserMessage
 
-/**
- * 会话统计投影（对齐 DSH session-stats/src/projection.ts）。
- *
- * 纯折叠：从 step 边界、流内嵌流、工具配对和组装的助手消息
- * 推导出全日志计数和墙时。
- *
- * 计数依赖消息类型而非 step 事件（天玄没有 step/start | step/end 事件），
- * 用 AssistantText 交替计步（每个 AssistantText = 一次模型调用 = 一步）。
- *
- * 工具时间配对 tool_call → tool_result（按 toolCallId）。
- */
+/** Counts over the supplied messages, not lifetime usage. Only paired terminal tool results count. */
 object SessionStatsProjection : ProjectionDefinition<String, SessionStatsProjection.StatsState> {
 
+    override val supportsTruncatedHistory = true
     override val key: String = "sessionStats"
 
-    /** 全日志累计数字。 */
+    /** 当前窗口累计数字。 */
     data class StatsTotals(
         /** 不同的用户轮次数（UserMessage 数）。 */
         val turns: Int = 0,
@@ -33,8 +24,10 @@ object SessionStatsProjection : ProjectionDefinition<String, SessionStatsProject
         val toolSuccesses: Int = 0,
         /** 工具失败次数。 */
         val toolFailures: Int = 0,
-        /** 估算总 token（用消息字节数粗估）。 */
+        /** 估算总 token（按已统计文本长度粗估）。 */
         val estimatedTokens: Int = 0,
+        /** A recovery notice is not proof that the operation failed. */
+        val toolUnknownOutcomes: Int = 0,
     )
 
     /** 折叠状态：总计 + 进行中的边界。 */
@@ -69,12 +62,15 @@ object SessionStatsProjection : ProjectionDefinition<String, SessionStatsProject
                 pendingToolCalls = state.pendingToolCalls + event.id,
             )
             is ToolResult -> {
-                val newSuccesses = if (event.success) totals.toolSuccesses + 1 else totals.toolSuccesses
-                val newFailures = if (!event.success) totals.toolFailures + 1 else totals.toolFailures
+                // A wait is not a failure. Late duplicates and orphans outside this window
+                // must not close or add a second outcome for a different call.
+                if (event.awaitingApproval || event.toolCallId !in state.pendingToolCalls) return state
+                val unknown = event.metadata["errorCode"] == "TOOL_OUTCOME_UNKNOWN"
                 state.copy(
                     totals = totals.copy(
-                        toolSuccesses = newSuccesses,
-                        toolFailures = newFailures,
+                        toolSuccesses = totals.toolSuccesses + if (!unknown && event.success) 1 else 0,
+                        toolFailures = totals.toolFailures + if (!unknown && !event.success) 1 else 0,
+                        toolUnknownOutcomes = totals.toolUnknownOutcomes + if (unknown) 1 else 0,
                         estimatedTokens = totals.estimatedTokens + estimateTokens(event.output),
                     ),
                     pendingToolCalls = state.pendingToolCalls - event.toolCallId,
