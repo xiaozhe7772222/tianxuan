@@ -29,8 +29,17 @@ class TerminalWorkspaceTest {
         val rows = listOf(record("test", dir))
         assertEquals("/sdcard/Download/甲", resolver.resolve("test", rows))
         assertEquals("/sdcard/Download/甲", resolver.resolve("/sdcard/Download/甲", rows))
-        assertEquals("/sdcard", resolver.resolve("sdcard", rows))
         assertEquals("/sdcard", resolver.resolve("/sdcard", rows))
+    }
+
+    @Test fun bareSdcardIsOnlyARegisteredProjectAndNeverTheSharedRoot() {
+        val project = home.resolve("sdcard").apply { mkdirs() }
+        val rows = listOf(record("sdcard", project))
+        assertEquals("/workspace/sdcard", resolver.resolve("sdcard", rows))
+        assertEquals("/sdcard", resolver.resolve("/sdcard", rows))
+        assertThrows(IllegalStateException::class.java) { resolver.resolve("sdcard", emptyList()) }
+        project.delete()
+        assertThrows(IllegalStateException::class.java) { resolver.resolve("sdcard", rows) }
     }
 
     @Test fun deletedUnlinkedAndUnregisteredPathsDoNotBecomeRootOrAnotherProject() {

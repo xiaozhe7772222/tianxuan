@@ -10,7 +10,8 @@ internal class TerminalWorkspace(
 ) {
     fun resolve(request: String, projects: List<WorkspaceEntity>): String {
         require(request.isNotBlank() && '\u0000' !in request) { "工作区无效" }
-        if (request == "sdcard" || request == "/sdcard") {
+        // Only an explicit absolute route grants the shared root. "sdcard" is a project name.
+        if (request == "/sdcard") {
             check(sharedRoot.isDirectory && sharedRoot.canRead()) { "共享存储不可用" }
             return "/sdcard"
         }
