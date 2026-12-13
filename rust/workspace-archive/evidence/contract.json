@@ -1,0 +1,255 @@
+{
+  "schema": "tianxuan-workspace-zip-source-v1",
+  "source": {
+    "repository": "https://github.com/xiaozhe7772222/tianxuan",
+    "tag": "v0.46.0",
+    "commit": "4fd6a503b33ec1888824957bfdbbd71735716024",
+    "gitBlobs": {
+      "core/common/src/main/java/top/wkbin/tianxuan/core/common/files/SafeFileTree.kt": "a79b9d7589fc15c4f87d31c86aeb894c5b2b5519",
+      "core/database/schemas/top.wkbin.tianxuan.core.database.AppDatabase/57.json": "843630a285625d9e5725470279211763111024dc",
+      "core/database/src/main/java/top/wkbin/tianxuan/core/database/PersistenceRepositories.kt": "fdad250f3443d59d46b2cb8b7580da1f9f0bc5a1",
+      "core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkspaceEntity.kt": "4767fe96a6a1f4f50f027061cef482a6e6b1e8a7",
+      "docs/ARCHITECTURE_RULES.md": "b54b7c2640177e75c7a92e9f1e912550979009ac",
+      "docs/WORKSPACE_ARCHIVES.md": "b3efbf8436de516153f6dd3e86566562654b4447",
+      "feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/WorkspaceImportDialog.kt": "9041cfcb3de27f4f5f6f3b8e6c7b0639339fda13",
+      "feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/WorkspaceImportProgress.kt": "aa29c94d24448525ba781eeeaa70ea272574604e",
+      "feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/WorkspaceScreen.kt": "465929a7381f6a4664776e267af44dcef85c9225",
+      "feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/WorkspaceViewModel.kt": "7fb56df6f3e8a4cafd38351258e00b75139e0862",
+      "gradle/libs.versions.toml": "91c1b4592be8dad0352e2a8463aac8c899d25dd4",
+      "runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimePathManager.kt": "c0d33686babd7cd96308082e04907e1fc3e31ba3",
+      "runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceArchive.kt": "af8de94e4c57946626b9066791b9b7bdd446d22e",
+      "runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceFileService.kt": "3f55547820cbafe18beb61ec4bd5915cfeb0c6e8",
+      "runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt": "baf1abe5b45cf128c7129cf8973d58c9835b7173",
+      "runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceProjectIndex.kt": "c2ad8059325b70531e9c348dc9ef7f6d697e2cc9",
+      "runtime/src/main/java/top/wkbin/tianxuan/runtime/terminal/TerminalWorkspace.kt": "0a2eeb2ce24fa3657cad90f4df984219c91f310e",
+      "runtime/src/test/java/top/wkbin/tianxuan/runtime/WorkspaceArchiveTest.kt": "bb14fc5204c7ada102eda3c1fe714056b978d0d4",
+      "runtime/src/test/java/top/wkbin/tianxuan/runtime/WorkspaceManagerTest.kt": "f5a7bce536590c7dbb5873b4ee9e86efd040ff44",
+      "runtime/src/test/java/top/wkbin/tianxuan/runtime/WorkspaceProjectIndexTest.kt": "435829a241eeaba6ad4d18a31ddacf6103624b81"
+    }
+  },
+  "archive": {
+    "versionIdentification": "ZipFile.comment exact equality; no required manifest file",
+    "comment": "TianXuan workspace ZIP v1",
+    "extension": ".zip",
+    "extensionIgnoreCase": true,
+    "exportMime": "application/zip",
+    "pickerMime": [
+      "application/zip",
+      "application/x-zip-compressed",
+      "application/octet-stream"
+    ],
+    "projectArchiveSource": [
+      "uri",
+      "fileName"
+    ],
+    "exportName": "<registered name>-<currentTimeMillis>.zip",
+    "limits": {
+      "entries": 100000,
+      "perFileBytes": 1073741824,
+      "totalBytes": 4294967296,
+      "compressedBytes": 4563402752,
+      "maxDepth": 128,
+      "maxRawPathUtf8Bytes": 4096,
+      "maxTotalRawNameUtf16Units": 8388608,
+      "progressThrottleNs": 80000000
+    },
+    "members": [
+      [
+        "name",
+        "Keep case, Unicode and whitespace. Count original UTF-16 units before normalization, including directory delimiters."
+      ],
+      [
+        "isDirectory",
+        "ZipEntry.isDirectory or raw name ending in backslash; directory size and CRC must both be zero except the conventional empty normalized directory with size zero, which is skipped before CRC checking."
+      ],
+      [
+        "size",
+        "Reject unknown/negative or out-of-budget declared lengths. Validate streamed bytes before writing each block; require final size equality."
+      ],
+      [
+        "crc",
+        "Require CRC32 of streamed uncompressed file bytes to equal entry.crc. A checksum, not authentication."
+      ],
+      [
+        "time",
+        "Export uses attrs.lastModifiedTime().toMillis(); extraction does not restore it."
+      ],
+      [
+        "payload",
+        "Any regular file bytes. No per-extension allowlist. Imports do not restore Unix mode, links or special node types."
+      ]
+    ],
+    "markers": {
+      "metadata": ".tianxuan-project.properties",
+      "unlink": ".tianxuan-unlinked-project",
+      "legacyStage": ".tianxuan-import-staging",
+      "stagePrefix": ".tianxuan-import-staging-",
+      "externalMac": "__MACOSX"
+    },
+    "rootSelection": {
+      "tagged": "Exactly one top-level directory, including an implicit one. Remove only this wrapper; allow an empty result. Keep __MACOSX.",
+      "untagged": "Ignore immediate __MACOSX children before wrapper selection and again under the selected wrapper. Strip one sole directory, if any. Reject empty result.",
+      "unlink": "Reject an immediate promoted child named .tianxuan-unlinked-project. An identically named deeper descendant is not a global blacklist."
+    },
+    "exportPolicy": {
+      "include": "Project wrapper, ordinary directories and regular files, including empty directories, dotfiles, project metadata, build outputs and repository metadata.",
+      "omit": "Immediate root unlink marker (skip its subtree), symlinks and non-regular files. No secret scanner or gitignore rules.",
+      "reject": "Old staging name or staging prefix on a visited directory or regular file at any depth, nonportable backslash, noncanonical member spelling, cache inside source, size/time changes, quota failures."
+    },
+    "pathRules": [
+      "Map backslash to slash; reject a leading slash, NUL or >4096 bytes before simplification.",
+      "Drop empty and dot segments. Reject over 128 resulting segments, .., any staging component, or a component beginning ASCII letter + colon.",
+      "Allow normalized empty directory placeholders only at declared size zero. Other paths must not be blank and must be unique after normalization.",
+      "On extraction verify canonical containment, create parents, use CREATE_NEW for files, require an empty non-symlink destination and no replacement on promotion."
+    ]
+  },
+  "metadata": {
+    "encoding": "UTF-8, LF after every field including the last; no BOM, escaping, JSON, properties continuation or schema version",
+    "fields": [
+      [
+        "name",
+        "selected trimmed alias; optional in older metadata"
+      ],
+      [
+        "type",
+        "selected ProjectType.name"
+      ],
+      [
+        "source",
+        "ProjectImportSource.name; LOCAL_ARCHIVE for ZIP"
+      ],
+      [
+        "importedAt",
+        "currentTimeMillis() as signed decimal; not a database identifier"
+      ]
+    ],
+    "projectTypes": [
+      "ANDROID",
+      "FLUTTER",
+      "REVERSE",
+      "GENERAL"
+    ],
+    "sources": [
+      "LOCAL_ARCHIVE",
+      "GITHUB",
+      "TEMPLATE"
+    ],
+    "read": "Prefix of at most 8192 UTF-16 units. Split CRLF, CR or LF. First exact key= at column zero; use substring after the first equals and Kotlin trim. Missing differs from present-empty.",
+    "maxMetadataUtf16Units": 8192,
+    "maxProbeUtf16Units": 262144,
+    "maxProjectNameUtf16Units": 64,
+    "discoveryDepth": 3,
+    "discovery": "A present type key marks a directory, even if unknown. Prefer an unused valid metadata alias, then a valid unused directory name. Exact enum match wins type detection; otherwise inspect the file structure. Recovered projects never gain directory ownership.",
+    "unlinkField": "unlinkedAt",
+    "unlinkEncoding": "unlinkedAt=<currentTimeMillis> followed by one LF"
+  },
+  "registration": {
+    "roomVersion": 57,
+    "table": "workspaces",
+    "primaryKey": [
+      "name"
+    ],
+    "columns": [
+      [
+        "name",
+        "TEXT",
+        "String",
+        "trimmed selected alias, not necessarily the directory basename"
+      ],
+      [
+        "path",
+        "TEXT",
+        "String",
+        "canonical absolute host directory; not a path embedded in the ZIP"
+      ],
+      [
+        "createdAt",
+        "INTEGER",
+        "Long",
+        "new registration timestamp; rediscovery uses directory lastModified, not marker importedAt"
+      ],
+      [
+        "ownsDirectory",
+        "INTEGER",
+        "Boolean",
+        "local archive import: true iff this call created the destination; rediscovery false"
+      ]
+    ],
+    "workspaceProject": [
+      "name",
+      "path",
+      "linuxPath",
+      "sizeBytes",
+      "ownsDirectory",
+      "projectType",
+      "packageName"
+    ],
+    "internalRoot": "<context.filesDir>/linux-runtime/workspace",
+    "linuxPrefix": "/workspace/",
+    "sharedRoot": "/storage/emulated/0",
+    "sharedPrefix": "/sdcard/",
+    "roots": "The workspace directory is not a distro RootFS. Retain identity and exact relative path when changing runtime. Mount/launcher implementation is a separate concern.",
+    "commit": "Serialize registration. Recheck cancellation, atomically replace marker, then upsert Room record in a noncancellable block. No joint filesystem/SQLite transaction. Never erase existing destinations or acquire ownership during rediscovery."
+  },
+  "sourceLinks": {
+    "WorkspaceArchive.kt": [
+      "24-55 limits and path rules",
+      "57-131 staging, wrappers and rollback",
+      "133-181 inspection and integrity",
+      "183-251 export",
+      "253-284 publication and streamed checks"
+    ],
+    "WorkspaceProjectIndex.kt": [
+      "10-39 prepare/rollback",
+      "41-77 marker and bounded probe",
+      "79-126 discovery"
+    ],
+    "WorkspaceManager.kt": [
+      "34-63 enums/input",
+      "101-109 result",
+      "145-196 registration/discovery",
+      "355-382 local import",
+      "405-450 SAF export",
+      "452-478 unlink/path",
+      "529-601 path/type/probe",
+      "640-721 commit/rollback",
+      "920-954 Linux identity and limits"
+    ],
+    "WorkspaceEntity.kt": [
+      "11-37 row and DAO"
+    ],
+    "PersistenceRepositories.kt": [
+      "35-41,215-221 repository boundary"
+    ],
+    "WorkspaceScreen.kt": [
+      "133-146,162-174 SAF selection"
+    ],
+    "WorkspaceImportDialog.kt": [
+      "55-110 wizard state",
+      "181-186 MIME",
+      "264-379 selection/cancellation"
+    ],
+    "WorkspaceViewModel.kt": [
+      "246-250,370-385,406-432 phase progress and completion"
+    ],
+    "WorkspaceImportProgress.kt": [
+      "26-76 percentage only when known"
+    ],
+    "RuntimePathManager.kt": [
+      "11-38 host paths"
+    ],
+    "WorkspaceFileService.kt": [
+      "121-181 registration checks"
+    ],
+    "TerminalWorkspace.kt": [
+      "17-59 resolution",
+      "61-100 legacy PRoot mount checks"
+    ],
+    "SafeFileTree.kt": [
+      "58-100 cleanup does not follow links"
+    ],
+    "WorkspaceManagerTest.kt": [
+      "485-571 archive registration and rollback cases; source review only"
+    ]
+  }
+}
