@@ -1,8 +1,8 @@
 # 从模拟游标到 Dart：为什么 7 帧不能证明 18 次尝试都在
 
-这里只增测试，不改 Rust 或 Dart 库，不注册服务或界面，也不申请权限。没有运行时文件输入、传输、调用平台或实际清理操作。来源是 [#38 的合成游标](../workspace-summary-source/src/stream.rs)；回复是 [#39 的 TXSR v1](README.md)。两者以提交 `3d2ce4f0c3164275dd2b86a6be4389ea153a7ebf` 的文件为准。
+这里只增测试，不改 Rust 或 Dart 库，不注册服务或界面，也不申请权限。没有运行时文件输入、传输、调用平台或实际清理操作。来源是 [#41 的合成游标报告](../workspace-summary-source/REPORT.md)；回复仍是 [#39 的 TXSR v1](README.md)。本次测试以提交 `c7046b58e0aea00c0f45ddeffa3db9961778d283` 为准。
 
-- [Rust 测试](tests/chain.rs)对每个动作实际调用 `Source::scan_stream`，逐项核对源端结果，再用 `Reply::from` 和 `encode` 生成允许保留的合成帧。没有从预期计数直接拼接成功帧。
+- [Rust 测试](tests/chain.rs)对每个动作仅调用一次 `Source::scan_report`，用 `first_error()` 核对首错，消费 `retain()` 决定是否生成帧。不再手工检查清理回执。只有保留的结果才进入编码器；`None` 无帧，编码失败则测试失败。
 - [同一份 Dart 常量](dart/chain_vectors.dart)通过 Rust 的 `include_str!` 在编译时嵌入测试。Rust 重新生成**完整文本**并逐字比对。Dart 直接导入这个常量，[独立测试](dart/summary_chain_test.dart)使用另列的预期顺序、路由、时刻、状态和计数来调用 `decode`。不需要两个进程相互通信。
 - 每行格式是“动作号、绑定、轮次、帧的十六进制或减号”。只有最后一列为十六进制时才有 TXSR 帧。减号代表没有任何帧，不是不可用包、空计数或解析失败。前三列和减号都只是本测试的本地证据，不是线上协议，也不建立运行时日志。
 

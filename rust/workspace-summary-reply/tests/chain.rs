@@ -37,33 +37,6 @@ enum Kept {
 
 type Verdict = Result<Counts, Reject>;
 
-// This script permits a generic unavailable result only for the three
-// enumerated ordinary synthetic source failures with confirmed cleanup.
-// A rejection alone never grants permission to reply. In particular,
-// cleanup failure can be hidden behind an earlier primary source error.
-fn packet(result: Verdict, cleanup: Cleanup, expected: Window) -> Option<Frame> {
-    let Cleanup::Closed(at) = cleanup else {
-        return None;
-    };
-    if !matches!(at.state, State::Foreground)
-        || i64::from(at.binding) != expected.binding
-        || i64::from(at.round) != expected.round
-    {
-        return None;
-    }
-    match result {
-        Ok(_) | Err(Reject::InvalidCell | Reject::TooManyRows | Reject::Failed) => encode(
-            Window {
-                now_ms: at.now_ms,
-                ..expected
-            },
-            Reply::from(result),
-        )
-        .ok(),
-        Err(_) => None,
-    }
-}
-
 fn execute(
     source: &mut Source,
     owner: u32,
@@ -163,8 +136,22 @@ fn execute(
         moves: &moves,
         cleanup,
     };
-    let result = source.scan_stream(at, decision, &opening);
-    (result, packet(result, cleanup, expected))
+    let report = source.scan_report(at, decision, &opening);
+    let first = report.first_error();
+    let retained = report.retain();
+    // Check the original source verdict without rescanning or reading
+    // cleanup inputs again. The report alone determines what survives.
+    let result = match (first, retained) {
+        (None, Some(Ok(counts))) => Ok(counts),
+        (Some(reason), None) => Err(reason),
+        (Some(reason), Some(Err(saved))) if reason == saved => Err(reason),
+        _ => panic!("inconsistent source report"),
+    };
+    // Every retained sample closes on the scripted tick. An encoder
+    // rejection is a failed check, never a substitute for silence.
+    let frame = retained
+        .map(|value| encode(expected, Reply::from(value)).expect("retained fixture must encode"));
+    (result, frame)
 }
 
 struct Run {
