@@ -65,3 +65,23 @@ node tools/schema-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" --catalog | 
 ```
 
 第二条生成的是 JVM 只读报告；最后一条把同一批原字段仅经管道传到校验示例，并对照 Rust 结果。不要把 --catalog 的原始流保存为归档、日志或运行时工具表。没有真实请求、后台任务、设备或工具执行。
+
+## R28 · 历史保留策略与折叠触发线
+
+只计算数值，不切割历史、不执行摘要、不接入 UI。源文件 `ContextWindowPolicy.kt`。
+
+| 位置 | 规则 |
+| --- | --- |
+| 43–63 | Retention 只有 Ratio 和 Tokens 两种形式。前者将百分比钳制到 10–100，近期上限为 0；后者比例固定 100，近期上限不低于 0。默认 Ratio(100)。 |
+| 9、18、99–117 | 预算非正直接返回 0。其他情况先按 Long 乘安全比例再整除 100；顺次扣除非负 systemTokens、输出预留、非负 schema 预留。输出缺省为 8,192，显式 0 或负数照传。引擎使用原始有符号结果，不能擅自把负线提高到 0；预览可另作显示限制。 |
+| 126–127 | 纯聊天或禁用工具预留 0，否则 6,700。JSON_TEXT 与 NATIVE 在折叠时都预留；这与 R27 的独立请求计数不同，文本内联没有单独加费，但仍需要保留空间。 |
+| 363–366、403–415 | 纯聊天只取 summaryTokens。其余将系统 576、规则 1,400、未禁用工具时的子智能体 1,100 与 skillTokens、mcpTokens、summaryTokens 原值相加。常量 DEFAULT_NATIVE_TOOL_TOKENS 为 3,600，但此处不加它或第二次扣 schema。 |
+
+已核对 `session/SessionModelSwitcher.kt:94–112`、`session/ApiContextAssembler.kt:71–76` 与 `HarnessProviderRunner.kt:419–422` 的传参位置。模型切换取档案状态和摘要估算，组装与网络异常折叠分别按调用模式判断。未启动这些调用方。阈值扣减与预留相加保持 JVM Int 回绕并另标诊断，不将异常值视为安全预算。
+
+```sh
+cargo test --locked --offline --test folding
+node tools/folding-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/folding.tsv -
+```
+
+检查 7 个固定 Kotlin blob、8 个本地 jar，隔离运行 7 个原测试体。6 个 Rust 测试覆盖默认值、两种保留策略各 9 个有符号输入、4 组模式共 2,916 个提示预留组合，以及 12 个窗口 × 11 个比例 × 6 个系统值 × 8 个输出值 × 6 个 schema 值的 38,016 条触发线。[逐组 JVM 摘要](tests/fixtures/folding.tsv)按原枚举顺序核对。
