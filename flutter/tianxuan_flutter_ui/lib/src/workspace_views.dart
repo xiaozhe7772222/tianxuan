@@ -210,6 +210,11 @@ class _Editor extends StatelessWidget {
     required this.work,
     required this.onClose,
     required this.editorFocus,
+    required this.search,
+    required this.lines,
+    required this.goToLine,
+    required this.findInFile,
+    required this.closeFind,
     required this.headerHeight,
     required this.onFiles,
     required this.treeVisible,
@@ -218,6 +223,11 @@ class _Editor extends StatelessWidget {
   final WorkspaceController work;
   final ValueChanged<EditorBuffer> onClose;
   final FocusNode editorFocus;
+  final _InFileSearch search;
+  final _LineGuide lines;
+  final VoidCallback goToLine;
+  final VoidCallback findInFile;
+  final VoidCallback closeFind;
   final double headerHeight;
   final VoidCallback onFiles;
   final bool treeVisible;
@@ -285,63 +295,83 @@ class _Editor extends StatelessWidget {
           children: [
             SizedBox(
               height: headerHeight,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, strip) => SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            for (final tab in work.tabs)
-                              _FileTab(
-                                key: ObjectKey(tab),
-                                buffer: tab,
-                                stripWidth: strip.maxWidth,
-                                selected: tab == active,
-                                select: () => work.select(tab),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (!short && constraints.maxWidth >= 440)
-                    IconButton(
-                      tooltip: '复制全文',
-                      onPressed: active.ready
-                          ? () => Clipboard.setData(
-                              ClipboardData(text: active.text.text),
-                            )
-                          : null,
-                      icon: const Icon(Icons.copy_outlined, size: 18),
-                    ),
-                  _DisplayMenu(work: work, buffer: active),
-                  if (active.saving)
-                    const SizedBox(
-                      width: 48,
-                      child: Center(
-                        child: SizedBox.square(
-                          dimension: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
+              child: search.owns(active)
+                  ? _FindBar(
+                      search: search,
+                      close: closeFind,
+                      detailed: constraints.maxWidth >= 520,
                     )
-                  else
-                    IconButton(
-                      key: const ValueKey('ide.save'),
-                      tooltip: '保存（Ctrl+S / ⌘S）',
-                      onPressed: active.dirty ? save : null,
-                      icon: const Icon(Icons.save_outlined),
+                  : Row(
+                      children: [
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, strip) => SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                children: [
+                                  for (final tab in work.tabs)
+                                    _FileTab(
+                                      key: ObjectKey(tab),
+                                      buffer: tab,
+                                      stripWidth: strip.maxWidth,
+                                      selected: tab == active,
+                                      select: () => work.select(tab),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (!short && constraints.maxWidth >= 440)
+                          IconButton(
+                            tooltip: '复制全文',
+                            onPressed: active.ready
+                                ? () => Clipboard.setData(
+                                    ClipboardData(text: active.text.text),
+                                  )
+                                : null,
+                            icon: const Icon(Icons.copy_outlined, size: 18),
+                          ),
+                        IconButton(
+                          key: const ValueKey('ide.inFile'),
+                          tooltip: '文件内查找（Ctrl+F / ⌘F）',
+                          onPressed: active.ready ? findInFile : null,
+                          icon: const Icon(Icons.find_in_page_outlined),
+                        ),
+                        _DisplayMenu(
+                          work: work,
+                          buffer: active,
+                          goToLine: goToLine,
+                        ),
+                        if (active.saving)
+                          const SizedBox(
+                            width: 48,
+                            child: Center(
+                              child: SizedBox.square(
+                                dimension: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            ),
+                          )
+                        else
+                          IconButton(
+                            key: const ValueKey('ide.save'),
+                            tooltip: '保存（Ctrl+S / ⌘S）',
+                            onPressed: active.dirty ? save : null,
+                            icon: const Icon(Icons.save_outlined),
+                          ),
+                        IconButton(
+                          key: const ValueKey('ide.close'),
+                          tooltip: '关闭当前文件',
+                          onPressed: active.saving
+                              ? null
+                              : () => onClose(active),
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                      ],
                     ),
-                  IconButton(
-                    key: const ValueKey('ide.close'),
-                    tooltip: '关闭当前文件',
-                    onPressed: active.saving ? null : () => onClose(active),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
-              ),
             ),
             if (headerHeight >= 1)
               const Divider(height: 1, thickness: 1, color: _border),
@@ -373,6 +403,9 @@ class _Editor extends StatelessWidget {
                       child: _EditorViewport(
                         key: ObjectKey(active),
                         focusNode: editorFocus,
+                        search: search,
+                        lines: lines,
+                        goToLine: goToLine,
                         work: work,
                         buffer: active,
                       ),
@@ -396,6 +429,15 @@ class _Editor extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(child: Text(active.path)),
+                      if (constraints.maxWidth >= 520) ...[
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: ListenableBuilder(
+                            listenable: lines,
+                            builder: (_, _) => Text(lines.index.stats),
+                          ),
+                        ),
+                      ],
                       const SizedBox(width: 8),
                       Text(active.font.toStringAsFixed(0) + ' sp'),
                       const SizedBox(width: 10),

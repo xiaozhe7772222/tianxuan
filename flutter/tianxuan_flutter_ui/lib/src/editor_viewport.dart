@@ -1,9 +1,14 @@
 part of 'ide_shell.dart';
 
-enum _DisplayAction { wrap, larger, smaller, reset, copy }
+enum _DisplayAction { wrap, larger, smaller, reset, copy, line }
 
 class _DisplayMenu extends StatelessWidget {
-  const _DisplayMenu({required this.work, required this.buffer});
+  const _DisplayMenu({
+    required this.work,
+    required this.buffer,
+    required this.goToLine,
+  });
+  final VoidCallback goToLine;
   final WorkspaceController work;
   final EditorBuffer buffer;
 
@@ -24,6 +29,8 @@ class _DisplayMenu extends StatelessWidget {
             work.setEditorFont(buffer, buffer.font - 1);
           case _DisplayAction.reset:
             work.setEditorFont(buffer, EditorBuffer.defaultFont);
+          case _DisplayAction.line:
+            if (identical(work.current, buffer)) goToLine();
           case _DisplayAction.copy:
             unawaited(Clipboard.setData(ClipboardData(text: buffer.text.text)));
         }
@@ -53,6 +60,11 @@ class _DisplayMenu extends StatelessWidget {
           child: Text('恢复字号（当前 ' + buffer.font.toStringAsFixed(0) + '）'),
         ),
         const PopupMenuDivider(),
+        const PopupMenuItem(
+          key: const ValueKey('ide.line.menu'),
+          value: _DisplayAction.line,
+          child: Text('跳转到行…'),
+        ),
         const PopupMenuItem(value: _DisplayAction.copy, child: Text('复制全文')),
       ],
     );
@@ -67,8 +79,14 @@ class _EditorViewport extends StatefulWidget {
     required this.buffer,
     required this.work,
     required this.focusNode,
+    required this.search,
+    required this.lines,
+    required this.goToLine,
   });
   final FocusNode focusNode;
+  final _InFileSearch search;
+  final _LineGuide lines;
+  final VoidCallback goToLine;
   final EditorBuffer buffer;
   final WorkspaceController work;
 
@@ -102,6 +120,7 @@ class _EditorViewportState extends State<_EditorViewport> {
     _offsets = _positions[widget.buffer] ??= _ViewOffsets();
     _horizontal = _controller(_offsets.x);
     _vertical = _controller(_offsets.y);
+    widget.search.addListener(_revealHit);
   }
 
   ScrollController _controller(_ScrollAnchor anchor) {
@@ -133,6 +152,7 @@ class _EditorViewportState extends State<_EditorViewport> {
     if (!position.hasContentDimensions) return false;
     final oldViewport = anchor.viewport;
     final oldLimit = anchor.limit;
+    if (oldViewport != position.viewportDimension) _revealHit();
     anchor.viewport = position.viewportDimension;
     anchor.limit = position.maxScrollExtent;
 
@@ -165,6 +185,7 @@ class _EditorViewportState extends State<_EditorViewport> {
 
   @override
   void dispose() {
+    widget.search.removeListener(_revealHit);
     _horizontal.dispose();
     _vertical.dispose();
     super.dispose();
@@ -197,8 +218,89 @@ class _EditorViewportState extends State<_EditorViewport> {
     _distance = 0;
   }
 
+  EditableTextState? get _editable {
+    final editor = widget.focusNode.context
+        ?.findAncestorStateOfType<EditableTextState>();
+    if (editor == null ||
+        !identical(editor.widget.controller, widget.buffer.text))
+      return null;
+    return editor;
+  }
+
+  bool _scheduled = false;
+  void _revealHit() {
+    if (_scheduled || widget.search.range(widget.buffer) == null) return;
+    _scheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scheduled = false;
+      if (!mounted) return;
+      final range = widget.search.range(widget.buffer);
+      final editor = _editable;
+      if (range == null || editor == null) return;
+      // Reveal both edges when possible; prefer the start for very long hits.
+      editor.bringIntoView(range.extent);
+      editor.bringIntoView(range.base);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.lines,
+      // The highlight belongs to the text surface, not the fixed gutter.
+      // Give it an independent paint origin and clip after horizontal scroll.
+      child: Builder(
+        builder: (context) => CustomPaint(
+          key: const ValueKey('ide.inFile.mark'),
+          foregroundPainter: _FindMark(this, context),
+          child: _surface(),
+        ),
+      ),
+      builder: (context, surface) {
+        final count = widget.lines.index.count;
+        final line = widget.lines.current;
+        final width = (count.toString().length * 10.0 + 24).clamp(48.0, 96.0);
+        return Row(
+          textDirection: TextDirection.ltr,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: width,
+              child: Semantics(
+                button: true,
+                label: line == null
+                    ? '跳转到行，共 $count 行'
+                    : '跳转到行，当前第 $line 行，共 $count 行',
+                excludeSemantics: true,
+                onTap: widget.goToLine,
+                child: Tooltip(
+                  message: '跳转到行（Ctrl+G / ⌘G）',
+                  child: Material(
+                    color: _side,
+                    child: InkWell(
+                      key: const ValueKey('ide.lines'),
+                      onTap: widget.goToLine,
+                      child: CustomPaint(
+                        key: const ValueKey('ide.lines.paint'),
+                        painter: _LinePainter(
+                          this,
+                          MediaQuery.textScalerOf(context),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(child: surface!),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _surface() {
     final active = widget.buffer;
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: _metricsChanged,
@@ -255,4 +357,120 @@ class _EditorViewportState extends State<_EditorViewport> {
       ),
     );
   }
+}
+
+/// The normal selection paint disappears when the query takes focus. Draw
+/// only the active match using the editor's own shaped and scrolled boxes.
+class _FindMark extends CustomPainter {
+  _FindMark(this.viewport, this.context)
+    : super(
+        repaint: Listenable.merge([
+          viewport.widget.search,
+          viewport._horizontal,
+          viewport._vertical,
+        ]),
+      );
+  final _EditorViewportState viewport;
+  final BuildContext context;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final widget = viewport.widget;
+    final range = widget.search.range(widget.buffer);
+    if (range == null || size.isEmpty) return;
+    final render = viewport._editable?.renderEditable;
+    final root = context.findRenderObject();
+    if (render == null || root == null || !render.attached) return;
+    final origin = render.localToGlobal(Offset.zero, ancestor: root);
+    final fill = Paint()..color = const Color(0x4affc342);
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    for (final box in render.getBoxesForSelection(range)) {
+      final rect = box.toRect().shift(origin);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, const Radius.circular(2)),
+        fill,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_FindMark old) =>
+      !identical(old.viewport, viewport) || viewport.widget.search.active;
+}
+
+/// Paint only visible logical starts. Deriving y from the actual shaped
+/// editor avoids an assumed fixed number of rows per source line.
+class _LinePainter extends CustomPainter {
+  _LinePainter(this.viewport, this.scale) : super(repaint: viewport._vertical);
+  final _EditorViewportState viewport;
+  final TextScaler scale;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final editable = viewport._editable?.renderEditable;
+    final root = viewport.context.findRenderObject();
+    if (editable == null || root == null || !editable.attached || size.isEmpty)
+      return;
+    final lines = viewport.widget.lines;
+    final model = lines.index;
+    final origin = editable.localToGlobal(Offset.zero, ancestor: root);
+    Rect row(int n) => editable
+        .getLocalRectForCaret(TextPosition(offset: model.start(n)))
+        .shift(origin);
+    var first = 1;
+    var high = model.count + 1;
+    while (first < high) {
+      final mid = (first + high) ~/ 2;
+      if (row(mid).bottom <= 0) {
+        first = mid + 1;
+      } else {
+        high = mid;
+      }
+    }
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    final painter = TextPainter(
+      textDirection: TextDirection.ltr,
+      textScaler: scale,
+    );
+    for (var line = first; line <= model.count; line++) {
+      final rect = row(line);
+      if (rect.top >= size.height) break;
+      final selected = lines.current == line;
+      if (selected) {
+        canvas.drawRect(
+          Rect.fromLTWH(0, rect.top, size.width, rect.height),
+          Paint()..color = _active,
+        );
+      }
+      painter.text = TextSpan(
+        text: line.toString(),
+        style: TextStyle(
+          color: selected ? _accent : _muted,
+          fontFamily: 'monospace',
+          fontSize: viewport.widget.buffer.font,
+          height: 1.54,
+        ),
+      );
+      painter.layout();
+      final factor = ((size.width - 12) / painter.width).clamp(0.0, 1.0);
+      canvas.save();
+      canvas.scale(factor);
+      painter.paint(
+        canvas,
+        Offset(
+          (size.width - 6) / factor - painter.width,
+          rect.center.dy / factor - painter.height / 2,
+        ),
+      );
+      canvas.restore();
+    }
+    painter.dispose();
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_LinePainter oldDelegate) => true;
 }
