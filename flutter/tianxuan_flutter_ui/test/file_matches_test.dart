@@ -28,11 +28,9 @@ List<FileHit> _literal(String source, String query) {
       offset++;
       continue;
     }
-    final lines = source
-        .substring(0, offset)
-        .replaceAll('\r\n', '\n')
-        .replaceAll('\r', '\n')
-        .split('\n');
+    // CodeEditorScreen counts LF only. Do not rewrite file contents before
+    // deriving the expected coordinates, including the CR in a CRLF pair.
+    final lines = source.substring(0, offset).split('\n');
     result.add((
       start: offset,
       end: offset + query.length,

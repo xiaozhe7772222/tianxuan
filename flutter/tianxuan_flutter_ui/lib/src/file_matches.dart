@@ -105,13 +105,13 @@ final class _Cursor {
     }
     offset++;
     // Track the start of the trailing query-sized window, not the end.
-    // This also handles CRLF, lone CR, LF and surrogate pairs at anchors.
+    // The source editor counts LF only: CRLF has one break and a standalone
+    // CR occupies a UTF-16 column, without silently rewriting the source.
     final before = start - 1;
     if (before >= _base) {
       final unit = source.codeUnitAt(before);
-      if (unit == 13 || unit == 10) {
-        if (unit != 10 || before == 0 || source.codeUnitAt(before - 1) != 13)
-          _line++;
+      if (unit == 10) {
+        _line++;
         _column = 1;
       } else {
         _column++;
