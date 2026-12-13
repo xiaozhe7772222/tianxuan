@@ -6,6 +6,7 @@
 pub mod entries;
 mod name_units;
 pub mod streams;
+pub mod transaction;
 
 pub const METADATA: &str = ".tianxuan-project.properties";
 pub const UNLINKED: &str = ".tianxuan-unlinked-project";
