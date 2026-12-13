@@ -172,13 +172,8 @@ export function inspectElf(name, data) {
   return { type: type === 3 ? 'ET_DYN' : 'ET_EXEC', machine, alignments, needed, issues };
 }
 
-export function verifyArchive(path, { profile = 'baseline', required = [], directZip = false } = {}) {
-  check(['baseline', 'arm64', 'aar'].includes(profile), 'unknown --profile: ' + profile);
-  check(!directZip || profile !== 'aar', '--direct-zip is only meaningful for an APK');
-  check(required.every(x => NAME.test(x)), '--require expects a plain native library name, e.g. libapp.so');
-  const expected = new Set([...(profile === 'baseline' ? BASELINE : []), ...required]);
-  const root = profile === 'aar' ? 'jni' : 'lib';
-  const seen = new Set(), files = [], issues = [];
+// Reuse the same checked, read-only archive handle for DEX and JNI comparisons.
+export function withCheckedArchive(path, visit) {
   const fd = openSync(path, 'r');
   try {
     const stat = fstatSync(fd);
@@ -194,6 +189,28 @@ export function verifyArchive(path, { profile = 'baseline', required = [], direc
       return bytes;
     };
     const { entries, offset } = directory(read, stat.size);
+    const sha256 = () => {
+      const hash = createHash('sha256');
+      const step = 1024 * 1024;
+      for (let at = 0; at < stat.size; at += step) {
+        hash.update(read(at, Math.min(step, stat.size - at)));
+      }
+      return hash.digest('hex');
+    };
+    return visit(entries, entry => payload(read, entry, offset), sha256);
+  } finally {
+    closeSync(fd);
+  }
+}
+
+export function verifyArchive(path, { profile = 'baseline', required = [], directZip = false } = {}) {
+  check(['baseline', 'arm64', 'aar'].includes(profile), 'unknown --profile: ' + profile);
+  check(!directZip || profile !== 'aar', '--direct-zip is only meaningful for an APK');
+  check(required.every(x => NAME.test(x)), '--require expects a plain native library name, e.g. libapp.so');
+  const expected = new Set([...(profile === 'baseline' ? BASELINE : []), ...required]);
+  const root = profile === 'aar' ? 'jni' : 'lib';
+  const seen = new Set(), files = [], issues = [];
+  withCheckedArchive(path, (entries, readMember) => {
     let total = 0;
     for (const entry of entries) {
       const full = entry.name;
@@ -221,7 +238,7 @@ export function verifyArchive(path, { profile = 'baseline', required = [], direc
       const item = { entry: full, bytes: entry.size, stored: entry.method === 0, issues: [] };
       files.push(item);
       try {
-        const member = payload(read, entry, offset);
+        const member = readMember(entry);
         item.zipDataOffset = member.offset;
         item.sha256 = createHash('sha256').update(member.data).digest('hex');
         Object.assign(item, inspectElf(name, member.data));
@@ -234,9 +251,7 @@ export function verifyArchive(path, { profile = 'baseline', required = [], direc
       }
       issues.push(...item.issues.map(x => full + ': ' + x));
     }
-  } finally {
-    closeSync(fd);
-  }
+  });
   if (!seen.size) issues.push('no native .so entries under ' + root + '/' + ABI + '/');
   for (const name of expected) {
     if (!seen.has(name)) issues.push('missing required entry ' + root + '/' + ABI + '/' + name);
