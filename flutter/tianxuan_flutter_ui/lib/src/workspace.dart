@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'syntax_editing.dart';
+
 /// Host keeps registration checks, path canonicalization, and file identities.
 abstract interface class WorkspaceFiles {
   Future<DirectorySnapshot> list(String project, String directory);
@@ -78,10 +80,10 @@ WorkspaceFault? checkWorkspaceText(String text) {
 }
 
 class EditorBuffer {
-  EditorBuffer._(this.path);
+  EditorBuffer._(this.path) : text = SyntaxEditingController(path);
   final String path;
   String get name => path.split('/').last;
-  final text = TextEditingController();
+  final TextEditingController text;
   WorkspaceDocument? _base;
   WorkspaceFault? _fault;
   bool _saving = false;

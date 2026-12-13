@@ -9,6 +9,7 @@ import 'draft_comparison.dart';
 import 'file_matches.dart';
 import 'runtime_capabilities.dart';
 import 'source_lines.dart';
+import 'syntax_editing.dart';
 import 'workspace.dart';
 
 part 'workspace_views.dart';
@@ -157,6 +158,7 @@ class _WorkbenchState extends State<_Workbench> {
   final _tools = ScrollController(keepScrollOffset: false);
   final _search = _InFileSearch();
   final _lines = _LineGuide();
+  final _syntax = SyntaxSession();
   bool _tree = true;
 
   Map<IdePanel, IdeSurfaceBuilder> get _builders => {
@@ -174,7 +176,7 @@ class _WorkbenchState extends State<_Workbench> {
     super.initState();
     _runtime = _RuntimeMonitor(_source);
     work.addListener(_workspaceChanged);
-    _lines.follow(work.current);
+    _followEditor();
     _selected = work.current == null ? IdePanel.files : IdePanel.editor;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && !work.hasListed) unawaited(work.refresh());
@@ -205,6 +207,7 @@ class _WorkbenchState extends State<_Workbench> {
       });
     }
     work.removeListener(_workspaceChanged);
+    _syntax.dispose();
     _lines.dispose();
     _search.dispose();
     _review?.cancel();
@@ -243,9 +246,15 @@ class _WorkbenchState extends State<_Workbench> {
     }
   }
 
+  void _followEditor() {
+    final current = work.current;
+    _lines.follow(current);
+    _syntax.follow(current != null && current.ready ? current.text : null);
+  }
+
   void _workspaceChanged() {
     if (_search.active && !_search.owns(work.current)) _search.stop();
-    _lines.follow(work.current);
+    _followEditor();
   }
 
   void _goToLine({bool keyboard = false}) {
