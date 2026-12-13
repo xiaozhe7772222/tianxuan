@@ -1,5 +1,5 @@
-//! Read-only, by-name compatibility for one complete synthetic harness_sessions row.
-//! No database handles, conversion to authority, UI defaults, sorting or I/O.
+//! Read-only, by-name compatibility for synthetic harness_sessions rows and batch views.
+//! No database handles, conversion to authority, UI defaults or I/O.
 //! Borrow JVM UTF-16 units verbatim, including empty values and unpaired surrogates.
 //! Values intentionally have no Debug implementation. See SESSION.md.
 
@@ -188,4 +188,50 @@ pub fn map_session<'a>(
         origin: origin.sourced(origin.optional_text()?),
         delegation_depth: depth.sourced(delegation_depth),
     })
+}
+
+/// One supplied listAll batch. There is no SQL ordering contract or implicit filter.
+pub fn list_all<'batch, 'text>(rows: &'batch [Session<'text>]) -> &'batch [Session<'text>] {
+    rows
+}
+
+/// One observeAll emission, not a subscription. Return references, leaving input untouched.
+/// Equal updates keep the supplied order locally; the legacy DAO has no secondary key
+/// and may supply a different tie order on another read.
+pub fn observe_all<'batch, 'text>(rows: &'batch [Session<'text>]) -> Vec<&'batch Session<'text>> {
+    let mut ordered: Vec<_> = list_all(rows).iter().collect();
+    ordered.sort_by_key(|row| std::cmp::Reverse(row.updated_at));
+    ordered
+}
+
+/// The DAO's nullable [start, end) bounds apply to creation, never last update.
+/// Refuse a count that cannot fit the declared Kotlin Int rather than narrowing it.
+pub fn count_in_range(
+    rows: &[Session<'_>],
+    start: Option<i64>,
+    end: Option<i64>,
+) -> Result<i32, std::num::TryFromIntError> {
+    let matches = list_all(rows)
+        .iter()
+        .filter(|row| {
+            start.is_none_or(|lower| row.created_at >= lower)
+                && end.is_none_or(|upper| row.created_at < upper)
+        })
+        .count();
+    dao_count(matches)
+}
+
+fn dao_count(total: usize) -> Result<i32, std::num::TryFromIntError> {
+    total.try_into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::dao_count;
+
+    #[test]
+    fn refuse_counts_outside_kotlin_int_without_allocating_giant_batches() {
+        assert_eq!(dao_count(i32::MAX as usize), Ok(i32::MAX));
+        assert!(dao_count(i32::MAX as usize + 1).is_err());
+    }
 }

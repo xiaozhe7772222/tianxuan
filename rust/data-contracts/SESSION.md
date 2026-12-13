@@ -41,3 +41,13 @@
 - DAO 的 observeAll 只按 updatedAt 倒序，无次序键；listAll 无排序；countInRange 用 createdAt 左闭右开、起止可空。改名、切换模式或模型也可改变 updatedAt，不能据此推断最后消息时间。抽屉显示时才做空标题替换和更新时间格式化（`SessionDrawerItem.kt:62–73,92,101`，`cc28fd501e11ff3881a2a6f82d1e38fb08701181`）。这些列表、查询和展示行为不是本单行函数的一部分。
 
 在本 crate 运行 `cargo test --locked --offline --test session`。固定合成样本覆盖全部导出版本、52 中间版、完整字段及异常边界，不使用数据库或用户记录。
+
+## 已映射行的三种合成批次读法
+
+依据上述 `HarnessSessionEntity.kt:57–58,87–91`；同包 `PersistenceRepositories.kt:199–212`（Git blob `fdad250f3443d59d46b2cb8b7580da1f9f0bc5a1`）原样转交 DAO。只接受已经映射的行切片，不接收外部数据、不打开数据库，也不创建订阅。
+
+- `list_all` 借用输入切片，不做排序。原查询无 ORDER BY，输入顺序不代表插入顺序或下次读取次序。
+- `observe_all` 模拟一次发射，只对行引用按 updatedAt 降序排序。相同值沿用本次合成输入的相对顺序，不建立 ID 或 createdAt 次序键，也不声称数据库保证同序。原始行不移动、不复制，不排除空标题、分叉或有工作区的行。
+- `count_in_range` 仅比较 createdAt，起点含、终点不含，任一缺失则该侧不限；两界相同或反向时为 0。使用有符号 64 位直接比较，结果超 Kotlin Int 时明确报错；此保护不推断旧版驱动在溢出时的行为。
+
+固定夹具见 `cargo test --locked --offline --test session_queries`，计数宽度边界另见 `cargo test --locked --offline --lib`。这里没有 Flow 更新、跨批次一致性、真实数据读取、用户授权、展示格式化或分区逻辑。
