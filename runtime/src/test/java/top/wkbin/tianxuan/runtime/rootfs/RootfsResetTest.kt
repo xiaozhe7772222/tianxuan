@@ -112,6 +112,24 @@ class RootfsResetTest {
         RootfsImport.requireFreeSlot(pathManager, id)
     }
 
+    @Test
+    fun hostPreflightDoesNotReserveOrModifyAnUnselectedDistro() {
+        // PRoot --version and the generic process runner prepare a host-only environment.
+        val baseline = pathManager.hostProcessEnvironment()
+        assertFalse("PROOT_L2S_DIR" in baseline)
+        assertEquals(pathManager.tmpDir.absolutePath, baseline["PROOT_TMP_DIR"])
+        assertTrue(pathManager.distrosDir.list().orEmpty().isEmpty())
+        RootfsImport.requireFreeSlot(pathManager, "ubuntu")
+
+        val alpine = pathManager.rootfsDir("alpine").apply { mkdirs() }
+        val selected = pathManager.hostProcessEnvironment("alpine")
+        assertEquals(File(alpine, ".l2s").absolutePath, selected["PROOT_L2S_DIR"])
+        assertTrue(File(alpine, ".l2s").isDirectory)
+        pathManager.hostProcessEnvironment()
+        assertFalse(pathManager.distroDir("ubuntu").exists())
+        RootfsImport.requireFreeSlot(pathManager, "ubuntu")
+    }
+
     private class TestContext(private val rootDir: File) : ContextWrapper(null) {
         override fun getFilesDir(): File = rootDir
         override fun getApplicationInfo(): ApplicationInfo = ApplicationInfo().apply {

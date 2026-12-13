@@ -206,12 +206,14 @@ class RuntimePathManager(
      * the `.so` suffix, so copy the bundled library to the exact SONAME expected by
      * the linker in the app-private runtime directory before launching PRoot.
      */
-    fun hostProcessEnvironment(distroId: String = "ubuntu", rootfsOverride: File? = null): Map<String, String> {
+    fun hostProcessEnvironment(distroId: String? = null, rootfsOverride: File? = null): Map<String, String> {
         ensureDirectories()
-        val rfs = rootfsOverride ?: rootfsDir(distroId)
+        // Preflight (--version) and the process runner need only host libraries. Selecting
+        // Ubuntu here would create rootfs/.l2s before the user has imported a distribution.
+        val rfs = rootfsOverride ?: distroId?.let(::rootfsDir)
         // Remove the app-managed QEMU payload left by versions that used an
         // x86_64 AAPT2 fallback. Current Android tooling is ARM64-native.
-        File(tianxuanBinDir(distroId), "qemu-x86_64-static").delete()
+        if (distroId != null) File(tianxuanBinDir(distroId), "qemu-x86_64-static").delete()
         hostLibraries.forEach { (bundledName, hostName) ->
             val bundledFile = File(nativeLibraryDir, bundledName)
             val hostFile = File(binDir, hostName)
@@ -227,7 +229,7 @@ class RuntimePathManager(
             }
         }
         return buildMap {
-            put("PROOT_L2S_DIR", File(rfs, ".l2s").apply { mkdirs() }.absolutePath)
+            if (rfs != null) put("PROOT_L2S_DIR", File(rfs, ".l2s").apply { mkdirs() }.absolutePath)
             if (isUsableNativeArtifact(bundledProotLoaderFile, MIN_PROOT_LOADER_BYTES)) {
                 put("PROOT_LOADER", bundledProotLoaderFile.absolutePath)
             }

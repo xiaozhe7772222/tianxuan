@@ -37,7 +37,10 @@ class RuntimeHealthChecker(
                         "mkdir -p /workspace && echo tianxuan-health-ok > /workspace/$healthMarker",
                 ),
             )
-        }.getOrElse { failedCommandResult(it) }
+        }.getOrElse {
+            if (it is kotlinx.coroutines.CancellationException) throw it
+            failedCommandResult(it)
+        }
         val probeParts = probeResult.stdout.split(probeSplit)
         val osRelease = probeParts.getOrNull(0)?.trim().orEmpty()
         val architecture = probeParts.getOrNull(1)?.trim().orEmpty()
@@ -95,6 +98,7 @@ class RuntimeHealthChecker(
             attachmentsDir = pathManager.attachmentsDir,
             command = command,
         ),
+        environment = pathManager.hostProcessEnvironment(rootfsOverride = rootfs),
         timeoutMs = command.timeoutMs,
     )
 

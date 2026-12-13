@@ -42,12 +42,14 @@ class RuntimeHealthCheckerTest {
 
         // Capture arguments only; no process or guest file is executed.
         val probed = mutableListOf<String>()
+        val stores = mutableListOf<String?>()
         val fake = object : ShellExecutor {
             override suspend fun execute(
                 command: List<String>, workingDirectory: File?, environment: Map<String, String>,
                 timeoutMs: Long, onOutput: ((String) -> Unit)?,
             ): CommandResult {
                 probed.add(command[command.indexOf("-r") + 1])
+                stores.add(environment["PROOT_L2S_DIR"])
                 val output = "ID=example__TIANXUAN_HEALTH_SPLIT__aarch64__TIANXUAN_HEALTH_SPLIT__"
                 return CommandResult(if (probed.size == 1) 0 else 1, output, "", 1)
             }
@@ -61,6 +63,8 @@ class RuntimeHealthCheckerTest {
         // A failed probe must not be accepted on the strength of a previous workspace marker.
         assertFalse(checker.check(selected).isHealthy)
         assertEquals(List(2) { paths.rootfsDir(selected).absolutePath }, probed)
+        assertEquals(List(2) { File(paths.rootfsDir(selected), ".l2s").absolutePath }, stores)
+        assertFalse(File(paths.rootfsDir(paths.listInstalledDistroIds().first()), ".l2s").exists())
         assertTrue(paths.rootfsInstalledMarker(selected).delete())
         assertFalse(checker.check(selected).isHealthy)
         assertEquals(2, probed.size)
