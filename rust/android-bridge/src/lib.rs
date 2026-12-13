@@ -1,5 +1,7 @@
-//! Pointer-free task policy, synthetic self-test and local budget preview.
+//! Pointer-free task policy, synthetic examples and local budget preview.
 //! This is not a general JNI bridge, storage migration or runtime session API.
+mod builtin_chat;
+
 use tianxuan_agent_core::{
     context::{folding::FoldingLine, tokens::Estimate, Source},
     message::projector::ToolCallMode,
@@ -138,6 +140,24 @@ fn local_limit(window: i32, ratio: i32, pure_chat: bool) -> Option<Estimate> {
         }
         .limit_v0460(),
     )
+}
+
+/// Read one word of an immutable built-in chat example, never a live session.
+/// Only (sample=3, slot=0..=4) and (sample=7, slot=0..=2) exist. Both inputs
+/// must be validated before any FFI narrowing. -1: invalid address. -2: no
+/// complete matching projection or caught unwind. Aborts cannot be caught.
+///
+/// Eight hexadecimal digits, high to low. All positions are raw transcript
+/// indices plus one, with 0 for absent. No text, IDs or permissions cross FFI.
+/// Header: 5, sample, 0, 3 (rows), row count, prompt, latest active call, 0.
+/// Item:   5, sample, slot, position, card, phase, receipt position, 0.
+/// Card: 1 user, 3 ordinary call, 4 subagent call. Phase: 0 not applicable,
+/// 1 running, 2 waiting, 5 unknown, 6 success. Other values are not returned
+/// by these two examples. No state represents authorization, execution or
+/// permission to retry. Validate the entire frame before displaying any row.
+#[no_mangle]
+pub extern "C" fn tianxuan_builtin_chat_item_v1(sample: u32, slot: u32) -> i32 {
+    builtin_chat::item(sample, slot)
 }
 
 #[cfg(test)]
