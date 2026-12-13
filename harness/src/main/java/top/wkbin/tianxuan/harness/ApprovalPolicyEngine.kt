@@ -81,7 +81,7 @@ class ApprovalPolicyEngine(
             )
         }
         if (mode == ApprovalMode.FULL_ACCESS) return ApprovalDecision(false)
-        // use_capability 的 list/inspect/decline 是只读元操作（不启动任何服务器进程），任何模式免审
+        // BUILD 中元操作不单独询问；inspect 未命中缓存可能启动进程或连接远端，PLAN 由 planBlock 拦截。
         if (tool == HarnessTool.MCP && rawToolName == "use_capability" &&
             args["action"]?.jsonPrimitive?.content.orEmpty().trim().lowercase() != "call"
         ) {
@@ -194,7 +194,7 @@ class ApprovalPolicyEngine(
         HarnessTool.MCP -> if (isReadOnlyMcpCall(args, rawToolName)) {
             null
         } else {
-            "MCP 仅允许只读能力查询（use_capability 的 list / inspect / decline）与低风险浏览器只读工具。"
+            "MCP 仅允许 list、decline 和已核验的低风险浏览器只读工具。inspect 可能启动服务或连接远端，仅限 BUILD。"
         }
         HarnessTool.BUILD_SCRIPT -> if (args["action"]?.jsonPrimitive?.content.orEmpty().trim().lowercase() in setOf("list", "get")) {
             null
@@ -205,10 +205,10 @@ class ApprovalPolicyEngine(
         else -> "该工具会写入文件、访问外部网络或改变状态，只读规划模式下不可用。"
     }
 
-    /** MCP 只读判定：use_capability 的只读元操作，或内置浏览器风险矩阵中的 low 档工具。 */
+    /** PLAN 仅接受本地元操作和既有的低风险浏览器例外；不因缓存碰巧命中就放行 inspect。 */
     private fun isReadOnlyMcpCall(args: JsonObject, rawToolName: String?): Boolean {
         if (rawToolName == "use_capability" &&
-            args["action"]?.jsonPrimitive?.content.orEmpty().trim().lowercase() != "call"
+            args["action"]?.jsonPrimitive?.content.orEmpty().trim().lowercase() in setOf("list", "decline")
         ) {
             return true
         }

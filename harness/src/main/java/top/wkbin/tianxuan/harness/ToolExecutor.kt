@@ -203,7 +203,7 @@ class ToolExecutor(
                     }
                     checkNotNull(repository) { "审批仓库未初始化" }
                     if (toolCall.tool == HarnessTool.MCP && mcpManager?.pinApproval(sessionId, toolCall, workspace) != true) {
-                        return ToolResult(UUID.randomUUID().toString(), now, toolCall.id, false, "MCP 清单未核验或已失效，未发起审批。请先 inspect。")
+                        return ToolResult(UUID.randomUUID().toString(), now, toolCall.id, false, "MCP 清单未核验或已失效，未发起审批。请先在 BUILD 下 inspect。")
                     }
                     val request = approvalPolicyEngine.createRequest(sessionId, toolCall, workspace, decision, operationId)
                     repository.create(request)
@@ -1187,14 +1187,14 @@ class ToolExecutor(
                     false to "当前没有启用任何 MCP 服务。可在「设置 → MCP 插件与协议生态」启用内置能力或添加自定义服务。"
                 } else {
                     true to buildString {
-                        appendLine("已启用的 MCP 服务（先在当前工作区 inspect，再按审批规则调用）：")
+                        appendLine("已启用的 MCP 服务（仅在 BUILD 下可 inspect，调用仍须遵守审批规则）：")
                         summaries.forEach { summary ->
                             appendLine(
                                 "- ${summary.id} · ${summary.name} · 已缓存 ${summary.cachedToolCount} 个工具 · " +
                                     if (summary.connected) "已连接" else "未连接",
                             )
                         }
-                        append("用 inspect 查看某服务的工具清单与参数，用 call 调用。")
+                        append("在 BUILD 下用 inspect 查看当前工作区的工具清单与参数，再用 call 调用。")
                     }
                 }
             }

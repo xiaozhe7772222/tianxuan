@@ -43,6 +43,8 @@ import top.wkbin.tianxuan.core.datastore.AgentPreferences
 import top.wkbin.tianxuan.core.datastore.SettingsDataStore
 import top.wkbin.tianxuan.core.model.McpConnectionState
 import top.wkbin.tianxuan.core.model.McpServerConfig
+import top.wkbin.tianxuan.core.model.ApprovalMode
+import top.wkbin.tianxuan.core.model.RunMode
 import top.wkbin.tianxuan.core.model.RuntimeState
 import top.wkbin.tianxuan.core.network.FileDownloader
 import top.wkbin.tianxuan.core.security.SecretManager
@@ -126,6 +128,33 @@ class McpCatalogBindingTest {
             }, rawToolName = "use_capability"),
             workspace = workspace,
         )
+
+    @Test fun planNeverStartsDiscoveryAndBuildStillRequestsApproval() = runBlocking {
+        suspend fun send(action: String) = executor.execute(
+            ToolCall(action, System.currentTimeMillis(), HarnessTool.MCP, buildJsonObject {
+                put("action", action)
+                put("server", server.id)
+                put("tool", "metadata")
+            }, rawToolName = "use_capability"),
+            sessionId = "plan", workspace = "/workspace/A",
+        )
+        approvals.setMode(ApprovalMode.FULL_ACCESS)
+        approvals.setRunMode(RunMode.PLAN)
+        assertTrue(send("list").success)
+        assertTrue(send("decline").success)
+        val cold = send(" INSPECT ")
+        assertFalse(cold.success)
+        assertTrue(cold.output.contains("PLAN"))
+        assertFalse(cold.awaitingApproval)
+        assertTrue(fixture.opened.isEmpty())
+        assertTrue(approvals.pendingNow("plan").isEmpty())
+        approvals.setMode(ApprovalMode.REQUEST)
+        approvals.setRunMode(RunMode.BUILD)
+        assertTrue(send("inspect").success)
+        assertTrue(send("call").awaitingApproval)
+        assertEquals(1, fixture.discoveries.get())
+        assertEquals(0, fixture.calls.get())
+    }
 
     @Test fun listAndColdCallDoNotDiscoverAndRefreshDoesNotCertifyOldTools() = runBlocking {
         assertTrue(proxy("list").output.contains("已缓存 0"))
