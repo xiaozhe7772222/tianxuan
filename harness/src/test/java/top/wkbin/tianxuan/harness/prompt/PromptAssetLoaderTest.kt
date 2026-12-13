@@ -164,6 +164,27 @@ class PromptAssetLoaderTest {
     }
 
     @Test
+    fun permissionTemplatesNeverPromiseEveryActionOrStandingAuthorization() {
+        for (mode in listOf("root", "shizuku")) {
+            val template = loader.read("prompts/privilege_$mode.md")
+            assertFalse(template.contains("全部动作"))
+            assertFalse(template.contains("免审批"))
+            assertTrue(template.contains("不是对每项操作的授权"))
+        }
+        assertFalse(loader.read("prompts/system/security.md").contains("无需确认"))
+    }
+
+    @Test
+    fun missingBatteryReadingDoesNotPretendTheDeviceIsFullyCharged() {
+        assertEquals("N/A", PromptVariableResolver.formatBatteryLevel(-1, -1))
+        assertEquals("N/A", PromptVariableResolver.formatBatteryLevel(10, 0))
+        assertEquals("N/A", PromptVariableResolver.formatBatteryLevel(110, 100))
+        assertEquals("0%", PromptVariableResolver.formatBatteryLevel(0, 100))
+        assertEquals("50%", PromptVariableResolver.formatBatteryLevel(1, 2))
+        assertEquals("100%", PromptVariableResolver.formatBatteryLevel(Int.MAX_VALUE, Int.MAX_VALUE))
+    }
+
+    @Test
     fun missingVariableFailsImmediately() {
         val error = assertThrows(IllegalStateException::class.java) {
             loader.renderTemplate("test.md", "hello {{NAME}}", emptyMap())
