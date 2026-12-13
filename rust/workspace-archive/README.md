@@ -1,11 +1,12 @@
 # TianXuan 工作区归档兼容层
 
-本 crate 只处理原版 [项目标记与 ZIP 成员预检](evidence/README.md)，不是完整 ZIP 导入器。无外部依赖、无文件读写和网络调用。原始归档标记绝不等于受信任项目身份。
+本 crate 只处理原版 [项目标记、ZIP 成员预检与字节流校验](evidence/README.md)，不是完整 ZIP 导入器。无外部依赖、无文件读写和网络调用。原始归档标记绝不等于受信任项目身份。
 
 ## 接口
 
 - `entries::preflight` 接收实际压缩字节计数、ZIP 全局注释和中央目录各项的原始名称、声明大小、CRC，校验路径/预算/包装层，按输入顺序返回可提升的相对路径。**不能据此直接写文件**，详见 [预检边界](evidence/LAYOUT.md)。
 
+- `streams::InputCounter` 逐块累计整包已读字节，`streams::Verifier` 逐个校验已解压成员的实际长度、累计长度和 CRC32。全部文件核完后才能取得完整校验计划。详见 [处理顺序和失败条件](evidence/STREAMS.md)。
 - `MetadataProbe::from_text` 读取有效 Unicode 文本的前 8,192 个 UTF-16 码元，`from_utf16` 可保留宿主探测产生的非成对代理项。四个字段通过 `field` 返回借用切片，区分未找到、空值和未知枚举；`has_type_marker` 对应发现规则，`recognized_type` 对应精确类型识别。两者均不能单独决定注册。原版实际查询 name、type；另两项仅按同一读取规则提供给迁移核对，不解析或信任旧时间戳。
 - `SelectedName::parse` 校验用户选定的标签。它不是路径，不能用于拼接、替换或推断已有工作区目录。参考字符分类来自 JRE 21，详见 [JVM 对照说明](evidence/MARKER.md)。
 - `encode_marker` 总是输出 UTF-8 四行和最终 LF，时间以有符号 64 位毫秒传入。ZIP 导入时必须使用用户选择的名称和类型、固定来源 `ImportSource::LocalArchive` 和当前宿主时间，不得直接把存档中的旧值重新写回。另一个 `encode_unlink` 只生成取消关联标记的内容。
@@ -16,8 +17,8 @@
 在 crate 根目录，使用 Rust 1.85.1、Node 24 和已安装的 Android ARM64 Rust 标准库：
 
 ```sh
-node --check evidence/verify-layout.mjs
-node evidence/verify-layout.mjs /path/to/tianxuan-v0.46.0
+node --check evidence/verify-streams.mjs
+node evidence/verify-streams.mjs /path/to/tianxuan-v0.46.0
 cargo fmt --all -- --check
 cargo test --locked --offline
 cargo test --locked --offline --release
