@@ -1,0 +1,11 @@
+[package]
+name = "tianxuan-knowledge-cache"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "GPL-3.0-only"
+description = "TianXuan v0.46.0 knowledge embedding cache v1 byte codec"
+
+[dependencies]
+sha2 = { version = "=0.10.9", default-features = false }
