@@ -1,0 +1,148 @@
+{
+  "schema": "tianxuan.source-name-preflight.v1",
+  "commit": "2a84916606e2f58dca830f483cdc88bcd6ee4636",
+  "parents": [
+    "78353d50800532391a863856cd79003938106968",
+    "be81b7f5ca97ce221285183273b624ae0d131e4a"
+  ],
+  "comparedWith": "ac9883508685717e4e490009c24c1fcad10776c1",
+  "versionLine": "0.1.10+11",
+  "newReleaseVersion": null,
+  "productTreeSha256": "0d82483d8d0ee544aae45bd1169c7564cbf2a47e430e5ba1c876a6cc5c179221",
+  "sourceSha256": "f461b512434e07dea2673aeac292d071a1fc9684eb586008b56ca897612081fd",
+  "files": 503,
+  "distinctBlobIds": 502,
+  "bytes": 6819149,
+  "components": {
+    "flutter/tianxuan_flutter_ui": {
+      "tree": "a6b2e8f6c275560f26c73af27e4b30e56872cad0",
+      "files": 95,
+      "same": 87,
+      "changed": 5,
+      "added": 3
+    },
+    "tablet_app": {
+      "tree": "f464756303666e5162be9aede9c00190a3425ef3",
+      "files": 60,
+      "same": 56,
+      "changed": 1,
+      "added": 3
+    },
+    "rust/agent-core": {
+      "tree": "fa99844e4f3f29259cea7ea51be82be18f4f6f84",
+      "files": 233,
+      "same": 5,
+      "added": 224,
+      "changed": 4
+    },
+    "rust/android-bridge": {
+      "tree": "8c53318eb0bc990b27a4180aa82c26174a5c4398",
+      "files": 3,
+      "changed": 2,
+      "same": 1
+    },
+    "rust/workspace-archive": {
+      "tree": "5f84728441b8d1254af9c603a002a7e4f170bd63",
+      "files": 112,
+      "same": 112
+    }
+  },
+  "inputProofs": {
+    "r55All": "66672ce52ce3a23bc5cd8aae7813f1bb1af97045231babd6300424685393da7a",
+    "ui26All": "4fe066bf0c7071f39cc0889a5fc2354ba99ea50cbfa79549e70c807273f6af33",
+    "ui25Added": "9dcedffbf5ae936b29a3d438b2959b45d8f73d540a75bd3d8a580176782f0779",
+    "ui26Added": "26f48be0211dda0051c836e04f50a6722af2276ed5b4f0aa349f7a8071b11ca4",
+    "appOriginalRun": "3cfee00ab5575321119a9158280e2d382878c482e60172e31d44bda64eb90a99",
+    "appFocus": "782f93eea879adec77794bcb4855b6a4918a42b473112132b2f262c743449b30",
+    "diagnostics": "9320fcd0c73074569c80cf7d47d7f3d511b85275bec698592a93714c3ef20baa",
+    "bridge": "e8dec8189b33d45221a7a23078397c7eb8ca58c6a076e1fd3a33caab63589930",
+    "agentExample": "9ab388c5b3d031bef4d8312355d9c5629235dc7b49281e7e95c09f8f53d7d877",
+    "agentStatus": "e195374af5edc7ef18542f05218145aefbe9eb7fff86037894314931a750a77c"
+  },
+  "locks": {
+    "rust/agent-core/Cargo.lock": {
+      "sha256": "dc9b46777a8b239b8ecfa4ab5d7a4e41fd290c20147a9165c0322095b865b6d2",
+      "external": 24,
+      "all": 25
+    },
+    "rust/android-bridge/Cargo.lock": {
+      "sha256": "80e22241469f01a0ae58fff2e04632d37dfed1a811c50216367316ab9f8b1fc2",
+      "external": 24,
+      "all": 27
+    },
+    "rust/workspace-archive/Cargo.lock": {
+      "sha256": "07865485d3911b9deceece8905ab8cad5ac4246cdf4e14d52c27cbd62051a716",
+      "external": 0,
+      "all": 1
+    },
+    "tablet_app/pubspec.lock": {
+      "sha256": "b6ada1fb650f87e2f91dfea465cba4f29ec8fcec4049fd93645561e66e1cf530"
+    }
+  },
+  "verifiedDistinctExternalCrates": 24,
+  "expectedNativeSymbols": [
+    "tianxuan_bridge_abi_version",
+    "tianxuan_task_transition",
+    "tianxuan_builtin_workspace_selftest_v1",
+    "tianxuan_session_history_limit_v1"
+  ],
+  "expectedFlutter": {
+    "ui": 400,
+    "app": 106,
+    "diagnostics": 2,
+    "total": 508,
+    "uniqueFiles": 47,
+    "old": 463,
+    "added": 45,
+    "rowsSha256": "c78832c7f293788bdfd77d33e20e1cd3b156878e6c522881472329eb81bf92b7",
+    "uiNamesSha256": "ece5e21069c5f62acee997dc036577f475163c2739fbea3fa85e91115e38900f"
+  },
+  "rustDeclarations": {
+    "agentCore": {
+      "lib": 12,
+      "integration": 365,
+      "exampleSessionProbe": 3
+    },
+    "androidBridge": {
+      "lib": 9
+    },
+    "workspaceArchive": {
+      "lib": 11,
+      "integration": 153
+    },
+    "total": 553,
+    "filesWithTests": 87,
+    "filesReviewed": 156,
+    "old": 172,
+    "added": 381,
+    "literalIncludes": 90,
+    "macroIncludes": 18,
+    "distinctIncludedPaths": 69,
+    "compileFailDocFences": [
+      {
+        "file": "rust/workspace-archive/src/pipeline.rs",
+        "line": 7,
+        "code": "E0599"
+      },
+      {
+        "file": "rust/workspace-archive/src/pipeline.rs",
+        "line": 11,
+        "code": "E0599"
+      },
+      {
+        "file": "rust/workspace-archive/src/pipeline.rs",
+        "line": 18,
+        "code": "E0382"
+      },
+      {
+        "file": "rust/workspace-archive/src/pipeline.rs",
+        "line": 26,
+        "code": "E0599"
+      }
+    ],
+    "rowsSha256": "e975a07eb97fb0f4a640bbabd8640162cec85557035dbe2a28f7bd94e5e951bb"
+  },
+  "combinedTestsExecuted": false,
+  "artifactCreated": false,
+  "deviceVerified": false
+}

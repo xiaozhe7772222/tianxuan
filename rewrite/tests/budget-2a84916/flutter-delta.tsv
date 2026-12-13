@@ -1,0 +1,45 @@
+app	tablet_app/test/session_budget_test.dart	a hidden, replaced or disposed pane retires same-frame requests
+app	tablet_app/test/session_budget_test.dart	background and covered routes cancel without retry or disclosure
+app	tablet_app/test/session_budget_test.dart	chat navigation is lazy, leaves the workspace alone and retires hidden results
+app	tablet_app/test/session_budget_test.dart	each explicit tap forwards only the current scalars; edits clear the result
+app	tablet_app/test/session_budget_test.dart	invalid edits and IME composition cannot dispatch; stale taps never replay
+app	tablet_app/test/session_budget_test.dart	narrow keyboard layout and 2x text retain scroll access without reruns
+app	tablet_app/test/session_budget_test.dart	native diagnostics are bounded and sanitized, never a substitute budget
+app	tablet_app/test/session_budget_test.dart	no dispatch before foreground; an edit during a call revokes its result
+app	tablet_app/test/session_budget_test.dart	only the biased interval carries signed values, never the raw sentinels
+app	tablet_app/test/session_budget_test.dart	reject before lookup, including wraparound aliases on both inputs
+app	tablet_app/test/session_budget_test.dart	strict ASCII decimals: no truncation, signs, suffixes or coercion
+app	tablet_app/test/session_budget_test.dart	version, absent optional symbol and call failures are distinct
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	Quick Open Back does not transfer focus and Save to a different dirty tab
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	Quick Open Back does not transfer focus and Save to a new buffer at the same path
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	Quick Open Escape does not transfer focus and Save to a different dirty tab
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	Quick Open Escape does not transfer focus and Save to a new buffer at the same path
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	Quick Open Escape from nested search does not transfer focus and Save to a different dirty tab
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	Quick Open Escape from nested search does not transfer focus and Save to a new buffer at the same path
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	Quick Open cannot revive an editor activation after a same-frame round trip
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	Quick Open close does not transfer focus and Save to a different dirty tab
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	Quick Open close does not transfer focus and Save to a new buffer at the same path
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	Quick Open pre-paint Escape does not transfer focus and Save to a different dirty tab
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	Quick Open pre-paint Escape does not transfer focus and Save to a new buffer at the same path
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	Quick Open shortcut before repaint does not transfer focus and Save to a different dirty tab
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	Quick Open shortcut before repaint does not transfer focus and Save to a new buffer at the same path
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	Quick Open touch before repaint does not transfer focus and Save to a different dirty tab
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	Quick Open touch before repaint does not transfer focus and Save to a new buffer at the same path
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	a focused explorer row regains keyboard ownership instead of the editor
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	a live editor retains focus after Escape across a folder change and fold
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	a tab change does not give the editor focus when the origin row is removed
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	a tab change does not give the editor focus when the origin row is still present
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	an explicit keyboard pick still focuses the chosen tab after a host switch
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	directory preview and Alt+Up restore the same selected editor on Escape
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	nested file search regains focus first and a second Escape returns to the editor
+ui	flutter/tianxuan_flutter_ui/test/quick_focus_test.dart	touch cancellation preserves a focused live buffer and its selection
+ui	flutter/tianxuan_flutter_ui/test/syntax_handoff_test.dart	a handoff cancels the retired 500 ms timer, not the new editor debounce
+ui	flutter/tianxuan_flutter_ui/test/syntax_handoff_test.dart	a queued old snapshot is not started after ownership transfers
+ui	flutter/tianxuan_flutter_ui/test/syntax_handoff_test.dart	an old successful completion cannot override the new plain-text fallback
+ui	flutter/tianxuan_flutter_ui/test/syntax_handoff_test.dart	an old worker error cannot override the new plain-text fallback
+ui	flutter/tianxuan_flutter_ui/test/syntax_handoff_test.dart	only the active owner clears its projection and the editor stays reusable
+ui	flutter/tianxuan_flutter_ui/test/syntax_handoff_test.dart	the new owner preserves composition and selection without re-emitting input
+ui	flutter/tianxuan_flutter_ui/test/syntax_remount_test.dart	a fresh shell key can remount the same active document without setting state during teardown
+ui	flutter/tianxuan_flutter_ui/test/syntax_remount_test.dart	a late reply from the retired session cannot reset an editor adopted by the new session
+ui	flutter/tianxuan_flutter_ui/test/syntax_remount_test.dart	a new host wrapper can remount the same active document without setting state during teardown
+ui	flutter/tianxuan_flutter_ui/test/syntax_remount_test.dart	disposing the retired session cannot reset an editor adopted by the new session
