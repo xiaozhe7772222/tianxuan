@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_update_releases">查看发布页</string>
+    <string name="settings_workbench_release_channel">工作台预览与旧版并存，不使用稳定版的自动更新渠道。</string>
     <string name="settings_update_not_opened">未能完成下载、校验或打开系统安装器。请查看发布说明，勿安装来源或签名不符的包。</string>
     <string name="settings_language_title">应用语言</string>
     <string name="settings_language_system">跟随系统语言</string>

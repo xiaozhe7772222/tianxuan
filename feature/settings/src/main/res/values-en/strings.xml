@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_update_releases">View releases</string>
+    <string name="settings_workbench_release_channel">This side-by-side preview does not use the stable update channel.</string>
     <string name="settings_update_not_opened">Could not download, verify or open the update. Check the release notes. Do not install a package with a different origin or signature.</string>
     <string name="settings_language_title">App language</string>
     <string name="settings_language_system">Follow system language</string>

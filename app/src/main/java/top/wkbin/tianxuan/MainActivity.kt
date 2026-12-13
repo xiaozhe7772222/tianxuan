@@ -174,7 +174,8 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 LaunchedEffect(onboarding.completed) {
-                    if (onboarding.completed) {
+                    // 并行安装的工作台预览不消费稳定版的自动更新渠道。
+                    if (onboarding.completed && !mainContext.packageName.endsWith(".workbench")) {
                         val autoCheck = settingsDataStore.autoCheckUpdates.first()
                         if (autoCheck) {
                             val res = appUpdateManager.checkUpdate(currentVersionName)
