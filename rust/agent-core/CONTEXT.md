@@ -166,3 +166,23 @@ node tools/stale-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tes
 ```
 
 锁定合计 13 个不同 Kotlin blob、8 个本地 jar，在合成字段容器内编译上述原语句及其纯函数，不启动应用或真实服务。R31 合成列表原样抽到共享文件，重生 R31 夹具无差异。5 项 Rust 测试逐组核对 [295 条历史 × 16 组配置](tests/fixtures/pre-fold.tsv) 的投影后索引、未投影对照、替换数、投影总成本；4,720 对中 4,566 相同、92 避免折叠、7 额外触发、其余正索引 52 提前和 3 推后。还检查关闭分支、非配对代理及有符号极值。未读取偏好、知识库、持久层或原提示词；未做提示生成、召回、摘要、回写、请求组装、网络或工具执行。
+
+## R33 · 系统文本前缀与预算适配
+
+只接受调用方已给出的 UTF-16 码元与预算，使用合成字符做验证，不读取或生成真实系统提示。`ContextWindowPolicy.kt:19–20、631–652` 是实现；`session/ApiContextAssembler.kt:136` 是本次固定的调用行。`fit_system_prompt_v0460` 的结果可把 `units()` 直接交给 R32，既不接入提示词构建器，也不保存、发送或解释这些文字。
+
+| 原行 | 行为 |
+| --- | --- |
+| 632 | 先按 JVM 空白判断，再看预算是否非正；任一命中都借用原文，不生成限额。 |
+| 633–634 | Double 乘 0.60 后取整，下限 512。正预算小于 512 时允许值可能比预算大。估算等于限额也原样返回。 |
+| 635–651 | 二分尝试按 UTF-16 码元取前缀，将原版固定截断标记连在后面后**整体**估算。复用原切片和标记迭代器，仅最终结果新建向量；不按固定字符比换算，不将半个代理对修正成替换字符。 |
+
+Rust 另报 `FitPath`、限额、前缀长度；输入长度超 JVM Int 或二分加法在旧版会回绕为负数时返回显式错误，避免触发负数 take 异常。这两项是边界诊断，不是旧版新增成功分支。没有给正文或片段派生 Debug。
+
+```sh
+cargo test --locked --offline --lib context::prompt
+cargo test --locked --offline --test prompt
+node tools/prompt-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/prompt.tsv -
+```
+
+5 个 Kotlin blob、8 个本地 jar。隔离运行原测试体 2 个（`ContextWindowPolicyTest.kt:72–103`）；[JVM 对照](tests/fixtures/prompt.tsv) 包含 12 个合成字符模式、182 个输入 × 12 个有符号预算 = 2,184 个决定。逐项核对分支、长度、成本，按每个输入核对所有预算的完整 UTF-16 组摘要。5 项集成测试含 ASCII/CJK、临界等号、单代理与 R32 的纯计算衔接；另有 1 项 Rust 内部算术测试，不分配超大缓冲区。
