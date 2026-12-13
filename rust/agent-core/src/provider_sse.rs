@@ -1,5 +1,6 @@
-//! Transport-independent Chat and Responses SSE processing. No network, file effects or
+//! Transport-independent Chat, Responses and Anthropic SSE processing. No network, file effects or
 //! execution authority. Even a complete response still needs tool validation.
+mod anthropic;
 mod responses;
 use crate::provider_http::Api;
 use crate::provider_response::{
@@ -8,6 +9,7 @@ use crate::provider_response::{
 use crate::provider_retry::{Cause, Failure};
 use crate::provider_stream::{Chunk, Demux, FirstEventGate, ReasoningTiming, StreamFault};
 use crate::task::{is_blank, jvm_whitespace};
+pub use anthropic::{AnthropicStep, AnthropicStream, AssistantPrefix, PausedTurn};
 pub use responses::ResponsesStream;
 use serde_json::{Map, Value};
 use std::collections::HashMap;
@@ -75,6 +77,8 @@ impl From<DecodeError> for StreamError {
 pub enum Completion {
     Done,
     JsonFallback,
+    /// The legacy Anthropic adapter stops after eight pause continuations.
+    PauseLimit,
     /// Legacy Chat accepts a nonblank prefix even without a terminal frame.
     /// Do not promote such a prefix to an authoritative tool instruction.
     EndOfInput,

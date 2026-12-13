@@ -191,3 +191,23 @@ node tools/sse-fixture.mjs "$TIANXUAN_V0460" "$TX_PAYLOADS" | diff -u tests/fixt
 ```
 
 Rust 1.85.1。6 个固定 Kotlin blob；[4 份原始合成回复](tests/fixtures/responses-sse.tsv)逐字节送入，并核对全部 8,702 个单切分位置。7 个测试还覆盖顺序冲突、ID 和参数回填、失败事件、无完成事件、计时、进度及取消。不授权工具，不访问网络。
+
+## R18 · Anthropic SSE 与 pause_turn 续段
+
+对应 `AnthropicApi.kt:72–275,609–615,640–641`。使用 R15/R16 的字节分行、取消及首次对象通知，每一段有独立超时门。只处理合成数据，不连接服务，不生成用户消息，不执行工具。
+
+| 来源事件或状态 | 行为 |
+| --- | --- |
+| message_start、message_delta | 起始用量读取输入、输出和读写缓存。增量只能更新可解析的最终输出数及 stop_reason，缺字段不清空原值。各段 5 个 Long 用量按 JVM 加法合并。 |
+| content_block_start | 只对 tool_use 记录索引、ID 和名称。索引缺失或不可解析时用 0；不将块里的 input 作为额外分片。 |
+| content_block_delta | text_delta 原样发送，不执行 Chat 标签提取；thinking_delta 每段最多存 131,072 个 UTF-16 单元，回调可见完整块。input_json_delta 按索引拼接，按首次出现顺序输出调用。 |
+| message_stop | 结束一段并强制发最后一次进度。空参数回落 {}，不为流式空 ID 补值。无 message_stop 的非空前缀和原版忽略的 error 事件分别用 EndOfInput、reported_error 标明。 |
+| pause_turn | 只交付本段 assistant 角色、可空正文和有序调用的借用视图，不重复附加旧段或推理，不追加人工 Continue。调用方显式决定是否续段；本步没有请求适配器。取消后拒绝续段。 |
+| 最大次数 | 最多续 8 次，即最多 9 段。第 9 段仍暂停时沿用原版合并结果，但附加 PauseLimit；任一段缺终止符则标为 EndOfInput。不能把这类结果当作已完成的可执行请求。最终才判空，计时可跨段。 |
+
+```sh
+cargo test --locked --offline --test anthropic_sse
+node tools/anthropic-sse-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/anthropic-sse.tsv -
+```
+
+Rust 1.85.1。3 个固定 Kotlin blob；[5 个合成输入](tests/fixtures/anthropic-sse.tsv)从原测试中的 23 个 data 事件提取，工具例改成 fixture_echo 和无副作用的合成文本，统一为 CRLF。逐字节回放并检查 2,550 个单切分位置。8 个测试还覆盖空中间段、原版两段用量、暂停上限、丢失终止帧、跨段推理计时、索引冲突、取消和回调失败。没有执行上游 JVM 或真实传输。
