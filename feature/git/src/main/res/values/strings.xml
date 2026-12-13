@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="fgit_title">分支管理</string>
+    <string name="fgit_title">玉衡 · Git 版本管理</string>
     <string name="fgit_loading">正在读取仓库…</string>
     <string name="fgit_tab_branches">分支</string>
     <string name="fgit_tab_branches_count">分支 %1$d</string>
@@ -25,14 +25,14 @@
     <string name="fgit_create_branch_from">基于 %1$s 创建新分支</string>
     <string name="fgit_create">创建</string>
     <string name="fgit_delete_branch_title">删除分支</string>
-    <string name="fgit_delete_branch_confirm">确定删除分支 %1$s 吗？未合并的提交将不可恢复。</string>
+    <string name="fgit_delete_branch_confirm">删除本地分支 %1$s？如果它还有未合并的提交，Git 可能会拒绝删除。</string>
     <string name="fgit_delete">删除</string>
     <string name="fgit_cancel">取消</string>
 
     <string name="fgit_no_commits">暂无提交记录</string>
 
     <string name="fgit_shallow_title">浅克隆仓库</string>
-    <string name="fgit_shallow_hint">当前项目按 --depth 1 导入，本地只有最近 1 个提交。点击「补全完整历史」从远程拉取全部提交记录与分支（需沙箱已安装 Git）。</string>
+    <string name="fgit_shallow_hint">这是浅克隆，历史记录不完整。选择「补全完整历史」从远程补取历史，需在沙箱中安装 Git。</string>
     <string name="fgit_unshallow">补全完整历史</string>
     <string name="fgit_unshallow_running">补全中…</string>
 
@@ -50,7 +50,7 @@
     <string name="fgit_commit_push">提交并推送</string>
     <string name="fgit_unstage_all">取消暂存</string>
     <string name="fgit_discard_title">丢弃改动</string>
-    <string name="fgit_discard_confirm">确定丢弃 %1$s 的改动吗？未跟踪文件将被删除，已跟踪文件将还原到最近提交，不可恢复。</string>
+    <string name="fgit_discard_confirm">丢弃 %1$s 的改动？未跟踪文件将被删除，已跟踪文件的工作副本将还原到暂存区版本。请先备份需要的内容。</string>
     <string name="fgit_discard">丢弃</string>
     <string name="fgit_detail_loading">正在加载提交详情…</string>
     <string name="fgit_push_preview_title">推送预览</string>
