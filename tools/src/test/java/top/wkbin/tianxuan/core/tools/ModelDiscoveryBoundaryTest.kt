@@ -44,7 +44,15 @@ class ModelDiscoveryBoundaryTest {
         error as ModelDiscoveryResponseException
         assertFalse(error.message.orEmpty().contains(marker))
         assertFalse(error.stackTraceToString().contains(marker))
-        assertTrue(error.cause == null && error.suppressed.isEmpty())
+        assertTrue(error.suppressed.isEmpty())
+        // Coroutine stack recovery can wrap one sanitized exception in an identical copy.
+        // Accept only that shape, never an underlying HTTP, transport or parser failure.
+        error.cause?.let { original ->
+            assertTrue(original is ModelDiscoveryResponseException && original !== error)
+            assertTrue(original.message == error.message)
+            assertTrue(original.cause == null && original.suppressed.isEmpty())
+            assertFalse(original.stackTraceToString().contains(marker))
+        }
         return error
     }
 
@@ -70,20 +78,19 @@ class ModelDiscoveryBoundaryTest {
                 .setHeader("Content-Type", "text/html; note=$marker")
                 .setBody("<html>$marker</html>"),
         )
-        assertTrue(error.message?.contains("网页而不是 JSON") == true)
-        assertTrue(error.message?.contains("HTTP 200") == true)
+        assertTrue(error.message == "模型接口返回了网页而不是 JSON（HTTP 200）")
     }
 
     @Test fun parseErrorDoesNotRetainTheInputOrCause() = runBlocking {
         val error = failure(MockResponse().setBody("""{"data": [ "$marker" """))
-        assertTrue(error.message?.contains("无法解析") == true)
+        assertTrue(error.message == "模型接口返回的 JSON 无法解析")
     }
 
     @Test fun invalidStructureAndNonObjectHaveControlledErrors() = runBlocking {
         val shape = failure(MockResponse().setBody("""{"models":{"name":"$marker"}}"""))
-        assertTrue(shape.message?.contains("结构") == true)
+        assertTrue(shape.message == "模型接口返回的 JSON 结构不符合预期")
         val topLevel = failure(MockResponse().setBody("""["$marker"]"""))
-        assertTrue(topLevel.message?.contains("顶层") == true)
+        assertTrue(topLevel.message == "模型接口返回的 JSON 顶层不是对象")
     }
 
     @Test fun exactLimitRemainsValidForFixedAndChunkedLists() = runBlocking {
@@ -96,9 +103,9 @@ class ModelDiscoveryBoundaryTest {
     @Test fun validPrefixCannotHideOneExtraByte() = runBlocking {
         val oversize = """{"data":[{"id":"chat"}]}""".padEnd(maxBytes + 1)
         val fixed = failure(MockResponse().setBody(oversize))
-        assertTrue(fixed.message?.contains("过大") == true)
+        assertTrue(fixed.message == "模型接口响应过大")
         val chunked = failure(MockResponse().setChunkedBody(oversize, 8192))
-        assertTrue(chunked.message?.contains("过大") == true)
+        assertTrue(chunked.message == "模型接口响应过大")
     }
 
     @Test fun alternateSchemaStillSortsFiltersAndDeduplicates() = runBlocking {
@@ -111,7 +118,7 @@ class ModelDiscoveryBoundaryTest {
     @Test fun transportDiagnosticCannotEscapeViaTheThrowable() = runBlocking {
         val failing = OkHttpClient.Builder().addInterceptor { throw IOException(marker) }.build()
         val error = runCatching { fetch(AgentModelDiscovery(failing)) }.exceptionOrNull()
-        safeFailure(error)
+        assertTrue(safeFailure(error).message == "获取模型列表失败，请检查接口地址、密钥和网络")
         assertEquals(0, server.requestCount)
     }
 
