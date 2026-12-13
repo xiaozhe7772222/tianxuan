@@ -101,7 +101,6 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -117,6 +116,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -588,10 +588,11 @@ fun RuntimeTopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (onBack == null) TianXuanBrandBadge(30.dp)
+                if (onBack == null) TianXuanBrandBadge(32.dp)
                 Column {
                     Text(
                         text = title,
+                        modifier = Modifier.semantics { heading() },
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 17.sp,
@@ -651,26 +652,14 @@ fun RuntimeTopBar(
     }
 }
 
-/**
- * 天玄品牌标志徽章
- */
+/** Full-bleed brand mark. Adjacent text names the screen; the seal is not a second control. */
 @Composable
 fun TianXuanBrandBadge(size: Dp = 38.dp) {
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(RoundedCornerShape(size * 0.22f))
-            .background(Color.White)
-            .padding(size * 0.10f),
-        contentAlignment = Alignment.Center,
-    ) {
-        Image(
-            painter = painterResource(R.drawable.components_tianxuan_logo),
-            contentDescription = stringResource(R.string.components_tianxuan_logo),
-            modifier = Modifier.size(size * 0.80f),
-            contentScale = ContentScale.Fit,
-        )
-    }
+    Image(
+        painter = painterResource(R.drawable.components_tianxuan_logo),
+        contentDescription = null,
+        modifier = Modifier.size(size).clip(RoundedCornerShape(percent = 24)),
+    )
 }
 
 @Composable
