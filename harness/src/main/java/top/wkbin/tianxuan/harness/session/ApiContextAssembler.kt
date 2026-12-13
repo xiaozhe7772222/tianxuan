@@ -44,7 +44,7 @@ class ApiContextAssembler(
     private val sessionStore: SessionTreeStore,
     private val memoryRecallSelector: MemoryRecallSelector,
     private val agentApprovalRepository: AgentApprovalRepository,
-    /** RAG 知识库管理器；为 null 时自动注入功能禁用（向后兼容）。 */
+    /** 仅显式选择文档时读取；未装配时拒绝知识库问答。 */
     private val knowledgeManager: KnowledgeManager? = null,
 ) {
     suspend fun assemble(
@@ -81,6 +81,7 @@ class ApiContextAssembler(
         if (lastUser != null && KnowledgeReference.requested(lastUser.text)) {
             // Explicit personal-library Q&A is a separate, one-turn projection. No history, tools,
             // auto-injection, skill expansion or raw source bytes in system / recall / compaction.
+            require(lastUser.imageUrls.isEmpty()) { "知识库问答不发送附件，请单独发送。" }
             return KnowledgeTurn.project(knowledgeManager, lastUser.text, model.pureChatMode, onKnowledgeSources)
         }
 

@@ -57,6 +57,45 @@ class SessionComposerDraftsTest {
         assertTrue(released.isEmpty())
     }
 
+    @Test fun knowledgeNeverPublishesOrConsumesPendingOrReadyAttachments() {
+        val drafts = create()
+        val question = "  @kb:#fixture 口令是什么？"
+        val path = "/attachments/private.jpg"
+        drafts.input(question)
+        val warnings = mutableListOf<String>()
+        fun submit() = drafts.takeForChat("s1", false, warnings::add) { error("publication must not run") }
+        val pending = drafts.beginImport("s1")!!
+        assertNull(submit())
+        drafts.finish(pending, listOf(path))
+        assertNull(submit())
+        assertEquals(DraftContent(question, listOf(path)), drafts.current().content)
+        assertTrue(released.isEmpty())
+        assertEquals(2, warnings.size)
+        assertTrue(warnings.all { "附件" in it && path !in it })
+        drafts.remove("s1", path)
+        assertEquals(DraftContent<String>(question), submit())
+    }
+
+    @Test fun knowledgeCannotSteerLiveTaskAndMalformedReferencesStayEditable() {
+        val drafts = create()
+        val notices = mutableListOf<String>()
+        fun submit(running: Boolean) = drafts.takeForChat("s1", running, notices::add) { error("unexpected publish") }
+        drafts.input("@kb:#fixture 口令")
+        val before = drafts.current()
+        assertNull(submit(true))
+        assertEquals(before, drafts.current())
+        assertTrue("任务" in notices.single())
+        for (text in listOf("@kb:", "@kb:x", "@kb:x @kb:y 口令", "@kb:x " + "文".repeat(4001))) {
+            drafts.input(text)
+            assertNull(submit(false))
+            assertEquals(text, drafts.current().content.text)
+        }
+        drafts.input("普通消息")
+        drafts.finish(drafts.beginImport("s1")!!, listOf("ordinary"))
+        val normal = drafts.takeForChat("s1", true, notices::add) { it.map { "published" } }
+        assertEquals(listOf("published"), normal?.attachments)
+    }
+
     @Test fun staleCallbacksAreBoundToTheRenderedSession() {
         val drafts = create()
         ids.value = "s2"

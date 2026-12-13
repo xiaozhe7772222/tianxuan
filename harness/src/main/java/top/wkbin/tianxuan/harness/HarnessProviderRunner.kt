@@ -80,6 +80,7 @@ class HarnessProviderRunner(
         val streamText = StreamBuffer()
         val streamReasoning = StreamBuffer(maxChars = ProviderClient.MAX_STREAM_REASONING_CHARS)
         var streamed: ChatResult? = null
+        var sources = emptyList<KnowledgeCitation>()
         // 干净快照基线：每次网络重发前彻底清空本轮缓冲区并删除流式气泡，
         // 避免半截字符/残缺 JSON 拼接到下一次重试的增量之后污染上下文。
         fun resetStreamBaseline() {
@@ -94,13 +95,13 @@ class HarnessProviderRunner(
                     sessId, assistantId, assistantAt, streamText.toString(),
                     streamReasoning.toString().ifBlank { null },
                     totalMs = now() - startedAt, operationId = operationId, round = round,
+                    knowledgeSources = sources,
                 )
             } else {
                 messageProjector.remove(sessId, assistantId)
             }
         }
 
-        var sources = emptyList<KnowledgeCitation>()
         var requestModel = model
         var outputBudgetReduced = false
         var netRetry = 0
@@ -201,7 +202,7 @@ class HarnessProviderRunner(
                     }
                 }
             } catch (cancellation: CancellationException) {
-                persistCancelledPartial(sessId, assistantId, assistantAt, streamText, streamReasoning, startedAt, operationId, round)
+                persistCancelledPartial(sessId, assistantId, assistantAt, streamText, streamReasoning, startedAt, operationId, round, sources)
                 withContext(NonCancellable) {
                     agentEventLogger.log(sessId, "Cancelled", "用户主动取消执行，保留已生成内容 ${streamText.length} 字符")
                 }
@@ -215,20 +216,7 @@ class HarnessProviderRunner(
                     "流式增量处理失败（本地异常，禁止网络重发）：${handling.message}",
                     handling,
                 )
-                if (streamText.length > 0) {
-                    persistAssistant(
-                        sessId,
-                        assistantId,
-                        assistantAt,
-                        streamText.toString(),
-                        streamReasoning.toString().ifBlank { null },
-                        totalMs = now() - startedAt,
-                        operationId = operationId,
-                        round = round,
-                    )
-                } else {
-                    messageProjector.remove(sessId, assistantId)
-                }
+                settleFailedStream()
                 return TurnProviderOutcome.Failed(
                     "流式响应处理失败（本地异常，未自动重试）：${friendly(handling.cause ?: handling)}",
                 )
@@ -278,6 +266,11 @@ class HarnessProviderRunner(
                 // 必须位于 IOException 之前：LlmContextOverflowException 本身继承 IOException。
                 // 若先进入通用网络重试分支，413 / context_length_exceeded 只会原样重发，
                 // 永远到不了 overflow -> compact -> replay 的自愈闭环。
+                // A KB question contains no history. Compacting an unrelated chat cannot reduce its size.
+                if (sources.isNotEmpty()) {
+                    settleFailedStream()
+                    return TurnProviderOutcome.Failed("知识库问题和片段超过模型窗口，请缩短问题或切换模型。")
+                }
                 if (!overflowRecovered) {
                     overflowRecovered = true
                     stateMirrors.setStatus(sessId, "上下文超限，正在紧急压缩历史后重试")
@@ -315,20 +308,7 @@ class HarnessProviderRunner(
                     continue
                 }
                 // 与 ModelError 路径一致：已流式产出的半截内容先落库保留，避免静默丢弃
-                if (streamText.length > 0) {
-                    persistAssistant(
-                        sessId,
-                        assistantId,
-                        assistantAt,
-                        streamText.toString(),
-                        streamReasoning.toString().ifBlank { null },
-                        totalMs = now() - startedAt,
-                        operationId = operationId,
-                        round = round,
-                    )
-                } else {
-                    messageProjector.remove(sessId, assistantId)
-                }
+                settleFailedStream()
                 agentEventLogger.log(
                     sessId,
                     "ContextOverflowUnrecoverable",
@@ -363,7 +343,7 @@ class HarnessProviderRunner(
             } catch (io: IOException) {
                 // 用户取消会主动关闭 socket，通常以 IOException 形式抛出：先按取消语义保留已生成内容，再传播取消。
                 if (!currentCoroutineContext().isActive) {
-                    persistCancelledPartial(sessId, assistantId, assistantAt, streamText, streamReasoning, startedAt, operationId, round)
+                    persistCancelledPartial(sessId, assistantId, assistantAt, streamText, streamReasoning, startedAt, operationId, round, sources)
                     withContext(NonCancellable) {
                         agentEventLogger.log(sessId, "Cancelled", "用户主动取消执行，保留已生成内容 ${streamText.length} 字符")
                     }
@@ -415,21 +395,7 @@ class HarnessProviderRunner(
                     continue
                 }
                 agentEventLogger.log(sessId, "ModelError", "LLM 调用失败: ${throwable.message}", throwable)
-                if (streamText.length > 0) {
-                    persistAssistant(
-                        sessId,
-                        assistantId,
-                        assistantAt,
-                        streamText.toString(),
-                        streamReasoning.toString().ifBlank { null },
-                        totalMs = now() - startedAt,
-                        operationId = operationId,
-                        round = round,
-                    )
-                } else {
-                    // 移除空的流式气泡；错误通过 error state 展示，不写入消息历史
-                    messageProjector.remove(sessId, assistantId)
-                }
+                settleFailedStream()
                 return TurnProviderOutcome.Failed(friendly(throwable))
             }
         }
@@ -566,6 +532,7 @@ class HarnessProviderRunner(
         startedAt: Long,
         operationId: String,
         round: Int,
+        sources: List<KnowledgeCitation>,
     ) {
         val keptChars = streamText.length
         stateMirrors.setThinkingLive(sessId, false)
@@ -579,6 +546,7 @@ class HarnessProviderRunner(
                         totalMs = now() - startedAt,
                         operationId = operationId,
                         round = round,
+                        knowledgeSources = sources,
                     )
                 }.onFailure { messageProjector.remove(sessId, assistantId) }
             } else {

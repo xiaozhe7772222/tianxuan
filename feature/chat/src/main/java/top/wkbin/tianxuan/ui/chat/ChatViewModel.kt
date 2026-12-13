@@ -962,7 +962,7 @@ class ChatViewModel(
 
     fun sendFromComposer(owner: String) {
         if (initializing.value) return
-        val submitted = drafts.takeForSend(owner) { files ->
+        val submitted = drafts.takeForChat(owner, running.value, { _notice.value = it }) { files ->
             AttachmentHelper.publish(attachmentStore, owner, files).also {
                 if (it == null) _notice.value = context.getString(R.string.chat_attachment_publish_failed)
             }
@@ -998,7 +998,7 @@ class ChatViewModel(
         val effectiveText = if (KnowledgeReference.requested(rawText)) rawText
             else appendPinnedMentions(rawText, submitted.pins, allSkills.value, mcpServers.value)
 
-        if (!running.value) {
+        if (!running.value || KnowledgeReference.requested(effectiveText)) {
             harnessLoop.send(effectiveText, targetSessionId = owner, imageUrls = imageUrls)
         } else {
             when (_sendMode.value) {

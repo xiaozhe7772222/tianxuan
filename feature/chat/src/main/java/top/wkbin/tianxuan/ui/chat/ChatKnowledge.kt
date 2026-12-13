@@ -22,6 +22,34 @@ import top.wkbin.tianxuan.ui.components.RuntimeCard
 import top.wkbin.tianxuan.ui.components.RuntimeIconName
 import top.wkbin.tianxuan.ui.components.RuntimeTextButton
 
+/** Validate before consuming a draft or publishing any guest path. A KB question is never a steer. */
+internal fun <A> SessionComposerDrafts<A>.takeForChat(
+    owner: String,
+    running: Boolean,
+    notice: (String) -> Unit,
+    publish: (List<A>) -> List<A>?,
+): DraftContent<A>? {
+    val draft = current()
+    if (owner != draft.owner) return null
+    val text = draft.content.text
+    if (!KnowledgeReference.requested(text)) return takeForSend(owner, publish)
+    val warning = when {
+        draft.processing || draft.content.attachments.isNotEmpty() -> "知识库问答不发送附件，请先移除附件或单独发送。"
+        running -> "请等当前任务结束后再发送知识库问题。"
+        else -> try {
+            KnowledgeReference.validatedQuestion(text)
+            null
+        } catch (invalid: IllegalArgumentException) {
+            invalid.message ?: "请选择一份文档并输入问题。"
+        }
+    }
+    if (warning != null) {
+        notice(warning)
+        return null
+    }
+    return takeForSend(owner) { it.takeIf(List<A>::isEmpty) }
+}
+
 internal fun KbDocumentEntity.knowledgeMention() = MentionItem(
     id = KnowledgeReference.token(id).removePrefix("@"),
     name = name,

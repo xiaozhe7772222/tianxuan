@@ -25,6 +25,13 @@ data class KnowledgeReference(val selector: String, val question: String) {
             return KnowledgeReference(selector, question)
         }
 
+        fun validatedQuestion(text: String): KnowledgeReference {
+            val ref = parse(text)
+            require(ref != null && ref.question.isNotBlank()) { "请在开头用 @ 选择一份文档，再输入问题" }
+            require(ref.question.length <= 4_000) { "知识库问题请缩短至 4000 字以内" }
+            return ref
+        }
+
         /** Picker links use the stored identity, not a mutable / non-unique / untrusted file name. */
         fun token(id: String): String = "@kb:#$id"
     }

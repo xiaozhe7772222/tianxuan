@@ -22,6 +22,7 @@ import top.wkbin.tianxuan.harness.SkillSuggestion
 import top.wkbin.tianxuan.harness.ToolCall
 import top.wkbin.tianxuan.harness.ToolResult
 import top.wkbin.tianxuan.harness.UserMessage
+import top.wkbin.tianxuan.harness.knowledge.KnowledgeReference
 import top.wkbin.tianxuan.runtime.webchat.WebChatAgentGateway
 import top.wkbin.tianxuan.runtime.webchat.WebChatApproval
 import top.wkbin.tianxuan.runtime.webchat.WebChatMessage
@@ -79,6 +80,7 @@ class TianXuanWebChatAgentGateway(
         }
 
     override suspend fun send(sessionId: String, text: String, imageUrls: List<String>) {
+        require(!KnowledgeReference.requested(text)) { "请在本机聊天中选择个人知识库文档。" }
         harnessLoop.prepareRemoteSession(sessionId)
         harnessLoop.send(text, sessionId, imageUrls)
     }

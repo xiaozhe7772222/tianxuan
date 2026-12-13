@@ -6,6 +6,7 @@ import android.provider.OpenableColumns
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import java.lang.reflect.Proxy
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -16,8 +17,11 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response
+import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
+import okio.ForwardingSource
+import okio.buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -44,6 +48,7 @@ import top.wkbin.tianxuan.harness.ModelConfig
 import top.wkbin.tianxuan.harness.ToolCallMode
 import top.wkbin.tianxuan.harness.TurnOutcome
 import top.wkbin.tianxuan.harness.TurnRunner
+import top.wkbin.tianxuan.harness.TurnProviderOutcome
 import top.wkbin.tianxuan.harness.UserMessage
 import top.wkbin.tianxuan.harness.effects.RetryPolicy
 import top.wkbin.tianxuan.harness.knowledge.KnowledgeManager
@@ -55,6 +60,7 @@ import top.wkbin.tianxuan.harness.projection.SessionMessageProjector
 import top.wkbin.tianxuan.harness.session.ApiContextAssembler
 import top.wkbin.tianxuan.harness.session.SessionTreeStore
 import top.wkbin.tianxuan.runtime.LinuxRuntime
+import top.wkbin.tianxuan.runtime.webchat.WebChatAgentGateway
 
 /** Real app graph, SAF resolver, Room and provider stack. No transport or device commands allowed. */
 @RunWith(RobolectricTestRunner::class)
@@ -63,6 +69,8 @@ class KnowledgeFlowTest {
     private lateinit var db: AppDatabase
     private lateinit var koin: Koin
     private lateinit var manager: KnowledgeManager
+    private var interrupt: RuntimeException? = null
+    private var overflow = false
     private val requests = mutableListOf<String>()
     private val model = ModelConfig("fixture", "mock", "mock", "https://example.invalid/v1", null)
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
@@ -82,8 +90,25 @@ class KnowledgeFlowTest {
                 data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"bad","function":{"name":"base","arguments":"{}"}}]}}]}
                 data: [DONE]
             """.trimIndent()
-            Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK")
-                .body(reply.toResponseBody("text/event-stream".toMediaType())).build()
+            val response = Response.Builder().request(request).protocol(Protocol.HTTP_1_1).message("fixture")
+            val media = "text/event-stream".toMediaType()
+            val stop = interrupt
+            when {
+                overflow -> response.code(413).body("context_length_exceeded".toResponseBody()).build()
+                stop != null -> response.code(200).body(object : ResponseBody() {
+                    override fun contentType() = media
+                    override fun contentLength() = -1L
+                    private val stream = object : ForwardingSource(Buffer().writeUtf8(reply.substringBefore('\n') + "\n")) {
+                        override fun read(sink: Buffer, byteCount: Long): Long {
+                            val count = super.read(sink, byteCount)
+                            if (count == -1L) throw stop
+                            return count
+                        }
+                    }.buffer()
+                    override fun source() = stream
+                }).build()
+                else -> response.code(200).body(reply.toResponseBody(media)).build()
+            }
         }.build()
         val application = app
         koin = startKoin {
@@ -202,6 +227,58 @@ class KnowledgeFlowTest {
         val projected = koin.get<ApiContextAssembler>().assemble("s", model, "/workspace/unrelated")
         assertTrue(projected.none { it.content.orEmpty().contains("LEGACY_PRIVATE") || it.content.orEmpty().contains("OTHER_VECTOR") })
         assertTrue(requests.isEmpty())
+    }
+
+    @Test fun remoteSelectorsAndImageRequestsAreRejectedBeforeRetrieval() = runBlocking {
+        val id = manager.addDocument("测试", "口令不能附带图片")
+        val prompt = "  \n${KnowledgeReference.token(id)} 口令"
+        val remote = koin.get<WebChatAgentGateway>()
+        val error = runCatching { remote.send("s", prompt, emptyList()) }.exceptionOrNull()
+        assertTrue(error is IllegalArgumentException && error.message.orEmpty().contains("本机"))
+        val store = koin.get<SessionTreeStore>()
+        assertTrue(store.load("s").isEmpty())
+        store.append("s", UserMessage("image", 1, prompt, listOf("data:image/png;base64,PRIVATE")))
+        val failed = runCatching {
+            koin.get<ApiContextAssembler>().assemble("s", model, "/workspace/test",
+                onKnowledgeSources = { error("unexpected source") })
+        }.exceptionOrNull()
+        assertTrue(failed is IllegalArgumentException && failed.message.orEmpty().contains("附件"))
+        assertTrue(requests.isEmpty())
+    }
+
+    private suspend fun attempt(session: String, id: String): TurnProviderOutcome {
+        val runner = koin.get<HarnessProviderRunner>()
+        val now = System.currentTimeMillis()
+        val user = UserMessage("u$session", now, "${KnowledgeReference.token(id)} 验收口令")
+        val op = koin.get<OperationCoordinator>().acceptRun(session, user)
+        koin.get<SessionMessageProjector>().publishPersisted(session, user)
+        val effective = runner.resolveEffectiveModel(session, model)
+        return runner.callProviderWithRetry(session, effective, null, "/workspace/test", op, "a$session",
+            now + 1, 0, now, RetryPolicy(false, 0, 0), RunMetrics(now))
+    }
+
+    @Test fun failedAndCancelledPartialRepliesKeepActualSourcesAndOverflowCannotCompactHistory() = runBlocking {
+        val original = "验收口令：青禾620。"
+        val id = manager.addDocument("测试", original)
+        val store = koin.get<SessionTreeStore>()
+        interrupt = CancellationException("fixture")
+        assertTrue(runCatching { attempt("cancel", id) }.exceptionOrNull() is CancellationException)
+        interrupt = IllegalArgumentException("fixture")
+        assertTrue(attempt("fail", id) is TurnProviderOutcome.Failed)
+        for (session in listOf("cancel", "fail")) {
+            val reply = store.load(session).filterIsInstance<AssistantText>().single()
+            assertTrue("青禾620" in reply.text)
+            assertEquals(id, reply.knowledgeSources.single().docId)
+            assertEquals(original, reply.knowledgeSources.single().excerpt)
+        }
+        interrupt = null
+        overflow = true
+        store.append("overflow", UserMessage("previous", 1, "HISTORY_PRIVATE"))
+        val result = attempt("overflow", id)
+        assertTrue(result is TurnProviderOutcome.Failed && "知识库" in result.message)
+        assertEquals(3, requests.size)
+        assertTrue(requests.none { "HISTORY_PRIVATE" in it })
+        assertEquals(listOf("previous", "uoverflow"), store.load("overflow").map { it.id })
     }
 
     @Test fun invalidFilesLeaveNoGhostDocumentOrDisclosure() = runBlocking {

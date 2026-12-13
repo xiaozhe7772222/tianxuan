@@ -35,9 +35,7 @@ internal object KnowledgeTurn {
         onSources: (List<KnowledgeCitation>) -> Unit,
     ): List<ApiMessage> {
         checkNotNull(manager) { "知识库未就绪，未向模型发送内容" }
-        val ref = KnowledgeReference.parse(input)
-        require(ref != null && ref.question.isNotBlank()) { "请在开头用 @ 选择一份文档，再输入问题" }
-        require(ref.question.length <= 4_000) { "知识库问题请缩短至 4000 字以内" }
+        val ref = KnowledgeReference.validatedQuestion(input)
         val hits = manager.search(input, 3)
         check(hits.isNotEmpty()) { "未找到唯一文档或相关片段。请用 @ 重新选文档，或换用原文中的关键词。" }
         val sources = hits.map {
