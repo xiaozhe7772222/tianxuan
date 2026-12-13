@@ -10,17 +10,18 @@ class RuntimeHealthChecker(
     private val prootCommandBuilder: ProotCommandBuilder,
     private val shellExecutor: ShellExecutor,
 ) {
-    suspend fun check(): RuntimeHealth {
+    suspend fun check(distroId: String): RuntimeHealth {
         if (!pathManager.isProotInstalled()) {
             return RuntimeHealth(
                 status = RuntimeHealthStatus.UNHEALTHY,
                 detail = "PRoot 运行组件不完整：缺少或无法读取 APK 内的 ARM64 tracee loader",
             )
         }
-        if (!pathManager.isRootfsInstalled()) {
+        val id = distroId.trim().lowercase()
+        if (!id.matches(Regex("[a-z0-9][a-z0-9_-]{0,31}")) || !pathManager.isDistroInstalled(id)) {
             return RuntimeHealth(
                 status = RuntimeHealthStatus.UNHEALTHY,
-                detail = "Linux RootFS 校验失败：Bash、/bin/sh 或其 ARM64 ELF 解释器不完整",
+                detail = "所选发行版未安装或 RootFS 校验失败，请检查 sh 和 ARM64 动态加载器。",
             )
         }
 
@@ -30,6 +31,7 @@ class RuntimeHealthChecker(
         val probeSplit = "__TIANXUAN_HEALTH_SPLIT__"
         val probeResult = runCatching {
             runCommand(
+                pathManager.rootfsDir(id),
                 ShellCommand(
                     "cat /etc/os-release; echo $probeSplit; uname -m; echo $probeSplit; " +
                         "mkdir -p /workspace && echo tianxuan-health-ok > /workspace/$healthMarker",
@@ -43,7 +45,7 @@ class RuntimeHealthChecker(
         val workspaceWritable = workspaceFile.isFile &&
             workspaceFile.readText().contains("tianxuan-health-ok")
 
-        val healthy = osRelease.isNotBlank() &&
+        val healthy = probeResult.isSuccess && osRelease.isNotBlank() &&
             architecture.isNotBlank() &&
             workspaceWritable
 
@@ -84,10 +86,10 @@ class RuntimeHealthChecker(
         return "$label exit=$exitCode: $detail"
     }
 
-    private suspend fun runCommand(command: ShellCommand) = shellExecutor.execute(
+    private suspend fun runCommand(rootfs: File, command: ShellCommand) = shellExecutor.execute(
         command = prootCommandBuilder.build(
             prootBinary = pathManager.activeProotFile(),
-            rootfsDir = pathManager.rootfsDir,
+            rootfsDir = rootfs,
             workspaceDir = pathManager.workspaceDir,
             tmpDir = pathManager.tmpDir,
             attachmentsDir = pathManager.attachmentsDir,

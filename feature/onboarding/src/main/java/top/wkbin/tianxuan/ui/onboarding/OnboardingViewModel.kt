@@ -10,6 +10,7 @@ import top.wkbin.tianxuan.core.tools.AgentModelDiscovery
 import top.wkbin.tianxuan.runtime.LinuxRuntime
 import top.wkbin.tianxuan.runtime.RegistryRoute
 import top.wkbin.tianxuan.runtime.RuntimeInstallRequest
+import top.wkbin.tianxuan.runtime.rootfs.RootfsImport
 import android.content.Context
 import android.net.Uri
 import java.io.File
@@ -111,7 +112,7 @@ class OnboardingViewModel(
 
     fun selectDistribution(distribution: String) {
         _distribution.value = distribution
-        viewModelScope.launch { settings.setSelectedDistribution(distribution) }
+        _importError.value = null
     }
 
     fun selectMirror(mirror: String) {
@@ -184,7 +185,8 @@ class OnboardingViewModel(
     }
 
     fun install() {
-        if (runtimeState.value is RuntimeState.Initializing) return
+        if (runtimeState.value is RuntimeState.Initializing || _isImporting.value) return
+        _importError.value = null
         viewModelScope.launch {
             settings.setSelectedDistribution(_distribution.value)
             settings.setMirrorPolicy(_mirror.value)
@@ -203,31 +205,27 @@ class OnboardingViewModel(
     }
 
     fun importArchive(uri: Uri) {
-        if (runtimeState.value is RuntimeState.Initializing || _isImporting.value) return
+        if (runtimeState.value is RuntimeState.Initializing || !_isImporting.compareAndSet(false, true)) return
+        val selected = _distribution.value
+        _importError.value = null
         viewModelScope.launch(Dispatchers.IO) {
-            val imported = File(context.cacheDir, "rootfs-import-${System.currentTimeMillis()}")
-            _isImporting.value = true
-            _importError.value = null
+            var temporary: File? = null
             try {
+                val imported = File.createTempFile("rootfs-import-", ".tmp", context.cacheDir)
+                temporary = imported
                 context.contentResolver.openInputStream(uri)?.use { input ->
-                    imported.outputStream().use { output -> input.copyTo(output) }
+                    imported.outputStream().use { output -> RootfsImport.copyArchive(input, output) }
                 } ?: error("无法读取所选文件")
-                settings.setSelectedDistribution(_distribution.value)
-                settings.setMirrorPolicy(_mirror.value)
-                val result = linuxRuntime.importDistro(
-                    RuntimeInstallRequest(distributionId = _distribution.value),
-                    imported,
-                )
-                result.errorOrNull()?.let { error ->
-                    _importError.value = error.message
-                }
-                if (linuxRuntime.state.value is RuntimeState.Ready) _page.value = 1
+                // LinuxRuntime commits the selected distribution only after its health check.
+                val result = linuxRuntime.importDistro(RuntimeInstallRequest(distributionId = selected), imported)
+                _importError.value = result.errorOrNull()?.message
+                if (result.isSuccess && linuxRuntime.state.value is RuntimeState.Ready) _page.value = 1
             } catch (cancellation: CancellationException) {
                 throw cancellation
-            } catch (throwable: Throwable) {
+            } catch (throwable: Exception) {
                 _importError.value = throwable.message ?: "无法导入所选 RootFS 文件"
             } finally {
-                imported.delete()
+                temporary?.delete()
                 _isImporting.value = false
             }
         }

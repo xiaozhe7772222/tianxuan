@@ -12,8 +12,8 @@
     <string name="onboarding_preparing">Preparing environment…</string>
     <string name="onboarding_initialize">Initialize sandbox</string>
     <string name="onboarding_recheck">Already installed? Recheck without downloading again</string>
-    <string name="onboarding_import">Import a Linux distribution from a file</string>
-    <string name="onboarding_import_hint">Supports ARM64 RootFS archives: .tar, .tar.gz, .tgz, .tar.xz, and .tar.zst. Bash, /bin/sh, and os-release are required.</string>
+    <string name="onboarding_import">Import a local RootFS</string>
+    <string name="onboarding_import_hint">Select the matching distribution and a trusted ARM64 archive (.tar, .tar.gz, .tgz, .tar.xz or .tar.zst). This creates a separate copy, even on rooted devices. Live containers and .img files are not supported.</string>
     <string name="onboarding_connect_model">Connect an AI model</string>
     <string name="onboarding_connect_model_description">Configure your preferred model provider and API key to start AI pair programming.</string>
     <string name="onboarding_base_url">Base URL</string>

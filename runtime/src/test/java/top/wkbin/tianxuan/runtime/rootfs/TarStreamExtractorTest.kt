@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.charset.StandardCharsets
+import java.util.zip.GZIPOutputStream
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -125,6 +126,86 @@ class TarStreamExtractorTest {
 
         assertTrue(File(destDir, "good.txt").isFile)
         assertFalse(File(destDir.parentFile, "escaped.txt").exists())
+    }
+
+    @Test
+    fun localExportSkipsOnlyHostMembersAndPreservesGuestFiles() = runBlocking {
+        val archive = temporaryFolder.newFile("document")
+        val tar = buildTar {
+            addFile("./container.config", "sample".toByteArray())
+            addFile("container.env", byteArrayOf())
+            addFile("./etc/os-release", "ID=ubuntu".toByteArray())
+            addFile("./etc/container.env", "guest".toByteArray())
+            addFile("./.profile", "profile".toByteArray())
+            addFile("./usr/lib/systemd/system/system-systemd\\x2dcryptsetup.slice", "unit".toByteArray())
+        }
+        GZIPOutputStream(archive.outputStream()).use { it.write(tar) }
+        val root = RootfsImport.unpack(archive, destDir, extractor)
+        assertEquals(destDir, root)
+        assertFalse(File(root, "container.config").exists())
+        assertFalse(File(root, "container.env").exists())
+        assertEquals("guest", File(root, "etc/container.env").readText())
+        assertEquals("profile", File(root, ".profile").readText())
+        assertEquals("unit", File(root, "usr/lib/systemd/system/system-systemd\\x2dcryptsetup.slice").readText())
+    }
+
+    @Test
+    fun localRootAcceptsSingleWrapperAndDetectsWrongSelection() = runBlocking {
+        val archive = temporaryFolder.newFile("rootfs.tar")
+        archive.writeBytes(buildTar {
+            addFile("rootfs/container.config", byteArrayOf())
+            addFile("rootfs/container.env", byteArrayOf())
+            addFile("rootfs/usr/lib/os-release", "ID=\"alpine\"".toByteArray())
+        })
+        val root = RootfsImport.unpack(archive, destDir, extractor)
+        assertEquals(File(destDir, "rootfs"), root)
+        assertFalse(File(root, "container.config").exists())
+        assertFalse(File(root, "container.env").exists())
+        RootfsImport.checkDistribution(root, "alpine")
+        assertTrue(runCatching { RootfsImport.checkDistribution(root, "ubuntu") }.isFailure)
+    }
+
+    @Test
+    fun localRootChecksContainerAndTarIntegrity() = runBlocking {
+        val archive = temporaryFolder.newFile("unknown.bin")
+        val tar = buildTar { addFile("etc/os-release", "ID=ubuntu".toByteArray()) }
+        val gzip = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(tar) } }.toByteArray()
+        val samples = listOf(
+            ByteArray(4096),
+            "PK document".toByteArray(),
+            tar.clone().apply { this[0] = 70 },
+            tar.copyOf(tar.size - 512),
+            gzip.copyOf(gzip.size - 4),
+        )
+        samples.forEachIndexed { index, sample ->
+            archive.writeBytes(sample)
+            val failure = runCatching { RootfsImport.unpack(archive, destDir, extractor) }.exceptionOrNull()
+            assertTrue("case $index", failure is Exception)
+        }
+    }
+
+    @Test
+    fun paxNamesUseByteLengthsAndKeepRelatedLinkPaths() {
+        fun record(value: String): ByteArray {
+            val bytes = "$value\n".toByteArray()
+            val size = bytes.size + 3
+            return "$size ".toByteArray() + bytes
+        }
+        val fields = parsePax(record("path=发行版") + record("linkpath=启动"))
+        assertEquals("发行版", fields["path"])
+        assertEquals("启动", fields["linkpath"])
+        assertTrue(runCatching { parsePax("0 name=empty".toByteArray()) }.isFailure)
+    }
+
+    @Test
+    fun localRootRejectsLinkParentsAndRetainsOrdinaryRelativeGuestLinks() {
+        val root = destDir.toPath()
+        val target = File(destDir, "usr/lib").apply { mkdirs() }.toPath()
+        val link = root.resolve("lib")
+        java.nio.file.Files.createSymbolicLink(link, root.relativize(target))
+        LocalTarPolicy.checkLinks(root)
+        assertTrue(runCatching { LocalTarPolicy.checkParents(link.resolve("item"), root) }.isFailure)
+        LocalTarPolicy.checkParents(target.resolve("item"), root)
     }
 
     private fun buildTar(builder: TarBuilder.() -> Unit): ByteArray {

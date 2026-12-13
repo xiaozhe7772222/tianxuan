@@ -91,6 +91,27 @@ class RootfsResetTest {
         assertFalse(File(distroRootfs, "broken_file.txt").exists())
     }
 
+    @Test
+    fun localImportNeverReusesAnExistingSlotOrItsRecoveryData() {
+        val id = "ubuntu"
+        RootfsImport.requireFreeSlot(pathManager, id)
+        val paths = listOf(
+            pathManager.homeDir(id),
+            pathManager.rootfsDir(id),
+            pathManager.rootfsInstalledMarker(id),
+            pathManager.rootfsPreviousDir(id),
+            pathManager.rootfsUpdatePendingMarker(id),
+        )
+        paths.forEach { file ->
+            file.parentFile?.mkdirs()
+            file.writeText("keep")
+            assertTrue(runCatching { RootfsImport.requireFreeSlot(pathManager, id) }.isFailure)
+            assertEquals("keep", file.readText())
+            assertTrue(file.delete())
+        }
+        RootfsImport.requireFreeSlot(pathManager, id)
+    }
+
     private class TestContext(private val rootDir: File) : ContextWrapper(null) {
         override fun getFilesDir(): File = rootDir
         override fun getApplicationInfo(): ApplicationInfo = ApplicationInfo().apply {

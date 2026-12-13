@@ -1,6 +1,9 @@
 package top.wkbin.tianxuan.runtime.rootfs
 
 import android.system.Os
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import kotlinx.coroutines.ensureActive
+import top.wkbin.tianxuan.core.common.files.SafeFileTree
 import top.wkbin.tianxuan.core.common.logging.AppLogger
 import java.io.File
 import java.io.InputStream
@@ -48,7 +51,13 @@ class TarStreamExtractor internal constructor(
         input: InputStream,
         destination: File,
         handleWhiteouts: Boolean,
-    ) = withContext(Dispatchers.IO) {
+    ) = unpack(input, destination, handleWhiteouts, local = false)
+
+    internal suspend fun extractLocalRootfs(input: InputStream, destination: File) =
+        unpack(input, destination, handleWhiteouts = false, local = true)
+
+    private suspend fun unpack(input: InputStream, destination: File, handleWhiteouts: Boolean, local: Boolean) =
+        withContext(Dispatchers.IO) {
         destination.mkdirs()
         ensurePathWritable(destination, destination)
         val destPath = destination.toPath().toAbsolutePath().normalize()
@@ -60,12 +69,24 @@ class TarStreamExtractor internal constructor(
         val deferredHardlinks = mutableListOf<Pair<File, File>>()
         var totalBytesWritten = 0L
 
+        var entries = 0
         while (true) {
+            ensureActive()
             val headerBytes = ByteArray(HEADER_SIZE)
             val headerBytesRead = readFully(input, headerBytes)
-            if (headerBytesRead == 0) break
+            if (local) require(headerBytesRead == HEADER_SIZE) { "RootFS 归档已截断" }
             if (headerBytesRead < HEADER_SIZE) break
-            if (headerBytes.all { it == ZERO }) break
+            if (headerBytes.all { it == ZERO }) {
+                if (local) {
+                    require(entries > 0) { LocalTarPolicy.NOT_TAR }
+                    LocalTarPolicy.finish(input)
+                }
+                break
+            }
+            if (local) {
+                require(++entries <= 500_000) { "RootFS 条目数量超出限制" }
+                LocalTarPolicy.checkHeader(headerBytes)
+            }
 
             val header = parseHeader(headerBytes)
             if (header == null) {
@@ -102,8 +123,8 @@ class TarStreamExtractor internal constructor(
             pendingLongLink = null
             pendingPax = emptyMap()
 
-            val cleanEntryName = entryName.trimStart('/', '.').replace('\\', '/')
-            if (cleanEntryName.isBlank()) {
+            val cleanEntryName = if (local) LocalTarPolicy.member(entryName) else entryName.trimStart('/', '.').replace('\\', '/')
+            if (cleanEntryName.isBlank() || (local && LocalTarPolicy.hostMetadata(cleanEntryName))) {
                 skipPaddedData(input, header.size)
                 continue
             }
@@ -115,6 +136,12 @@ class TarStreamExtractor internal constructor(
                 continue
             }
             val target = candidate.toFile()
+            if (local) {
+                LocalTarPolicy.checkParents(candidate, destPath)
+                require(header.typeFlag != TYPE_DIRECTORY || !Files.isSymbolicLink(candidate)) {
+                    "RootFS 归档目录不能替换现有符号链接"
+                }
+            }
 
             if (handleWhiteouts) {
                 val parent = target.parentFile ?: destination
@@ -158,7 +185,7 @@ class TarStreamExtractor internal constructor(
                 TYPE_HARDLINK -> {
                     ensurePathWritable(target.parentFile ?: destination, destination)
                     target.parentFile?.mkdirs()
-                    val cleanLinkName = linkName.trimStart('/', '.').replace('\\', '/')
+                    val cleanLinkName = if (local) LocalTarPolicy.member(linkName) else linkName.trimStart('/', '.').replace('\\', '/')
                     val candidateSource = destPath.resolve(cleanLinkName).normalize()
                     if (!candidateSource.startsWith(destPath)) {
                         logWarning("Skipping hardlink outside destination: $linkName", null)
@@ -195,6 +222,13 @@ class TarStreamExtractor internal constructor(
         }
 
         deferredHardlinks.forEach { (target, source) ->
+            if (local) {
+                LocalTarPolicy.checkParents(target.toPath(), destPath)
+                LocalTarPolicy.checkParents(source.toPath(), destPath)
+                require(source != target && Files.isRegularFile(source.toPath(), NOFOLLOW_LINKS)) {
+                    "RootFS 硬链接来源无效"
+                }
+            }
             if (!source.isFile) return@forEach
             ensurePathWritable(target.parentFile ?: destination, destination)
             deleteTree(target)
@@ -206,14 +240,8 @@ class TarStreamExtractor internal constructor(
                 }
         }
 
-        // 解压完成后，确保所有目录都有 owner rwx 权限，防止 rootfs 被宿主锁定无法读写或清理
-        destination.walkBottomUp().forEach { file ->
-            if (file.isDirectory) {
-                file.setReadable(true, true)
-                file.setWritable(true, true)
-                file.setExecutable(true, true)
-            }
-        }
+        // Explicit directories already received owner rwx; do not walk through guest symlinks.
+        Unit
     }
 
     internal fun computeRelativeSymlink(
@@ -244,32 +272,7 @@ class TarStreamExtractor internal constructor(
         }
     }
 
-    private fun deleteTree(file: File) {
-        val path = file.toPath()
-        if (Files.isSymbolicLink(path)) {
-            runCatching { Files.delete(path) }
-            return
-        }
-        if (file.isDirectory) {
-            file.walkBottomUp().forEach { sub ->
-                if (!sub.canWrite()) {
-                    sub.setWritable(true, true)
-                }
-                val subPath = sub.toPath()
-                if (Files.isSymbolicLink(subPath)) {
-                    runCatching { Files.delete(subPath) }
-                } else if (!sub.isDirectory) {
-                    sub.delete()
-                }
-            }
-            file.delete()
-        } else {
-            if (!file.canWrite()) {
-                file.setWritable(true, true)
-            }
-            runCatching { Files.deleteIfExists(path) }
-        }
-    }
+    private fun deleteTree(file: File) = SafeFileTree.delete(file)
 
     private fun applyMode(file: File, mode: Int) {
         if (mode <= 0) return
@@ -280,13 +283,13 @@ class TarStreamExtractor internal constructor(
     private fun parseHeader(bytes: ByteArray): TarHeader? {
         if (bytes.size < HEADER_SIZE) return null
 
-        val shortName = bytes.decodeAscii(0, NAME_LENGTH)
-        val prefix = bytes.decodeAscii(PREFIX_OFFSET, PREFIX_LENGTH)
+        val shortName = bytes.decodeField(0, NAME_LENGTH)
+        val prefix = bytes.decodeField(PREFIX_OFFSET, PREFIX_LENGTH)
         val name = if (prefix.isBlank()) shortName else "$prefix/$shortName"
-        val mode = bytes.decodeAscii(MODE_OFFSET, MODE_LENGTH).trim().toIntOrNull(8) ?: 0
-        val size = bytes.decodeAscii(SIZE_OFFSET, SIZE_LENGTH).trim().toLongOrNull(8) ?: 0L
+        val mode = bytes.decodeField(MODE_OFFSET, MODE_LENGTH).trim().toIntOrNull(8) ?: 0
+        val size = bytes.decodeField(SIZE_OFFSET, SIZE_LENGTH).trim().toLongOrNull(8) ?: 0L
         val typeFlag = bytes[TYPE_FLAG_OFFSET].toInt().toChar()
-        val linkName = bytes.decodeAscii(LINK_NAME_OFFSET, LINK_NAME_LENGTH)
+        val linkName = bytes.decodeField(LINK_NAME_OFFSET, LINK_NAME_LENGTH)
 
         return TarHeader(
             name = name,
@@ -297,30 +300,13 @@ class TarStreamExtractor internal constructor(
         )
     }
 
-    private fun ByteArray.decodeAscii(offset: Int, length: Int): String {
+    private fun ByteArray.decodeField(offset: Int, length: Int): String {
         val end = (offset + length).coerceAtMost(size)
         var valueEnd = end
         while (valueEnd > offset && this[valueEnd - 1].toInt() == 0) {
             valueEnd--
         }
-        return String(this, offset, valueEnd - offset, StandardCharsets.US_ASCII)
-    }
-
-    private fun parsePax(bytes: ByteArray): Map<String, String> {
-        val text = bytes.toString(StandardCharsets.UTF_8)
-        val result = mutableMapOf<String, String>()
-        var offset = 0
-        while (offset < text.length) {
-            val space = text.indexOf(' ', offset)
-            if (space <= offset) break
-            val length = text.substring(offset, space).toIntOrNull() ?: break
-            val end = (offset + length).coerceAtMost(text.length)
-            val record = text.substring(space + 1, end).trimEnd('\n')
-            val separator = record.indexOf('=')
-            if (separator > 0) result[record.substring(0, separator)] = record.substring(separator + 1)
-            offset += length
-        }
-        return result
+        return String(this, offset, valueEnd - offset, StandardCharsets.UTF_8)
     }
 
     private fun copyData(input: InputStream, size: Long, output: java.io.OutputStream) {

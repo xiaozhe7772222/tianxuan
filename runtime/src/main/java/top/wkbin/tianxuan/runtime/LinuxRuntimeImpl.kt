@@ -168,7 +168,7 @@ class LinuxRuntimeImpl(
                 distroConfigurator.configureDns(distroId)
                 distroConfigurator.configureEnvironment(distroId)
                 createWorkspace()
-                val health = healthChecker.check()
+                val health = healthChecker.check(distroId)
                 if (!health.isHealthy) {
                     val error = AppError(ErrorCode.INSTALLATION_FAILED, "导入后的 Linux 环境健康检查失败：${health.detail.orEmpty()}")
                     failInitialization(error)
@@ -320,7 +320,7 @@ class LinuxRuntimeImpl(
                 createWorkspace()
 
                 updateInitializing("runHealthCheck", 0.95f)
-                val health = healthChecker.check()
+                val health = healthChecker.check(distroId)
                 if (!health.isHealthy) {
                     val message = "Runtime health check failed after initialization: ${health.detail.orEmpty()}"
                     logger.e(message)
@@ -382,7 +382,7 @@ class LinuxRuntimeImpl(
         refreshInstalledDistros()
 
         val health = try {
-            healthChecker.check()
+            healthChecker.check(effectiveDistro)
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (throwable: Throwable) {
@@ -435,7 +435,7 @@ class LinuxRuntimeImpl(
                 distroConfigurator.configureDns(targetDistro)
                 distroConfigurator.configureEnvironment(targetDistro)
                 updateInitializing("runHealthCheck", 0.9f)
-                val health = healthChecker.check()
+                val health = healthChecker.check(targetDistro)
                 if (!health.isHealthy) {
                     rootfsInstaller.rollbackPendingUpdate(targetDistro)
                     _state.value = RuntimeState.Error(
@@ -488,7 +488,7 @@ class LinuxRuntimeImpl(
         }
 
     override suspend fun healthCheck(distroId: String?): RuntimeHealth = withContext(Dispatchers.IO) {
-        healthChecker.check()
+        healthChecker.check(distroId ?: _activeDistroId.value)
     }
 
     override suspend fun execute(command: ShellCommand, distroId: String?): CommandResult = storageActivities.activity {
