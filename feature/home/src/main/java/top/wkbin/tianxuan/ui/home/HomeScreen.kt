@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -35,11 +34,9 @@ import androidx.compose.material3.ButtonDefaults
 import top.wkbin.tianxuan.ui.components.RuntimeCircularProgressIndicator
 import top.wkbin.tianxuan.ui.components.RuntimeFilledTonalButton as FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
-import top.wkbin.tianxuan.ui.components.RuntimeIconButton as IconButton
 import top.wkbin.tianxuan.ui.components.RuntimeLinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import top.wkbin.tianxuan.ui.components.RuntimeOutlinedButton as OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import top.wkbin.tianxuan.ui.components.RuntimeTextButton as TextButton
@@ -72,33 +69,33 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import top.wkbin.tianxuan.ui.components.RuntimeSwitch
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import top.wkbin.tianxuan.feature.home.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import top.wkbin.tianxuan.core.model.DoctorItem
 import top.wkbin.tianxuan.core.model.DoctorReport
 import top.wkbin.tianxuan.core.model.DoctorStatus
+import top.wkbin.tianxuan.core.model.ExecutionMode
 import top.wkbin.tianxuan.core.model.RepairProgress
 import top.wkbin.tianxuan.core.model.RuntimeState
 import top.wkbin.tianxuan.ui.components.MainDestination
 import top.wkbin.tianxuan.ui.components.IconTile
 import top.wkbin.tianxuan.ui.components.NoticeBanner
-import top.wkbin.tianxuan.ui.components.RuntimeBottomBar
-import top.wkbin.tianxuan.ui.components.liquidGlassContent
 import top.wkbin.tianxuan.ui.components.RuntimeCard
 import top.wkbin.tianxuan.ui.components.RuntimeIcon
 import top.wkbin.tianxuan.ui.components.RuntimeIconName
-import top.wkbin.tianxuan.ui.components.RuntimeTopBar
 import top.wkbin.tianxuan.ui.components.RuntimeButton
 import top.wkbin.tianxuan.ui.components.distroIconFor
 import top.wkbin.tianxuan.ui.components.StatusBadge
-import top.wkbin.tianxuan.ui.components.isLiquidGlassThemeActive
-import top.wkbin.tianxuan.ui.components.rememberWidthClass
 
 /** 自动体检防抖间隔：ON_RESUME 触发时距上次不足该间隔则跳过。 */
 private const val DOCTOR_CHECK_MIN_INTERVAL_MS = 30_000L
@@ -108,11 +105,11 @@ private const val DOCTOR_CHECK_MIN_INTERVAL_MS = 30_000L
  */
 @Composable
 private fun healthyStatusColor(): Color =
-    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFF81C784) else Color(0xFF2E7D32)
+    if (MaterialTheme.colorScheme.onSurface.luminance() > 0.5f) Color(0xFF81C784) else Color(0xFF2E7D32)
 
 @Composable
 private fun warningStatusColor(): Color =
-    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFFFFB74D) else Color(0xFFE65100)
+    if (MaterialTheme.colorScheme.onSurface.luminance() > 0.5f) Color(0xFFFFB74D) else Color(0xFF8A4B00)
 
 /**
  * 天玄 · 运行仪表盘 (TianXuan Linux Runtime Dashboard)
@@ -201,109 +198,51 @@ fun HomeScreen(
         }
     }
 
-    val isLiquidGlassTheme = isLiquidGlassThemeActive()
-    val floatingNav = isLiquidGlassTheme && !rememberWidthClass().usesPermanentNav
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            RuntimeTopBar(
-                title = stringResource(R.string.home_dashboard_title),
-                statusText = "${metrics.linuxDistro} · ${metrics.cpuArch}",
-                actions = {
-                    IconButton(
-                        onClick = {
-                            viewModel.refreshMetrics()
-                            viewModel.runDoctorCheck()
-                            viewModel.refreshExecutionModeStatus()
-                        },
-                        enabled = !isCheckingDoctor,
-                        contentDescription = stringResource(R.string.home_refresh),
-                    ) {
-                        if (isCheckingDoctor) {
-                            // 刷新进行中：显示加载指示并禁用，防止重复触发
-                            RuntimeCircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        } else {
-                            RuntimeIcon(
-                                name = RuntimeIconName.Refresh,
-                                modifier = Modifier.size(20.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                },
-            )
-        },
-        bottomBar = {
-            if (!isLiquidGlassTheme) {
-                RuntimeBottomBar(MainDestination.Home, onNavigate)
-            }
-        },
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .liquidGlassContent()
-                .padding(top = innerPadding.calculateTopPadding())
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-                .padding(bottom = if (floatingNav) 104.dp else innerPadding.calculateBottomPadding() + 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            StarGateCard(state is RuntimeState.Ready && !switchingDistro, onNavigate, onOpenTerminal, onOpenStarGate)
-            RuntimeEngineStatusCard(
-                state = state,
-                metrics = metrics,
-                installedDistros = installedDistros,
-                activeDistroId = activeDistroId,
-                switchingDistro = switchingDistro,
-                modeStatus = modeStatus,
-                onSwitchDistro = viewModel::switchDistro,
-                onInitialize = viewModel::initializeRuntime,
-                onCancel = viewModel::cancelInitialization,
-                onOpenTerminal = onOpenTerminal,
-                onOpenModeSettings = { onNavigate(MainDestination.Settings) },
-            )
-
-            // 局域网协作
-            WebChatDashboardCard(
-                status = webChatStatus,
-                onToggle = viewModel::toggleWebChat,
-            )
-
-            // 环境体检与修复
-            EnvironmentDoctorCard(
-                report = doctorReport,
-                isChecking = isCheckingDoctor,
-                isRepairing = isRepairing,
-                repairProgress = repairProgress,
-                runtimeReady = state is RuntimeState.Ready,
-                onStartAutoRepair = {
-                    if (doctorReport?.items?.any { it.id == "host_all_files_access" && it.status != DoctorStatus.HEALTHY } == true) {
-                        requestAllFilesAccess()
-                    }
-                    viewModel.startAutoRepair()
-                },
-                onCancelRepair = viewModel::cancelAutoRepair,
-                onRequestAllFilesAccess = requestAllFilesAccess,
-                onOpenToolCenter = onOpenToolCenter,
-            )
-
-            HomeResourceCards(metrics)
-
-            // 运行环境与规格详情（低频信息，默认折叠）
-            SystemSpecsCard(metrics = metrics, modeStatus = modeStatus)
-        }
-    }
+    HomeDashboard(
+        snapshot = HomeSnapshot(
+            state = state,
+            metrics = metrics,
+            doctorReport = doctorReport,
+            isCheckingDoctor = isCheckingDoctor,
+            repairProgress = repairProgress,
+            isRepairing = isRepairing,
+            installedDistros = installedDistros,
+            activeDistroId = activeDistroId,
+            switchingDistro = switchingDistro,
+            modeStatus = modeStatus,
+            webChatStatus = webChatStatus,
+        ),
+        actions = HomeActions(
+            onNavigate = onNavigate,
+            onOpenStarGate = onOpenStarGate,
+            onOpenTerminal = onOpenTerminal,
+            onOpenToolCenter = onOpenToolCenter,
+            onRefresh = {
+                viewModel.refreshMetrics()
+                viewModel.runDoctorCheck()
+                viewModel.refreshExecutionModeStatus()
+            },
+            onSwitchDistro = viewModel::switchDistro,
+            onInitialize = viewModel::initializeRuntime,
+            onCancel = viewModel::cancelInitialization,
+            onToggleWebChat = viewModel::toggleWebChat,
+            onStartAutoRepair = {
+                if (doctorReport?.items?.any { it.id == "host_all_files_access" && it.status != DoctorStatus.HEALTHY } == true) {
+                    requestAllFilesAccess()
+                }
+                viewModel.startAutoRepair()
+            },
+            onCancelRepair = viewModel::cancelAutoRepair,
+            onRequestAllFilesAccess = requestAllFilesAccess,
+        ),
+    )
 }
+
 /**
  * 运行与开发环境体检自愈卡片 (TianXuan Doctor & Auto-Fix)
  */
 @Composable
-private fun EnvironmentDoctorCard(
+internal fun EnvironmentDoctorCard(
     report: DoctorReport?,
     isChecking: Boolean,
     isRepairing: Boolean,
@@ -782,7 +721,7 @@ private fun AndroidEnvAcquisitionCard(
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun RuntimeEngineStatusCard(
+internal fun RuntimeEngineStatusCard(
     state: RuntimeState,
     metrics: SystemResourceMetrics,
     installedDistros: List<top.wkbin.tianxuan.core.model.InstalledDistro> = emptyList(),
@@ -796,6 +735,11 @@ private fun RuntimeEngineStatusCard(
     onOpenModeSettings: () -> Unit = {},
 ) {
     val ready = state is RuntimeState.Ready
+    val actionHeight = with(LocalDensity.current) {
+        // Shared glass controls otherwise impose 48dp even when the system requests larger text.
+        val lines = if (fontScale > 1.45f) 2 else 1
+        maxOf(48.dp, 20.dp + 20.sp.toDp() * lines)
+    }
     val error = state is RuntimeState.Error
     val initializing = state as? RuntimeState.Initializing
 
@@ -824,7 +768,7 @@ private fun RuntimeEngineStatusCard(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.weight(1f),
                 ) {
-                    PulsingStatusDot(color = statusColor, isPulsing = ready || initializing != null)
+                    PulsingStatusDot(color = statusColor, isPulsing = initializing != null)
                     Column {
                         Text(
                             text = when {
@@ -837,9 +781,11 @@ private fun RuntimeEngineStatusCard(
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = "${metrics.linuxDistro} · ${metrics.engineVersion}",
+                            text = "${metrics.linuxDistro} · ${metrics.cpuArch}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -988,7 +934,8 @@ private fun RuntimeEngineStatusCard(
                     RuntimeButton(
                         onClick = onOpenTerminal,
                         enabled = !switchingDistro,
-                        modifier = Modifier.weight(1f),
+                        tonal = true,
+                        modifier = Modifier.weight(1f).heightIn(min = actionHeight),
                         contentPadding = PaddingValues(vertical = 10.dp),
                     ) {
                         RuntimeIcon(
@@ -1001,7 +948,7 @@ private fun RuntimeEngineStatusCard(
                 } else if (initializing == null) {
                     RuntimeButton(
                         onClick = onInitialize,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).heightIn(min = actionHeight),
                         contentPadding = PaddingValues(vertical = 10.dp),
                     ) {
                         RuntimeIcon(
@@ -1045,7 +992,8 @@ private fun ExecutionModeBadge(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .clickable(onClick = onClick),
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.home_mode_settings), onClick = onClick),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -1075,11 +1023,15 @@ private fun ExecutionModeBadge(
                     text = if (modeStatus.degraded) {
                         stringResource(R.string.home_mode_degraded_reason, modeStatus.preferredMode.shortLabel, modeStatus.reason)
                     } else {
-                        modeStatus.mode.summary
+                        stringResource(when (modeStatus.mode) {
+                            ExecutionMode.PROOT -> R.string.home_mode_proot
+                            ExecutionMode.SHIZUKU -> R.string.home_mode_shizuku
+                            ExecutionMode.ROOT -> R.string.home_mode_root
+                        })
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = if (modeStatus.degraded) 3 else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -1110,12 +1062,12 @@ private fun ExecutionModeBadge(
  * 宿主与运行环境规格卡片（低频信息，默认折叠）
  */
 @Composable
-private fun SystemSpecsCard(metrics: SystemResourceMetrics, modeStatus: ExecutionModeStatus) {
+internal fun SystemSpecsCard(metrics: SystemResourceMetrics, modeStatus: ExecutionModeStatus) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     RuntimeCard(
         modifier = Modifier.fillMaxWidth(),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -1123,7 +1075,8 @@ private fun SystemSpecsCard(metrics: SystemResourceMetrics, modeStatus: Executio
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { expanded = !expanded },
+                    .heightIn(min = 48.dp)
+                    .clickable(role = Role.Button) { expanded = !expanded },
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -1227,7 +1180,7 @@ private fun PulsingStatusDot(color: Color, isPulsing: Boolean) {
  * WebChat 电脑大屏协作卡片 (Dashboard Bridge Card)
  */
 @Composable
-private fun WebChatDashboardCard(
+internal fun WebChatDashboardCard(
     status: top.wkbin.tianxuan.runtime.webchat.WebChatServerStatus,
     onToggle: (Boolean) -> Unit,
 ) {
@@ -1271,7 +1224,9 @@ private fun WebChatDashboardCard(
                     }
                 }
 
+                val switchLabel = stringResource(R.string.home_webchat_title)
                 RuntimeSwitch(
+                    modifier = Modifier.semantics { contentDescription = switchLabel },
                     checked = status.isRunning,
                     onCheckedChange = onToggle,
                 )
