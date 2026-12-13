@@ -1,4 +1,4 @@
-//! v0.46.0 persisted mode labels only. Never a live backend or permission.
+//! v0.46.0 saved mode labels and dialog intent only. Never a live backend or permission.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SavedMode {
@@ -71,6 +71,37 @@ impl SavedModes {
             label.to_owned()
         } else {
             format!("{label}（已降级）")
+        }
+    }
+}
+
+/// Inputs on an already visible v0.46.0 settings dialog.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ModeDialogInput {
+    DismissRequest,
+    CloseButton,
+    Tap(SavedMode),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ModeDialogOutcome {
+    RemainOpen,
+    Closed,
+    /// A tap closes immediately. Neither saved mode has been confirmed changed.
+    ClosedWithIntent(SavedMode),
+}
+
+impl ModeDialogInput {
+    /// Resolve the UI event only. There is no pending selection to commit or cancel.
+    #[must_use]
+    pub const fn resolve(self, switching: bool) -> ModeDialogOutcome {
+        if switching {
+            return ModeDialogOutcome::RemainOpen;
+        }
+        match self {
+            Self::DismissRequest | Self::CloseButton => ModeDialogOutcome::Closed,
+            // Even the already highlighted preference is clickable.
+            Self::Tap(mode) => ModeDialogOutcome::ClosedWithIntent(mode),
         }
     }
 }

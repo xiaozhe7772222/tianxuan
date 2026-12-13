@@ -1,4 +1,6 @@
-use tianxuan_runtime_core::saved_modes::{SavedMode::*, SavedModeIds, SavedModes};
+use tianxuan_runtime_core::saved_modes::{
+    ModeDialogInput, ModeDialogOutcome, SavedMode::*, SavedModeIds, SavedModes,
+};
 
 fn decode(old: Option<&str>, preference: Option<&str>) -> SavedModes {
     SavedModeIds {
@@ -92,4 +94,28 @@ fn jvm_simple_case_matches_across_all_known_id_variants() {
         }
     }
     assert_eq!(checked, 624);
+}
+
+#[test]
+fn dismiss_and_close_never_choose_a_mode() {
+    for input in [
+        ModeDialogInput::DismissRequest,
+        ModeDialogInput::CloseButton,
+    ] {
+        assert_eq!(input.resolve(false), ModeDialogOutcome::Closed);
+        assert_eq!(input.resolve(true), ModeDialogOutcome::RemainOpen);
+    }
+}
+
+#[test]
+fn tap_closes_with_intent_even_on_the_highlighted_preference_after_fallback() {
+    let saved = decode(Some("PROOT"), Some("ROOT"));
+    for mode in [saved.preferred, saved.recorded_effective, Shizuku] {
+        let tap = ModeDialogInput::Tap(mode);
+        assert_eq!(
+            tap.resolve(false),
+            ModeDialogOutcome::ClosedWithIntent(mode)
+        );
+        assert_eq!(tap.resolve(true), ModeDialogOutcome::RemainOpen);
+    }
 }
