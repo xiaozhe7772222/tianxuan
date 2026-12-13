@@ -3,6 +3,7 @@
 //! Marker input never grants access, identifies a trusted path or establishes ownership.
 #![forbid(unsafe_code)]
 
+pub mod detection;
 pub mod discovery;
 pub mod entries;
 mod name_units;

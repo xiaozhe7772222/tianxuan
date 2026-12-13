@@ -4,6 +4,7 @@
 
 ## 接口
 
+- `detection::detect_project_type` 只从[合成观察值推导旧版显示类型](evidence/DETECTION.md)。精确标记优先于结构；保留首次匹配原因、列表顺序和查询异常。不验证目录可用性、权限或项目身份。
 - `reconciliation::review_existing` 比较[已有私有目录的登记冲突](evidence/RECONCILIATION.md)。区分普通重关联和本地归档导入的首个历史阻断点，保留完整的冲突分类。既不自动批准，也不返回写入或删除动作。
 - `projection::project_registered` 只对已经登记的条目做[整段祖先过滤](evidence/PROJECTION.md)，返回原行序号与可见性原因。两次规范路径查询分别建模。过滤不删除记录，保留不表示有访问权。
 - `discovery::discover` 仅处理[虚拟目录快照](evidence/DISCOVERY.md)，按旧版顺序返回候选名称与目录标识。候选一律不拥有目录，不代表用户授权、已登记、可读写或可删除。
@@ -22,8 +23,8 @@
 在 crate 根目录，使用 Rust 1.85.1、Node 24 和已安装的 Android ARM64 Rust 标准库：
 
 ```sh
-node --check evidence/verify-reconciliation.mjs
-node evidence/verify-reconciliation.mjs /path/to/tianxuan-v0.46.0
+node --check evidence/verify-detection.mjs
+node evidence/verify-detection.mjs /path/to/tianxuan-v0.46.0
 cargo fmt --all -- --check
 cargo test --locked --offline
 cargo test --locked --offline --release
