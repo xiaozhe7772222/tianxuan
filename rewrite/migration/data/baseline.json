@@ -1,0 +1,4577 @@
+{
+  "format": "tianxuan-contract/v1",
+  "repository": "https://github.com/xiaozhe7772222/tianxuan",
+  "tag": "v0.46.0",
+  "commit": "4fd6a503b33ec1888824957bfdbbd71735716024",
+  "room": {
+    "database": "tianxuan.db",
+    "version": 57,
+    "identityHash": "9a9e264c167571d95c7ff8deef0f6041",
+    "snapshotHashes": {
+      "16": "c26b4376186f2946ee98218080eb8e29",
+      "17": "6d38f089b8609b82d1d3f67f1e8b5e42",
+      "18": "380a8993095209d3996587868e250c62",
+      "19": "774d7f52f1e04ceb8e83705d205dcf3a",
+      "20": "abed7cf41d427fada57c3353125a8769",
+      "21": "7a4cfc1a3a33c61565bbef00bdee0340",
+      "22": "98aab13aad2f5bd1795e2059fececc7c",
+      "23": "38c160e517561a474e8d9c86135b9982",
+      "24": "f844130e4aa94996ebff671ac450afe5",
+      "25": "fbd8cb2a942164a09a36a043eaa2b93c",
+      "26": "677ac5e7ac029ab3cbcbfcd9fcaa775d",
+      "27": "c0b31264eb045bd80b64182556279900",
+      "28": "cd3198d2b41bcf4043ab0c715466e26b",
+      "29": "1580afe766dfb396c8916457c0e3e2e9",
+      "30": "ca4f1316093cbc7914a5e9a027e34904",
+      "31": "3eb53dbc64258aa5727774dfb91edf30",
+      "32": "f74180237fa8eecdce39a6e0f094050f",
+      "33": "18761c6d31180c643511f82c17308518",
+      "34": "15b96087dbbc62b0173f8a6b4b950027",
+      "35": "7292c779d9f7d0444cb8c2a69fc90b16",
+      "36": "7292c779d9f7d0444cb8c2a69fc90b16",
+      "37": "f46f0e8c6d3575df5752a34924f2015f",
+      "38": "afdcef3e2eec017665bf19c76d6e711b",
+      "39": "ab528f11c50c0c11b42df0009bbbef66",
+      "40": "9f7a2f5144138913012f0ed78a9725bf",
+      "41": "39cce174f9da048dce113814490f087d",
+      "42": "24190b3743c9d658ad03720c1ed0ac39",
+      "43": "b9e0b023016d9c9423f428c93b338b18",
+      "44": "df4335ec6a6e3e09476f93a6daefd5dd",
+      "45": "5dfed57579f18ef446f6d04fa695c299",
+      "46": "5dfed57579f18ef446f6d04fa695c299",
+      "47": "b31fbfb07f05187e2b6bfbac4e9f2bbf",
+      "48": "2b0a9112bf368e2004f7f4bccfbb34a8",
+      "49": "f68ebdcca3986ea726fd6bbbf2fedbc0",
+      "50": "7f18dcfd3b24eeeaad27ed74f29c9536",
+      "51": "e7ea45220bd3aeab25cbb05b75ce39d3",
+      "52": "1cc35dd88c7e7b824373e5415d9e8a25",
+      "53": "d6c9bcee27aa54851ec9656c0eb53ab5",
+      "54": "fe6d2eb3975999f52758ee51c3283404",
+      "55": "d3b2b7efccf27ed6f875c1c224a1544d",
+      "56": "5210f3fac66027c0acb9a5eddd3d1c1c",
+      "57": "9a9e264c167571d95c7ff8deef0f6041"
+    },
+    "firstRegisteredVersion": 27,
+    "migrations": [
+      {
+        "from": 27,
+        "to": 28,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 7,
+        "statements": 2,
+        "sqlSha256": "d88eb518bb97d0f4703fd3e5bfc24a4324bf9534065e10d9935d83b434c4da74"
+      },
+      {
+        "from": 28,
+        "to": 29,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 15,
+        "statements": 1,
+        "sqlSha256": "5bb9296ac2aac843e60607d5ef2360f6cf59f24f3201297d677d1e0db7d9637a"
+      },
+      {
+        "from": 29,
+        "to": 30,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrationsHarness.kt",
+        "line": 27,
+        "statements": 20,
+        "sqlSha256": "fe5cef2fb0fe9b45e2f8ae07d942f990816154301a437f74893c1a1b6bbf713a"
+      },
+      {
+        "from": 30,
+        "to": 31,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 41,
+        "statements": 3,
+        "sqlSha256": "ae6dcc6bdd65051e2accdb71c849a126b9df2182c5878bcc1ac21665efe1ec39"
+      },
+      {
+        "from": 31,
+        "to": 32,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 50,
+        "statements": 1,
+        "sqlSha256": "5f7a0894579c40c280ed57d155eea2bdcce4657ffecf0de7a926baefd799dc9f"
+      },
+      {
+        "from": 32,
+        "to": 33,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrationsHarness.kt",
+        "line": 83,
+        "statements": 1,
+        "sqlSha256": "eb428495f1ceeffc219d3bc98c31bc9de0a2da498c25fa80c381c086fd147f7c"
+      },
+      {
+        "from": 33,
+        "to": 34,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 57,
+        "statements": 1,
+        "sqlSha256": "3e1107d67813b7f17ac601392dfeee113ec5c21022837c1ea6f18328f415fab7"
+      },
+      {
+        "from": 34,
+        "to": 35,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 64,
+        "statements": 3,
+        "sqlSha256": "07413a34cf24257d0b5e7e4aecf5f59753ac2d00542aab5f9f9754b2834ea8d5"
+      },
+      {
+        "from": 35,
+        "to": 36,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 77,
+        "statements": 1,
+        "sqlSha256": "b0b3447495ab5c7e19edd049bb0fbc2d54f49557d1810ec2ee69d98f624bc4bd"
+      },
+      {
+        "from": 36,
+        "to": 37,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 83,
+        "statements": 3,
+        "sqlSha256": "a2cb875668a000aa284b28208d1d4ccf429cee92b8b843e5fd1d212c159db59c"
+      },
+      {
+        "from": 37,
+        "to": 38,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 92,
+        "statements": 3,
+        "sqlSha256": "db2a7a17a23a73f51cffeeaefba5086ae24fba844e6a655642233da0c456dcc2"
+      },
+      {
+        "from": 38,
+        "to": 39,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 103,
+        "statements": 1,
+        "sqlSha256": "69a604acf955638407ae133bd743e209b2d729fe2898f04e5e6bbb70c4863462"
+      },
+      {
+        "from": 39,
+        "to": 40,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 110,
+        "statements": 2,
+        "sqlSha256": "40c9bb72b17fcd6c1ee380ae864fa63d10e62e1e1b259db1bcb9c1e4b911bcdd"
+      },
+      {
+        "from": 40,
+        "to": 41,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 118,
+        "statements": 15,
+        "sqlSha256": "d0b5331988f7ee35f3a71e9beb37b5073e45485e86a446ce8813988e89892f6b"
+      },
+      {
+        "from": 41,
+        "to": 42,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 141,
+        "statements": 1,
+        "sqlSha256": "09294524c301e116ff58acaed31fe2ddcb8d29ffe2d8cd4fd0503616f70b2988"
+      },
+      {
+        "from": 42,
+        "to": 43,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 148,
+        "statements": 1,
+        "sqlSha256": "3efaf69405e1a2e44f119e40f9e8fd89467e70ab7577d37b865dadc0219945b7"
+      },
+      {
+        "from": 43,
+        "to": 44,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 158,
+        "statements": 10,
+        "sqlSha256": "5bcd42d9284fb0544f296f9dbbe78642d60016cd3eebf2021c13f7242062c171"
+      },
+      {
+        "from": 44,
+        "to": 45,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 178,
+        "statements": 2,
+        "sqlSha256": "ac89a1e8cf39c7aee6214af4db7548c5b67491e2b82bf8fd019b8a66cb75c155"
+      },
+      {
+        "from": 45,
+        "to": 46,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 193,
+        "statements": 10,
+        "sqlSha256": "42ea63c873c5eb1784ae7cc339415aa8ef42df9860976745b9f7198285bc2f18"
+      },
+      {
+        "from": 46,
+        "to": 47,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 260,
+        "statements": 5,
+        "sqlSha256": "7d53fcdd9896df905b1c4d6903e7940b0c60f5d2592c7be68383e43836babbc8"
+      },
+      {
+        "from": 47,
+        "to": 48,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 275,
+        "statements": 2,
+        "sqlSha256": "9556c1452a9df531cb7320f870c0e784ac99d0b56493398ac1226db0d2661046"
+      },
+      {
+        "from": 48,
+        "to": 49,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 291,
+        "statements": 6,
+        "sqlSha256": "2b5ef4dd0fbbaab6d19b6a04cdae024f45466c2dcbafb3ab1cef748df1bce59f"
+      },
+      {
+        "from": 49,
+        "to": 50,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 305,
+        "statements": 9,
+        "sqlSha256": "4042326dd9983191f9b7dc9ee5c193a53b7fe1abfc8869dea31c546e63e4a2d5"
+      },
+      {
+        "from": 50,
+        "to": 51,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 320,
+        "statements": 2,
+        "sqlSha256": "b60c52ad115fb40a574427a416d534b57aba16d47e36d28599946e1968cac1c9"
+      },
+      {
+        "from": 51,
+        "to": 52,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 328,
+        "statements": 2,
+        "sqlSha256": "ac22840a8658b0aefb247656295d8bb279d8c71b496834244a74a46489a7c79d"
+      },
+      {
+        "from": 52,
+        "to": 53,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/DatabaseMigrations.kt",
+        "line": 344,
+        "statements": 2,
+        "sqlSha256": "19582b5437177de072d1c67ea2ff80434d6b51a3287fa4a2e548e16c5e51479c"
+      },
+      {
+        "from": 53,
+        "to": 54,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/KnowledgeMigrations.kt",
+        "line": 7,
+        "statements": 3,
+        "sqlSha256": "aaf992b1792a17e0f581245c663d11c832866d2884ecbc7066c44f0bcfc1c20b"
+      },
+      {
+        "from": 54,
+        "to": 55,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/SubagentTaskMigrations.kt",
+        "line": 7,
+        "statements": 3,
+        "sqlSha256": "151a01298b22daf4dcb243e31fed95c8ab4325c78ab85094d08ae68975ba3ae0"
+      },
+      {
+        "from": 55,
+        "to": 56,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowScheduleMigrations.kt",
+        "line": 7,
+        "statements": 2,
+        "sqlSha256": "aa8e74de62783af2d2bca555705e60628cd09a2a3dda8b81e2d25185291453b0"
+      },
+      {
+        "from": 56,
+        "to": 57,
+        "source": "core/database/src/main/java/top/wkbin/tianxuan/core/database/SessionLineageMigrations.kt",
+        "line": 15,
+        "statements": 4,
+        "sqlSha256": "1315dc74508190d649995ad3f09af21aca487f96b5c753749b736bdc3ac917d9"
+      }
+    ],
+    "tables": {
+      "tools": {
+        "columns": {
+          "distroId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "distroId"
+          },
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "name": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "name"
+          },
+          "description": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "description"
+          },
+          "dependencies": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "dependencies"
+          },
+          "launchType": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "launchType"
+          },
+          "state": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "state"
+          },
+          "manifestVersion": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "manifestVersion"
+          },
+          "installedVersion": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "installedVersion"
+          },
+          "publisher": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "publisher"
+          },
+          "category": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "category"
+          },
+          "permissions": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "permissions"
+          },
+          "homepage": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "homepage"
+          },
+          "updateStrategy": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "updateStrategy"
+          },
+          "latestVersion": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "latestVersion"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "distroId",
+            "id"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "install_logs": {
+        "columns": {
+          "id": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "distroId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "distroId"
+          },
+          "toolId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "toolId"
+          },
+          "event": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "event"
+          },
+          "message": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "message"
+          },
+          "createdAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "createdAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "install_tasks": {
+        "columns": {
+          "distroId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "distroId"
+          },
+          "toolId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "toolId"
+          },
+          "operation": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "operation"
+          },
+          "state": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "state"
+          },
+          "message": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "message"
+          },
+          "startedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "startedAt"
+          },
+          "updatedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "updatedAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "distroId",
+            "toolId"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "shared_runtimes": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "name": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "name"
+          },
+          "version": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "version"
+          },
+          "executablePath": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "executablePath"
+          },
+          "state": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "state"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "runtime_dependency_ref": {
+        "columns": {
+          "toolId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "toolId"
+          },
+          "runtimeId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "runtimeId"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "toolId",
+            "runtimeId"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "harness_sessions": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "title": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "title"
+          },
+          "createdAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "createdAt"
+          },
+          "updatedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "updatedAt"
+          },
+          "modelId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "modelId"
+          },
+          "modelVariant": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "modelVariant"
+          },
+          "workspace": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "workspace"
+          },
+          "projectType": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "projectType"
+          },
+          "approvalMode": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "approvalMode"
+          },
+          "runMode": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": "'build'",
+            "fieldPath": "runMode"
+          },
+          "parentSessionId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": "NULL",
+            "fieldPath": "parentSessionId"
+          },
+          "isSeeded": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": "0",
+            "fieldPath": "isSeeded"
+          },
+          "origin": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": "NULL",
+            "fieldPath": "origin"
+          },
+          "delegationDepth": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": "NULL",
+            "fieldPath": "delegationDepth"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "index_harness_sessions_updatedAt",
+            "unique": false,
+            "columnNames": [
+              "updatedAt"
+            ],
+            "orders": []
+          }
+        ],
+        "foreignKeys": []
+      },
+      "harness_models": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "name": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "name"
+          },
+          "provider": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "provider"
+          },
+          "model": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "model"
+          },
+          "baseUrl": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "baseUrl"
+          },
+          "secretRef": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "secretRef"
+          },
+          "isActive": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isActive"
+          },
+          "createdAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "createdAt"
+          },
+          "temperature": {
+            "affinity": "REAL",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "temperature"
+          },
+          "maxTokens": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "maxTokens"
+          },
+          "topP": {
+            "affinity": "REAL",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "topP"
+          },
+          "reasoningMode": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "reasoningMode"
+          },
+          "reasoningEffort": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "reasoningEffort"
+          },
+          "toolCallMode": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "toolCallMode"
+          },
+          "contextTokens": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "contextTokens"
+          },
+          "customHeaders": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "customHeaders"
+          },
+          "pureChatMode": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "pureChatMode"
+          },
+          "visionEnabled": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "visionEnabled"
+          },
+          "imageGenerationEnabled": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "imageGenerationEnabled"
+          },
+          "responseApiEnabled": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "responseApiEnabled"
+          },
+          "promptCachingEnabled": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "promptCachingEnabled"
+          },
+          "promptCacheTtl1h": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "promptCacheTtl1h"
+          },
+          "apiKeyCount": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "apiKeyCount"
+          },
+          "requestsPerMinutePerKey": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "requestsPerMinutePerKey"
+          },
+          "compactionKeepRecentTokens": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "compactionKeepRecentTokens"
+          },
+          "compactionReserveTokens": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "compactionReserveTokens"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "workspaces": {
+        "columns": {
+          "name": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "name"
+          },
+          "path": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "path"
+          },
+          "createdAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "createdAt"
+          },
+          "ownsDirectory": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "ownsDirectory"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "name"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "terminal_sessions": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "label": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "label"
+          },
+          "workingDirectory": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "workingDirectory"
+          },
+          "createdAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "createdAt"
+          },
+          "sortOrder": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "sortOrder"
+          },
+          "distributionId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "distributionId"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "index_terminal_sessions_sortOrder",
+            "unique": false,
+            "columnNames": [
+              "sortOrder"
+            ],
+            "orders": []
+          }
+        ],
+        "foreignKeys": []
+      },
+      "agent_memories": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "scope": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "scope"
+          },
+          "ownerId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": "''",
+            "fieldPath": "ownerId"
+          },
+          "kind": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "kind"
+          },
+          "key": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "key"
+          },
+          "value": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "value"
+          },
+          "subjectKey": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": "''",
+            "fieldPath": "subjectKey"
+          },
+          "revision": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": "1",
+            "fieldPath": "revision"
+          },
+          "pinned": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": "0",
+            "fieldPath": "pinned"
+          },
+          "expiresAt": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": "null",
+            "fieldPath": "expiresAt"
+          },
+          "lastVerifiedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": "0",
+            "fieldPath": "lastVerifiedAt"
+          },
+          "volatility": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": "'reference'",
+            "fieldPath": "volatility"
+          },
+          "createdAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "createdAt"
+          },
+          "updatedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "updatedAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "index_agent_memories_scope_ownerId_key",
+            "unique": false,
+            "columnNames": [
+              "scope",
+              "ownerId",
+              "key"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_agent_memories_scope_ownerId_subjectKey",
+            "unique": false,
+            "columnNames": [
+              "scope",
+              "ownerId",
+              "subjectKey"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_agent_memories_pinned",
+            "unique": false,
+            "columnNames": [
+              "pinned"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_agent_memories_expiresAt",
+            "unique": false,
+            "columnNames": [
+              "expiresAt"
+            ],
+            "orders": []
+          }
+        ],
+        "foreignKeys": []
+      },
+      "agent_plans": {
+        "columns": {
+          "sessionId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "sessionId"
+          },
+          "goal": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "goal"
+          },
+          "stepsJson": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "stepsJson"
+          },
+          "status": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "status"
+          },
+          "updatedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "updatedAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "sessionId"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "agent_scratchpads": {
+        "columns": {
+          "sessionId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "sessionId"
+          },
+          "key": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "key"
+          },
+          "value": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "value"
+          },
+          "updatedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "updatedAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "sessionId",
+            "key"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "agent_subagents": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "name": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "name"
+          },
+          "description": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "description"
+          },
+          "systemPrompt": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "systemPrompt"
+          },
+          "defaultModelId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": "null",
+            "fieldPath": "defaultModelId"
+          },
+          "defaultModelVariant": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": "null",
+            "fieldPath": "defaultModelVariant"
+          },
+          "departmentId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": "'custom'",
+            "fieldPath": "departmentId"
+          },
+          "isEnabled": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isEnabled"
+          },
+          "isBuiltin": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isBuiltin"
+          },
+          "sortOrder": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "sortOrder"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "agent_subagent_settings": {
+        "columns": {
+          "id": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "autoDelegationEnabled": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "autoDelegationEnabled"
+          },
+          "catalogRevision": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": "''",
+            "fieldPath": "catalogRevision"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "mcp_servers": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "name": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "name"
+          },
+          "description": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "description"
+          },
+          "transportType": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "transportType"
+          },
+          "command": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "command"
+          },
+          "argsCiphertext": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "argsCiphertext"
+          },
+          "envCiphertext": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "envCiphertext"
+          },
+          "serverUrl": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "serverUrl"
+          },
+          "authMode": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "authMode"
+          },
+          "oauthClientId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "oauthClientId"
+          },
+          "oauthAuthorizationEndpoint": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "oauthAuthorizationEndpoint"
+          },
+          "oauthTokenEndpoint": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "oauthTokenEndpoint"
+          },
+          "oauthRedirectUri": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "oauthRedirectUri"
+          },
+          "oauthScope": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "oauthScope"
+          },
+          "oauthResource": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "oauthResource"
+          },
+          "isEnabled": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isEnabled"
+          },
+          "isBuiltin": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isBuiltin"
+          },
+          "userToggled": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "userToggled"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "mcp_oauth_credentials": {
+        "columns": {
+          "serverId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "serverId"
+          },
+          "accessTokenCiphertext": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "accessTokenCiphertext"
+          },
+          "refreshTokenCiphertext": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "refreshTokenCiphertext"
+          },
+          "tokenType": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "tokenType"
+          },
+          "scope": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "scope"
+          },
+          "expiresAt": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "expiresAt"
+          },
+          "authorizationServer": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "authorizationServer"
+          },
+          "tokenEndpoint": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "tokenEndpoint"
+          },
+          "clientId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "clientId"
+          },
+          "resource": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "resource"
+          },
+          "credentialRevision": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "credentialRevision"
+          },
+          "updatedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "updatedAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "serverId"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "mcp_oauth_transactions": {
+        "columns": {
+          "state": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "state"
+          },
+          "serverId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "serverId"
+          },
+          "codeVerifierCiphertext": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "codeVerifierCiphertext"
+          },
+          "redirectUri": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "redirectUri"
+          },
+          "clientId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "clientId"
+          },
+          "authorizationEndpoint": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "authorizationEndpoint"
+          },
+          "tokenEndpoint": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "tokenEndpoint"
+          },
+          "resource": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "resource"
+          },
+          "createdAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "createdAt"
+          },
+          "expiresAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "expiresAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "state"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "index_mcp_oauth_transactions_serverId",
+            "unique": false,
+            "columnNames": [
+              "serverId"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_mcp_oauth_transactions_expiresAt",
+            "unique": false,
+            "columnNames": [
+              "expiresAt"
+            ],
+            "orders": []
+          }
+        ],
+        "foreignKeys": []
+      },
+      "agent_skills": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "name": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "name"
+          },
+          "description": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "description"
+          },
+          "systemPrompt": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "systemPrompt"
+          },
+          "triggerCommand": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "triggerCommand"
+          },
+          "iconName": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "iconName"
+          },
+          "isEnabled": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isEnabled"
+          },
+          "isBuiltin": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isBuiltin"
+          },
+          "isImmutable": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isImmutable"
+          },
+          "category": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "category"
+          },
+          "resourcePath": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "resourcePath"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "storage_mount_bindings": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "name": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "name"
+          },
+          "hostPath": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "hostPath"
+          },
+          "guestPath": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "guestPath"
+          },
+          "enabled": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "enabled"
+          },
+          "isSystemDefault": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isSystemDefault"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "tool_settings": {
+        "columns": {
+          "distroId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "distroId"
+          },
+          "toolId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "toolId"
+          },
+          "autoStart": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "autoStart"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "distroId",
+            "toolId"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "agent_approval_requests": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "sessionId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "sessionId"
+          },
+          "toolCallId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "toolCallId"
+          },
+          "toolName": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "toolName"
+          },
+          "argumentsJson": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "argumentsJson"
+          },
+          "workspace": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "workspace"
+          },
+          "riskLevel": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "riskLevel"
+          },
+          "reason": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "reason"
+          },
+          "summary": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "summary"
+          },
+          "status": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "status"
+          },
+          "createdAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "createdAt"
+          },
+          "resolvedAt": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "resolvedAt"
+          },
+          "operationId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "operationId"
+          },
+          "argsHash": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "argsHash"
+          },
+          "expiresAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "expiresAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "agent_approval_settings": {
+        "columns": {
+          "id": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "mode": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "mode"
+          },
+          "runMode": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": "'build'",
+            "fieldPath": "runMode"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "quick_phrases": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "title": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "title"
+          },
+          "content": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "content"
+          },
+          "description": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "description"
+          },
+          "iconName": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "iconName"
+          },
+          "targetProjectType": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "targetProjectType"
+          },
+          "isEnabled": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isEnabled"
+          },
+          "sortOrder": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "sortOrder"
+          },
+          "isBuiltin": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isBuiltin"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "harness_entries": {
+        "columns": {
+          "sequence": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "sequence"
+          },
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "sessionId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "sessionId"
+          },
+          "parentId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "parentId"
+          },
+          "createdAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "createdAt"
+          },
+          "entryType": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "entryType"
+          },
+          "customType": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "customType"
+          },
+          "payloadJson": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "payloadJson"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "sequence"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "index_harness_entries_id",
+            "unique": true,
+            "columnNames": [
+              "id"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_harness_entries_sessionId_sequence",
+            "unique": false,
+            "columnNames": [
+              "sessionId",
+              "sequence"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_harness_entries_sessionId_parentId",
+            "unique": false,
+            "columnNames": [
+              "sessionId",
+              "parentId"
+            ],
+            "orders": []
+          }
+        ],
+        "foreignKeys": []
+      },
+      "harness_lanes": {
+        "columns": {
+          "sessionId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "sessionId"
+          },
+          "name": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "name"
+          },
+          "leafId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "leafId"
+          },
+          "currentOperationId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "currentOperationId"
+          },
+          "modelId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "modelId"
+          },
+          "thinkingLevel": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "thinkingLevel"
+          },
+          "faulted": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "faulted"
+          },
+          "updatedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "updatedAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "sessionId",
+            "name"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "index_harness_lanes_sessionId_currentOperationId",
+            "unique": false,
+            "columnNames": [
+              "sessionId",
+              "currentOperationId"
+            ],
+            "orders": []
+          }
+        ],
+        "foreignKeys": []
+      },
+      "harness_operations": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "sessionId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "sessionId"
+          },
+          "laneName": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "laneName"
+          },
+          "kind": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "kind"
+          },
+          "status": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "status"
+          },
+          "phase": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "phase"
+          },
+          "startedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "startedAt"
+          },
+          "updatedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "updatedAt"
+          },
+          "startLeafId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "startLeafId"
+          },
+          "stateJson": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "stateJson"
+          },
+          "pendingEffectKind": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "pendingEffectKind"
+          },
+          "pendingEffectId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "pendingEffectId"
+          },
+          "replayPolicy": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "replayPolicy"
+          },
+          "attempt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "attempt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "index_harness_operations_sessionId_laneName",
+            "unique": false,
+            "columnNames": [
+              "sessionId",
+              "laneName"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_harness_operations_status_updatedAt",
+            "unique": false,
+            "columnNames": [
+              "status",
+              "updatedAt"
+            ],
+            "orders": []
+          }
+        ],
+        "foreignKeys": []
+      },
+      "harness_queue_items": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "sessionId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "sessionId"
+          },
+          "laneName": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "laneName"
+          },
+          "operationId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "operationId"
+          },
+          "queueType": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "queueType"
+          },
+          "createdAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "createdAt"
+          },
+          "payloadJson": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "payloadJson"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "index_harness_queue_items_sessionId_laneName_queueType_createdAt",
+            "unique": false,
+            "columnNames": [
+              "sessionId",
+              "laneName",
+              "queueType",
+              "createdAt"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_harness_queue_items_operationId",
+            "unique": false,
+            "columnNames": [
+              "operationId"
+            ],
+            "orders": []
+          }
+        ],
+        "foreignKeys": []
+      },
+      "harness_usage": {
+        "columns": {
+          "sequence": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "sequence"
+          },
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "sessionId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "sessionId"
+          },
+          "operationId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "operationId"
+          },
+          "entryId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "entryId"
+          },
+          "provider": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "provider"
+          },
+          "modelId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "modelId"
+          },
+          "inputTokens": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "inputTokens"
+          },
+          "outputTokens": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "outputTokens"
+          },
+          "reasoningTokens": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "reasoningTokens"
+          },
+          "cacheReadTokens": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "cacheReadTokens"
+          },
+          "cacheWriteTokens": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "cacheWriteTokens"
+          },
+          "estimatedCostUsd": {
+            "affinity": "REAL",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "estimatedCostUsd"
+          },
+          "adjustment": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "adjustment"
+          },
+          "detailsJson": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "detailsJson"
+          },
+          "createdAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "createdAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "sequence"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "index_harness_usage_id",
+            "unique": true,
+            "columnNames": [
+              "id"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_harness_usage_sessionId_sequence",
+            "unique": false,
+            "columnNames": [
+              "sessionId",
+              "sequence"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_harness_usage_operationId",
+            "unique": false,
+            "columnNames": [
+              "operationId"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_harness_usage_entryId",
+            "unique": false,
+            "columnNames": [
+              "entryId"
+            ],
+            "orders": []
+          }
+        ],
+        "foreignKeys": []
+      },
+      "harness_lane_results": {
+        "columns": {
+          "sessionId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "sessionId"
+          },
+          "laneName": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "laneName"
+          },
+          "operationId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "operationId"
+          },
+          "outcome": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "outcome"
+          },
+          "finalEntryId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "finalEntryId"
+          },
+          "detailsJson": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "detailsJson"
+          },
+          "completedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "completedAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "sessionId",
+            "laneName"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "android_apps": {
+        "columns": {
+          "packageName": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "packageName"
+          },
+          "label": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "label"
+          },
+          "uid": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "uid"
+          },
+          "apkPath": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "apkPath"
+          },
+          "isSystemApp": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isSystemApp"
+          },
+          "isEnabled": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isEnabled"
+          },
+          "isSuspended": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isSuspended"
+          },
+          "isNetworkRestricted": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isNetworkRestricted"
+          },
+          "lastSyncedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "lastSyncedAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "packageName"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "build_scripts": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "name": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "name"
+          },
+          "description": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "description"
+          },
+          "projectType": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "projectType"
+          },
+          "content": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "content"
+          },
+          "isBuiltin": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isBuiltin"
+          },
+          "createdAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "createdAt"
+          },
+          "updatedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "updatedAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "project_build_script_bindings": {
+        "columns": {
+          "projectName": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "projectName"
+          },
+          "scriptId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "scriptId"
+          },
+          "updatedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "updatedAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "projectName"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "index_project_build_script_bindings_scriptId",
+            "unique": false,
+            "columnNames": [
+              "scriptId"
+            ],
+            "orders": []
+          }
+        ],
+        "foreignKeys": []
+      },
+      "agent_tasks": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "sessionId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": "''",
+            "fieldPath": "sessionId"
+          },
+          "title": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "title"
+          },
+          "description": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "description"
+          },
+          "status": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "status"
+          },
+          "createdAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "createdAt"
+          },
+          "updatedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "updatedAt"
+          },
+          "errorMessage": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "errorMessage"
+          },
+          "progress": {
+            "affinity": "REAL",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "progress"
+          },
+          "operationId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "operationId"
+          },
+          "startedAt": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "startedAt"
+          },
+          "completedAt": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "completedAt"
+          },
+          "nextRunAt": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "nextRunAt"
+          },
+          "attemptCount": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": "0",
+            "fieldPath": "attemptCount"
+          },
+          "maxAttempts": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": "2",
+            "fieldPath": "maxAttempts"
+          },
+          "autoResume": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": "1",
+            "fieldPath": "autoResume"
+          },
+          "lastRound": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": "0",
+            "fieldPath": "lastRound"
+          },
+          "maxRounds": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": "0",
+            "fieldPath": "maxRounds"
+          },
+          "statusDetail": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "statusDetail"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "index_agent_tasks_status",
+            "unique": false,
+            "columnNames": [
+              "status"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_agent_tasks_updatedAt",
+            "unique": false,
+            "columnNames": [
+              "updatedAt"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_agent_tasks_sessionId",
+            "unique": false,
+            "columnNames": [
+              "sessionId"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_agent_tasks_nextRunAt",
+            "unique": false,
+            "columnNames": [
+              "nextRunAt"
+            ],
+            "orders": []
+          }
+        ],
+        "foreignKeys": []
+      },
+      "workflows": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "name": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "name"
+          },
+          "description": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "description"
+          },
+          "category": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "category"
+          },
+          "isBuiltin": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "isBuiltin"
+          },
+          "slashCommand": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "slashCommand"
+          },
+          "jsonContent": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "jsonContent"
+          },
+          "updatedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "updatedAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "index_workflows_slashCommand",
+            "unique": false,
+            "columnNames": [
+              "slashCommand"
+            ],
+            "orders": []
+          }
+        ],
+        "foreignKeys": []
+      },
+      "workflow_execution_logs": {
+        "columns": {
+          "executionId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "executionId"
+          },
+          "workflowId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "workflowId"
+          },
+          "startTime": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "startTime"
+          },
+          "endTime": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "endTime"
+          },
+          "status": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "status"
+          },
+          "finalContextJson": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "finalContextJson"
+          },
+          "triggerSource": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": "'MANUAL'",
+            "fieldPath": "triggerSource"
+          },
+          "workflowName": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": "''",
+            "fieldPath": "workflowName"
+          },
+          "scheduleId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "scheduleId"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "executionId"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "index_workflow_execution_logs_workflowId",
+            "unique": false,
+            "columnNames": [
+              "workflowId"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_workflow_execution_logs_startTime",
+            "unique": false,
+            "columnNames": [
+              "startTime"
+            ],
+            "orders": []
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "workflows",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "workflowId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      "workflow_schedules": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "workflowId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "workflowId"
+          },
+          "name": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "name"
+          },
+          "enabled": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "enabled"
+          },
+          "repeatType": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "repeatType"
+          },
+          "hour": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "hour"
+          },
+          "minute": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "minute"
+          },
+          "intervalMinutes": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "intervalMinutes"
+          },
+          "onceAtEpochMillis": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "onceAtEpochMillis"
+          },
+          "weekDays": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "weekDays"
+          },
+          "cronExpression": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "cronExpression"
+          },
+          "variablesJson": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "variablesJson"
+          },
+          "workspacePath": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "workspacePath"
+          },
+          "modelId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "modelId"
+          },
+          "modelVariant": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "modelVariant"
+          },
+          "lastExecutionId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "lastExecutionId"
+          },
+          "lastRunAt": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "lastRunAt"
+          },
+          "nextRunAt": {
+            "affinity": "INTEGER",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "nextRunAt"
+          },
+          "createdAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "createdAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "index_workflow_schedules_workflowId",
+            "unique": false,
+            "columnNames": [
+              "workflowId"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_workflow_schedules_nextRunAt",
+            "unique": false,
+            "columnNames": [
+              "nextRunAt"
+            ],
+            "orders": []
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "workflows",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "workflowId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      "kb_documents": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "name": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "name"
+          },
+          "source": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "source"
+          },
+          "contentHash": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "contentHash"
+          },
+          "status": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "status"
+          },
+          "chunkCount": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "chunkCount"
+          },
+          "errorMessage": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "errorMessage"
+          },
+          "createdAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "createdAt"
+          },
+          "updatedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "updatedAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [],
+        "foreignKeys": []
+      },
+      "kb_chunks": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "docId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "docId"
+          },
+          "chunkIndex": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "chunkIndex"
+          },
+          "text": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "text"
+          },
+          "embedding": {
+            "affinity": "BLOB",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "embedding"
+          },
+          "tokenCount": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "tokenCount"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "index_kb_chunks_docId",
+            "unique": false,
+            "columnNames": [
+              "docId"
+            ],
+            "orders": []
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "kb_documents",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "docId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      "subagent_tasks": {
+        "columns": {
+          "id": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "id"
+          },
+          "sessionId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "sessionId"
+          },
+          "laneName": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "laneName"
+          },
+          "taskName": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "taskName"
+          },
+          "status": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "status"
+          },
+          "description": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "description"
+          },
+          "profileId": {
+            "affinity": "TEXT",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "profileId"
+          },
+          "modelId": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "modelId"
+          },
+          "modelVariant": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "modelVariant"
+          },
+          "currentStep": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "currentStep"
+          },
+          "errorMessage": {
+            "affinity": "TEXT",
+            "notNull": false,
+            "sqlDefault": null,
+            "fieldPath": "errorMessage"
+          },
+          "createdAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "createdAt"
+          },
+          "updatedAt": {
+            "affinity": "INTEGER",
+            "notNull": true,
+            "sqlDefault": null,
+            "fieldPath": "updatedAt"
+          }
+        },
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "index_subagent_tasks_sessionId",
+            "unique": false,
+            "columnNames": [
+              "sessionId"
+            ],
+            "orders": []
+          },
+          {
+            "name": "index_subagent_tasks_status",
+            "unique": false,
+            "columnNames": [
+              "status"
+            ],
+            "orders": []
+          }
+        ],
+        "foreignKeys": []
+      }
+    }
+  },
+  "dataStore": {
+    "name": "settings",
+    "literal": 89,
+    "dynamic": 13,
+    "keys": {
+      "browser_default_family": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/BrowserPreferencesKeys.kt",
+            "line": 11
+          }
+        ]
+      },
+      "browser_home_url": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/BrowserPreferencesKeys.kt",
+            "line": 12
+          }
+        ]
+      },
+      "browser_co_browsing_enabled": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/BrowserPreferencesKeys.kt",
+            "line": 13
+          }
+        ]
+      },
+      "browser_allow_remote_connect": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/BrowserPreferencesKeys.kt",
+            "line": 14
+          }
+        ]
+      },
+      "browser_allow_eval_js": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/BrowserPreferencesKeys.kt",
+            "line": 15
+          }
+        ]
+      },
+      "browser_allow_hooks": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/BrowserPreferencesKeys.kt",
+            "line": 16
+          }
+        ]
+      },
+      "browser_allow_cdp": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/BrowserPreferencesKeys.kt",
+            "line": 17
+          }
+        ]
+      },
+      "browser_allow_v_console": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/BrowserPreferencesKeys.kt",
+            "line": 18
+          }
+        ]
+      },
+      "browser_desktop_user_agent": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/BrowserPreferencesKeys.kt",
+            "line": 19
+          }
+        ]
+      },
+      "browser_max_capture_bytes": {
+        "type": "int",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/BrowserPreferencesKeys.kt",
+            "line": 20
+          }
+        ]
+      },
+      "chat_history_round_collapse": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/ChatRoundCollapsePreferences.kt",
+            "line": 19
+          }
+        ]
+      },
+      "agent_server_enabled": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/PreferenceFacades.kt",
+            "line": 290
+          }
+        ]
+      },
+      "agent_server_port": {
+        "type": "int",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/PreferenceFacades.kt",
+            "line": 291
+          }
+        ]
+      },
+      "agent_server_allow_remote": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/PreferenceFacades.kt",
+            "line": 292
+          }
+        ]
+      },
+      "agent_server_token": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/PreferenceFacades.kt",
+            "line": 293
+          }
+        ]
+      },
+      "agent_server_allow_write_tools": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/PreferenceFacades.kt",
+            "line": 294
+          }
+        ]
+      },
+      "chat_sessions_pane_width_dp": {
+        "type": "int",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SessionsPanePreferences.kt",
+            "line": 19
+          }
+        ]
+      },
+      "chat_sessions_pane_collapsed": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SessionsPanePreferences.kt",
+            "line": 22
+          }
+        ]
+      },
+      "workshop_android_sdk_path": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 24
+          }
+        ]
+      },
+      "workshop_ndk_path": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 25
+          }
+        ]
+      },
+      "workshop_flutter_sdk_path": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 26
+          }
+        ]
+      },
+      "workshop_java_path": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 27
+          }
+        ]
+      },
+      "workshop_gradle_path": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 28
+          }
+        ]
+      },
+      "workshop_cmake_path": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 29
+          }
+        ]
+      },
+      "workshop_ninja_path": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 30
+          }
+        ]
+      },
+      "workshop_aapt2_path": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 31
+          }
+        ]
+      },
+      "workshop_gradle_user_home": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 32
+          }
+        ]
+      },
+      "workshop_pub_cache": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 33
+          }
+        ]
+      },
+      "workshop_tool_dir": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 34
+          }
+        ]
+      },
+      "workshop_android_script": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 35
+          }
+        ]
+      },
+      "workshop_flutter_script": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 36
+          }
+        ]
+      },
+      "workshop_keystores_ciphertext": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 38
+          }
+        ]
+      },
+      "developer_mode": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 182
+          }
+        ]
+      },
+      "qemu_compatibility_enabled": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 183
+          }
+        ]
+      },
+      "theme_mode": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 184
+          }
+        ]
+      },
+      "theme_style": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 185
+          }
+        ]
+      },
+      "dynamic_color_enabled": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 186
+          }
+        ]
+      },
+      "chengming_background_uri": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 187
+          }
+        ]
+      },
+      "onboarding_completed": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 188
+          }
+        ]
+      },
+      "selected_distribution": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 189
+          }
+        ]
+      },
+      "mirror_policy": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 190
+          }
+        ]
+      },
+      "provider": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 191
+          }
+        ]
+      },
+      "provider_base_url": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 192
+          }
+        ]
+      },
+      "provider_model": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 193
+          }
+        ]
+      },
+      "api_key_ciphertext": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 194
+          }
+        ]
+      },
+      "registry_manifest_url": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 195
+          }
+        ]
+      },
+      "registry_signature_url": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 196
+          }
+        ]
+      },
+      "registry_public_key": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 197
+          }
+        ]
+      },
+      "thinking_blocks_expanded": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 198
+          }
+        ]
+      },
+      "thinking_auto_translate": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 199
+          }
+        ]
+      },
+      "agent_default_reasoning_depth": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 200
+          }
+        ]
+      },
+      "agent_local_logging_enabled": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 201
+          }
+        ]
+      },
+      "execution_mode": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 202
+          }
+        ]
+      },
+      "preferred_execution_mode": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 203
+          }
+        ]
+      },
+      "custom_system_prompt_enabled": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 204
+          }
+        ]
+      },
+      "custom_system_prompt": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 205
+          }
+        ]
+      },
+      "agent_char_name": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 206
+          }
+        ]
+      },
+      "agent_user_name": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 207
+          }
+        ]
+      },
+      "environment_variables_json": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 208
+          }
+        ]
+      },
+      "environment_privacy_mode": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 209
+          }
+        ]
+      },
+      "skill_evolution_suggestions": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 212
+          }
+        ]
+      },
+      "dismissed_skill_suggestions": {
+        "type": "stringSet",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 214
+          }
+        ]
+      },
+      "terminal_font_size": {
+        "type": "int",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 418
+          }
+        ]
+      },
+      "terminal_color_scheme": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 419
+          }
+        ]
+      },
+      "terminal_haptics_enabled": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 420
+          }
+        ]
+      },
+      "app_font_scale": {
+        "type": "float",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 421
+          }
+        ]
+      },
+      "auto_check_updates": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 463
+          }
+        ]
+      },
+      "first_use_guides_shown": {
+        "type": "stringSet",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 488
+          }
+        ]
+      },
+      "model_api_key_$secretRef": {
+        "type": "string",
+        "dynamic": true,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 574
+          },
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 592
+          },
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 607
+          }
+        ]
+      },
+      "agent_context_compaction_enabled": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 650
+          }
+        ]
+      },
+      "agent_max_concurrent_turns": {
+        "type": "int",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 651
+          }
+        ]
+      },
+      "agent_max_tool_rounds": {
+        "type": "int",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 652
+          }
+        ]
+      },
+      "agent_round_limit_auto_continuations": {
+        "type": "int",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 654
+          }
+        ]
+      },
+      "agent_auto_workspace_cwd": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 655
+          }
+        ]
+      },
+      "agent_command_output_compression_enabled": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 656
+          }
+        ]
+      },
+      "agent_base_command_timeout_seconds": {
+        "type": "int",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 657
+          }
+        ]
+      },
+      "agent_context_budget_tokens": {
+        "type": "int",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 712
+          }
+        ]
+      },
+      "agent_context_folding_ratio_percent": {
+        "type": "int",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 722
+          }
+        ]
+      },
+      "agent_max_tools_per_round": {
+        "type": "int",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 730
+          }
+        ]
+      },
+      "agent_max_consecutive_failures": {
+        "type": "int",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 738
+          }
+        ]
+      },
+      "adb_wireless_debug_port": {
+        "type": "int",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 744
+          }
+        ]
+      },
+      "adb_wireless_paired_once": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 745
+          }
+        ]
+      },
+      "adb_notification_enabled": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 746
+          }
+        ]
+      },
+      "ssh_${normalizedDistroId(distroId)}_enabled": {
+        "type": "boolean",
+        "dynamic": true,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 770
+          },
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 775
+          }
+        ]
+      },
+      "ssh_${normalizedDistroId(distroId)}_port": {
+        "type": "int",
+        "dynamic": true,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 780
+          },
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 787
+          }
+        ]
+      },
+      "ssh_${normalizedDistroId(distroId)}_authorized_keys": {
+        "type": "string",
+        "dynamic": true,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 792
+          },
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 796
+          }
+        ]
+      },
+      "ssh_${normalizedDistroId(distroId)}_password_auth_enabled": {
+        "type": "boolean",
+        "dynamic": true,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 803
+          },
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 808
+          }
+        ]
+      },
+      "ssh_${normalizedDistroId(distroId)}_password": {
+        "type": "string",
+        "dynamic": true,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 813
+          },
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 817
+          },
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 824
+          }
+        ]
+      },
+      "ftp_${normalizedDistroId(distroId)}_enabled": {
+        "type": "boolean",
+        "dynamic": true,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 832
+          },
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 837
+          }
+        ]
+      },
+      "ftp_${normalizedDistroId(distroId)}_port": {
+        "type": "int",
+        "dynamic": true,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 842
+          },
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 849
+          }
+        ]
+      },
+      "ftp_${normalizedDistroId(distroId)}_username": {
+        "type": "string",
+        "dynamic": true,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 854
+          },
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 860
+          }
+        ]
+      },
+      "ftp_${normalizedDistroId(distroId)}_anonymous_enabled": {
+        "type": "boolean",
+        "dynamic": true,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 865
+          },
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 870
+          }
+        ]
+      },
+      "ftp_${normalizedDistroId(distroId)}_read_only": {
+        "type": "boolean",
+        "dynamic": true,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 875
+          },
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 880
+          }
+        ]
+      },
+      "ftp_${normalizedDistroId(distroId)}_password": {
+        "type": "string",
+        "dynamic": true,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 885
+          },
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 889
+          },
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 896
+          }
+        ]
+      },
+      "agent_enabled_plugin_ids": {
+        "type": "stringSet",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 907
+          }
+        ]
+      },
+      "mount_download_enabled": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 929
+          }
+        ]
+      },
+      "mount_documents_enabled": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 930
+          }
+        ]
+      },
+      "mount_shared_storage_enabled": {
+        "type": "boolean",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 931
+          }
+        ]
+      },
+      "tool_${distroId}_${toolId}_access_token": {
+        "type": "string",
+        "dynamic": true,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 950
+          },
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 954
+          }
+        ]
+      },
+      "app_launch_count": {
+        "type": "int",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 964
+          }
+        ]
+      },
+      "rag_embedding_model": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 1010
+          }
+        ]
+      },
+      "rag_embedding_endpoint_suffix": {
+        "type": "string",
+        "dynamic": false,
+        "locations": [
+          {
+            "source": "core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt",
+            "line": 1018
+          }
+        ]
+      }
+    }
+  },
+  "modelProfile": {
+    "schemaVersion": 1,
+    "inputs": [
+      "bundle",
+      "single",
+      "array"
+    ],
+    "profileFields": {
+      "id": {
+        "kotlinType": "String?",
+        "defaultExpression": "null"
+      },
+      "name": {
+        "kotlinType": "String",
+        "defaultExpression": "\"\""
+      },
+      "provider": {
+        "kotlinType": "String",
+        "defaultExpression": "\"\""
+      },
+      "model": {
+        "kotlinType": "String",
+        "defaultExpression": "\"\""
+      },
+      "baseUrl": {
+        "kotlinType": "String",
+        "defaultExpression": "\"\""
+      },
+      "apiKey": {
+        "kotlinType": "String?",
+        "defaultExpression": "null"
+      },
+      "apiKeys": {
+        "kotlinType": "List<String>",
+        "defaultExpression": "emptyList()"
+      },
+      "requestsPerMinutePerKey": {
+        "kotlinType": "Int",
+        "defaultExpression": "0"
+      },
+      "temperature": {
+        "kotlinType": "Float?",
+        "defaultExpression": "null"
+      },
+      "maxTokens": {
+        "kotlinType": "Int?",
+        "defaultExpression": "null"
+      },
+      "topP": {
+        "kotlinType": "Float?",
+        "defaultExpression": "null"
+      },
+      "reasoningMode": {
+        "kotlinType": "String?",
+        "defaultExpression": "null"
+      },
+      "reasoningEffort": {
+        "kotlinType": "String?",
+        "defaultExpression": "null"
+      },
+      "toolCallMode": {
+        "kotlinType": "String?",
+        "defaultExpression": "null"
+      },
+      "contextTokens": {
+        "kotlinType": "Int?",
+        "defaultExpression": "null"
+      },
+      "customHeaders": {
+        "kotlinType": "String",
+        "defaultExpression": "\"\""
+      },
+      "pureChatMode": {
+        "kotlinType": "Boolean",
+        "defaultExpression": "false"
+      },
+      "visionEnabled": {
+        "kotlinType": "Boolean",
+        "defaultExpression": "true"
+      },
+      "imageGenerationEnabled": {
+        "kotlinType": "Boolean",
+        "defaultExpression": "false"
+      },
+      "responseApiEnabled": {
+        "kotlinType": "Boolean",
+        "defaultExpression": "false"
+      },
+      "promptCachingEnabled": {
+        "kotlinType": "Boolean",
+        "defaultExpression": "true"
+      },
+      "promptCacheTtl1h": {
+        "kotlinType": "Boolean",
+        "defaultExpression": "false"
+      }
+    },
+    "bundleFields": {
+      "schemaVersion": {
+        "kotlinType": "Int",
+        "defaultExpression": "1"
+      },
+      "exportedAt": {
+        "kotlinType": "Long",
+        "defaultExpression": "0L"
+      },
+      "source": {
+        "kotlinType": "String",
+        "defaultExpression": "\"TianXuan\""
+      },
+      "profiles": {
+        "kotlinType": "List<AiModelProfileExport>",
+        "defaultExpression": "emptyList()"
+      }
+    },
+    "omitted": [
+      "secretRef",
+      "isActive",
+      "createdAt",
+      "apiKeyCount",
+      "compactionKeepRecentTokens",
+      "compactionReserveTokens"
+    ],
+    "transportOnly": [
+      "apiKey",
+      "apiKeys"
+    ],
+    "includeApiKeysDefault": false,
+    "stillPresentWhenKeysExcluded": [
+      "customHeaders",
+      "baseUrl"
+    ]
+  },
+  "auxiliary": {
+    "allowBackup": false,
+    "blob": {
+      "prefix": "@@TIANXUAN_BLOB@@:",
+      "inlineBelowUtf16Units": 49152,
+      "encoding": "UTF-8",
+      "directory": "harness_blobs"
+    },
+    "embedding": {
+      "magic": "0x7fc05458",
+      "version": 1,
+      "headerBytes": 44,
+      "words": "little-endian",
+      "payload": "f32le",
+      "checksum": "SHA-256",
+      "hashStringLength": "u32be UTF-8 byte count"
+    },
+    "workspace": {
+      "container": "ZIP",
+      "comment": "TianXuan workspace ZIP v1",
+      "fullBackup": false
+    }
+  }
+}
