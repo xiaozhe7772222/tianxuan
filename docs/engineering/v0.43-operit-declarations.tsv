@@ -1,0 +1,216 @@
+module	declaration	upstream_path	upstream_line	tianxuan_path	tianxuan_line	coverage	disposition	notes
+apps/android-module	Android-module	apps/android-module/package/module.prop	2	app/src/main/AndroidManifest.xml	52	declaration-anchor	out-of-scope	系统模块安装形态不是普通 APK；不接管已有特权实例。
+apps/cli	Cargo	apps/cli/Cargo.toml	2			declaration-anchor	no-equivalent	CLI 与 TUI 的应用入口不在 Android 构建图中。
+apps/flutter/app/android	Gradle	apps/flutter/app/android/app/build.gradle.kts	16	app/build.gradle.kts	78	declaration-anchor	retain	同为 Android 构建体系；保留自身应用 ID、权限、签名和编译变体。
+apps/flutter/app/android	AndroidManifest	apps/flutter/app/android/app/src/debug/AndroidManifest.xml	1	app/src/main/AndroidManifest.xml	52	declaration-anchor	retain	同为 Android 构建体系；保留自身应用 ID、权限、签名和编译变体。
+apps/flutter/app/android	AndroidManifest	apps/flutter/app/android/app/src/main/AndroidManifest.xml	1	app/src/main/AndroidManifest.xml	52	declaration-anchor	retain	同为 Android 构建体系；保留自身应用 ID、权限、签名和编译变体。
+apps/flutter/app/android	AndroidManifest	apps/flutter/app/android/app/src/profile/AndroidManifest.xml	1	app/src/main/AndroidManifest.xml	52	declaration-anchor	retain	同为 Android 构建体系；保留自身应用 ID、权限、签名和编译变体。
+apps/flutter/app/android	Gradle	apps/flutter/app/android/build.gradle.kts	1	app/build.gradle.kts	78	declaration-anchor	retain	同为 Android 构建体系；保留自身应用 ID、权限、签名和编译变体。
+apps/flutter/app/android	Gradle	apps/flutter/app/android/settings.gradle.kts	34	app/build.gradle.kts	78	declaration-anchor	retain	同为 Android 构建体系；保留自身应用 ID、权限、签名和编译变体。
+apps/flutter/app/ios	Apple	apps/flutter/app/ios/Runner.xcodeproj/project.pbxproj	60	app/src/main/AndroidManifest.xml	52	declaration-anchor	no-equivalent	iOS Flutter AppDelegate 与 Android Activity 生命周期不同。
+apps/flutter/app/ios	Apple	apps/flutter/app/ios/Runner/Info.plist	7	app/src/main/AndroidManifest.xml	52	declaration-anchor	no-equivalent	iOS Flutter AppDelegate 与 Android Activity 生命周期不同。
+apps/flutter/app/ios	Apple	apps/flutter/app/ios/ShareExtension/Info.plist	4	app/src/main/AndroidManifest.xml	52	declaration-anchor	no-equivalent	iOS Flutter AppDelegate 与 Android Activity 生命周期不同。
+apps/flutter/app/linux	CMake	apps/flutter/app/linux/CMakeLists.txt	3			declaration-anchor	no-equivalent	Linux 桌面启动器不是 Android 容器运行时。
+apps/flutter/app/linux	CMake	apps/flutter/app/linux/flutter/CMakeLists.txt	7			declaration-anchor	no-equivalent	Linux 桌面启动器不是 Android 容器运行时。
+apps/flutter/app/linux	CMake	apps/flutter/app/linux/runner/CMakeLists.txt	2			declaration-anchor	no-equivalent	Linux 桌面启动器不是 Android 容器运行时。
+apps/flutter/app/macos	Apple	apps/flutter/app/macos/Runner.xcodeproj/project.pbxproj	19			declaration-anchor	no-equivalent	macOS 进程入口不属于 Android 产物。
+apps/flutter/app/macos	Apple	apps/flutter/app/macos/Runner/Info.plist	5			declaration-anchor	no-equivalent	macOS 进程入口不属于 Android 产物。
+apps/flutter/app/ohos	OpenHarmony	apps/flutter/app/ohos/AppScope/app.json5	3			declaration-anchor	no-equivalent	OpenHarmony Ability 没有 Android 页面直译。
+apps/flutter/app/ohos	OpenHarmony	apps/flutter/app/ohos/entry/hvigorfile.ts	25			declaration-anchor	no-equivalent	OpenHarmony Ability 没有 Android 页面直译。
+apps/flutter/app/ohos	OpenHarmony	apps/flutter/app/ohos/entry/oh-package.json5	2			declaration-anchor	no-equivalent	OpenHarmony Ability 没有 Android 页面直译。
+apps/flutter/app/ohos	CMake	apps/flutter/app/ohos/entry/src/main/cpp/CMakeLists.txt	3			declaration-anchor	no-equivalent	OpenHarmony Ability 没有 Android 页面直译。
+apps/flutter/app/ohos	OpenHarmony	apps/flutter/app/ohos/entry/src/main/module.json5	4			declaration-anchor	no-equivalent	OpenHarmony Ability 没有 Android 页面直译。
+apps/flutter/app/ohos	OpenHarmony	apps/flutter/app/ohos/entry/src/ohosTest/module.json5	4			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+apps/flutter/app/ohos	OpenHarmony	apps/flutter/app/ohos/hvigorfile.ts	117			declaration-anchor	no-equivalent	OpenHarmony Ability 没有 Android 页面直译。
+apps/flutter/app/ohos	OpenHarmony	apps/flutter/app/ohos/oh-package.json5	3			declaration-anchor	no-equivalent	OpenHarmony Ability 没有 Android 页面直译。
+apps/flutter/app	Flutter	apps/flutter/app/pubspec.yaml	1	app/build.gradle.kts	78	declaration-anchor	retain	Flutter 包依赖与 Android Gradle 依赖不可直接互换。
+apps/flutter/app/web	app-manifest	apps/flutter/app/web/manifest.debug.json	2	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt	57	declaration-anchor	pending	Web 访问仅有职责近邻；不声称浏览器宿主可移植。
+apps/flutter/app/web	app-manifest	apps/flutter/app/web/manifest.json	2	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt	57	declaration-anchor	pending	Web 访问仅有职责近邻；不声称浏览器宿主可移植。
+apps/flutter/app/windows	CMake	apps/flutter/app/windows/CMakeLists.txt	3			declaration-anchor	no-equivalent	Windows 通知与启动入口不纳入 Android APK。
+apps/flutter/app/windows	CMake	apps/flutter/app/windows/flutter/CMakeLists.txt	7			declaration-anchor	no-equivalent	Windows 通知与启动入口不纳入 Android APK。
+apps/flutter/app/windows	CMake	apps/flutter/app/windows/runner/CMakeLists.txt	2			declaration-anchor	no-equivalent	Windows 通知与启动入口不纳入 Android APK。
+apps/flutter/native	Cargo	apps/flutter/native/operit-flutter-bridge/Cargo.toml	2	app/src/main/AndroidManifest.xml	52	declaration-anchor	no-equivalent	现有 JNI 边界非 Flutter/Rust FFI；不混用 ABI。
+apps/flutter/native	Cargo	apps/flutter/native/operit-flutter-bridge/tests/ffi-receiver/Cargo.toml	2			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+apps/flutter/native	Cargo	apps/flutter/native/operit-flutter-bridge/tests/markdown-bench/Cargo.toml	2			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+apps/flutter/native	Cargo	apps/flutter/native/operit-flutter-bridge/tests/stream-fixture/Cargo.toml	2			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+apps/flutter/native	Cargo	apps/flutter/native/operit-flutter-bridge/tests/transport-fixture/Cargo.toml	2			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+apps/flutter/packages	Flutter	apps/flutter/packages/operit_ui/pubspec.yaml	1	feature/components/src/main/java/top/wkbin/tianxuan/ui/components/RuntimeComponents.kt	171	declaration-anchor	retain	保留天玄通用控件和主题，不复制上游控件实现。
+core	Cargo	core/Cargo.toml	1	settings.gradle.kts	80	declaration-anchor	retain	对照 Cargo 工作区和天玄 Gradle 子工程，不认定依赖等价。
+core/crates/application/core	Cargo	core/crates/application/core/Cargo.toml	2	app/src/main/java/top/wkbin/tianxuan/di/AppModule.kt	57	declaration-anchor	retain	装配 Host 与业务对象由 Koin 完成；不另启外部 Core。
+core/crates/command/core	Cargo	core/crates/command/core/Cargo.toml	2	runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	123	declaration-anchor	retain	路径解析、关联、解除分开处理；不自动扩大目录权限。
+core/crates/foundation/host-api	Cargo	core/crates/foundation/host-api/Cargo.toml	2	runtime/src/main/java/top/wkbin/tianxuan/runtime/terminal/TerminalSessionManager.kt	46	declaration-anchor	retain	参考启动时二次确认；保持发行版和登记目录一致性检查。
+core/crates/foundation/host-contract	Cargo	core/crates/foundation/host-contract/Cargo.toml	2	runtime/src/main/java/top/wkbin/tianxuan/runtime/terminal/TerminalWorkspace.kt	10	declaration-anchor	pending	终端配置要求有效默认项；天玄发行版配置不等于任意命令档案。
+core/crates/foundation/link	Cargo	core/crates/foundation/link/Cargo.toml	2			declaration-anchor	no-equivalent	不实现 CoreLink 的会话网络与节点隔离协议。
+core/crates/foundation/model	Cargo	core/crates/foundation/model/Cargo.toml	2	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	6	declaration-anchor	retain	只比较数据建模职责；上游 Rust 类型不反序列化到本地实体。
+core/crates/foundation/util	Cargo	core/crates/foundation/util/Cargo.toml	2	core/common/src/main/java/top/wkbin/tianxuan/core/common/logging/AppLogger.kt	17	declaration-anchor	retain	基础日志保留现有实现，非整套通用函数移植。
+core/crates/foundation/vfs	Cargo	core/crates/foundation/vfs/Cargo.toml	2	core/model/src/main/java/top/wkbin/tianxuan/core/model/StorageMountBinding.kt	10	declaration-anchor	pending	登记挂载不等于后端可用；文档 URI 的逐次权限检查仍需单独验证。
+core/crates/node/peer-link	Cargo	core/crates/node/peer-link/Cargo.toml	2			declaration-anchor	no-equivalent	点对点传输、大小限制及可靠性契约不同，未移植连接层。
+core/crates/node/relay-protocol	Cargo	core/crates/node/relay-protocol/Cargo.toml	2			declaration-anchor	no-equivalent	中继协议需要对应服务部署，不作为本机终端配置。
+core/crates/node/route-macros	Cargo	core/crates/node/route-macros/Cargo.toml	2	harness/src/main/java/top/wkbin/tianxuan/harness/validation/ToolSchemaValidator.kt	25	declaration-anchor	pending	Rust 路由宏不能代替模型参数检查与审批。
+core/crates/node/runtime	Cargo	core/crates/node/runtime/Cargo.toml	2			declaration-anchor	no-equivalent	节点路由运行时无同构宿主，不引入跨节点任务。
+core/crates/persistence/rescue	Cargo	core/crates/persistence/rescue/Cargo.toml	2	tools/src/main/java/top/wkbin/tianxuan/core/tools/AiProfileBackupCodec.kt	14	declaration-anchor	no-equivalent	只保留档案级导入，未实现密钥和整库救援。
+core/crates/persistence/store	Cargo	core/crates/persistence/store/Cargo.toml	2	core/database/src/main/java/top/wkbin/tianxuan/core/database/AppDatabase.kt	61	declaration-anchor	retain	持久化沿用 Room，不复用跨节点同步表结构。
+core/crates/plugin/codegen	Cargo	core/crates/plugin/codegen/Cargo.toml	2	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolManifestValidator.kt	10	declaration-anchor	no-equivalent	声明生成器与运行时清单验证用途不同。
+core/crates/plugin/javascript-bridge	Cargo	core/crates/plugin/javascript-bridge/Cargo.toml	2			declaration-anchor	no-equivalent	JavaScript 插件运行时与 Android WebView 不是同一信任边界。
+core/crates/plugin/sdk-ipc-bridge	Cargo	core/crates/plugin/sdk-ipc-bridge/Cargo.toml	2			declaration-anchor	no-equivalent	SDK IPC 桥依赖宿主和编解码约定，不接入 Android 进程。
+core/crates/plugin/sdk-ipc	Cargo	core/crates/plugin/sdk-ipc/Cargo.toml	2			declaration-anchor	no-equivalent	独立插件 IPC 框架无同构本地实现。
+core/crates/plugin/sdk-macros	Cargo	core/crates/plugin/sdk-macros/Cargo.toml	2			declaration-anchor	no-equivalent	Rust 过程宏只用于编译期，不移植到 Kotlin 运行时。
+core/crates/plugin/sdk	Cargo	core/crates/plugin/sdk/Cargo.toml	2	tools/src/main/java/top/wkbin/tianxuan/core/tools/LocalPluginPayloadManager.kt	28	declaration-anchor	pending	SDK 与本地包格式不同，未接受未经验证的 ToolPkg。
+core/crates/plugin/theme	Cargo	core/crates/plugin/theme/Cargo.toml	2	feature/theme/src/main/java/top/wkbin/tianxuan/ui/theme/Theme.kt	47	declaration-anchor	pending	主题可按设计令牌比较；导出格式和资源验证尚不兼容。
+core/crates/provider/local-model	Cargo	core/crates/provider/local-model/Cargo.toml	2	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/LocalLlmViewModel.kt	48	declaration-anchor	pending	引擎目录及模型清单需分别验证 ABI、格式和完整性。
+core/crates/provider/services	Cargo	core/crates/provider/services/Cargo.toml	2	harness/src/main/java/top/wkbin/tianxuan/harness/ProviderClient.kt	877	declaration-anchor	retain	保留提供商接口分层；模型能力未做等价认证。
+core/crates/proxy/bridge	Cargo	core/crates/proxy/bridge/Cargo.toml	2	app/src/main/java/top/wkbin/tianxuan/di/AppModule.kt	57	declaration-anchor	retain	保留进程内接口，未引入原生桥接目标特征。
+core/crates/proxy/dart-codegen	Cargo	core/crates/proxy/dart-codegen/Cargo.toml	2			declaration-anchor	no-equivalent	Dart 代理代码生成器无消费端。
+core/crates/proxy/local	Cargo	core/crates/proxy/local/Cargo.toml	2	harness/src/main/java/top/wkbin/tianxuan/harness/events/HarnessEventBus.kt	143	declaration-anchor	pending	只比较本机事件分发，不能替换上游命令流代理。
+core/crates/proxy/rust-codegen	Cargo	core/crates/proxy/rust-codegen/Cargo.toml	2			declaration-anchor	no-equivalent	编译期 Rust 分发生成不是 APK 运行时组件。
+core/crates/proxy/scan	Cargo	core/crates/proxy/scan/Cargo.toml	2			declaration-anchor	no-equivalent	源码扫描和平台 API 守卫属于上游构建期工具。
+core/crates/rslink/codegen	Cargo	core/crates/rslink/codegen/Cargo.toml	2			declaration-anchor	no-equivalent	类型解析与生成器面向 Rust 桥，不接入现有构建。
+core/crates/rslink/runtime	Cargo	core/crates/rslink/runtime/Cargo.toml	2	harness/src/main/java/top/wkbin/tianxuan/harness/events/HarnessEventBus.kt	143	declaration-anchor	pending	本机流订阅与跨语言附件收养语义不等价。
+core/crates/runtime/application	Cargo	core/crates/runtime/application/Cargo.toml	2	app/src/main/java/top/wkbin/tianxuan/di/TianXuanModules.kt	19	declaration-anchor	retain	运行时装配按 Kotlin 模块边界组织，不导入 Rust 核心。
+core/crates/tool/services	Cargo	core/crates/tool/services/Cargo.toml	2	harness/src/main/java/top/wkbin/tianxuan/harness/HarnessToolRoundRunner.kt	32	declaration-anchor	retain	回合编排保留本机工具执行和结果归属。
+core/examples	Cargo	core/examples/plugin-sdk-consumer/Cargo.toml	2			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+core/examples	Cargo	core/examples/provider-api-consumer/Cargo.toml	2			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+edge/boards/android_phone	Cargo	edge/boards/android_phone/Cargo.toml	2			declaration-anchor	out-of-scope	手机边缘设备配对与附属显示不纳入本地工作台。
+edge/boards/android_phone	Gradle	edge/boards/android_phone/android/app/build.gradle	1			declaration-anchor	out-of-scope	手机边缘设备配对与附属显示不纳入本地工作台。
+edge/boards/android_phone	AndroidManifest	edge/boards/android_phone/android/app/src/main/AndroidManifest.xml	1			declaration-anchor	out-of-scope	手机边缘设备配对与附属显示不纳入本地工作台。
+edge/boards/android_phone	Gradle	edge/boards/android_phone/android/build.gradle	1			declaration-anchor	out-of-scope	手机边缘设备配对与附属显示不纳入本地工作台。
+edge/boards/android_phone	Gradle	edge/boards/android_phone/android/settings.gradle	15			declaration-anchor	out-of-scope	手机边缘设备配对与附属显示不纳入本地工作台。
+edge/boards/esp32	Cargo	edge/boards/esp32/Cargo.toml	2			declaration-anchor	no-equivalent	ESP32 板卡、音频端和模拟器需要独立工具链。
+edge/boards/esp32	Cargo	edge/boards/esp32/board/Cargo.toml	2			declaration-anchor	no-equivalent	ESP32 板卡、音频端和模拟器需要独立工具链。
+edge/boards/esp32	CMake	edge/boards/esp32/board/operit_board_audio/CMakeLists.txt	1			declaration-anchor	no-equivalent	ESP32 板卡、音频端和模拟器需要独立工具链。
+edge/boards/esp32	Node	edge/boards/esp32/editor/package.json	2			declaration-anchor	no-equivalent	ESP32 板卡、音频端和模拟器需要独立工具链。
+edge/boards/esp32	Cargo	edge/boards/esp32/editor/simulator/Cargo.toml	2			declaration-anchor	no-equivalent	ESP32 板卡、音频端和模拟器需要独立工具链。
+edge/boards/esp32	Cargo	edge/boards/esp32/examples/minimal/Cargo.toml	2			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+edge/boards/esp32	CMake	edge/boards/esp32/ui_port/CMakeLists.txt	1			declaration-anchor	no-equivalent	ESP32 板卡、音频端和模拟器需要独立工具链。
+edge/boards/headless_sensor	Cargo	edge/boards/headless_sensor/Cargo.toml	2			declaration-anchor	no-equivalent	温度传感样例没有本机数据源，不伪造设备状态。
+edge/boards/pb_sbc01_h3	Cargo	edge/boards/pb_sbc01_h3/Cargo.toml	2			declaration-anchor	no-equivalent	硬件板卡的外设与状态不映射为 Android 按钮。
+edge/boards/pb_sbc01_h3	Cargo	edge/boards/pb_sbc01_h3/board/Cargo.toml	2			declaration-anchor	no-equivalent	硬件板卡的外设与状态不映射为 Android 按钮。
+edge/sdk	Cargo	edge/sdk/Cargo.toml	2			declaration-anchor	no-equivalent	面向厂商的 Edge SDK 不在 Android 依赖图。
+edge/sdk/contract	Cargo	edge/sdk/contract/Cargo.toml	2			declaration-anchor	no-equivalent	设备显示与输入输出契约没有本地实现。
+edge/sdk/node	Cargo	edge/sdk/node/Cargo.toml	2			declaration-anchor	no-equivalent	边缘节点路由不能替代本机服务生命周期。
+edge/sdk/proxy	Cargo	edge/sdk/proxy/Cargo.toml	2			declaration-anchor	no-equivalent	Edge 设备代理依赖嵌入端契约，未接入。
+edge/sdk/scene	Cargo	edge/sdk/scene/Cargo.toml	2			declaration-anchor	no-equivalent	设备场景协议与本机 DAG 工作流语义不同。
+hosts/android	Cargo	hosts/android/Cargo.toml	2	runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	123	declaration-anchor	pending	文档适配器按结果解码；单文件 SAF 选择不能当作持续挂载。
+hosts/apple	Cargo	hosts/apple/Cargo.toml	2			declaration-anchor	no-equivalent	Apple 沙箱与浏览器接入不是 Android 宿主。
+hosts/common/operit-host-data-rescue	Cargo	hosts/common/operit-host-data-rescue/Cargo.toml	2	runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimePathManager.kt	7	declaration-anchor	pending	数据救援需独占存储，不能以目录存在判断可迁移。
+hosts/common/operit-host-local-inference	Cargo	hosts/common/operit-host-local-inference/Cargo.toml	2	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/LocalLlmViewModel.kt	48	declaration-anchor	pending	平台本地推理接口不同；聊天与语音后端均未移植。
+hosts/common/operit-host-local-inference	CMake	hosts/common/operit-host-local-inference/native/CMakeLists.txt	2	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/LocalLlmViewModel.kt	48	declaration-anchor	pending	平台本地推理接口不同；聊天与语音后端均未移植。
+hosts/common/operit-host-native-common	Cargo	hosts/common/operit-host-native-common/Cargo.toml	2	runtime/src/main/java/top/wkbin/tianxuan/runtime/rootfs/RootfsInstaller.kt	25	declaration-anchor	retain	保留受管目录、解压限额和归档校验；不复用已有系统实例。
+hosts/common/operit-host-native-common	Cargo	hosts/common/operit-host-native-common/tests/port-fixture/Cargo.toml	2			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+hosts/common/operit-host-native-filesystem	Cargo	hosts/common/operit-host-native-filesystem/Cargo.toml	2	runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceFileService.kt	18	declaration-anchor	pending	文件扫描与目录编辑不是同一功能；保留本机文件边界。
+hosts/common/operit-host-native-http	Cargo	hosts/common/operit-host-native-http/Cargo.toml	2	core/network/src/main/java/top/wkbin/tianxuan/core/network/HttpClientProvider.kt	8	declaration-anchor	retain	按平台保留本机网络策略，不导入独立服务器。
+hosts/common/operit-host-native-ice	Cargo	hosts/common/operit-host-native-ice/Cargo.toml	2			declaration-anchor	no-equivalent	ICE 会话依赖独立的联网组件，未接入。
+hosts/common/operit-host-native-plugin-sdk-ipc	Cargo	hosts/common/operit-host-native-plugin-sdk-ipc/Cargo.toml	2			declaration-anchor	no-equivalent	插件 IPC 管道没有 Android 侧兼容客户端。
+hosts/common/operit-host-native-scheduler	Cargo	hosts/common/operit-host-native-scheduler/Cargo.toml	2			declaration-anchor	no-equivalent	JavaScript 宿主调度不等于 Android 作业调度。
+hosts/common/operit-host-native-storage	Cargo	hosts/common/operit-host-native-storage/Cargo.toml	2	core/security/src/main/java/top/wkbin/tianxuan/core/security/SecretManager.kt	13	declaration-anchor	pending	密钥和快照边界独立，未导入上游秘密存储。
+hosts/common/operit-host-native-terminal	Cargo	hosts/common/operit-host-native-terminal/Cargo.toml	2	runtime/src/main/java/top/wkbin/tianxuan/runtime/terminal/TerminalProcess.kt	9	declaration-anchor	pending	保留本机 PTY 会话；平台输出容量及大流量背压待单独验证。
+hosts/common/operit-linux-runtime	CMake	hosts/common/operit-linux-runtime/CMakeLists.txt	2	runtime/src/main/java/top/wkbin/tianxuan/runtime/LinuxRuntimeImpl.kt	42	declaration-anchor	no-equivalent	平台共享的 ARM64 和 iSH 后端不是天玄既有本机运行时。
+hosts/common/operit-linux-runtime	CMake	hosts/common/operit-linux-runtime/backends/arm64/CMakeLists.txt	2	runtime/src/main/java/top/wkbin/tianxuan/runtime/LinuxRuntimeImpl.kt	42	declaration-anchor	no-equivalent	平台共享的 ARM64 和 iSH 后端不是天玄既有本机运行时。
+hosts/common/operit-linux-runtime	CMake	hosts/common/operit-linux-runtime/backends/ish/CMakeLists.txt	2	runtime/src/main/java/top/wkbin/tianxuan/runtime/LinuxRuntimeImpl.kt	42	declaration-anchor	no-equivalent	平台共享的 ARM64 和 iSH 后端不是天玄既有本机运行时。
+hosts/desktop-cli-launcher	CMake	hosts/desktop-cli-launcher/CMakeLists.txt	2			declaration-anchor	no-equivalent	桌面 CLI 启动器不属于 Android 壳。
+hosts/ios	Cargo	hosts/ios/Cargo.toml	2			declaration-anchor	no-equivalent	iOS 桥、系统生命周期与串口适配没有 Android 等价入口。
+hosts/linux	Cargo	hosts/linux/Cargo.toml	2			declaration-anchor	no-equivalent	Linux 桌面宿主不等于 Android 内发行版。
+hosts/linux	CMake	hosts/linux/native/CMakeLists.txt	2			declaration-anchor	no-equivalent	Linux 桌面宿主不等于 Android 内发行版。
+hosts/macos	Cargo	hosts/macos/Cargo.toml	2			declaration-anchor	no-equivalent	macOS 窗口和交互依赖苹果桌面系统。
+hosts/ohos	Cargo	hosts/ohos/Cargo.toml	2			declaration-anchor	no-equivalent	OHOS 文档及音频入口不复用 Android 的文件选择器。
+hosts/ohos	Cargo	hosts/ohos/javascript/Cargo.toml	2			declaration-anchor	no-equivalent	OpenHarmony 的 JavaScript 宿主不能代替 Android 宿主。
+hosts/plugin-sdk-client	Cargo	hosts/plugin-sdk-client/Cargo.toml	2			declaration-anchor	no-equivalent	原生插件客户端依赖上游 IPC 约定。
+hosts/tests	Cargo	hosts/tests/daemon-fixture/Cargo.toml	2			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+hosts/tests	Cargo	hosts/tests/terminal-contracts/Cargo.toml	2			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+hosts/web	Cargo	hosts/web/Cargo.toml	2	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt	57	declaration-anchor	no-equivalent	浏览器原生宿主与手机端网页访问服务是不同产品面。
+hosts/windows	Cargo	hosts/windows/Cargo.toml	2			declaration-anchor	no-equivalent	Windows 进程和浏览器接入无 Android 直接实现。
+plugins/packages/buildin/automatic_ui_base	ToolPkg	plugins/packages/buildin/automatic_ui_base/manifest.json	3			declaration-anchor	out-of-scope	UI 自动化只核清单，不扩大 Android 系统权限。
+plugins/packages/buildin/change_review	ToolPkg	plugins/packages/buildin/change_review/manifest.json	3	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ToolDiffView.kt	58	declaration-anchor	pending	天玄展示工具变更，未实现独立变更审阅工作台。
+plugins/packages/buildin/change_review	Node	plugins/packages/buildin/change_review/package.json	3	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ToolDiffView.kt	58	declaration-anchor	pending	天玄展示工具变更，未实现独立变更审阅工作台。
+plugins/packages/buildin/character_cards	ToolPkg	plugins/packages/buildin/character_cards/manifest.json	3	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgencyAgentCatalogLoader.kt	44	declaration-anchor	pending	角色目录不兼容上游角色资产与公共 API。
+plugins/packages/buildin/character_cards	Node	plugins/packages/buildin/character_cards/package.json	3	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgencyAgentCatalogLoader.kt	44	declaration-anchor	pending	角色目录不兼容上游角色资产与公共 API。
+plugins/packages/buildin/coding_suite	ToolPkg	plugins/packages/buildin/coding_suite/manifest.json	3	harness/src/main/java/top/wkbin/tianxuan/harness/prompt/SystemPromptBuilder.kt	32	declaration-anchor	pending	编程提示语保留本机注入顺序，包内钩子未移植。
+plugins/packages/buildin/daily_life	ToolPkg	plugins/packages/buildin/daily_life/manifest.json	3	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowScheduler.kt	44	declaration-anchor	pending	定时动作不能绕过本机计划配置和用户选择。
+plugins/packages/buildin/docs_editor	ToolPkg	plugins/packages/buildin/docs_editor/manifest.json	3	feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/CodeEditorScreen.kt	99	declaration-anchor	pending	只支持当前文本编辑链，非任意文档编辑器注册表。
+plugins/packages/buildin/docs_editor	Node	plugins/packages/buildin/docs_editor/package.json	2	feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/CodeEditorScreen.kt	99	declaration-anchor	pending	只支持当前文本编辑链，非任意文档编辑器注册表。
+plugins/packages/buildin/goal_mode	ToolPkg	plugins/packages/buildin/goal_mode/manifest.json	3	harness/src/main/java/top/wkbin/tianxuan/harness/goal/GoalModels.kt	6	declaration-anchor	pending	目标生命周期按现有实体处理，未复用上游钩子。
+plugins/packages/buildin/message_translation	ToolPkg	plugins/packages/buildin/message_translation/manifest.json	3	core/common/src/main/java/top/wkbin/tianxuan/core/common/translation/TranslationManager.kt	69	declaration-anchor	pending	本地翻译入口与消息翻译弹窗配置分离。
+plugins/packages/buildin/plan_mode	ToolPkg	plugins/packages/buildin/plan_mode/manifest.json	3	harness/src/main/java/top/wkbin/tianxuan/harness/projection/PlanModeProjection.kt	15	declaration-anchor	retain	保留已有计划投影；不从 XML 直接触发操作。
+plugins/packages/buildin/super_admin	ToolPkg	plugins/packages/buildin/super_admin/manifest.json	3			declaration-anchor	out-of-scope	仅核对声明；特权扩展不采纳。
+plugins/packages/buildin/workflow	ToolPkg	plugins/packages/buildin/workflow/manifest.json	3	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorScreen.kt	92	declaration-anchor	pending	DAG 编辑与启停可比，触发器和持久化协议不兼容。
+plugins/packages/buildin/workflow	Node	plugins/packages/buildin/workflow/package.json	3	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorScreen.kt	92	declaration-anchor	pending	DAG 编辑与启停可比，触发器和持久化协议不兼容。
+plugins/packages	ToolPkg	plugins/packages/examples/device_speech_processor/manifest.json	3			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+plugins/packages	ToolPkg	plugins/packages/examples/toolpkg_usearch_demo/manifest.json	4			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+plugins/packages	Node	plugins/packages/examples/toolpkg_usearch_demo/package.json	2			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+plugins/packages	ToolPkg	plugins/packages/examples/toolpkg_wasm_demo/manifest.json	4			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+plugins/packages	Node	plugins/packages/examples/toolpkg_wasm_demo/package.json	3			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+plugins/packages/external/ai_chat_presentation	ToolPkg	plugins/packages/external/ai_chat_presentation/manifest.json	3	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ChatMessageBubbles.kt	94	declaration-anchor	pending	不移植角色展示插件；保留原生气泡。
+plugins/packages/external/connector_hub	ToolPkg	plugins/packages/external/connector_hub/manifest.json	3			declaration-anchor	no-equivalent	连接器中枢要求独立账号与服务契约。
+plugins/packages/external/context_limiter	ToolPkg	plugins/packages/external/context_limiter/manifest.json	4	harness/src/main/java/top/wkbin/tianxuan/harness/ContextWindowPolicy.kt	8	declaration-anchor	retain	上下文上限保留天玄本地策略，不依赖插件环境变量。
+plugins/packages/external/debug_msg_dump	ToolPkg	plugins/packages/external/debug_msg_dump/manifest.json	3	core/security/src/main/java/top/wkbin/tianxuan/core/security/SecretRedactor.kt	5	declaration-anchor	out-of-scope	不导出原始消息和提示词，日志只保留必要诊断。
+plugins/packages/external/deepseek_dafeiyu	ToolPkg	plugins/packages/external/deepseek_dafeiyu/manifest.json	3			declaration-anchor	no-equivalent	外部角色插件与品牌资产没有产品映射。
+plugins/packages/external/desktop_widget_demo	ToolPkg	plugins/packages/external/desktop_widget_demo/manifest.json	3			declaration-anchor	no-equivalent	桌面小部件演示不是 Android 浮窗。
+plugins/packages/external/dino_runner	ToolPkg	plugins/packages/external/dino_runner/manifest.json	4			declaration-anchor	no-equivalent	跑酷游戏不是工作台功能，不移植游戏资产。
+plugins/packages/external/edge_esp32_pet	ToolPkg	plugins/packages/external/edge_esp32_pet/manifest.json	3			declaration-anchor	no-equivalent	ESP32 伴随角色需要配套硬件和站点。
+plugins/packages/external/edge_pixel_pet	ToolPkg	plugins/packages/external/edge_pixel_pet/manifest.json	3			declaration-anchor	no-equivalent	像素伴随角色依赖边缘设备，不引入角色资源。
+plugins/packages/external/edge_watch_pet	ToolPkg	plugins/packages/external/edge_watch_pet/manifest.json	3			declaration-anchor	no-equivalent	手表伴随角色需独立设备运行时。
+plugins/packages/external/feishu	ToolPkg	plugins/packages/external/feishu/manifest.json	3			declaration-anchor	out-of-scope	飞书渠道需要单独授权，未连接或发送消息。
+plugins/packages/external/floating_window_demo	ToolPkg	plugins/packages/external/floating_window_demo/manifest.json	3	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/floating/FloatingChatService.kt	40	declaration-anchor	pending	只比较浮窗生命周期，未复用演示角色和权限请求。
+plugins/packages/external/image_workbench	ToolPkg	plugins/packages/external/image_workbench/manifest.json	3	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/artifact/ArtifactPreviewSheet.kt	89	declaration-anchor	no-equivalent	文件预览不等于图片创作工作台。
+plugins/packages/external/image_workbench	Node	plugins/packages/external/image_workbench/package.json	3	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/artifact/ArtifactPreviewSheet.kt	89	declaration-anchor	no-equivalent	文件预览不等于图片创作工作台。
+plugins/packages/external/message_insert	ToolPkg	plugins/packages/external/message_insert/manifest.json	3	harness/src/main/java/top/wkbin/tianxuan/harness/queue/PromptQueueManager.kt	25	declaration-anchor	pending	排队与向历史插入消息不是同一语义，保留原始归属。
+plugins/packages/external/moss_atelier	ToolPkg	plugins/packages/external/moss_atelier/manifest.json	3	feature/theme/src/main/java/top/wkbin/tianxuan/ui/theme/Theme.kt	47	declaration-anchor	pending	只比较主题职责，不引入主题包或资产。
+plugins/packages/external/music_studio	ToolPkg	plugins/packages/external/music_studio/manifest.json	3			declaration-anchor	no-equivalent	不引入音乐生成与制作页面。
+plugins/packages/external/music_studio	Node	plugins/packages/external/music_studio/package.json	2			declaration-anchor	no-equivalent	不引入音乐生成与制作页面。
+plugins/packages/external/openui	ToolPkg	plugins/packages/external/openui/manifest.json	3	feature/a2uipoc/src/main/java/top/wkbin/tianxuan/feature/a2uipoc/TianXuanA2uiRenderer.kt	45	declaration-anchor	pending	XML 渲染钩子与结构化 A2UI 契约不同。
+plugins/packages/external/openui	Node	plugins/packages/external/openui/package.json	2	feature/a2uipoc/src/main/java/top/wkbin/tianxuan/feature/a2uipoc/TianXuanA2uiRenderer.kt	45	declaration-anchor	pending	XML 渲染钩子与结构化 A2UI 契约不同。
+plugins/packages/external/permission_overlay	ToolPkg	plugins/packages/external/permission_overlay/manifest.json	3	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ApprovalRequestCard.kt	40	declaration-anchor	retain	保留应用内审批，不增设悬浮授权入口。
+plugins/packages/external/proactive_messages	ToolPkg	plugins/packages/external/proactive_messages/manifest.json	3	app/src/main/java/top/wkbin/tianxuan/workflow/WorkflowScheduleWorker.kt	18	declaration-anchor	pending	时钟驱动触发需独立授权；不自动发起外部沟通。
+plugins/packages/external/project_maintenance	ToolPkg	plugins/packages/external/project_maintenance/manifest.json	3	feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/WorkspaceBuildTaskCoordinator.kt	28	declaration-anchor	pending	工作区构建不等于长期维护服务，不擅自后台修改项目。
+plugins/packages/external/project_maintenance	Node	plugins/packages/external/project_maintenance/package.json	2	feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/WorkspaceBuildTaskCoordinator.kt	28	declaration-anchor	pending	工作区构建不等于长期维护服务，不擅自后台修改项目。
+plugins/packages/external/qqbot	ToolPkg	plugins/packages/external/qqbot/manifest.json	3			declaration-anchor	out-of-scope	QQ 消息渠道未接入，不使用外部账号。
+plugins/packages/external/sidebar_bing_action	ToolPkg	plugins/packages/external/sidebar_bing_action/manifest.json	3	feature/browser/src/main/java/top/wkbin/tianxuan/ui/browser/BrowserScreen.kt	59	declaration-anchor	no-equivalent	侧栏快捷链接不作为默认搜索源。
+plugins/packages/external/sidebar_model_sites	ToolPkg	plugins/packages/external/sidebar_model_sites/manifest.json	3	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/ModelProfilesScreen.kt	83	declaration-anchor	no-equivalent	模型站点导航不等于本地配置档案。
+plugins/packages/external/subagents	ToolPkg	plugins/packages/external/subagents/manifest.json	3	harness/src/main/java/top/wkbin/tianxuan/harness/SubagentOrchestrator.kt	56	declaration-anchor	pending	本地子代理任务按所属会话管理，不转发跨节点请求。
+plugins/packages/external/subagents	Node	plugins/packages/external/subagents/package.json	2	harness/src/main/java/top/wkbin/tianxuan/harness/SubagentOrchestrator.kt	56	declaration-anchor	pending	本地子代理任务按所属会话管理，不转发跨节点请求。
+plugins/packages/external/task_status_pet	ToolPkg	plugins/packages/external/task_status_pet/manifest.json	3	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ToolActivityPill.kt	77	declaration-anchor	retain	状态由本地任务卡呈现，不引入角色服务。
+plugins/packages/external/template_try	ToolPkg	plugins/packages/external/template_try/manifest.json	3	project-template/src/main/java/top/wkbin/tianxuan/template/ProjectTemplateEngine.kt	7	declaration-anchor	pending	模板试验插件不是可安装项目模板，需独立清单转换。
+plugins/packages/external/voice_call	ToolPkg	plugins/packages/external/voice_call/manifest.json	3			declaration-anchor	no-equivalent	音频通话需实时媒体和设备许可，不等同于聊天输入。
+plugins/packages/external/waifu	ToolPkg	plugins/packages/external/waifu/manifest.json	3	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/SessionMemorySheet.kt	54	declaration-anchor	no-equivalent	本机会话记忆不是角色关系合并协议。
+plugins/packages/external/wechat	ToolPkg	plugins/packages/external/wechat/manifest.json	3			declaration-anchor	out-of-scope	微信渠道需要独立授权，未接入或代发。
+plugins/packages/external/worldbook	ToolPkg	plugins/packages/external/worldbook/manifest.json	3	harness/src/main/java/top/wkbin/tianxuan/harness/knowledge/KnowledgeManager.kt	22	declaration-anchor	pending	词条管理与知识检索有交叉，未导入世界书内容或执行规则。
+plugins/sdk/clients/dart	Gradle	plugins/sdk/clients/dart/android/build.gradle	15			declaration-anchor	no-equivalent	Dart SDK 客户端无 Dart 宿主消费端。
+plugins/sdk/clients/dart	AndroidManifest	plugins/sdk/clients/dart/android/src/main/AndroidManifest.xml	1			declaration-anchor	no-equivalent	Dart SDK 客户端无 Dart 宿主消费端。
+plugins/sdk/clients/dart	Flutter	plugins/sdk/clients/dart/pubspec.yaml	1			declaration-anchor	no-equivalent	Dart SDK 客户端无 Dart 宿主消费端。
+plugins/sdk/clients/kotlin	Gradle	plugins/sdk/clients/kotlin/android/build.gradle.kts	1	tools/src/main/java/top/wkbin/tianxuan/core/tools/LocalPluginPayloadManager.kt	28	declaration-anchor	no-equivalent	同为 Kotlin 不代表客户端兼容；上游需专门 IPC 宿主。
+plugins/sdk/clients/kotlin	Gradle	plugins/sdk/clients/kotlin/android/settings.gradle.kts	2	tools/src/main/java/top/wkbin/tianxuan/core/tools/LocalPluginPayloadManager.kt	28	declaration-anchor	no-equivalent	同为 Kotlin 不代表客户端兼容；上游需专门 IPC 宿主。
+plugins/sdk/clients/kotlin	Gradle	plugins/sdk/clients/kotlin/build.gradle.kts	1	tools/src/main/java/top/wkbin/tianxuan/core/tools/LocalPluginPayloadManager.kt	28	declaration-anchor	no-equivalent	同为 Kotlin 不代表客户端兼容；上游需专门 IPC 宿主。
+plugins/sdk/clients/kotlin	Gradle	plugins/sdk/clients/kotlin/settings.gradle.kts	2	tools/src/main/java/top/wkbin/tianxuan/core/tools/LocalPluginPayloadManager.kt	28	declaration-anchor	no-equivalent	同为 Kotlin 不代表客户端兼容；上游需专门 IPC 宿主。
+plugins/sdk/clients/rust	Cargo	plugins/sdk/clients/rust/Cargo.toml	2			declaration-anchor	no-equivalent	Rust SDK 客户端依赖专属连接协议。
+plugins/sdk/clients/typescript	Node	plugins/sdk/clients/typescript/package.json	2			declaration-anchor	no-equivalent	TypeScript 导出依赖上游类型生成物，不接入 JS 运行时。
+plugins/sdk/examples	Node	plugins/sdk/examples/vite-typescript/package.json	2			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+plugins/sdk/native	Cargo	plugins/sdk/native/Cargo.toml	2			declaration-anchor	no-equivalent	原生会话表与天玄工具注册表不是同一协议。
+plugins/skills/buildin/PackageBuilder	Skill	plugins/skills/buildin/PackageBuilder/SKILL.md	2	tools/src/main/java/top/wkbin/tianxuan/core/tools/skill/SkillInstallationManager.kt	34	declaration-anchor	pending	只识别技能说明，未按其内容构建、启用或执行。
+plugins/skills/buildin/multi-node-collaboration	Skill	plugins/skills/buildin/multi-node-collaboration/SKILL.md	2			declaration-anchor	out-of-scope	多节点技能文档不构成设备授权，不建立协作网络。
+plugins/tools	Node	plugins/tools/package.json	2			declaration-anchor	no-equivalent	类型快照同步脚本仅适用于上游 SDK。
+tools/apps/builtin/android-accessibility	Gradle	tools/apps/builtin/android-accessibility/build.gradle.kts	5	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/permission/PermissionGuideScreen.kt	64	declaration-anchor	out-of-scope	只比较 Android 能力边界，不安装辅助应用或更改权限。
+tools/apps/builtin/android-accessibility	Gradle	tools/apps/builtin/android-accessibility/settings.gradle.kts	9	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/permission/PermissionGuideScreen.kt	64	declaration-anchor	out-of-scope	只比较 Android 能力边界，不安装辅助应用或更改权限。
+tools/apps/builtin/android-accessibility	AndroidManifest	tools/apps/builtin/android-accessibility/src/main/AndroidManifest.xml	1	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/permission/PermissionGuideScreen.kt	64	declaration-anchor	out-of-scope	只比较 Android 能力边界，不安装辅助应用或更改权限。
+tools/apps/builtin/android-shizuku	Gradle	tools/apps/builtin/android-shizuku/build.gradle.kts	1			declaration-anchor	out-of-scope	只核伴随应用声明，不启动额外系统服务或提权。
+tools/apps/builtin/android-shizuku	AndroidManifest	tools/apps/builtin/android-shizuku/src/main/AndroidManifest.xml	1			declaration-anchor	out-of-scope	只核伴随应用声明，不启动额外系统服务或提权。
+tools/apps/builtin/android-shizuku	CMake	tools/apps/builtin/android-shizuku/src/main/cpp/CMakeLists.txt	2			declaration-anchor	out-of-scope	只核伴随应用声明，不启动额外系统服务或提权。
+tools/apps/builtin/android-ui-server	Gradle	tools/apps/builtin/android-ui-server/build.gradle.kts	3			declaration-anchor	out-of-scope	原生窗口载荷不作为普通应用组件导入。
+tools/apps/builtin/android-ui-server	AndroidManifest	tools/apps/builtin/android-ui-server/src/main/AndroidManifest.xml	1			declaration-anchor	out-of-scope	原生窗口载荷不作为普通应用组件导入。
+tools/apps/external/figma	app-manifest	tools/apps/external/figma/manifest.json	2			declaration-anchor	no-equivalent	设计桥插件需要 Figma 端配套，未接入设计账号。
+tools/apps/external/figma	Node	tools/apps/external/figma/package.json	2			declaration-anchor	no-equivalent	设计桥插件需要 Figma 端配套，未接入设计账号。
+tools/apps/external/manager	Node	tools/apps/external/manager/package.json	2			declaration-anchor	no-equivalent	管理面板依赖独立服务、账号与部署，不映射为本地设置。
+tools/apps/external/manager	Node	tools/apps/external/manager/web/package.json	2			declaration-anchor	no-equivalent	管理面板依赖独立服务、账号与部署，不映射为本地设置。
+tools/apps/external/relay	Cargo	tools/apps/external/relay/Cargo.toml	2			declaration-anchor	no-equivalent	中继服务不属于 Android 单机 APK。
+tools/apps/external/theme-studio	Flutter	tools/apps/external/theme-studio/preview/pubspec.yaml	1	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/AppearanceSettingsScreen.kt	72	declaration-anchor	pending	主题预览与制作分为两个工程，未互认资源包。
+tools/apps/external/theme-studio	Node	tools/apps/external/theme-studio/studio/package.json	2	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/AppearanceSettingsScreen.kt	72	declaration-anchor	pending	主题预览与制作分为两个工程，未互认资源包。
+tools/release	WiX	tools/release/windows-installer/Package.wxs	12			declaration-anchor	no-equivalent	Windows 安装器声明依赖独立平台和工具链，不转入 APK。
+tools/release	.NET	tools/release/windows-installer/actions/OperitCleanupActions.csproj	1			declaration-anchor	no-equivalent	Windows 安装器声明依赖独立平台和工具链，不转入 APK。
+tools/release	.NET	tools/release/windows-installer/cleanup/Operit2DataCleanup.csproj	1			declaration-anchor	no-equivalent	Windows 安装器声明依赖独立平台和工具链，不转入 APK。
+tools/release	.NET	tools/release/windows-installer/tests/CleanupTests.csproj	1			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+tools/release	.NET	tools/release/windows-installer/ui/OperitInstaller.csproj	1			declaration-anchor	no-equivalent	Windows 安装器声明依赖独立平台和工具链，不转入 APK。
+tools/tests	AndroidManifest	tools/tests/fixtures/android_video_smoke/AndroidManifest.xml	1			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+tools/tests	AndroidManifest	tools/tests/fixtures/android_window_smoke/AndroidManifest.xml	1			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+tools/tests	AndroidManifest	tools/tests/fixtures/android_window_smoke/owner_probe/AndroidManifest.xml	1			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+tools/tests	Cargo	tools/tests/fixtures/ohos_secret_store/Cargo.toml	2			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+tools/tests	CMake	tools/tests/fixtures/windows_record_lifetime/CMakeLists.txt	2			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。
+tools/tests	CMake	tools/tests/fixtures/windows_window_lifetime/CMakeLists.txt	2			declaration-anchor	out-of-scope	测试、夹具或示例工程并非独立产品入口，不折算为天玄测试。

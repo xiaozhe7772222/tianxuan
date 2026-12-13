@@ -1,0 +1,294 @@
+module	tracked_paths	upstream_path	upstream_line	tianxuan_path	tianxuan_line	coverage	disposition	notes
+(root)	9	README-zh.md	93	app/src/main/java/top/wkbin/tianxuan/di/AppModule.kt	57	declaration-anchor	retain	保留 Android 单宿主装配；Space 多节点模型不等于本地工作区。
+.github	16	.github/workflows/android-flutter-build.yml	41	.github/workflows/release.yml	12	declaration-anchor	retain	正式构建继续走 Gradle、签名和 APK 验证，不复用 Flutter 工作流。
+.vscode	2					inventory	inventory	编辑器配置，不是产品模块。
+apps/android-module	12	apps/android-module/README.md	5	app/src/main/AndroidManifest.xml	52	declaration-anchor	out-of-scope	系统模块安装形态不是普通 APK；不接管已有特权实例。
+apps/cli	39	apps/cli/src/acp.rs	64	harness/src/main/java/top/wkbin/tianxuan/harness/ProviderClient.kt	877	source-anchor	pending	ACP 命令行与天玄模型服务是不同协议；适配层和鉴权未验证。
+apps/cli/src/tui	29	apps/cli/src/tui/config/model_editor.rs	18	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/ModelEditorScreen.kt	100	source-anchor	retain	同为模型编辑；保留原生表单，不搬运 TUI 焦点逻辑。
+apps/flutter/app	11	apps/flutter/app/pubspec.yaml	1	app/build.gradle.kts	78	declaration-anchor	retain	Flutter 包依赖与 Android Gradle 依赖不可直接互换。
+apps/flutter/app/.vscode	1					inventory	inventory	Flutter 编辑器设置，无产品执行路径。
+apps/flutter/app/android	132	apps/flutter/app/android/app/src/main/kotlin/app/operit/DocumentPickerRequest.kt	19	runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	406	source-anchor	retain	文件选择交由 Android 授权；保持单次导出目的地。
+apps/flutter/app/apple	1	apps/flutter/app/apple/README.md	1	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/LocalLlmViewModel.kt	48	declaration-anchor	no-equivalent	Apple 推理构建与 Android 本地模型安装不等价。
+apps/flutter/app/assets	71					inventory	inventory	字体图片等资源仅盘点，不导入素材。
+apps/flutter/app/hook	3	apps/flutter/app/hook/build.dart	9	app/build.gradle.kts	78	source-anchor	no-equivalent	v86 资源构建钩子不适用于原生 PRoot 产物。
+apps/flutter/app/integration_test	15	apps/flutter/app/integration_test/avatar_import_test.dart	19	app/src/main/AndroidManifest.xml	52	source-anchor	pending	头像导入为上游集成试验；本地文件选择与取消需另测。
+apps/flutter/app/ios	63	apps/flutter/app/ios/Runner/AppDelegate.swift	8	app/src/main/AndroidManifest.xml	52	source-anchor	no-equivalent	iOS Flutter AppDelegate 与 Android Activity 生命周期不同。
+apps/flutter/app/lib	1	apps/flutter/app/lib/main.dart	33	app/src/main/java/top/wkbin/tianxuan/TianXuanApplication.kt	38	source-anchor	retain	主入口保留 Android 冷启动与依赖注入。
+apps/flutter/app/lib/core/application	5	apps/flutter/app/lib/core/application/WorkActivityPresentationService.dart	120	app/src/main/java/top/wkbin/tianxuan/service/AgentForegroundService.kt	47	source-anchor	pending	运行活动按任务归属呈现；待验证进程重建时的通知。
+apps/flutter/app/lib/core/backup	2	apps/flutter/app/lib/core/backup/ChatBackupService.dart	58	tools/src/main/java/top/wkbin/tianxuan/core/tools/AiProfileBackupCodec.kt	14	source-anchor	pending	模型档案导出不是聊天备份；整库还原策略待定。
+apps/flutter/app/lib/core/bridge	14	apps/flutter/app/lib/core/bridge/CoreProxy.dart	42	app/src/main/java/top/wkbin/tianxuan/di/TianXuanModules.kt	19	source-anchor	retain	平台绑定用 Koin；无 Dart 异步代理互操作。
+apps/flutter/app/lib/core/browser	4	apps/flutter/app/lib/core/browser/BrowserSessions.dart	12	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/BrowserRegistryImpl.kt	20	source-anchor	retain	浏览器会话沿用本机注册表，无跨节点订阅。
+apps/flutter/app/lib/core/compose	1	apps/flutter/app/lib/core/compose/compose_program_buffer.dart	5	feature/a2uipoc/src/main/java/top/wkbin/tianxuan/feature/a2uipoc/TianXuanA2uiRenderer.kt	45	source-anchor	pending	Compose 程序缓冲与结构化 UI 渲染协议不同，待核对组件白名单。
+apps/flutter/app/lib/core/device	1	apps/flutter/app/lib/core/device/DeviceSurfaceController.dart	23	runtime/src/main/java/top/wkbin/tianxuan/runtime/virtualdisplay/VirtualScreenToolkit.kt	29	source-anchor	out-of-scope	仅标示设备界面职责边界，不引入远程控制能力。
+apps/flutter/app/lib/core/errors	1	apps/flutter/app/lib/core/errors/UnhandledErrorReporter.dart	38	core/common/src/main/java/top/wkbin/tianxuan/core/common/logging/AppLogger.kt	17	source-anchor	retain	统一异常记录留在应用日志，不增加远程上报。
+apps/flutter/app/lib/core/host	30	apps/flutter/app/lib/core/host/IncomingAttachmentService.dart	54	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/AttachmentImports.kt	25	source-anchor	pending	附件按来源会话导入；多次切换与退出时资源清理待实机复核。
+apps/flutter/app/lib/core/link	4	apps/flutter/app/lib/core/link/CoreLinkCodec.dart	54	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt	57	source-anchor	no-equivalent	CoreLink 流编解码不是天玄网页通道的线协议。
+apps/flutter/app/lib/core/logging	6	apps/flutter/app/lib/core/logging/ClientLogger.dart	10	core/security/src/main/java/top/wkbin/tianxuan/core/security/SecretRedactor.kt	5	source-anchor	retain	日志沿用本地脱敏策略；不导出整段对话。
+apps/flutter/app/lib/core/notifications	2	apps/flutter/app/lib/core/notifications/NotificationActivationService.dart	147	app/src/main/java/top/wkbin/tianxuan/MainActivity.kt	76	source-anchor	pending	通知跳转需区分冷启动和复用，待实机验证重复投递。
+apps/flutter/app/lib/core/proxy	1	apps/flutter/app/lib/core/proxy/ToolArguments.dart	8	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ChatToolCards.kt	445	source-anchor	retain	参数可见性由工具卡片管理；展示不能授予执行权。
+apps/flutter/app/lib/core/runtime	10	apps/flutter/app/lib/core/runtime/RuntimeBootstrapManager.dart	56	runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimePathManager.kt	7	source-anchor	retain	路径初始化由单应用管理；多身份存储不能按目录直接套用。
+apps/flutter/app/lib/core/snapshot	1	apps/flutter/app/lib/core/snapshot/SnapshotImportUploader.dart	59	runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceArchive.kt	24	source-anchor	pending	只对项目归档检查暂存和提交；不是整机快照恢复。
+apps/flutter/app/lib/core/theme	1	apps/flutter/app/lib/core/theme/PluginThemeSnapshot.dart	7	feature/theme/src/main/java/top/wkbin/tianxuan/ui/theme/Theme.kt	47	source-anchor	retain	保留 Compose 主题，不派生托管页面的 CSS 主题协议。
+apps/flutter/app/lib/core/update	4	apps/flutter/app/lib/core/update/AppUpdateModels.dart	20	core/network/src/main/java/top/wkbin/tianxuan/core/network/AppUpdateManager.kt	22	source-anchor	retain	下载阶段与校验分离，保持本机版本和包身份检查。
+apps/flutter/app/lib/core/web_visit	6	apps/flutter/app/lib/core/web_visit/WebVisitBridge.dart	8	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/engine/AndroidInAppBrowserEngine.kt	36	source-anchor	retain	网页访问保留应用内引擎，未接入上游访问桥。
+apps/flutter/app/lib/data	3	apps/flutter/app/lib/data/preferences/AppLanguage.dart	8	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/SettingsLocalization.kt	22	source-anchor	retain	语言与资源回退由 Android 端处理。
+apps/flutter/app/lib/l10n	5	apps/flutter/app/lib/l10n/AppLocalization.dart	9	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/SettingsLocalizationDynamic.kt	19	source-anchor	retain	资源访问沿用天玄语言表，不拷贝上游生成文件。
+apps/flutter/app/lib/ui/common	90	apps/flutter/app/lib/ui/common/ApiErrorText.dart	20	tools/src/main/java/top/wkbin/tianxuan/core/tools/AgentModelConnectionTester.kt	11	source-anchor	pending	区分模型连接错误与实际能力；待核对额度、限流和权限提示。
+apps/flutter/app/lib/ui/features	1	apps/flutter/app/lib/ui/features/FeatureStartupRoutes.dart	6	app/src/main/java/top/wkbin/tianxuan/MainActivity.kt	76	source-anchor	retain	页面装配与就绪判断沿用本地引导。
+apps/flutter/app/lib/ui/features/announcement	1	apps/flutter/app/lib/ui/features/announcement/RemoteAnnouncementHost.dart	13	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/AboutCommunityScreen.kt	54	source-anchor	no-equivalent	社区信息不等于在线公告托管；不新增远端内容加载。
+apps/flutter/app/lib/ui/features/chat	1	apps/flutter/app/lib/ui/features/chat/PendingChatDraftHandler.dart	5	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ChatComposer.kt	59	source-anchor	pending	草稿和发送状态须分开；待验证轮换且回到原会话。
+apps/flutter/app/lib/ui/features/chat/components	21	apps/flutter/app/lib/ui/features/chat/components/ChatToolPermissionPanel.dart	36	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ApprovalRequestCard.kt	40	source-anchor	pending	请求身份变化需重置提交态；待验证重复点击及过期。
+apps/flutter/app/lib/ui/features/chat/components/attachments	2	apps/flutter/app/lib/ui/features/chat/components/attachments/AttachmentViewerDialog.dart	23	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/PdfPreviewDialog.kt	59	source-anchor	retain	保留附件预览能力，PDF 可预览不等于通用媒体查看器。
+apps/flutter/app/lib/ui/features/chat/components/part	15	apps/flutter/app/lib/ui/features/chat/components/part/SvgTagRenderer.dart	11	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ChatMessageBubbles.kt	94	source-anchor	pending	消息内容与嵌入 SVG 的渲染策略不同；待核内容边界。
+apps/flutter/app/lib/ui/features/chat/components/share	2	apps/flutter/app/lib/ui/features/chat/components/share/ChatShareImageGenerator.dart	18	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ChatMessageList.kt	80	source-anchor	pending	消息列表不是海报生成器；隐私遮挡与分享范围待定。
+apps/flutter/app/lib/ui/features/chat/components/style	34	apps/flutter/app/lib/ui/features/chat/components/style/ThemedChatMessage.dart	20	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ChatMessageBubbles.kt	94	source-anchor	retain	样式沿用原生主题和气泡，保持长文本可读。
+apps/flutter/app/lib/ui/features/chat/components/workspace	27	apps/flutter/app/lib/ui/features/chat/components/workspace/WorkspaceFileTree.dart	107	feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/WorkspaceFileRequests.kt	47	source-anchor	local-tested	复测列表代次，不允许旧目录结果或错误覆盖新请求。
+apps/flutter/app/lib/ui/features/chat/components/workspace/browser	31	apps/flutter/app/lib/ui/features/chat/components/workspace/browser/permissions/WorkspaceBrowserPermissionDialog.dart	43	core/browser/src/main/java/top/wkbin/tianxuan/core/browser/BrowserPreferences.kt	14	source-anchor	retain	网页权限独立于工具授权，保留来源和资源边界。
+apps/flutter/app/lib/ui/features/chat/components/workspace/context_stats	6	apps/flutter/app/lib/ui/features/chat/components/workspace/context_stats/ContextUsagePanel.dart	16	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ContextUsageDialog.kt	57	source-anchor	retain	展示当前上下文用量；不据 UI 推断模型上限。
+apps/flutter/app/lib/ui/features/chat/components/workspace/device	4	apps/flutter/app/lib/ui/features/chat/components/workspace/device/DeviceSurfaceGeometry.dart	6	runtime/src/main/java/top/wkbin/tianxuan/runtime/virtualdisplay/VirtualScreenToolkit.kt	29	source-anchor	out-of-scope	屏幕几何是界面表示，不新增捕获或输入权限。
+apps/flutter/app/lib/ui/features/chat/components/workspace/file_preview	11	apps/flutter/app/lib/ui/features/chat/components/workspace/file_preview/WorkspaceTextDocument.dart	49	runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceTextDocument.kt	87	source-anchor	local-tested	加入打开时版本、写前复核与新版本回传；草稿冲突、连续保存已测。
+apps/flutter/app/lib/ui/features/chat/components/workspace/html_preview	4	apps/flutter/app/lib/ui/features/chat/components/workspace/html_preview/WorkspaceHtmlPreviewServer.dart	6	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/artifact/ArtifactPreviewSheet.kt	89	source-anchor	pending	预览与运行服务不同；待核本地 HTML 的网络边界。
+apps/flutter/app/lib/ui/features/chat/components/workspace/terminal	5	apps/flutter/app/lib/ui/features/chat/components/workspace/terminal/WorkspaceTerminalSessions.dart	85	runtime/src/main/java/top/wkbin/tianxuan/runtime/terminal/TerminalSessionManager.kt	46	source-anchor	retain	终端按会话 ID 关闭；保留本地进程所有权。
+apps/flutter/app/lib/ui/features/chat/screens	1	apps/flutter/app/lib/ui/features/chat/screens/AIChatScreen.dart	111	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ChatScreen.kt	129	source-anchor	retain	主聊天保留 Compose 导航，未导入 Flutter 内嵌页。
+apps/flutter/app/lib/ui/features/chat/tts	2	apps/flutter/app/lib/ui/features/chat/tts/TtsFloatingPanel.dart	8			source-anchor	no-equivalent	未发现对应的独立 TTS 播放面板；不随编辑器引入语音依赖。
+apps/flutter/app/lib/ui/features/chat/viewmodel	4	apps/flutter/app/lib/ui/features/chat/viewmodel/WorkspaceFileModels.dart	8	runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceFileService.kt	38	source-anchor	local-tested	复测已登记目录的文件操作；编辑器不再凭项目别名直接写入。
+apps/flutter/app/lib/ui/features/chat/voice_input	4	apps/flutter/app/lib/ui/features/chat/voice_input/ChatVoiceWave.dart	40			source-anchor	no-equivalent	语音波形是录音端交互；未接入此采集链。
+apps/flutter/app/lib/ui/features/onboarding	2	apps/flutter/app/lib/ui/features/onboarding/OnboardingStartupRoute.dart	34	feature/onboarding/src/main/java/top/wkbin/tianxuan/ui/onboarding/OnboardingViewModel.kt	34	source-anchor	retain	首次引导不替代发行版就绪检查。
+apps/flutter/app/lib/ui/features/packages/components	19	apps/flutter/app/lib/ui/features/packages/components/EmptyState.dart	6	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/EmptyChatGuidance.kt	53	source-anchor	retain	保留场景化空态；聊天引导不复用市场文案。
+apps/flutter/app/lib/ui/features/packages/dialogs	9	apps/flutter/app/lib/ui/features/packages/dialogs/MCPImportDialog.dart	209	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/McpSettingsScreen.kt	91	source-anchor	pending	本地与网络配置分开评审；待测混合配置导入。
+apps/flutter/app/lib/ui/features/packages/market	8	apps/flutter/app/lib/ui/features/packages/market/MarketFilters.dart	10	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/ToolCenterScreen.kt	88	source-anchor	pending	时间范围和市场排行榜与本机目录筛选不同，暂无数据源迁移。
+apps/flutter/app/lib/ui/features/packages/model	3	apps/flutter/app/lib/ui/features/packages/model/GitHubAccountState.dart	18			source-anchor	no-equivalent	市场账号绑定独立于本地工具安装，未引入账号登录。
+apps/flutter/app/lib/ui/features/packages/screens	58	apps/flutter/app/lib/ui/features/packages/screens/MarketPane.dart	31	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/ToolCenterScreen.kt	88	source-anchor	retain	工具中心保留自己的目录与安装流程，不互认市场签名。
+apps/flutter/app/lib/ui/features/packages/utils	2	apps/flutter/app/lib/ui/features/packages/utils/MCPCommandRunner.dart	5	harness/src/main/java/top/wkbin/tianxuan/harness/mcp/McpManager.kt	33	source-anchor	retain	MCP 服务生命周期沿用本地管理器，导入不代替执行授权。
+apps/flutter/app/lib/ui/features/settings/about	1	apps/flutter/app/lib/ui/features/settings/about/AboutOperitScreen.dart	71	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/AboutCommunityScreen.kt	54	source-anchor	retain	关于页沿用自身作者、版本和许可记录。
+apps/flutter/app/lib/ui/features/settings/access_links	1	apps/flutter/app/lib/ui/features/settings/access_links/AccessLinksSettingsPanel.dart	9			source-anchor	out-of-scope	外部访问链接不对应本机终端配置，不建立新连接。
+apps/flutter/app/lib/ui/features/settings/appearance	10	apps/flutter/app/lib/ui/features/settings/appearance/ThemeLivePreviewDialog.dart	15	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/AppearanceSettingsScreen.kt	72	source-anchor	pending	保留原生外观设置，主题编辑预览与取消待回归。
+apps/flutter/app/lib/ui/features/settings/components	7	apps/flutter/app/lib/ui/features/settings/components/SettingsLayoutMetrics.dart	6	feature/navigation/src/main/java/top/wkbin/tianxuan/ui/navigation/AdaptiveAppShell.kt	40	source-anchor	pending	比较宽屏布局分界；保留动态窗口布局，不固定复用另一个框架的阈值。
+apps/flutter/app/lib/ui/features/settings/data	9	apps/flutter/app/lib/ui/features/settings/data/DataSettingsPanel.dart	48	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/StorageUsageScreen.kt	124	source-anchor	pending	存储用量与迁移还原是不同能力；不接管已有快照。
+apps/flutter/app/lib/ui/features/settings/global_behavior	2	apps/flutter/app/lib/ui/features/settings/global_behavior/AppLanguageControl.dart	12	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/SettingsLocalization.kt	22	source-anchor	retain	保留 Android 语言资源选取和系统回退。
+apps/flutter/app/lib/ui/features/settings/local_models	2	apps/flutter/app/lib/ui/features/settings/local_models/LocalModelFileImportDialog.dart	55	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/LocalLlmViewModel.kt	48	source-anchor	pending	文件选择完成不等于模型可用，待验证失败撤销与空间不足。
+apps/flutter/app/lib/ui/features/settings/model	10	apps/flutter/app/lib/ui/features/settings/model/ModelConnectionTestCapabilities.dart	15	tools/src/main/java/top/wkbin/tianxuan/core/tools/AgentModelConnectionTester.kt	11	source-anchor	pending	额度或限流不是能力缺失，待增加本地伪响应回归。
+apps/flutter/app/lib/ui/features/settings/models	1	apps/flutter/app/lib/ui/features/settings/models/SettingsModels.dart	8	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/search/SettingsSearchRegistry.kt	9	source-anchor	retain	分类模型与搜索索引沿用项目自己的路由。
+apps/flutter/app/lib/ui/features/settings/profile	2	apps/flutter/app/lib/ui/features/settings/profile/UserProfileSummaryTile.dart	17	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/ModelProfilesScreen.kt	83	source-anchor	no-equivalent	模型配置与用户身份档案语义不同，不建立账号绑定。
+apps/flutter/app/lib/ui/features/settings/runtime	10	apps/flutter/app/lib/ui/features/settings/runtime/RuntimeSettingsPanel.dart	50	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/LinuxEnvironmentSettingsScreen.kt	49	source-anchor	no-equivalent	本机运行环境与多节点配对不是同一设置域。
+apps/flutter/app/lib/ui/features/settings/screens	1	apps/flutter/app/lib/ui/features/settings/screens/SettingsScreen.dart	20	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/SettingsScreen.kt	52	source-anchor	retain	主设置保持原生导航，模块不横向依赖。
+apps/flutter/app/lib/ui/features/settings/tools	1	apps/flutter/app/lib/ui/features/settings/tools/ToolSettingsPanel.dart	17	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/ToolCenterViewModel.kt	23	source-anchor	retain	工具设置沿用本机安装状态和明示开关。
+apps/flutter/app/lib/ui/features/settings/tts	7	apps/flutter/app/lib/ui/features/settings/tts/TtsSettingsPanel.dart	30			source-anchor	no-equivalent	无等价的 STT/TTS 服务设置工作台。
+apps/flutter/app/lib/ui/features/settings/workspace	3	apps/flutter/app/lib/ui/features/settings/workspace/TerminalProfilesSettings.dart	69	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/DistroManagementScreen.kt	78	source-anchor	pending	发行版磁盘统计与配置应隔离错误；待验证加载失败和重复操作。
+apps/flutter/app/lib/ui/features/startup	1	apps/flutter/app/lib/ui/features/startup/RuntimeActivityOverlay.dart	72	feature/onboarding/src/main/java/top/wkbin/tianxuan/ui/onboarding/OnboardingScreen.kt	94	source-anchor	retain	未知总量按阶段显示；扩展包进度不当作系统下载进度。
+apps/flutter/app/lib/ui/features/update	2	apps/flutter/app/lib/ui/features/update/AppUpdateBadge.dart	27	core/network/src/main/java/top/wkbin/tianxuan/core/network/AppUpdateManager.kt	22	source-anchor	retain	更新提示沿用 APK 检查，不替换安装器。
+apps/flutter/app/lib/ui/main	32	apps/flutter/app/lib/ui/main/OperitApp.dart	21	feature/navigation/src/main/java/top/wkbin/tianxuan/ui/navigation/AdaptiveAppShell.kt	40	source-anchor	retain	顶层布局由 Compose 适配屏宽；不嵌入 Flutter 主程序。
+apps/flutter/app/lib/ui/rescue	1	apps/flutter/app/lib/ui/rescue/DataRescueApp.dart	18	tools/src/main/java/top/wkbin/tianxuan/core/tools/AiProfileBackupCodec.kt	14	source-anchor	no-equivalent	档案备份不是独立数据救援启动模式。
+apps/flutter/app/lib/ui/theme	11	apps/flutter/app/lib/ui/theme/ThemeUtils.dart	13	feature/theme/src/main/java/top/wkbin/tianxuan/ui/theme/DynamicThemeUtils.kt	44	source-anchor	retain	对比度沿用现有动态色计算，双主题视觉仍需实机核查。
+apps/flutter/app/lib/ui/window	11	apps/flutter/app/lib/ui/window/MediaStage.dart	21	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/floating/FloatingChatService.kt	40	source-anchor	no-equivalent	浮窗聊天并非独立媒体会议窗口。
+apps/flutter/app/lib/util	1	apps/flutter/app/lib/util/ChatMarkupRegex.dart	3	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ChatMentionText.kt	14	source-anchor	pending	文本标记解析职责相似，未合并上游链接正则。
+apps/flutter/app/linux	19	apps/flutter/app/linux/runner/main.cc	20			source-anchor	no-equivalent	Linux 桌面启动器不是 Android 容器运行时。
+apps/flutter/app/macos	42	apps/flutter/app/macos/Runner/main.swift	12			source-anchor	no-equivalent	macOS 进程入口不属于 Android 产物。
+apps/flutter/app/ohos	42	apps/flutter/app/ohos/entry/src/main/ets/entryability/EntryAbility.ets	15			source-anchor	no-equivalent	OpenHarmony Ability 没有 Android 页面直译。
+apps/flutter/app/test	395	apps/flutter/app/test/terminal_session_lifecycle_test.dart	52	runtime/src/test/java/top/wkbin/tianxuan/runtime/terminal/TerminalSessionManagerTest.kt	84	source-anchor	pending	两侧有会话生命周期测试；不把模拟会话当作原生终端实测。
+apps/flutter/app/test_driver	4	apps/flutter/app/test_driver/live_smoke_driver.dart	3			source-anchor	no-equivalent	Flutter 集成测试驱动不能直接驱动 Compose。
+apps/flutter/app/tool	4	apps/flutter/app/tool/dafeiyu_plugin_smoke.dart	26			source-anchor	no-equivalent	外部角色插件冒烟脚本没有安装或执行。
+apps/flutter/app/web	32	apps/flutter/app/web/index.html	32	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt	57	declaration-anchor	pending	Web 访问仅有职责近邻；不声称浏览器宿主可移植。
+apps/flutter/app/windows	36	apps/flutter/app/windows/runner/main.cpp	52			source-anchor	no-equivalent	Windows 通知与启动入口不纳入 Android APK。
+apps/flutter/native	44	apps/flutter/native/operit-flutter-bridge/src/lib.rs	6	app/src/main/AndroidManifest.xml	52	source-anchor	no-equivalent	现有 JNI 边界非 Flutter/Rust FFI；不混用 ABI。
+apps/flutter/packages	59	apps/flutter/packages/operit_ui/lib/operit_ui.dart	4	feature/components/src/main/java/top/wkbin/tianxuan/ui/components/RuntimeComponents.kt	701	source-anchor	retain	保留天玄通用控件和主题，不复制上游控件实现。
+apps/flutter/thirdparty	1752					inventory	inventory	Flutter 第三方插件只清点，不作为第一方移植。
+apps/server	1					inventory	inventory	服务端目录只有占位文件，没有可映射实现。
+core	4	core/Cargo.toml	2	settings.gradle.kts	80	declaration-anchor	retain	对照 Cargo 工作区和天玄 Gradle 子工程，不认定依赖等价。
+core/crates	1	core/crates/README.md	1	settings.gradle.kts	80	declaration-anchor	retain	依赖边界按各工程自己的模块图核查。
+core/crates/application	1	core/crates/application/README.md	1	app/src/main/java/top/wkbin/tianxuan/TianXuanApplication.kt	38	declaration-anchor	retain	应用启动保持单一 Android 进程入口。
+core/crates/application/core	7	core/crates/application/core/src/lib.rs	18	app/src/main/java/top/wkbin/tianxuan/di/AppModule.kt	57	source-anchor	retain	装配 Host 与业务对象由 Koin 完成；不另启外部 Core。
+core/crates/command	1	core/crates/command/README.md	1	harness/src/main/java/top/wkbin/tianxuan/harness/ToolExecutor.kt	58	declaration-anchor	pending	CLI 命令集和工具调用并非同一授权面。
+core/crates/command/core	39	core/crates/command/core/src/commands/workspace.rs	38	runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	123	source-anchor	retain	路径解析、关联、解除分开处理；不自动扩大目录权限。
+core/crates/foundation	1	core/crates/foundation/README.md	1	core/model/build.gradle.kts	2	declaration-anchor	retain	基础模型保留纯 Kotlin，不加入宿主库。
+core/crates/foundation/host-api	7	core/crates/foundation/host-api/src/ProfileTerminalHost.rs	218	runtime/src/main/java/top/wkbin/tianxuan/runtime/terminal/TerminalSessionManager.kt	144	source-anchor	retain	参考启动时二次确认；保持发行版和登记目录一致性检查。
+core/crates/foundation/host-contract	31	core/crates/foundation/host-contract/src/TerminalProfiles.rs	55	runtime/src/main/java/top/wkbin/tianxuan/runtime/terminal/TerminalWorkspace.kt	10	source-anchor	pending	终端配置要求有效默认项；天玄发行版配置不等于任意命令档案。
+core/crates/foundation/link	28	core/crates/foundation/link/src/lib.rs	1			source-anchor	no-equivalent	不实现 CoreLink 的会话网络与节点隔离协议。
+core/crates/foundation/model	57	core/crates/foundation/model/src/lib.rs	4	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	6	source-anchor	retain	只比较数据建模职责；上游 Rust 类型不反序列化到本地实体。
+core/crates/foundation/util	101	core/crates/foundation/util/src/lib.rs	1	core/common/src/main/java/top/wkbin/tianxuan/core/common/logging/AppLogger.kt	17	source-anchor	retain	基础日志保留现有实现，非整套通用函数移植。
+core/crates/foundation/vfs	10	core/crates/foundation/vfs/src/MountRegistry.rs	21	core/model/src/main/java/top/wkbin/tianxuan/core/model/StorageMountBinding.kt	10	source-anchor	pending	登记挂载不等于后端可用；文档 URI 的逐次权限检查仍需单独验证。
+core/crates/node	1	core/crates/node/README.md	1			declaration-anchor	no-equivalent	本地设备没有 Space 节点成员关系。
+core/crates/node/peer-link	22	core/crates/node/peer-link/src/lib.rs	16			source-anchor	no-equivalent	点对点传输、大小限制及可靠性契约不同，未移植连接层。
+core/crates/node/relay-protocol	3	core/crates/node/relay-protocol/src/lib.rs	5			source-anchor	no-equivalent	中继协议需要对应服务部署，不作为本机终端配置。
+core/crates/node/route-macros	3	core/crates/node/route-macros/src/lib.rs	79	harness/src/main/java/top/wkbin/tianxuan/harness/validation/ToolSchemaValidator.kt	25	source-anchor	pending	Rust 路由宏不能代替模型参数检查与审批。
+core/crates/node/runtime	85	core/crates/node/runtime/src/lib.rs	2			source-anchor	no-equivalent	节点路由运行时无同构宿主，不引入跨节点任务。
+core/crates/persistence	1	core/crates/persistence/README.md	1	core/database/src/main/java/top/wkbin/tianxuan/core/database/AppDatabase.kt	61	declaration-anchor	retain	本地持久化保留 Room；数据库文件不能互换。
+core/crates/persistence/rescue	4	core/crates/persistence/rescue/src/lib.rs	14	tools/src/main/java/top/wkbin/tianxuan/core/tools/AiProfileBackupCodec.kt	14	source-anchor	no-equivalent	只保留档案级导入，未实现密钥和整库救援。
+core/crates/persistence/store	108	core/crates/persistence/store/src/WorkspaceFileSyncStore.rs	59	runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceTextDocument.kt	99	source-anchor	local-tested	只借鉴变更识别；验证本地冲突拦截，未启用扫描、同步或跨节点写入。
+core/crates/plugin	1	core/crates/plugin/README.md	1	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolRegistry.kt	66	declaration-anchor	retain	扩展注册保留现有清单和签名边界。
+core/crates/plugin/codegen	9	core/crates/plugin/codegen/src/lib.rs	2	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolManifestValidator.kt	10	source-anchor	no-equivalent	声明生成器与运行时清单验证用途不同。
+core/crates/plugin/javascript-bridge	48	core/crates/plugin/javascript-bridge/src/lib.rs	3			source-anchor	no-equivalent	JavaScript 插件运行时与 Android WebView 不是同一信任边界。
+core/crates/plugin/sdk	100	core/crates/plugin/sdk/src/lib.rs	5	tools/src/main/java/top/wkbin/tianxuan/core/tools/LocalPluginPayloadManager.kt	28	source-anchor	pending	SDK 与本地包格式不同，未接受未经验证的 ToolPkg。
+core/crates/plugin/sdk-ipc	9	core/crates/plugin/sdk-ipc/src/lib.rs	3			source-anchor	no-equivalent	独立插件 IPC 框架无同构本地实现。
+core/crates/plugin/sdk-ipc-bridge	2	core/crates/plugin/sdk-ipc-bridge/src/lib.rs	9			source-anchor	no-equivalent	SDK IPC 桥依赖宿主和编解码约定，不接入 Android 进程。
+core/crates/plugin/sdk-macros	2	core/crates/plugin/sdk-macros/src/lib.rs	13			source-anchor	no-equivalent	Rust 过程宏只用于编译期，不移植到 Kotlin 运行时。
+core/crates/plugin/theme	16	core/crates/plugin/theme/src/lib.rs	9	feature/theme/src/main/java/top/wkbin/tianxuan/ui/theme/Theme.kt	47	source-anchor	pending	主题可按设计令牌比较；导出格式和资源验证尚不兼容。
+core/crates/provider	1	core/crates/provider/README.md	1	harness/src/main/java/top/wkbin/tianxuan/harness/ProviderClient.kt	877	declaration-anchor	retain	提供商接口保留天玄协议分流，不默认模型互通。
+core/crates/provider/local-model	17	core/crates/provider/local-model/src/lib.rs	8	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/LocalLlmViewModel.kt	48	source-anchor	pending	引擎目录及模型清单需分别验证 ABI、格式和完整性。
+core/crates/provider/services	14	core/crates/provider/services/README.md	1	core/network/src/main/java/top/wkbin/tianxuan/core/network/HttpClientProvider.kt	8	declaration-anchor	retain	对照网络与协议职责，保持本地客户端集中配置。
+core/crates/provider/services/src	2	core/crates/provider/services/src/lib.rs	1	harness/src/main/java/top/wkbin/tianxuan/harness/ProviderClient.kt	877	source-anchor	retain	服务目录与具体协议分开，不把语音服务视作聊天服务。
+core/crates/provider/services/src/chat	66	core/crates/provider/services/src/chat/mod.rs	4	harness/src/main/java/top/wkbin/tianxuan/harness/HarnessProviderRunner.kt	42	source-anchor	pending	聊天和用量应按轮次归属；真实上游用量未对照。
+core/crates/provider/services/src/market	3	core/crates/provider/services/src/market/mod.rs	2	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolRegistry.kt	66	source-anchor	pending	市场作者和统计不说明包已通过本机安全检查。
+core/crates/provider/services/src/stt	4	core/crates/provider/services/src/stt/mod.rs	2			source-anchor	no-equivalent	未接入独立 HTTP 语音识别提供商。
+core/crates/provider/services/src/tts	10	core/crates/provider/services/src/tts/mod.rs	2			source-anchor	no-equivalent	未移植语音合成与音频响应流水线。
+core/crates/provider/tests	19	core/crates/provider/tests/ProviderHttpTests.rs	18	tools/src/main/java/top/wkbin/tianxuan/core/tools/AgentModelConnectionTester.kt	11	source-anchor	pending	受控 HTTP 测试思路可复用，未以真实账号测试。
+core/crates/proxy	1	core/crates/proxy/README.md	1	app/src/main/java/top/wkbin/tianxuan/di/TianXuanModules.kt	19	declaration-anchor	no-equivalent	Dart/Rust 代理生成体系非 Kotlin 依赖注入。
+core/crates/proxy/bridge	4	core/crates/proxy/bridge/src/lib.rs	12	app/src/main/java/top/wkbin/tianxuan/di/AppModule.kt	57	source-anchor	retain	保留进程内接口，未引入原生桥接目标特征。
+core/crates/proxy/dart-codegen	3	core/crates/proxy/dart-codegen/src/lib.rs	42			source-anchor	no-equivalent	Dart 代理代码生成器无消费端。
+core/crates/proxy/local	29	core/crates/proxy/local/src/lib.rs	23	harness/src/main/java/top/wkbin/tianxuan/harness/events/HarnessEventBus.kt	143	source-anchor	pending	只比较本机事件分发，不能替换上游命令流代理。
+core/crates/proxy/rust-codegen	11	core/crates/proxy/rust-codegen/src/lib.rs	9			source-anchor	no-equivalent	编译期 Rust 分发生成不是 APK 运行时组件。
+core/crates/proxy/scan	5	core/crates/proxy/scan/src/lib.rs	22			source-anchor	no-equivalent	源码扫描和平台 API 守卫属于上游构建期工具。
+core/crates/rslink	1	core/crates/rslink/README.md	1			declaration-anchor	no-equivalent	类型绑定基础设施无 Kotlin 对应生成链。
+core/crates/rslink/codegen	6	core/crates/rslink/codegen/src/lib.rs	12			source-anchor	no-equivalent	类型解析与生成器面向 Rust 桥，不接入现有构建。
+core/crates/rslink/runtime	4	core/crates/rslink/runtime/src/lib.rs	26	harness/src/main/java/top/wkbin/tianxuan/harness/events/HarnessEventBus.kt	143	source-anchor	pending	本机流订阅与跨语言附件收养语义不等价。
+core/crates/runtime	1	core/crates/runtime/README.md	1	runtime/src/main/java/top/wkbin/tianxuan/runtime/LinuxRuntime.kt	16	declaration-anchor	retain	运行时职责分给本机环境和 Agent，不承诺上游 Core 等价。
+core/crates/runtime/application	53	core/crates/runtime/application/assets/workspace_templates/go/main.go	8	project-template/src/main/java/top/wkbin/tianxuan/template/ProjectTemplateEngine.kt	7	source-anchor	pending	内置项目模板需按各自清单安装；不原样导入 Go 示例资产。
+core/crates/runtime/application/src	2	core/crates/runtime/application/src/lib.rs	2	app/src/main/java/top/wkbin/tianxuan/di/TianXuanModules.kt	19	source-anchor	retain	应用核心、数据和 UI 按已有模块组合。
+core/crates/runtime/application/src/core	17	core/crates/runtime/application/src/core/mod.rs	1	harness/src/main/java/top/wkbin/tianxuan/harness/HarnessLoop.kt	75	source-anchor	retain	会话和事件生命周期留在 Kotlin 引擎。
+core/crates/runtime/application/src/data	60	core/crates/runtime/application/src/data/mod.rs	3	core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/PreferenceFacades.kt	9	source-anchor	retain	保留领域偏好分面，不写入上游存储格式。
+core/crates/runtime/application/src/plugins	30	core/crates/runtime/application/src/plugins/mod.rs	2	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolRegistry.kt	66	source-anchor	retain	预置资产注册与用户插件安装分别处理。
+core/crates/runtime/application/src/services	57	core/crates/runtime/application/src/services/WorkspaceService.rs	431	runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceFileService.kt	38	source-anchor	local-tested	对照按项目解析后写入；天玄额外核验原始内容与文件归属，不把此能力归给上游。
+core/crates/runtime/application/src/ui	11	core/crates/runtime/application/src/ui/mod.rs	1	feature/navigation/src/main/java/top/wkbin/tianxuan/ui/navigation/AdaptiveAppShell.kt	40	source-anchor	retain	Rust UI 服务不能直接替代 Compose 页面。
+core/crates/tool	1	core/crates/tool/README.md	1	harness/src/main/java/top/wkbin/tianxuan/harness/ToolExecutor.kt	58	declaration-anchor	retain	工具执行与工具安装是两条不同路径。
+core/crates/tool/services	13	core/crates/tool/services/src/lib.rs	6	harness/src/main/java/top/wkbin/tianxuan/harness/HarnessToolRoundRunner.kt	32	source-anchor	retain	回合编排保留本机工具执行和结果归属。
+core/crates/tool/services/src/tools	14	core/crates/tool/services/src/tools/ToolPermissionSystem.rs	53	harness/src/main/java/top/wkbin/tianxuan/harness/ApprovalPolicyEngine.kt	21	source-anchor	pending	模式值不互认；需逐工具检查有效期和风险范围。
+core/crates/tool/services/src/tools/a2a	4	core/crates/tool/services/src/tools/a2a/mod.rs	5	harness/src/main/java/top/wkbin/tianxuan/harness/SubagentOrchestrator.kt	56	source-anchor	no-equivalent	同机子代理不等于跨 Agent 的 A2A 联邦。
+core/crates/tool/services/src/tools/condition	2	core/crates/tool/services/src/tools/condition/mod.rs	2	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowConditionEvaluator.kt	15	source-anchor	retain	条件求值保留本地白名单及工作流模型。
+core/crates/tool/services/src/tools/defaultTool	25	core/crates/tool/services/src/tools/defaultTool/mod.rs	2	harness/src/main/java/top/wkbin/tianxuan/harness/WorkspaceFileAccess.kt	35	source-anchor	retain	智能体文件访问与手动编辑器分层，权限不是由文件名推断。
+core/crates/tool/services/src/tools/mcp	7	core/crates/tool/services/src/tools/mcp/mod.rs	5	harness/src/main/java/top/wkbin/tianxuan/harness/mcp/McpManager.kt	33	source-anchor	retain	保留已登记的 MCP 配置管理，未迁移上游仓库。
+core/crates/tool/services/src/tools/mcp_runtime	12	core/crates/tool/services/src/tools/mcp_runtime/mod.rs	4	harness/src/main/java/top/wkbin/tianxuan/harness/mcp/server/McpServerRuntime.kt	44	source-anchor	pending	本地服务发现与存活分开；设备进程退后台待验证。
+core/crates/tool/services/src/tools/packTool	19	core/crates/tool/services/src/tools/packTool/mod.rs	5	tools/src/main/java/top/wkbin/tianxuan/core/tools/LocalPluginPayloadManager.kt	28	source-anchor	pending	工具包运行时和调试热装机制不兼容，不自动安装。
+core/crates/tool/services/src/tools/skill	3	core/crates/tool/services/src/tools/skill/mod.rs	2	harness/src/main/java/top/wkbin/tianxuan/harness/skill/SkillRegistry.kt	23	source-anchor	retain	技能登记按现有可用性管理，不隐式启用外部包。
+core/crates/tool/services/src/tools/skill_runtime	2	core/crates/tool/services/src/tools/skill_runtime/mod.rs	2	harness/src/main/java/top/wkbin/tianxuan/harness/skill/SkillFilesystemProvider.kt	21	source-anchor	retain	本机技能读取与上游技能持久化不同，不合并目录。
+core/crates/tool/services/src/tools/transfer	2	core/crates/tool/services/src/tools/transfer/mod.rs	1	runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceArchive.kt	24	source-anchor	pending	受控项目归档不是通用跨设备传输服务。
+core/examples	9	core/examples/plugin-sdk-consumer/src/main.rs	22			source-anchor	out-of-scope	SDK 与 Provider 消费端示例用于接口参考，不计作产品接入。
+core/thirdparty	54					inventory	inventory	第三方 WebRTC 工具仅清点。
+core/vendor	22					inventory	inventory	随库分发的 QuickJS 依赖仅清点。
+docs	180	docs/README.md	1	settings.gradle.kts	80	declaration-anchor	retain	设计文档提供职责边界，不把路线图当成上线功能。
+edge	1	edge/README.md	1			declaration-anchor	no-equivalent	厂商 Edge 产品线不属于 Android 本机沙箱。
+edge/boards/android_phone	44	edge/boards/android_phone/src/lib.rs	3			source-anchor	out-of-scope	手机边缘设备配对与附属显示不纳入本地工作台。
+edge/boards/esp32	169	edge/boards/esp32/board/src/lib.rs	12			source-anchor	no-equivalent	ESP32 板卡、音频端和模拟器需要独立工具链。
+edge/boards/headless_sensor	5	edge/boards/headless_sensor/src/main.rs	19			source-anchor	no-equivalent	温度传感样例没有本机数据源，不伪造设备状态。
+edge/boards/pb_sbc01_h3	11	edge/boards/pb_sbc01_h3/board/src/lib.rs	16			source-anchor	no-equivalent	硬件板卡的外设与状态不映射为 Android 按钮。
+edge/docs	6	edge/docs/acceptance.md	1			declaration-anchor	out-of-scope	这是上游设备验收记录，不转计为天玄测试。
+edge/sdk	3	edge/sdk/README.md	1			declaration-anchor	no-equivalent	面向厂商的 Edge SDK 不在 Android 依赖图。
+edge/sdk/contract	5	edge/sdk/contract/src/lib.rs	3			source-anchor	no-equivalent	设备显示与输入输出契约没有本地实现。
+edge/sdk/node	6	edge/sdk/node/src/lib.rs	3			source-anchor	no-equivalent	边缘节点路由不能替代本机服务生命周期。
+edge/sdk/proxy	3	edge/sdk/proxy/src/lib.rs	59			source-anchor	no-equivalent	Edge 设备代理依赖嵌入端契约，未接入。
+edge/sdk/scene	5	edge/sdk/scene/src/lib.rs	3			source-anchor	no-equivalent	设备场景协议与本机 DAG 工作流语义不同。
+edge/sdk/src	4	edge/sdk/src/lib.rs	6			source-anchor	no-equivalent	嵌入式 Agent 封装不是当前 Android 的模型客户端。
+edge/sdk/tests	2	edge/sdk/tests/agent.rs	17			source-anchor	out-of-scope	只读取 SDK 测试入口，不在 Android 端执行。
+edge/tools	1	edge/tools/check-sdk-dependencies.py	2	settings.gradle.kts	80	source-anchor	out-of-scope	依赖审查工具面向厂商 SDK，保留本机 Gradle 架构门禁。
+hosts	1	hosts/README.md	1	app/src/main/AndroidManifest.xml	52	declaration-anchor	retain	宿主边界按 Android 应用权限确定，其他系统不能继承。
+hosts/android	34	hosts/android/src/document_filesystem.rs	43	runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	406	source-anchor	pending	文档适配器按结果解码；单文件 SAF 选择不能当作持续挂载。
+hosts/apple	24	hosts/apple/src/lib.rs	5			source-anchor	no-equivalent	Apple 沙箱与浏览器接入不是 Android 宿主。
+hosts/common	5	hosts/common/device_video.rs	11	runtime/src/main/java/top/wkbin/tianxuan/runtime/virtualdisplay/VirtualScreenToolkit.kt	29	source-anchor	out-of-scope	设备视频工作线程只比较生命周期，不增加投屏或采集。
+hosts/common/operit-host-data-rescue	4	hosts/common/operit-host-data-rescue/src/lib.rs	26	runtime/src/main/java/top/wkbin/tianxuan/runtime/RuntimePathManager.kt	7	source-anchor	pending	数据救援需独占存储，不能以目录存在判断可迁移。
+hosts/common/operit-host-local-inference	12	hosts/common/operit-host-local-inference/src/lib.rs	10	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/LocalLlmViewModel.kt	48	source-anchor	pending	平台本地推理接口不同；聊天与语音后端均未移植。
+hosts/common/operit-host-native-common	23	hosts/common/operit-host-native-common/src/TerminalRootfs.rs	47	runtime/src/main/java/top/wkbin/tianxuan/runtime/rootfs/RootfsInstaller.kt	25	source-anchor	retain	保留受管目录、解压限额和归档校验；不复用已有系统实例。
+hosts/common/operit-host-native-filesystem	6	hosts/common/operit-host-native-filesystem/src/lib.rs	8	runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceFileService.kt	18	source-anchor	pending	文件扫描与目录编辑不是同一功能；保留本机文件边界。
+hosts/common/operit-host-native-http	11	hosts/common/operit-host-native-http/src/lib.rs	3	core/network/src/main/java/top/wkbin/tianxuan/core/network/HttpClientProvider.kt	8	source-anchor	retain	按平台保留本机网络策略，不导入独立服务器。
+hosts/common/operit-host-native-ice	4	hosts/common/operit-host-native-ice/src/lib.rs	23			source-anchor	no-equivalent	ICE 会话依赖独立的联网组件，未接入。
+hosts/common/operit-host-native-plugin-sdk-ipc	8	hosts/common/operit-host-native-plugin-sdk-ipc/src/lib.rs	3			source-anchor	no-equivalent	插件 IPC 管道没有 Android 侧兼容客户端。
+hosts/common/operit-host-native-scheduler	22	hosts/common/operit-host-native-scheduler/src/lib.rs	7			source-anchor	no-equivalent	JavaScript 宿主调度不等于 Android 作业调度。
+hosts/common/operit-host-native-storage	5	hosts/common/operit-host-native-storage/src/lib.rs	22	core/security/src/main/java/top/wkbin/tianxuan/core/security/SecretManager.kt	13	source-anchor	pending	密钥和快照边界独立，未导入上游秘密存储。
+hosts/common/operit-host-native-terminal	5	hosts/common/operit-host-native-terminal/src/lib.rs	24	runtime/src/main/java/top/wkbin/tianxuan/runtime/terminal/TerminalProcess.kt	9	source-anchor	pending	保留本机 PTY 会话；平台输出容量及大流量背压待单独验证。
+hosts/common/operit-linux-runtime	446	hosts/common/operit-linux-runtime/README.md	1	runtime/src/main/java/top/wkbin/tianxuan/runtime/LinuxRuntimeImpl.kt	42	declaration-anchor	no-equivalent	平台共享的 ARM64 和 iSH 后端不是天玄既有本机运行时。
+hosts/desktop-cli-launcher	2	hosts/desktop-cli-launcher/main.cpp	121			source-anchor	no-equivalent	桌面 CLI 启动器不属于 Android 壳。
+hosts/ios	9	hosts/ios/src/lib.rs	13			source-anchor	no-equivalent	iOS 桥、系统生命周期与串口适配没有 Android 等价入口。
+hosts/linux	29	hosts/linux/src/lib.rs	7			source-anchor	no-equivalent	Linux 桌面宿主不等于 Android 内发行版。
+hosts/macos	9	hosts/macos/src/lib.rs	4			source-anchor	no-equivalent	macOS 窗口和交互依赖苹果桌面系统。
+hosts/ohos	25	hosts/ohos/src/lib.rs	10			source-anchor	no-equivalent	OHOS 文档及音频入口不复用 Android 的文件选择器。
+hosts/plugin-sdk-client	2	hosts/plugin-sdk-client/src/lib.rs	8			source-anchor	no-equivalent	原生插件客户端依赖上游 IPC 约定。
+hosts/tests	8	hosts/tests/terminal-contracts/src/lib.rs	13	runtime/src/test/java/top/wkbin/tianxuan/runtime/terminal/TerminalSessionManagerTest.kt	24	source-anchor	pending	宿主契约测试仅用于比较，天玄使用自己的测试替身。
+hosts/unix	1	hosts/unix/daemon.rs	20			source-anchor	out-of-scope	Unix 系统服务目录与 Android 应用进程独立，不部署后台守护。
+hosts/web	28	hosts/web/src/lib.rs	2	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt	57	source-anchor	no-equivalent	浏览器原生宿主与手机端网页访问服务是不同产品面。
+hosts/windows	35	hosts/windows/src/lib.rs	4			source-anchor	no-equivalent	Windows 进程和浏览器接入无 Android 直接实现。
+plugins	1	plugins/README.md	1	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolRegistry.kt	66	declaration-anchor	retain	维护本机注册方式，不混用上游包命名空间。
+plugins/docs	16	plugins/docs/README.md	1	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolManifestValidator.kt	10	declaration-anchor	pending	插件作者规范需单独做格式与生命周期对照。
+plugins/packages	27	plugins/packages/examples/toolpkg_wasm_demo/src/main.ts	4			source-anchor	out-of-scope	设备语音、搜索和 WebAssembly 示例只核入口，不分发样例。
+plugins/packages/buildin	2	plugins/packages/buildin/README.md	1	tools/src/main/java/top/wkbin/tianxuan/core/tools/LocalPluginPayloadManager.kt	28	declaration-anchor	retain	内置插件不因名字相同而兼容，保留项目自己的安装格式。
+plugins/packages/buildin/ai_chat.ts	1	plugins/packages/buildin/ai_chat.ts	455	harness/src/main/java/top/wkbin/tianxuan/harness/ProviderClient.kt	877	source-anchor	pending	插件聊天调用与原生提供商的认证、队列不同。
+plugins/packages/buildin/automatic_ui_base	7	plugins/packages/buildin/automatic_ui_base/manifest.json	3			declaration-anchor	out-of-scope	UI 自动化只核清单，不扩大 Android 系统权限。
+plugins/packages/buildin/browser.ts	1	plugins/packages/buildin/browser.ts	220	feature/browser/src/main/java/top/wkbin/tianxuan/ui/browser/BrowserScreen.kt	59	source-anchor	pending	比较标签页概念；插件浏览器命令不自动映射到原生控件。
+plugins/packages/buildin/change_review	28	plugins/packages/buildin/change_review/src/main.ts	5	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ToolDiffView.kt	58	source-anchor	pending	天玄展示工具变更，未实现独立变更审阅工作台。
+plugins/packages/buildin/character_cards	232	plugins/packages/buildin/character_cards/src/main.ts	24	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgencyAgentCatalogLoader.kt	44	source-anchor	pending	角色目录不兼容上游角色资产与公共 API。
+plugins/packages/buildin/coding_suite	9	plugins/packages/buildin/coding_suite/src/main.ts	6	harness/src/main/java/top/wkbin/tianxuan/harness/prompt/SystemPromptBuilder.kt	32	source-anchor	pending	编程提示语保留本机注入顺序，包内钩子未移植。
+plugins/packages/buildin/crossref.ts	1	plugins/packages/buildin/crossref.ts	614			source-anchor	no-equivalent	没有直接接入 Crossref DOI 插件。
+plugins/packages/buildin/daily_life	7	plugins/packages/buildin/daily_life/src/main.ts	23	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowScheduler.kt	44	source-anchor	pending	定时动作不能绕过本机计划配置和用户选择。
+plugins/packages/buildin/docs_editor	23	plugins/packages/buildin/docs_editor/src/main.ts	4	feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/CodeEditorScreen.kt	99	source-anchor	pending	只支持当前文本编辑链，非任意文档编辑器注册表。
+plugins/packages/buildin/extended_file_tools.ts	1	plugins/packages/buildin/extended_file_tools.ts	144	runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceFileService.kt	18	source-anchor	retain	现有文件接口继续受工作区边界限制，不接受任意插件路径。
+plugins/packages/buildin/goal_mode	11	plugins/packages/buildin/goal_mode/src/main.ts	2	harness/src/main/java/top/wkbin/tianxuan/harness/goal/GoalModels.kt	6	source-anchor	pending	目标生命周期按现有实体处理，未复用上游钩子。
+plugins/packages/buildin/message_translation	5	plugins/packages/buildin/message_translation/src/main.ts	4	core/common/src/main/java/top/wkbin/tianxuan/core/common/translation/TranslationManager.kt	69	source-anchor	pending	本地翻译入口与消息翻译弹窗配置分离。
+plugins/packages/buildin/operit_editor.ts	1	plugins/packages/buildin/operit_editor.ts	40	feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/CodeEditorScreen.kt	99	source-anchor	no-equivalent	内置手工编辑器不等于命令式外部编辑插件。
+plugins/packages/buildin/plan_mode	25	plugins/packages/buildin/plan_mode/src/main.ts	10	harness/src/main/java/top/wkbin/tianxuan/harness/projection/PlanModeProjection.kt	15	source-anchor	retain	保留已有计划投影；不从 XML 直接触发操作。
+plugins/packages/buildin/resources	1	plugins/packages/buildin/resources/character-memory.html	1			declaration-anchor	out-of-scope	角色记忆页面是插件内资源，不作为独立功能接入。
+plugins/packages/buildin/super_admin	9	plugins/packages/buildin/super_admin/manifest.json	3			declaration-anchor	out-of-scope	仅核对声明；特权扩展不采纳。
+plugins/packages/buildin/system_tools.ts	1	plugins/packages/buildin/system_tools.ts	139			source-anchor	out-of-scope	系统工具包不进入普通编辑器或本机终端配置。
+plugins/packages/buildin/time.ts	1	plugins/packages/buildin/time.ts	90			source-anchor	no-equivalent	未引入独立时间插件，系统计时不等于公开工具。
+plugins/packages/buildin/workflow	38	plugins/packages/buildin/workflow/src/main.ts	2	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorScreen.kt	95	source-anchor	pending	DAG 编辑与启停可比，触发器和持久化协议不兼容。
+plugins/packages/external	1	plugins/packages/external/tsconfig.json	2			declaration-anchor	out-of-scope	外部扩展编译清单不是可执行插件。
+plugins/packages/external/12306.ts	1	plugins/packages/external/12306.ts	97			source-anchor	no-equivalent	未接入铁路票务数据源。
+plugins/packages/external/ai_chat_presentation	10	plugins/packages/external/ai_chat_presentation/src/main.ts	6	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ChatMessageBubbles.kt	94	source-anchor	pending	不移植角色展示插件；保留原生气泡。
+plugins/packages/external/baidu_map.ts	1	plugins/packages/external/baidu_map.ts	5			source-anchor	no-equivalent	地图查询涉及独立服务和密钥，不接入。
+plugins/packages/external/beeimg_image_uploader.ts	1	plugins/packages/external/beeimg_image_uploader.ts	191			source-anchor	out-of-scope	图片外发需要明确目的地，本地附件不自动上传。
+plugins/packages/external/connector_hub	14	plugins/packages/external/connector_hub/src/main.ts	5			source-anchor	no-equivalent	连接器中枢要求独立账号与服务契约。
+plugins/packages/external/context_limiter	6	plugins/packages/external/context_limiter/src/main.ts	21	harness/src/main/java/top/wkbin/tianxuan/harness/ContextWindowPolicy.kt	8	source-anchor	retain	上下文上限保留天玄本地策略，不依赖插件环境变量。
+plugins/packages/external/debug_msg_dump	3	plugins/packages/external/debug_msg_dump/src/main.ts	9	core/security/src/main/java/top/wkbin/tianxuan/core/security/SecretRedactor.kt	5	source-anchor	out-of-scope	不导出原始消息和提示词，日志只保留必要诊断。
+plugins/packages/external/deepseek_dafeiyu	21	plugins/packages/external/deepseek_dafeiyu/src/main.ts	4			source-anchor	no-equivalent	外部角色插件与品牌资产没有产品映射。
+plugins/packages/external/desktop_widget_demo	5	plugins/packages/external/desktop_widget_demo/src/main.ts	4			source-anchor	no-equivalent	桌面小部件演示不是 Android 浮窗。
+plugins/packages/external/dino_runner	9	plugins/packages/external/dino_runner/src/main.ts	3			source-anchor	no-equivalent	跑酷游戏不是工作台功能，不移植游戏资产。
+plugins/packages/external/douyin_download.ts	1	plugins/packages/external/douyin_download.ts	296			source-anchor	out-of-scope	媒体下载插件依赖外部服务，不主动访问或下载。
+plugins/packages/external/duckduckgo.ts	1	plugins/packages/external/duckduckgo.ts	247			source-anchor	no-equivalent	无此搜索服务直接接入，不以浏览器打开替代 API。
+plugins/packages/external/edge_esp32_pet	18	plugins/packages/external/edge_esp32_pet/src/main.ts	5			source-anchor	no-equivalent	ESP32 伴随角色需要配套硬件和站点。
+plugins/packages/external/edge_pixel_pet	10	plugins/packages/external/edge_pixel_pet/src/main.ts	5			source-anchor	no-equivalent	像素伴随角色依赖边缘设备，不引入角色资源。
+plugins/packages/external/edge_watch_pet	17	plugins/packages/external/edge_watch_pet/src/main.ts	5			source-anchor	no-equivalent	手表伴随角色需独立设备运行时。
+plugins/packages/external/extended_chat.ts	1	plugins/packages/external/extended_chat.ts	717	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ChatSessionsPane.kt	60	source-anchor	pending	保留原生会话列表，不将历史记录暴露给扩展。
+plugins/packages/external/extended_http_tools.ts	1	plugins/packages/external/extended_http_tools.ts	207	core/network/src/main/java/top/wkbin/tianxuan/core/network/HttpClientProvider.kt	8	source-anchor	out-of-scope	现有 HTTP 基础设施不是开放给任意插件的请求接口。
+plugins/packages/external/feishu	11	plugins/packages/external/feishu/src/main.ts	4			source-anchor	out-of-scope	飞书渠道需要单独授权，未连接或发送消息。
+plugins/packages/external/floating_window_demo	4	plugins/packages/external/floating_window_demo/src/main.ts	3	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/floating/FloatingChatService.kt	40	source-anchor	pending	只比较浮窗生命周期，未复用演示角色和权限请求。
+plugins/packages/external/google_search.ts	1	plugins/packages/external/google_search.ts	257			source-anchor	no-equivalent	未接入 Google 搜索插件服务。
+plugins/packages/external/image_workbench	26	plugins/packages/external/image_workbench/src/main.ts	3	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/artifact/ArtifactPreviewSheet.kt	89	source-anchor	no-equivalent	文件预览不等于图片创作工作台。
+plugins/packages/external/message_insert	6	plugins/packages/external/message_insert/src/main.ts	48	harness/src/main/java/top/wkbin/tianxuan/harness/queue/PromptQueueManager.kt	25	source-anchor	pending	排队与向历史插入消息不是同一语义，保留原始归属。
+plugins/packages/external/moss_atelier	11	plugins/packages/external/moss_atelier/manifest.json	3	feature/theme/src/main/java/top/wkbin/tianxuan/ui/theme/Theme.kt	47	declaration-anchor	pending	只比较主题职责，不引入主题包或资产。
+plugins/packages/external/music_studio	86	plugins/packages/external/music_studio/src/main.ts	4			source-anchor	no-equivalent	不引入音乐生成与制作页面。
+plugins/packages/external/network_test.ts	1	plugins/packages/external/network_test.ts	172			source-anchor	out-of-scope	网络诊断插件未执行，不新增探测功能。
+plugins/packages/external/openui	19	plugins/packages/external/openui/src/main.ts	13	feature/a2uipoc/src/main/java/top/wkbin/tianxuan/feature/a2uipoc/TianXuanA2uiRenderer.kt	45	source-anchor	pending	XML 渲染钩子与结构化 A2UI 契约不同。
+plugins/packages/external/permission_overlay	7	plugins/packages/external/permission_overlay/src/main.ts	4	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ApprovalRequestCard.kt	40	source-anchor	retain	保留应用内审批，不增设悬浮授权入口。
+plugins/packages/external/proactive_messages	9	plugins/packages/external/proactive_messages/src/main.ts	18	app/src/main/java/top/wkbin/tianxuan/workflow/WorkflowScheduleWorker.kt	18	source-anchor	pending	时钟驱动触发需独立授权；不自动发起外部沟通。
+plugins/packages/external/project_maintenance	60	plugins/packages/external/project_maintenance/src/main.ts	7	feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/WorkspaceBuildTaskCoordinator.kt	28	source-anchor	pending	工作区构建不等于长期维护服务，不擅自后台修改项目。
+plugins/packages/external/qqbot	28	plugins/packages/external/qqbot/src/main.ts	8			source-anchor	out-of-scope	QQ 消息渠道未接入，不使用外部账号。
+plugins/packages/external/sidebar_bing_action	3	plugins/packages/external/sidebar_bing_action/src/main.ts	1	feature/browser/src/main/java/top/wkbin/tianxuan/ui/browser/BrowserScreen.kt	59	source-anchor	no-equivalent	侧栏快捷链接不作为默认搜索源。
+plugins/packages/external/sidebar_model_sites	7	plugins/packages/external/sidebar_model_sites/src/main.ts	8	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/ModelProfilesScreen.kt	83	source-anchor	no-equivalent	模型站点导航不等于本地配置档案。
+plugins/packages/external/subagents	25	plugins/packages/external/subagents/src/main.ts	10	harness/src/main/java/top/wkbin/tianxuan/harness/SubagentOrchestrator.kt	56	source-anchor	pending	本地子代理任务按所属会话管理，不转发跨节点请求。
+plugins/packages/external/task_status_pet	14	plugins/packages/external/task_status_pet/src/main.ts	5	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ToolActivityPill.kt	77	source-anchor	retain	状态由本地任务卡呈现，不引入角色服务。
+plugins/packages/external/tavily.ts	1	plugins/packages/external/tavily.ts	196			source-anchor	no-equivalent	未接入 Tavily 服务或读取 API 密钥。
+plugins/packages/external/template_try	6	plugins/packages/external/template_try/src/main.ts	1	project-template/src/main/java/top/wkbin/tianxuan/template/ProjectTemplateEngine.kt	7	source-anchor	pending	模板试验插件不是可安装项目模板，需独立清单转换。
+plugins/packages/external/voice_call	7	plugins/packages/external/voice_call/src/main.ts	3			source-anchor	no-equivalent	音频通话需实时媒体和设备许可，不等同于聊天输入。
+plugins/packages/external/waifu	75	plugins/packages/external/waifu/src/main.ts	8	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/SessionMemorySheet.kt	54	source-anchor	no-equivalent	本机会话记忆不是角色关系合并协议。
+plugins/packages/external/wechat	33	plugins/packages/external/wechat/src/main.ts	8			source-anchor	out-of-scope	微信渠道需要独立授权，未接入或代发。
+plugins/packages/external/worldbook	23	plugins/packages/external/worldbook/src/main.ts	9	harness/src/main/java/top/wkbin/tianxuan/harness/knowledge/KnowledgeManager.kt	22	source-anchor	pending	词条管理与知识检索有交叉，未导入世界书内容或执行规则。
+plugins/packages/external/zhipu_search.ts	1	plugins/packages/external/zhipu_search.ts	235			source-anchor	no-equivalent	未接入智谱独立搜索工具。
+plugins/sdk	3	plugins/sdk/build_native.py	16			source-anchor	no-equivalent	原生 SDK 的构建入口不属于 Android 业务插件安装。
+plugins/sdk/clients/dart	14	plugins/sdk/clients/dart/lib/src/client.dart	4			source-anchor	no-equivalent	Dart SDK 客户端无 Dart 宿主消费端。
+plugins/sdk/clients/kotlin	11	plugins/sdk/clients/kotlin/src/main/kotlin/OperitPluginSdkHost.kt	4	tools/src/main/java/top/wkbin/tianxuan/core/tools/LocalPluginPayloadManager.kt	28	source-anchor	no-equivalent	同为 Kotlin 不代表客户端兼容；上游需专门 IPC 宿主。
+plugins/sdk/clients/rust	4	plugins/sdk/clients/rust/src/lib.rs	11			source-anchor	no-equivalent	Rust SDK 客户端依赖专属连接协议。
+plugins/sdk/clients/typescript	9	plugins/sdk/clients/typescript/src/index.ts	1			source-anchor	no-equivalent	TypeScript 导出依赖上游类型生成物，不接入 JS 运行时。
+plugins/sdk/examples	9	plugins/sdk/examples/vite-typescript/src/main.ts	11			source-anchor	out-of-scope	SDK 目录消费示例仅作包入口参考。
+plugins/sdk/native	5	plugins/sdk/native/src/lib.rs	20			source-anchor	no-equivalent	原生会话表与天玄工具注册表不是同一协议。
+plugins/skills/buildin/PackageBuilder	2	plugins/skills/buildin/PackageBuilder/SKILL.md	2	tools/src/main/java/top/wkbin/tianxuan/core/tools/skill/SkillInstallationManager.kt	34	declaration-anchor	pending	只识别技能说明，未按其内容构建、启用或执行。
+plugins/skills/buildin/multi-node-collaboration	1	plugins/skills/buildin/multi-node-collaboration/SKILL.md	2			declaration-anchor	out-of-scope	多节点技能文档不构成设备授权，不建立协作网络。
+plugins/tools	6	plugins/tools/sync_v1_types.py	20			source-anchor	no-equivalent	类型快照同步脚本仅适用于上游 SDK。
+plugins/types	95	plugins/types/README.md	1			declaration-anchor	no-equivalent	类型版本文档可查；不把生成声明逐项当作产品模块。
+tools/apps/builtin/android-accessibility	35	tools/apps/builtin/android-accessibility/README.md	1	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/permission/PermissionGuideScreen.kt	64	declaration-anchor	out-of-scope	只比较 Android 能力边界，不安装辅助应用或更改权限。
+tools/apps/builtin/android-shizuku	94	tools/apps/builtin/android-shizuku/README.md	1			declaration-anchor	out-of-scope	只核伴随应用声明，不启动额外系统服务或提权。
+tools/apps/builtin/android-ui-server	16	tools/apps/builtin/android-ui-server/README.md	1			declaration-anchor	out-of-scope	原生窗口载荷不作为普通应用组件导入。
+tools/apps/external/figma	33	tools/apps/external/figma/manifest.json	2			declaration-anchor	no-equivalent	设计桥插件需要 Figma 端配套，未接入设计账号。
+tools/apps/external/manager	48	tools/apps/external/manager/src/control/main.ts	14			source-anchor	no-equivalent	管理面板依赖独立服务、账号与部署，不映射为本地设置。
+tools/apps/external/relay	15	tools/apps/external/relay/src/lib.rs	3			source-anchor	no-equivalent	中继服务不属于 Android 单机 APK。
+tools/apps/external/theme-studio	34	tools/apps/external/theme-studio/studio/src/theme_editor.ts	12	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/AppearanceSettingsScreen.kt	72	source-anchor	pending	桌面主题编辑、预览和 Android 外观设置共享概念，格式不同。
+tools/benchmarks	23	tools/benchmarks/first_turn.py	11			source-anchor	out-of-scope	首轮基准脚本没有实测模型数据，不转计性能。
+tools/build_scripts	57	tools/build_scripts/common.py	33	app/build.gradle.kts	78	source-anchor	retain	保留 Gradle 工具链与本地依赖约束，未执行上游构建脚本。
+tools/release	49	tools/release/build_release.py	57	.github/workflows/release.yml	12	source-anchor	retain	上游多平台版本与安装器流程不同，沿用 APK 身份和签名门禁。
+tools/runtime	37	tools/runtime/ios/README.md	1	runtime/src/main/java/top/wkbin/tianxuan/runtime/rootfs/RootfsInstaller.kt	25	declaration-anchor	pending	分平台运行包不能互换；Android、Linux、Web 等仅核对封装边界。
+tools/tests	264	tools/tests/workspace_mount_contracts.test.mjs	35	runtime/src/test/java/top/wkbin/tianxuan/runtime/terminal/TerminalWorkspaceTest.kt	16	source-anchor	pending	上游路径契约针对源文件，天玄测试实际目录映射；不等于实机挂载。

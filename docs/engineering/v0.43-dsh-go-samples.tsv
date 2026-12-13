@@ -1,0 +1,336 @@
+path	git_blob	lines	anchor	family	depth	disposition
+.agents/skills/audit/SKILL.md	9b4381aabef523c68d85e9333fb8c45c18f5c5b9	-	-	.agents	inventory	工程协作提示目录；不作为天玄运行模块，不加载指令。
+.github/workflows/ci.yml	cba3b885656c0a80fc74683c6119efb687bfbe20	1-2	PR	.github	metadata	PR 与主分支检查范围分开；沿用天玄自有构建与测试工作流。
+LICENSE	be3f7b28e564e7dd05eaf59d64adba1a4065ac0e	1-2	GNU	(root)	metadata	根许可 AGPL-3.0；仅对照设计，不移植实现、字形、音频或品牌。子树另查本地声明。
+app/android/app/build.gradle.kts	c1698288244104bd81b55ad78c30d9dde8eb3c8e	37-41	VariantResources	app/android	source-sample	变体任务按输入派生快捷方式资源；保留天玄 AGP 变体配置。
+app/android/app/src/androidTest/kotlin/io/github/ccch1mneyyy/dsh_app/companion/CompanionReminderLedgerTest.kt	839488489edc01f895e16ea52cebf7fc255ed969	18-22	CompanionReminderLedgerTest	app/android/app/src/androidTest	source-sample	提醒台账用隔离夹具；对照测试生命周期，未运行其设备测试。
+app/android/app/src/debug/AndroidManifest.xml	399f6981d5d35475eb18e6068ae67cdd7c731978	1-5	<manifest	app/android/app/src/debug	metadata	调试清单单列联网能力；不改天玄权限。
+app/android/app/src/main/AndroidManifest.xml	8728cc892feab0b2d2160f703c83af72b2428dfd	1-5	<manifest	app/android/app/src/main	metadata	主清单列应用能力；不能据权限声明推断运行时授权。
+app/android/app/src/main/assets/phone/skill_draft.md	901976d2f473f40ffe2ee95a5ec6a717d7c6860a	-	-	app/android/app/src/main/assets	inventory	模型与手机技能资源；不运行、不复制、不移植。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainActivity.kt	3880239598b6f44eea9d3949d5e7eb07bc31a59e	38-42	MainActivity	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app	source-sample	Flutter Activity 绑定通道；天玄仍用 MainActivity 与 Application 分担前台、进程职责。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/companion/CompanionReminderLedger.kt	7a1657c87aca4369feebb7dbff55124ddd5359a4	14-18	ReminderKey	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/companion	source-sample	提醒按任务和修订版定位；借鉴动作身份不能只依赖会话名。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/diagnostics/EvidenceStore.kt	bfd44ec4aa9a77cfa051f7fdaa3db3971a4e3ec9	11-15	EvidenceStore	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/diagnostics	source-sample	诊断条目按类别读取，文件不存在返回空；保留天玄本地日志边界。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/feel/FeelPlugin.kt	b42cce321431fbd1c499ae3d2df98702b8eca52d	53-57	FeelPlugin	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/feel	source-sample	触觉插件依赖 Android 振动能力；不移植。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/files/DshDocumentsProvider.kt	2bf74959cc654641b7c39d0032fe16c5bae2af8a	43-47	DshDocumentsProvider	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/files	source-sample	文档提供者维护授权与路径访问；保留天玄已有文件选择器，不增加对外 Provider。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/i18n/AppStrings.kt	f98f675f1899ba2a8ad388becbf8d99074b15cc9	19-23	AppStrings	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/i18n	source-sample	应用名和通知回退统一；天玄新增提示沿用本地中英文资源。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/icons/LauncherIcons.kt	71fb6ec70427824bff65bc727cbdca3f75857302	21-25	LauncherIcons	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/icons	source-sample	图标状态与 Android 组件开关相连；保留天玄既有图标。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/islands/IslandPolicy.kt	c0aefcc227a44abe075ac92d04836c0bb906048d	4-8	IslandPolicy	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/islands	source-sample	内存压力分级回收隐藏页面；天玄保留现有内存监测，不引入 WebView 常驻池。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/launch/LaunchGeometry.kt	7fd20272fad3ad28a4a1848f4f38b9bdf5fa6eb5	10-14	LaunchEngine	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/launch	source-sample	区分冷启与复用引擎；天玄不复用 Flutter 引擎。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/links/LinksPlugin.kt	e7243bc0ea55309431b190bedb7c3ab856952272	40-44	LinksPlugin	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/links	source-sample	新 Intent 由绑定宿主接收；不新增链接入口。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/media/MediaPermissionQueue.kt	7dbcce0d61a67a4f1fc40d7443a51d08e2095f64	4-28	MediaPermissionQueue	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/media	reviewed	等待授权的调用绑定当前所有者，失效走拒绝；天玄通知授权失败不请求隐式重试。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/mlkit/MlKitInitialization.kt	948a6dc4928607971ef778a4a20715d714bdd87f	4-8	MlKitInitialization	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/mlkit	source-sample	初始化尝试与成功分开；不增加机器学习模型依赖。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/nativefiles/NativeFilesPlugin.kt	8ca025dd31acb0fd881f3a8882e02170270fdbbc	38-66	onDetachedFromEngine	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/nativefiles	source-sample	引擎解绑取消选择并回收工作线程；不新增长期存储授权。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/nativefiles/SelectedFileBudget.kt	af4af5edb4d03d650f05599216eaebfb9c4b7561	4-8	SelectedFileBudget	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/nativefiles	source-sample	限定选取数量、单文件和总量；不扩大天玄现有选择范围。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/nativemedia/MicArbiter.kt	08ca00b7b49951d0f90e0e17772b30a4900d5f1f	8-12	MicArbiter	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/nativemedia	source-sample	录音源单一持有者；不新增麦克风权限。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/notify/ChatNotifier.kt	1d8c0eb986cd103d21467b0c3f9460b11e1a09d5	69-81	status	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/notify	reviewed	按全局和渠道判断可见性；天玄此次补齐两层检查，非公开通知内容另议。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/notify/LiveActivity.kt	c2dff1980c2c07bb6acebe0143cd17d7c1b698aa	67-88	TIMEOUT_MS	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/notify	reviewed	刷新与失效窗口分开，防止进程消失后状态一直显示；不移植厂商增强。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/notify/NotifyPlugin.kt	d53ed4ee20d0c83f6d52d590f9683dd24c482ff2	44-64	onAttachedToEngine	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/notify	reviewed	新进程绑定时先刷新遗留通知；天玄在进程和服务创建时核对所属进度卡。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/performance/ThermalPolicy.kt	6e2b48f2668dcea50a33d272017ccb17343fba8c	4-8	ThermalPolicy	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/performance	source-sample	热状态与恢复窗口分开；本轮不调系统散热策略。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/OverlayPolicy.kt	3ed4128c684a3d76d58c966eed4792ddfb1442d2	6-10	PetBubble	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet	source-sample	宠物气泡承载事件文案；不把宠物交互并入主对话。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/a11y/StatusOwnership.kt	d733ec89f8e3d20f629239b684d0c40ebb58d102	7-10	StatusOwnership	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone	source-sample	仅核对显示状态的所有权声明；不导入设备操控。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/remote/RemoteBackgroundService.kt	09b3d9302332a62d454b75ce769919b4107ffee4	22-25	RemoteBackgroundService	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/remote	source-sample	核对独立远端后台服务边界；排除远控和额外保活。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/DshService.kt	1c0f37175315792c9f264cd4e8d0d3438a8c444a	102-149	ACTION_STOP	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime	reviewed	停止请求和服务重建分开，销毁时解绑；天玄仅收回通知和租约，不终止用户会话。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/RuntimeController.kt	9a8132698a699ba19759614ca25cbccc747866e2	361-402	install	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime	reviewed	更新在安装和运行中有互斥条件；不触碰已有容器或挂载。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/RuntimeInstaller.kt	a4b9495855ec4b79e813dd921c0e862f868acdc2	205-232	activateRuntimeUpdate	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime	reviewed	首装和升级路径分开；不把替换整个发行版当作兼容性回退。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/RuntimeRecoveryGate.kt	f52dc73d33b64c990d8d29b5567c621d8e706e59	12-36	RuntimeRecoveryGate	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime	reviewed	运行、重置、清理状态共同决定能否写入；不能由缺少记录推断允许恢复。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/RuntimeServiceRecovery.kt	55b7ecf678d95c23a44d621688698080671d83a2	4-57	RuntimeServiceRecovery	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime	reviewed	恢复提示不等于授权，跨代的停止必须校验；天玄给每个可见运行期分配独立停止标识。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/share/ShareNames.kt	ab259a5b4bac7095d20718de3d4e850c65331516	8-12	ShareNames	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/share	source-sample	区分接收与发出文件的清理范围；不接管分享目录。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/shortcuts/ShortcutLabels.kt	0b95e4d05822eb0b4feb930bbe8050b3e99dd0f8	4-8	ShortcutLabels	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/shortcuts	source-sample	长短快捷标签分离；不增加新入口。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/speech/VoiceCallService.kt	b14ddab3ff3d2730ea4815e4aa4c611634dd2eef	20-24	VoiceCallServiceState	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/speech	source-sample	区分启动请求中和正在运行；天玄保活失败不再当启动成功，未引入通话。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/text/CachedTextActions.kt	0361b45953178382a0402b0d79230edca0aab3cc	18-22	CachedTextActions	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/text	source-sample	系统文本操作缓存依赖 Flutter 通道；不移植。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/theme/DynamicColorPlugin.kt	d4fa42f909d6a9b78a2846279934f76e10aa7563	17-21	DynamicColorPlugin	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/theme	source-sample	动态配色插件；保留天玄 Material You。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/tile/NewChatTileService.kt	389620ea7f62360aea524200dcdd719a80c0bb84	18-22	NewChatTileService	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/tile	source-sample	快捷设置磁贴有单独监听生命周期；不新增系统组件。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/update/SelfUpdateConfirmation.kt	13e990ad4068869a0d1d5c801159193efe6bf0bc	11-15	SelfUpdateConfirmation	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/update	source-sample	更新确认绑定请求 Activity；天玄仍保留系统安装确认，不加特权安装。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/usage/UsagePlugin.kt	3eb30fc460276ddbf5c23544294f303b579672e9	23-27	UsagePlugin	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/usage	source-sample	用量插件独立注册；不引入额外遥测。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/voice/VoicePolicy.kt	eba72f940b72c0a0fa29332ce37d6b6f94ceac75	6-10	VoiceEnvironment	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/voice	source-sample	语音能力与系统环境有关；不增加识别引擎或录音权限。
+app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/web/WebFilePolicy.kt	374ca856e38cf35a225a8521068ecfa694cde2e7	7-11	WebFilePolicy	app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/web	source-sample	文件选择按 MIME 约束；不扩展网页到本地磁盘的能力。
+app/android/app/src/main/res/values/i18n_strings.xml	eb2bbc750620844961d653d6f3b6f9db916c325f	4-8	<resources	app/android/app/src/main/res	metadata	更新确认有版本与摘要占位符；保留天玄独立资源。
+app/android/app/src/profile/AndroidManifest.xml	399f6981d5d35475eb18e6068ae67cdd7c731978	1-5	<manifest	app/android/app/src/profile	metadata	性能变体清单与正式清单区分；不作为用户授权依据。
+app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/RuntimeServiceRecoveryTest.kt	9e1ef91def8299e57df78fd30c0b1c4d8f834a0f	145-165	queuedOldStopCannotConsumeAcceptedStartAtTheSameGeneration	app/android/app/src/test	reviewed	读到同一代旧停止和重建测试；上游手动停止另有例外，天玄不接受失效标识。
+app/assets/brand/glyph-dark.svg	3f6386913276144857acc5a0cba2eb2dbfab8720	-	-	app/assets/brand	inventory	品牌图形资源；排除复制。
+app/assets/community/community.json	3ac2d0566976c4299c0dda815fdcd2774f1351d5	2-4	schema	app/assets/community	metadata	社区数据有版本与更新日期；不接入外部社区。
+app/assets/companion/bare.js	d31b3e5d08966210b6f1929431a91cf7416d6835	6-9	params	app/assets/companion	source-sample	角色页面独立解析页面参数；不移植其模型或脚本。
+app/assets/engine/auth/index.mjs	78c3e9db53ca2d3df40f07ad704864f1789a20e6	37-40	GUEST_DSH_BIN	app/assets/engine	metadata	只确认内置引擎身份模块边界；不使用、导入或代管账号材料。
+app/assets/fonts/DshIcons.ttf	500e2f7b5c31e53f5530252a67ed2ed6f800ceae	-	-	app/assets/fonts	inventory	字体素材；不随对照打包。
+app/assets/islands/island.js	178fb7d2f8f8a002db74f56d17234bcd5bc26f7a	22-26	CHANNEL	app/assets/islands	source-sample	插件页面独立通道；天玄不开放通用 JS 桥。
+app/assets/licenses/jquery-3.7.1-LICENSE.txt	f642c3f7a77a5833bc3dfee643ad8ca6387b23e7	1-3	OpenJS	app/assets/licenses	metadata	第三方授权文本；不能把主仓许可套用到资源。
+app/assets/pets/deepy-whale/building.png	1d4fbcae825c99af67184fa0b4e32a1c057843c1	-	-	app/assets/pets	inventory	宠物图像集；不复制。
+app/assets/skills/companion-adapt/SKILL.md	78c2000df8d5e4e0e5feab15fef5e1797bc8c6db	3-4	name:	app/assets/skills/companion-adapt	metadata	角色适配技能描述；仅识别用途，不加载其提示。
+app/assets/skills/dsh-go-guide/SKILL.md	df600c69573eafdd738f4721d370c940bc810777	3-4	name:	app/assets/skills/dsh-go-guide	metadata	内置使用指南；只对照帮助组织方式。
+app/assets/skills/dsh-go-plugin/SKILL.md	574940c1a59fd762d0b5761a9bf82bcca68e9937	3-4	name:	app/assets/skills/dsh-go-plugin	metadata	原生插件作者指引；不安装示例插件。
+app/assets/skills/dsh-go-support/SKILL.md	434b0e44c27050a0b6b669b28b88a9e8c29e6bac	3-4	name:	app/assets/skills/dsh-go-support	metadata	故障反馈说明；不读取用户诊断内容。
+app/assets/skills/dsh-go-ui/SKILL.md	1fdc36a3f57b95e197c61efb8c0c5715c183513e	3-4	name:	app/assets/skills/dsh-go-ui	metadata	界面配置指引；保留本地 Compose 入口。
+app/assets/skills/dsh-go-visual/SKILL.md	9538948d3edbeec28b01458af6f1aa516a3d0f13	3-4	name:	app/assets/skills/dsh-go-visual	metadata	可视化回复说明；不等同已实现兼容组件。
+app/assets/skills/pet-theme/SKILL.md	5610e3fff12d96fa60c8c499d10c2b6f87bbb3f7	3-4	name:	app/assets/skills/pet-theme	metadata	宠物主题制作说明；不导入素材或执行脚本。
+app/assets/sounds/approval.wav	2222041b2695d60c56777e66085ef88561979650	-	-	app/assets/sounds	inventory	提示音；不复制、不自动启用声响。
+app/assets/star/star_month1.webp	63944d1909efa5ff5f23c96012fc578309bc6c76	-	-	app/assets/star	inventory	引导素材；不引入推广提示。
+app/assets/tavern/sample_innkeeper.json	6d9cb6cd44b16752099ff13328c1855bead1bf72	5-9	name	app/assets/tavern	metadata	角色样例描述；不导入样例内容或第三方脚本。
+app/assets/tiles/duotone/automation.svg	e80870815e8c8345e8e75d0d4c0811b068f78695	-	-	app/assets/tiles	inventory	功能图标资源；不复制。
+app/assets/web/dsh_web_back.js	538431481feb1afe6e10c0576ab22d7aad1cb93f	34-38	MODAL	app/assets/web	source-sample	网页返回栈区分模态和弹层；宿主返回语义待单独验收。
+app/assets/whale/whale.json	b9c68acf9bb6a3e9bef2656ae6cffd2911f9d775	2-4	frameWidth	app/assets/whale	metadata	帧宽高和列数是资源布局，不复用素材。
+app/assets/whale_island/index.html	5cbd955a67c87867c3189fde081d7487d0cdd8ea	1-10	title	app/assets/whale_island	metadata	三维页面内嵌单独显示层；不移植场景或脚本。
+app/integration_test/social_restart_check.dart	8b1cad4fa17a0b7cb22972b0000d7b3a409a6420	18-22	_write	app/integration_test	source-sample	社交重启集成夹具，未运行；天玄复现用本地通知测试而非外部服务。
+app/ios/CompanionWidget/CompanionSnapshot.swift	1f4da4db9fa44ec8a9419524c9c627987587a9b5	7-11	CompanionSnapshot	app/ios/CompanionWidget	source-sample	小组件通过可序列化快照展示；不移植小组件。
+app/ios/Flutter/Release.xcconfig	c0c786910495ad2b5360ae4c84509594065c39e6	1-2	include	app/ios/Flutter	metadata	iOS 发布配置组合生成设置；不引用 Xcode 链。
+app/ios/PhoneRunner/PhoneRunner.entitlements	7984b39f4b923410690bc0f645f1aa95ccc8425b	1-3	xml	app/ios/PhoneRunner	metadata	手机宿主权限清单，仅边界识别；排除设备控制。
+app/ios/PhoneSelfRunnerNative/.gitignore	d6b7ef32c8478a48c3994dcadc86837f4371184d	-	-	app/ios/PhoneSelfRunnerNative	inventory	此目录仅跟踪忽略规则；无可核对本地运行实现。
+app/ios/README.md	9b9380bf85c9f90217884a1ce622cabdc0ae1116	1-3	iOS	app/ios	metadata	iOS 构建前提与 Android 不同；列为平台专属。
+app/ios/Runner.xcodeproj/project.pbxproj	a0180d95ff0f0b5518eca6be7a777fd07167b853	3-7	archiveVersion =	app/ios/Runner.xcodeproj	metadata	Xcode 工程版本；平台专属。
+app/ios/Runner.xcworkspace/contents.xcworkspacedata	1d526a16ed0f1cd0c2409d848bf489b93fefa3b2	3-5	FileRef	app/ios/Runner.xcworkspace	metadata	工作区引用独立工程；平台专属。
+app/ios/Runner/ContinuedRun.swift	b019d7264d4ffbde30966a59cc7621cc83cacd00	8-12	ContinuedRun	app/ios/Runner	source-sample	持续运行有单独状态回调；不把该机制移植成 Android 续跑权限。
+app/ios/RunnerTests/IOSAudioSessionCoordinatorTests.swift	95ce77ab157b168075cf1f40274964a9c137781c	8-12	AudioCoordinatorRecordingBackend	app/ios/RunnerTests	source-sample	音频协调器注入模拟失败时点；未执行 iOS 测试。
+app/ios/ShareExtension/ShareInbox.swift	516b118b2e219d660dcc979e7174c2d51814f3c2	5-9	ShareInbox	app/ios/ShareExtension	source-sample	分享扩展与宿主用共享容器衔接；不扩大本地文件范围。
+app/lib/clipboard/paste_reader.dart	96a8a8c63e0becd5d6bc184e5d688eed7665de4a	9-13	PasteStatus	app/lib/clipboard	source-sample	粘贴的空、取消、拒绝与读取失败不同；保留状态区分原则。
+app/lib/companion/companion_adapt_contract.dart	256dd2c5ac26553eadb5d8eaf74992cf0ea1a791	9-13	companionAdaptParams	app/lib/companion	source-sample	角色调整参数是模型专用协议；不移植。
+app/lib/companion/social/companion_social_roster.dart	fb1a663d5ec90dfd54b086109e8beaf543152e88	5-9	socialRosterChangeProvider	app/lib/companion/social	source-sample	社交名单变化单独计数；不接入社交服务。
+app/lib/dev/frame_probe.dart	5fbd30ccaf3841a6015a3c5ab0f5cb03b5d4a3c0	9-13	_enabled	app/lib/dev	source-sample	帧探针仅调试启用；不增加发布包遥测。
+app/lib/diagnostics/redact.dart	7813d257d275ccf2783df431a4019d6c521e6319	8-12	redactionMark	app/lib/diagnostics	source-sample	日志遮盖与行长限制；不把上游诊断上传逻辑带入天玄。
+app/lib/feel/feel_patterns.dart	ec2dac54aba87a7469f7e841d6b6901e84444ee0	30-34	Beat	app/lib/feel	source-sample	触觉节拍有时间与强度维度；不引入振动能力。
+app/lib/forum/forum_models.dart	899e67c73336d9dc5aed0fa6bea218942dda1f54	27-31	_bool	app/lib/forum	source-sample	论坛模型解析日期与标签；不接入论坛账号。
+app/lib/l10n/host_text.dart	cafe5c887bfb3a83e51b7bb4372d6e2cf8f8cdf4	7-11	tag	app/lib/l10n	source-sample	语言标记归一化；天玄沿用系统语言资源。
+app/lib/launch/startup_trace.dart	0eeccbe7629c4625a78871f4a15964094a66fade	11-15	StartupTrace	app/lib/launch	source-sample	首帧跟踪按步骤限时；避免以远端结果阻塞启动。
+app/lib/links/link_router.dart	b26a3c8844e03ff245cac51ca76bf66e56dc9ee5	16-20	appLinkScheme	app/lib/links	source-sample	链接协议经广播流交接；不增加外部跳转或自定义协议。
+app/lib/main.dart	b1902f2f4c233bb8df96abbe3a05cfe8842ad8e1	23-27	main	app/lib	source-sample	首帧探针与应用入口分离；本轮不引入 Flutter 框架。
+app/lib/media/media_format.dart	291f87824166dbedee7221d8ab0fce1bea064f3f	15-19	meta	app/lib/media	source-sample	媒体尺寸按类型回退；不引入生成服务。
+app/lib/notify/chat_alerts.dart	6bff2c23f4901de26671b3465e1ab58e1d859c42	34-51	AlertKind	app/lib/notify	reviewed	将完成与失败区分；天玄的通知异常不覆盖真实任务状态。
+app/lib/performance/performance_policy.dart	e51b12ddd5003fd7bc97dcd04537e1a259dc88f0	2-6	DeviceTier	app/lib/performance	source-sample	设备能力与用户性能模式分离；不改本机性能策略。
+app/lib/pets/pet_archive.dart	8f79c1f8fd72b834f18f9af45042d8a29df624e6	3-7	_PetArchiveEntry	app/lib/pets	source-sample	归档项目区分原名与处理名；不导入宠物归档。
+app/lib/phone/operator/phone_operator_progress.dart	3d42239c52fc4a07d972c1009cfe155401ec0005	7-10	PhoneOperatorTaskKey	app/lib/phone/operator	source-sample	只识别进度归属的多层标识；不迁移设备操作。
+app/lib/phone/phone_approval.dart	a7b439e20ac9d9a2c9151b73838b1c0d465372aa	6-9	answerPhoneApproval	app/lib/phone	source-sample	只识别审批绑定连接代次；不迁移设备操作。
+app/lib/phone/trace/phone_trace.dart	5f5ebf5c9769f0cd371daeaab922188ba3b12e33	8-11	PhoneTraceEntry	app/lib/phone/trace	source-sample	只识别跟踪记录的任务归属；不采集设备操作。
+app/lib/plugins/native/native_capabilities.dart	508def85c4039b105fb20ef53fc4f1e6aa7e6530	36-40	NativeCapabilityEffect	app/lib/plugins/native	source-sample	插件效果有实例与租约；不授予新设备权限。
+app/lib/plugins/seams/seat_planner.dart	27064f5856875d4632adc464d7796f9a23fd917a	17-21	NativeCoverage	app/lib/plugins/seams	source-sample	原生可覆盖程度分层；不引入其他宿主的 UI 插件。
+app/lib/remote/link_status.dart	3d48d808ead03503a79e9b028c95f080a170fed5	10-13	HostLinkPhase	app/lib/remote	source-sample	仅对照主机连接状态；不增加远端连接。
+app/lib/remote/relay/network_route.dart	1bb4858c7e4a942066d593083e7d6c9f5467614f	4-7	RemoteNetworkRoute	app/lib/remote/relay	source-sample	本地、远端、未知是状态分类；不移植中继。
+app/lib/remote/session_backup/backup_store.dart	1dd49dbaf0426f48abdd526aa0949924bdaff0ac	17-20	BackupPeer	app/lib/remote/session_backup	source-sample	仅核对备份对端模型；不传输会话。
+app/lib/remote/ssh/ssh_host_config.dart	b0e6dcb90a9743bf3575431fedf6e063836a4f8e	5-8	SshAuthMethod	app/lib/remote/ssh	source-sample	有宿主管理和仅接入的区别；不建立任何 SSH 连接。
+app/lib/runtime/android_background_turns.dart	eda9fa1bb5553a9bd5c1faac2c7b7cbebbba3df3	40-103	snapshot	app/lib/runtime	reviewed	快照不能覆盖晚到的状态变化，换代清空持有者；用于天玄冷启动清理设计。
+app/lib/runtime/background_pause.dart	6324aa31aa374db0e3034a19bd3bb3869761c005	24-45	BackgroundPausePolicy	app/lib/runtime	reviewed	回前台按之前和现在的运行状态提示；天玄不据离开时长猜测任务是否停止。
+app/lib/runtime/phone_session_lifecycle.dart	48a6b13a3fffe42b35396e4bb7d4895559b8306d	6-52	observePhoneSessionLifecycle	app/lib/runtime	reviewed	异步回执前后核对连接代次和存活状态；仅作身份检查参考。
+app/lib/runtime/runtime_state.dart	2699ac35037a64aaa6c11cbfc9aa5263c2f40e3e	54-77	LocalRuntimeState	app/lib/runtime	source-sample	状态未加载和运行时不可用分开；不把局部错误当作整台设备不可用。
+app/lib/secrets/secure_storage.dart	54cbd7ec474927e47fbfee84c26058f98de97c9c	10-14	credentialsUnreadable	app/lib/secrets	source-sample	不可读取与未配置不是同一状态；不读取账号或令牌。
+app/lib/share_code/conversation_redact.dart	04b7f96e8b007140ddd84cc60207a06f817f3019	20-24	redactMark	app/lib/share_code	source-sample	导出文本遮盖本地家目录；不发送或导出任何对话。
+app/lib/share_hosted/hosted_links_state.dart	bd36fea538dd3217bd572c061cdec978b78178ba	17-21	HostedLinkStore	app/lib/share_hosted	source-sample	托管链接有自己的存取接口；不接入托管服务。
+app/lib/speech/call/turn_words.dart	2c3f84afa0628043c2f21717e7adb27e8df9ac27	8-12	OverWords	app/lib/speech/call	source-sample	识别停止与回应的语义区别；不增通话能力。
+app/lib/speech/read_aloud.dart	580c9dc24cfa476aa56736964fc3bd8438af3e32	16-20	ReadAloudPhase	app/lib/speech	source-sample	朗读空闲、加载、播放分离；不增语音权限。
+app/lib/state/auto_resume_state.dart	cc41eab2e056b1849f7e47f53c0067a789952989	12-29	sessionAutoResumeProvider	app/lib/state	reviewed	恢复视图只跟随当前连接；天玄继续使用本地 Operation 恢复，不按通知自动执行。
+app/lib/state/chat_state.dart	fd86ad2431979cea9729828899d41af61e632916	24-37	SendMode	app/lib/state	source-sample	开始、插话、排队、打断语义不同；本轮不替换天玄队列。
+app/lib/state/connection_state.dart	04d52cd1bce630f9b93757b675fbd11711dabbc4	66-110	LocalConnectionController	app/lib/state	reviewed	恢复网络可促使读连接重试；异步创建过期则关闭客户端，不能据此重发写操作。
+app/lib/state/engine_settings/schema_fields.dart	6fecf4cba8fe6c48877bf9274b495da2af66b618	14-18	FieldKind	app/lib/state/engine_settings	source-sample	设置字段类型与控件分离；不迁移上游配置键。
+app/lib/state/notify_state.dart	eb4d992ffd2469e9e76376a439001d943757f875	300-347	ChatAlertsController	app/lib/state	reviewed	宿主变化和销毁回收订阅，提醒不是执行结果。
+app/lib/state/plugin_config/plugin_config_scope.dart	63d7678fc5a4ddd5b43f49ad254842d1a0b54397	22-26	PluginScopeStatus	app/lib/state/plugin_config	source-sample	已确认和乐观更新分开；天玄不给未确认动作显示成功。
+app/lib/state/plugins/plugin_install_queue.dart	5af6c3151f80a4a182a0a6f8cb048a68ab8ae0eb	7-11	PluginInstallRequest	app/lib/state/plugins	source-sample	安装请求队列显式记录插件和版本约束；不自动安装。
+app/lib/state/pull_request/pull_request_state.dart	bb3bec7ed716e8ae28a5b1698ad6f16f7bcef4c6	28-32	pullRequestAccountKey	app/lib/state/pull_request	source-sample	代码托管平台授权单独处理；不读取或替用户接入账号。
+app/lib/state/session_attention_state.dart	e2500b9607e445f653a6cd06cd0313ec67171436	32-51	PendingKind	app/lib/state	source-sample	审批、计划和询问分开；不把待答复当作完成。
+app/lib/state/session_control_stream.dart	e2a170836597c7ddbc026cb781a6f8da603e1364	24-54	SessionControlHub	app/lib/state	source-sample	连接代次和控制流基线分别失效；天玄不引入额外 WebSocket。
+app/lib/state/session_deletion_state.dart	13afe4932bb34071dc0812a5b5f494584f23cc6e	66-114	SessionDeletionOwner	app/lib/state	reviewed	真实切换会使旧确认失效，即使切回也不复用；未触发任何删除。
+app/lib/state/terminal_state.dart	a7e0bb9ea5b168b9ccab8e61c46f8f24c9a1cc17	98-119	TerminalPhase	app/lib/state	source-sample	区分连接断开、进程退出、目标缺失；天玄保留 PTY 的本机状态。
+app/lib/state/unknown_results.dart	71b0671d08c71865ed7480260f95f78423dc5248	14-65	durableCallsHostProvider	app/lib/state	reviewed	该未知结果入口限 iOS 和鸿蒙；天玄用本地持久化检查点，不误称来自上游 Android。
+app/lib/state/workspace_state.dart	f5a0f26cfeaf7ef4b0f61c978e484fc0d5cb01df	19-34	WorkspaceSource	app/lib/state	source-sample	按行读取和字节窗口分开；保留天玄原有可见目录。
+app/lib/tavern/tavern_bookmarks.dart	fe96edf1e230548790c92d6bb1cd99d5efe485c4	10-14	TavernBookmark	app/lib/tavern	source-sample	书签锚定节点与分支；不把角色分支当作项目会话。
+app/lib/themes/theme_pack_validator.dart	bf30105286ed06b14e5e5466417a9dd463ed9a13	13-17	themeJsonCap	app/lib/themes	source-sample	主题包分层限量；不引入主题导入器。
+app/lib/ui/access/access_summary_page.dart	62c4ad980ae5ff4e08cee8950a57d15545b6af86	26-30	AccessSummaryPage	app/lib/ui/access	source-sample	按选定能力汇总权限；天玄只显示本轮通知受限，不重复弹权限框。
+app/lib/ui/account/account_page.dart	65436c191a93743aef556db08b0d67c212e316e4	25-29	AccountPage	app/lib/ui/account	source-sample	账号页面独立；不绑定上游账户。
+app/lib/ui/agents/team_page.dart	a4fb8fa0768764cc01a64e4e7283aab40b56f312	39-43	_TeamTab	app/lib/ui/agents	source-sample	团队界面分成员、任务、消息；天玄现有子任务卡保留。
+app/lib/ui/bots/bot_action_scope.dart	b434f7373af82a45c2ee6ec6fea3df3236639827	9-13	BotActionScope	app/lib/ui/bots	source-sample	机器人操作捕获来源与房间；不接入群聊。
+app/lib/ui/chat/chat_rows_cache.dart	40c55dcfb00f7d3d14d8c7491d5e7971afcf11d6	15-19	ChatRowsCache	app/lib/ui/chat	source-sample	行缓存区分折叠和紧凑展示；天玄沿用本轮工具结果映射。
+app/lib/ui/chat/run_info.dart	4972745073c95c58f343c7ee7e18decf5c6bd845	355-373	ToolStatus.running	app/lib/ui/chat	source-sample	只统计同一轮的工具；沿用 0.42 状态投影，不重复计入新增。
+app/lib/ui/common/discard_guard.dart	ace28f7e8624ed54fd93e34ad360aa7f8ddf82ff	14-18	DiscardGuard	app/lib/ui/common	source-sample	未保存内容退出保护；本轮不改编辑器。
+app/lib/ui/community/community_page.dart	1d407c1c39a1adf2219795d6f12aa7d5398e442f	31-35	CommunityPage	app/lib/ui/community	source-sample	社区入口允许宿主不提供论坛；不接入外部入口。
+app/lib/ui/companion/companion_memory_page.dart	9dab80e8d08015f872299974592c8a67dfcc6bc1	29-33	_maxLength	app/lib/ui/companion	source-sample	伙伴记忆编辑有长度限制和角色归属；不导入记忆。
+app/lib/ui/cordis/cordis_page.dart	38063bec97816eebaf3c000770f1d2a8aad48465	33-37	CordisPage	app/lib/ui/cordis	source-sample	插件页面根据当前会话排序；不替换天玄工具中心。
+app/lib/ui/engine/engine_status.dart	17e59bc5146da11b0ac172c7175dc368212253ed	14-18	isLocalStartupFailure	app/lib/ui/engine	source-sample	启动失败独立于一般停止；天玄专门反馈 Agent 服务启动失败。
+app/lib/ui/engine_settings/numeric_edit_math.dart	b2fe543432e8c54e324abd0cc3fe001c1e48b1a3	6-10	text	app/lib/ui/engine_settings	source-sample	数值编辑考虑小数与指数；不引入另一套字段编辑器。
+app/lib/ui/features/permission_page.dart	d8114f07636a19676785e553eb320aa40ec54a2d	42-46	writePermissionDefault	app/lib/ui/features	source-sample	权限设置绑定连接和版本；不修改天玄权限默认值。
+app/lib/ui/files/workspace_browser.dart	95ff0ded08d3f7ebfd8a5f727815b076ffe0798c	73-77	WorkspaceBrowserBuilder	app/lib/ui/files	source-sample	文件浏览视图接收刷新动作；保留天玄工作区访问边界。
+app/lib/ui/forum/forum_search_page.dart	8d76318f1982038a3c12584fa2b598ebcbda0881	21-25	ForumSearchPage	app/lib/ui/forum	source-sample	论坛搜索页接收初始查询；不接入外部搜索。
+app/lib/ui/fx/beam/beam_data.dart	d24cc99fd32b7004448e72ed8a37cb619387b57f	10-14	BorderBeamSize	app/lib/ui/fx	source-sample	动效尺寸枚举；不移植效果或设计资产。
+app/lib/ui/launch/launch_overlay.dart	6ff3e9e2469362d4eb2e46f6c5283d5907d0772e	34-38	LaunchLayer	app/lib/ui/launch	source-sample	启动遮罩随控制器变化；保留 Android 原生启动页。
+app/lib/ui/modes/mode_switch.dart	e32ec08cca255948d15ee245689b9e11cb4b47c1	35-39	_modeRoutePrefix	app/lib/ui/modes	source-sample	模式入口与路由分离；不扩展导航模式。
+app/lib/ui/notify/chat_alert_host.dart	3a37ced18f96eb4582e44857d99be84f1af820e5	43-106	_onScreen	app/lib/ui/notify	reviewed	可随应用前后台与通知能力切换展示路径；天玄只在当前运行中的聊天显示非阻塞提醒。
+app/lib/ui/onboarding/local_install.dart	37621f291572ae12782322fcaf93b5cf3d6859cb	29-33	openLocalInstall	app/lib/ui/onboarding	source-sample	本地安装先核对可用性；沿用天玄本地发行版导入。
+app/lib/ui/pets/pet_sprite.dart	539897e3445b6a3711d372cf570272977ce288aa	44-48	petBlend	app/lib/ui/pets	source-sample	动画混合与循环分开；不导入宠物渲染。
+app/lib/ui/phone/phone_disclosure_sheet.dart	19121360314aff7b64915a969a3466283501845a	14-17	PhoneDisclosureAnswer	app/lib/ui/phone	source-sample	提示包含暂不启用和询问选项；不增加手机操控权限。
+app/lib/ui/plugins/islands/island_budget.dart	4da17ad5423a865f499a318d1913ec8e6a82f8f1	8-12	IslandBudgetRules	app/lib/ui/plugins	source-sample	嵌入页面有单独内存预算；不引入 WebView 插件容器。
+app/lib/ui/providers/model_context_page.dart	2bec25be9f25f7a0e954f63ad890603ef987390c	27-31	ModelContextPage	app/lib/ui/providers	source-sample	模型上下文页绑定订阅和路由；不改接入模型。
+app/lib/ui/remote/host_status.dart	5c1e77204a99d4a60a3c1a3146a30a58664cd084	13-16	HostStatusView	app/lib/ui/remote	source-sample	状态以文字和色调表达；不连接远程主机。
+app/lib/ui/replay/continue_chat.dart	85a6bd4eff280b46bd7fbe75e69536b5611a53bc	18-22	bytes	app/lib/ui/replay	source-sample	续聊入口附上历史摘要文件而非自动执行；不重发历史。
+app/lib/ui/safe_mode/recovery_actions.dart	072b2dc641489c8f7a7ed667f16b37511760dafa	10-14	RecoveryActions	app/lib/ui/safe_mode	source-sample	恢复按钮由外部传操作；保留人工判断。
+app/lib/ui/session/session_detail_page.dart	c9c0256c66a2b7bb06c821ec8790e1bd08b945fd	63-67	SessionDetailMode	app/lib/ui/session	source-sample	区分手机页面和宽屏详情栏；不改当前平板布局。
+app/lib/ui/settings/about_page.dart	46529e6f5601cc4156ae6874d400604e78168ae6	33-37	AboutPage	app/lib/ui/settings	source-sample	关于页独立；保留天玄既有署名与许可。
+app/lib/ui/share/share_export.dart	b043bcddec2bf7110aac93c8df37c731e291d790	26-30	ShareCaptureBoundary	app/lib/ui/share	source-sample	分享截图有单独内容边界；不导出用户会话。
+app/lib/ui/share_code/import_sheet.dart	4bad06273ec4fdba857981c2e17d2a31f16e5930	34-38	ShareOrigin	app/lib/ui/share_code	source-sample	区分链接、文件和托管来源；不加载外部分享。
+app/lib/ui/share_hosted/hosted_links_page.dart	87d284a75642abe2d9954927c9d2a54dcbd491b1	45-49	HostedLinksPage	app/lib/ui/share_hosted	source-sample	托管链接页面可以注入时钟；不启用托管。
+app/lib/ui/shell/auto_resume_banner.dart	0a379358f6e4578417052024dfbe28a01e183d2c	27-53	_decide	app/lib/ui/shell	reviewed	恢复决定仅提交一次，状态有歧义时提示；不据通知推断恢复成功。
+app/lib/ui/speech/call/call_transcript.dart	9b0ff9c41720564e2e98e1e973c3b7831618ad0b	16-20	showCallTranscript	app/lib/ui/speech	source-sample	语音通话记录有专用视图；不引入通话或录音。
+app/lib/ui/star/star_prompt_host.dart	e971a1c56af30511dcec1d1e0b213a4c1366e9e1	25-29	StarPromptHost	app/lib/ui/star	source-sample	引导提示依赖抽屉状态；不引入推广弹窗。
+app/lib/ui/tavern/tavern_backup.dart	46b8f17087e7cc4eca0125e02208a49b22f3bb5f	21-25	tavernBackupDirProvider	app/lib/ui/tavern	source-sample	角色备份按临时目录准备；不复制用户数据。
+app/lib/ui/terminal/terminal_page.dart	75f2a69443230b21d72417309cb99a368bf9bd27	38-42	TerminalPage	app/lib/ui/terminal	source-sample	终端页显式绑定会话；保留本地 PTY 身份。
+app/lib/ui/theme/frame_clock.dart	a27698fec7d31860591636cbf1521a1d4e62c51d	18-22	FrameClock	app/lib/ui/theme	source-sample	帧时钟限制单步跳跃；不替换 Compose 动画。
+app/lib/ui/update/update_sheet.dart	21ef4b424ff145999fb752980e208ea34a40bcec	28-32	showUpdateSheet	app/lib/ui/update	source-sample	用户按需检查更新；不修改本地更新来源。
+app/lib/ui/wallpaper/wallpaper_preview_page.dart	1d5daf37210d1eda8b35f11eaf6a03dd72df8c1d	17-21	showWallpaperPreview	app/lib/ui/wallpaper	source-sample	壁纸独立预览路由；不引入主题资源。
+app/lib/ui/web/web_view_guard.dart	90688f00630b677f82467b46275b1d07e3b3eb9a	26-30	WebViewGuard	app/lib/ui/web	source-sample	渲染器退出区分崩溃与回收；本轮不改浏览器进程。
+app/lib/ui/whale_island/whale_island_poster.dart	b56dafd277c56c9a5944629a49b7dfa81fc45235	33-37	whaleIslandRepoUrl	app/lib/ui/whale_island	source-sample	预览降级到随包插图；不复制素材。
+app/lib/ui/workshop/workshop_disclosure.dart	d6abd410dd9351f3d8d737ab85f682c3e4ba5ca6	27-31	showWorkshopDisclosureSheet	app/lib/ui/workshop	source-sample	创作发布前有独立披露步骤；不发布内容。
+app/lib/ui/workspace/workspace_switcher.dart	8fd12ee1c076d0a6615b2f42803ffc1faf34f2ef	28-32	WorkspaceSwitcher	app/lib/ui/workspace	source-sample	项目选择与进入管理分开；不扩大挂载。
+app/lib/ui_config/ui_config_parser.dart	a6cc807af13d5ac3befffdd4cdd7235b944b86db	19-23	UiMessages	app/lib/ui_config	source-sample	配置解析区分过大、根格式和版本错误；不引入额外配置文件。
+app/lib/ui_config/widgets/ui_config_status.dart	5eea60f3c7ee4ecec50bc37e7dfa19a4167fdd14	33-37	UiConfigStatusTile	app/lib/ui_config/widgets	source-sample	配置状态单独展示；保留现有设置组件。
+app/lib/update/privileged_installer.dart	5667920fe78a6097b595ebe0f64899c1a8051c59	3-6	UpdateInstallRoute	app/lib/update/privileged_installer.dart	metadata	只核对安装路线枚举；排除提权安装。
+app/lib/update/version.dart	73249a9925b3a36efd12dd2a87e1e9575235cd84	6-10	AppVersion	app/lib/update	source-sample	版本对象分预发布和构建号；沿用天玄校验。
+app/lib/usage/usage_ledger.dart	1bc309fd3896029ff6d6db33b71966766ade3b7f	11-15	UsageCount	app/lib/usage	source-sample	用量统计按事件分类；不接入遥测。
+app/lib/voice/live_words.dart	8b41a12beaff1d8e3cd5257558f6836e0d05f3b1	12-16	LiveWords	app/lib/voice	source-sample	流式识别有失败回调；不接入语音。
+app/lib/wallpaper/wallpaper_import.dart	c41d2da62dd4f6bc5062202a46d4a429f57d9a66	20-24	WallpaperImport	app/lib/wallpaper	source-sample	壁纸导入依赖文件平台与编码探测；不请求媒体权限。
+app/lib/whale_island/whale_island_preview_cache.dart	b12f67d39adfac0db54944fd0977fa1b614ba5c6	15-19	_maxPreviewBytes	app/lib/whale_island	source-sample	预览按大小和保留数量限额；不导入场景缓存。
+app/lib/workshop/workshop_receipt.dart	9f671103187d7e870261f913cadc4d931f0d1ae4	8-12	workshopReceiptName	app/lib/workshop	source-sample	创意源收据含版本、摘要和来源；不接入外部创作平台。
+app/ohos/AppScope/app.json5	755d3cc2625734377850e1dad598929877c9794e	10-14	name	app/ohos/AppScope	metadata	平台清单区分图标样式；不复制素材。
+app/ohos/entry/src/main/ets/runtime/RuntimeRecovery.ets	3e048f997bdd089e22d3e78349651fb2a7da62fc	5-9	RecoveryStorage	app/ohos/entry	source-sample	恢复逻辑依赖自身存储接口；不当成 Android 恢复能力。
+app/ohos/hvigor/hvigor-config.json5	ad3ecab4a02b30749e4ead70ed4970c7d237a9d6	2-5	modelVersion	app/ohos/hvigor	metadata	鸿蒙构建模型独立版本；不改变本项目 Gradle。
+app/ohos/hvigorfile.ts	a64db460c843b13700bd56d79a4f2e208350d22a	5-8	default	app/ohos	source-sample	鸿蒙构建有专用插件；不迁入 Android。
+app/pubspec.yaml	1774baa9b9a7e5894a72447b06be7aa01e0fb380	1-5	name:	app	metadata	Flutter 应用清单；核对宿主技术栈，不更换 Kotlin/Compose。
+app/shaders/fx/progressive_blur.frag	2c5ffb733abf29d7797db1958988517091aee26d	34-38	main	app/shaders	source-sample	像素坐标按尺寸归一化并限界；不移植 shader。
+app/test/runtime/android_background_turns_test.dart	ebd95e63878fccaf2463199932284b6e934d809e	65-112	snapshots	app/test	reviewed	迟到的运行快照不应复活结束任务；天玄以本地合成会话测试，不运行上游宿主。
+app/tool/import_graph.dart	9810830a2895ee8d1cc1007992c1e7703a6172c9	10-14	_package	app/tool	source-sample	应用装配入口与一般依赖分层；天玄用 architectureCheck。
+docs/architecture.md	e245028d7b602862a21713c95070f74605207e42	1-3	架构	docs	metadata	架构图仅辅助定位；结论依赖实际源码。
+examples/plugins/README.md	ba04bbbc0d3ffdfddfcb5bc2c06151bd4a4bc398	1-5	示例插件	examples/plugins	metadata	示例按演示能力和桥接需求整理；未运行上游插件。
+examples/plugins/dsh-go-example-album/lib/index.js	7e5e1582b9bb6ac4c0035480f0a631cfc24c9bb2	3-7	name	examples/plugins/dsh-go-example-album	source-sample	相册示例按引擎保存内存状态；不导入媒体。
+examples/plugins/dsh-go-example-files/lib/index.js	ea42639bc15e2ef8ff320f7dacde826b1f22dc2a	5-9	name	examples/plugins/dsh-go-example-files	source-sample	文件示例视图绑定能力；不请求文件权限。
+examples/plugins/dsh-go-example-overlay/lib/index.js	7f3497c044de1564e168120da2f12323f02c6794	2-3	name	examples/plugins/dsh-go-example-overlay	source-sample	服务端演示入口为空，不可据此声称宿主覆盖；不移植。
+examples/plugins/dsh-go-example-quick/lib/index.js	c149801b3464099dde1e02c2f301893f770c1923	17-21	name	examples/plugins/dsh-go-example-quick	source-sample	快捷示例按会话定位工作目录；不执行示例。
+examples/plugins/dsh-go-example-readaloud/lib/index.js	8275b8d6cb2f781931247b67a584945ee3dcf9d8	17-21	name	examples/plugins/dsh-go-example-readaloud	source-sample	朗读示例有独立播放状态；不增加音频权限。
+examples/plugins/dsh-go-example-styles/lib/index.js	4b4c178716f0d1b0025dc97f25d73bf37ded4619	3-7	name	examples/plugins/dsh-go-example-styles	source-sample	风格示例注册面板；不加载主题。
+examples/plugins/dsh-go-example-toolbox/lib/index.js	c7aeefd1be711d5bc1574020ab14d814fd8c084a	9-13	name	examples/plugins/dsh-go-example-toolbox	source-sample	模板示例提供预设任务；不导入或执行文案。
+examples/plugins/dsh-go-example-usage/lib/index.js	778d42770378b0eec6aaa28e717519a342d3910f	12-16	name	examples/plugins/dsh-go-example-usage	source-sample	用量示例有独立台账；不记录用户活动。
+examples/plugins/dsh-go-example-weather/lib/index.js	35a0be8cafe98c2799418700ee3ceec8d95875a3	10-14	name	examples/plugins/dsh-go-example-weather	source-sample	天气示例依赖工具注入和可空字段；不访问服务。
+examples/plugins/dsh-go-example-workbench/lib/index.js	b72ae65ba30471c1b798e95c668909ceb2bf72d6	3-7	name	examples/plugins/dsh-go-example-workbench	source-sample	工作台示例初始化表单状态；不替换天玄工作台。
+examples/plugins/e2e/host-e2e.mjs	9599e6dc1639a7a4eb1777140b0efb51a12a3b9b	11-15	passed	examples/plugins/e2e	source-sample	示例测试区分成功和失败；不执行宿主集成测试。
+infra/forum/theme-dshgo/javascripts/discourse/lib/dshgo-share-link.js	59e71b25a7df67fb6f7fcbf1c0fcc929debd415e	15-19	KINDS	infra/forum	source-sample	论坛分享处理来源格式；不生成、上传或传播链接。
+market/.github/workflows/check.yml	c3f8d2fbf34dd715dc0014c4b366b07f36da12b0	1-5	name:	market/.github	metadata	市场提交检查流水线；不触发。
+market/candidates/dsh-univer-office.json	84201b85af003a229586fe607792b7ab03f40515	2-6	name	market/candidates	metadata	候选条目不等于获准安装；不导入。
+market/docs/ohos-compatibility.md	b6f5790a4c6c48c413c7e4f06a1fd93f27048867	1-2	兼容性	market/docs	metadata	静态兼容描述不是实机验证；不声明鸿蒙支持。
+market/package.json	2c0cd1af0acd00f058753749e98721e17bb8cb4b	2-6	name	market	metadata	市场清单独立指定运行引擎；不引入注册源。
+market/platforms/ohos-2026-11-02.json	08c8f7ec882362d072a70733a082ef6564654bff	7-11	name	market/platforms	metadata	平台清单单列版本和完整性；不将其直接作为 Android 准入依据。
+market/plugins/@ccch1mneyyy__dsh-media.json	1f798607f0bf971b08fd84d9764a1266e7613265	2-6	name	market/plugins	metadata	插件条目有版本与多语言标题；不安装。
+market/schema/plugin.schema.json	9db28f4e03c1f14c91b4a0df0a0e3162c6d30f37	8-12	name	market/schema	metadata	名称和版本受结构约束；保留天玄插件格式。
+market/scripts/core.mjs	33f022b638a6380697713f587e847353a979e6e1	13-17	MAX_BYTES	market/scripts	source-sample	市场脚本限制载荷大小；不查询或引入外部注册表。
+market/test/market.test.mjs	90abfd7eaa7ea560eee23e89ee871d2eb52b305d	24-28	policy	market/test	source-sample	市场测试分官方包和禁用版本；不运行发布流程。
+market/vendor/native-schema/LICENSE	f9278e715c6bbc19c6ae563f81d2559feb2f47ab	1-5	MIT License	market/vendor	metadata	内嵌协议另有许可；不复制。
+packages/dartssh2/pubspec.yaml	0e5614fba39efb98f52423438b3027d20d0a316d	1-5	name:	packages/dartssh2	metadata	第三方 Dart SSH 包清单；不访问主机或读取登录材料。
+packages/dsh_client/benchmark/transcript_5000.dart	73e53df44bf8c50f025466f29b84213741775987	6-10	seed	packages/dsh_client/benchmark	source-sample	固定种子生成长对话；不把基准样本当实机数据。
+packages/dsh_client/bin/probe.dart	0529bbb5c9d68acd2a62b602ddceb2265c0ce818	19-23	_usage	packages/dsh_client/bin	source-sample	命令行探针为客户端工具；不运行、不连接服务。
+packages/dsh_client/lib/dsh_client.dart	492405340799634092d7dec3cbd075bb77637f56	16-20	src/account_notifications_api.dart	packages/dsh_client/lib	source-sample	公共入口按业务 API 导出；不嵌入 Dart 客户端。
+packages/dsh_client/lib/src/connection.dart	05441be9d303f4e541bb134606fd99c3b2d68c32	116-134	DshHttpAbort	packages/dsh_client/lib/src	source-sample	中止通知分发到监听者；不把一次请求取消等同整会话结束。
+packages/dsh_client/lib/src/files_api.dart	55789948b7003d49d715ce11a9f6d749f2f850f0	51-58	fileWindowBytes	packages/dsh_client/lib/src	source-sample	分页读取有独立窗口；不把上游文件访问范围带入本地。
+packages/dsh_client/lib/src/lifecycle_api.dart	b9cfddae895f90acc8b291297e6f71ff3491a5f8	33-48	LifecycleCallIdentity	packages/dsh_client/lib/src	source-sample	调用归属包括会话、轮次与启动代次；不移植平台专有记录后端。
+packages/dsh_client/lib/src/mcp_servers_api.dart	bd34523fa4af043b11a27c6b2f95bf76523fd05c	22-40	McpServerStatus	packages/dsh_client/lib/src	source-sample	保留状态原因和重试字段；不新增 MCP 服务。
+packages/dsh_client/lib/src/mux.dart	46c020b3c62b0608f1c4b3f66b9318291b621e7e	59-69	MuxEventProvenance	packages/dsh_client/lib/src	reviewed	异步事件元数据带来源代次；历史连接不是当前控制权。
+packages/dsh_client/lib/src/providers_api.dart	2f45666295b46e535a910769e29896ef729bb7f7	31-44	ProviderApi	packages/dsh_client/lib/src	source-sample	协议枚举独立于模型名；不据此宣称真实模型可用。
+packages/dsh_client/lib/src/schedule_list_api.dart	ee4126463039ac6d799fcc2adca5fb8ed75a7579	8-14	SessionSchedulesApi	packages/dsh_client/lib/src	source-sample	只读计划按会话过滤；不创建定时任务。
+packages/dsh_client/lib/src/session_activation.dart	38db0996afb750634516fd4ebce94765376b8d0e	27-87	SessionActivationApi	packages/dsh_client/lib/src	reviewed	显式激活先核对代次和允许条件；读取历史不自动重开之前的任务。
+packages/dsh_client/lib/src/session_auto_resume_api.dart	9efd5bd75b36b7f39083b3f6211ff44b070c7f1d	110-179	watchSessionAutoResume	packages/dsh_client/lib/src	reviewed	连接中断只重开读流，决定不自动重发；本轮天玄只清除孤立进度，不触发任务重放。
+packages/dsh_client/lib/src/terminal_api.dart	b8526042d9426cd99b05fd7b00c9524d0813ac85	108-117	TerminalProcessState	packages/dsh_client/lib/src	source-sample	进程退出不隐式启动新 shell；不移植终端控制器。
+packages/dsh_client/lib/src/transcript.dart	c667f95231f24b0b19fd22bdd6e493cbb7719d9e	94-110	ToolStatus	packages/dsh_client/lib/src	source-sample	已派发、待批、失败、拒绝和中断彼此不同；沿用本地结果语义。
+packages/dsh_client/lib/src/workspaces_api.dart	6a4d918ad5bb564cd46bdf5c06e5a534ade2fd3a	90-105	WorkspaceErrors	packages/dsh_client/lib/src	source-sample	无效目录、重名和不可读分别处理；不回退到其他工作区。
+packages/dsh_client/pubspec.yaml	b941f5e4b1229c543c67089b224da1c17747fbf3	1-5	name:	packages/dsh_client	metadata	Dart 客户端与服务端 API 分离；不作为 Android 原生依赖。
+packages/dsh_client/test/session_auto_resume_api_test.dart	355472aae396b6b172fd89dd87818364b9953e0b	115-152	watchSessionAutoResume	packages/dsh_client/test	reviewed	上游用断线夹具验证读流续接和取消；天玄测试另行编写，未运行上游测试。
+packages/dsh_client/tool/mux_pending_benchmark.dart	0a277b57022ca5f83ff1b5fc581eee7a7e091ed0	8-12	main	packages/dsh_client/tool	source-sample	队列规模分档压测；不将其性能数字用于本机。
+packages/dsh_remote/bin/remote_probe.dart	78d031789ca48d78ee3d80407a7b7d4f7b11f03c	-	-	packages/dsh_remote/bin	inventory	远程探针 CLI；目录识别，不执行。
+packages/dsh_remote/lib/dsh_remote.dart	ccac641bd072dc7a00c54221f77413dcfce097fd	23-27	dsh_client	packages/dsh_remote/lib	source-sample	远程包显式引用通用客户端；排除远控移植。
+packages/dsh_remote/lib/src/account/remote_account.dart	da1ea577f009efac27524c99d5f29e742734face	57	RemoteHostTrust	packages/dsh_remote/lib/src/account	metadata	仅核对信任状态类型；不查阅账号记录，不接入。
+packages/dsh_remote/lib/src/carrier/tunnel_carrier.dart	2dfc53e2780cf21e531901d772ce3ddda2fad772	167	RemoteHostSession	packages/dsh_remote/lib/src/carrier	metadata	仅核对会话接口声明；不建立通道。
+packages/dsh_remote/lib/src/channel/rpc_client.dart	ef359ee4388f867cf6aa90665059be7d3c117d24	21	RemoteRpcException	packages/dsh_remote/lib/src/channel	metadata	仅核对异常类型；不接入通信。
+packages/dsh_remote/lib/src/crypto/noise_ik.dart	c39e3b33a21028b0d2d0f0a85079291151ad99de	27	NoiseSessionError	packages/dsh_remote/lib/src/crypto	metadata	仅核对会话错误类型；不移植加密实现。
+packages/dsh_remote/lib/src/pairing/device_pairing.dart	de6eb6ae28e029cfc833f5c2f9cbb4614247d677	37	PairingException	packages/dsh_remote/lib/src/pairing	metadata	仅核对配对异常类型；不进行配对。
+packages/dsh_remote/lib/src/protocol/close_semantics.dart	beb18bd71c79fa948538a63e3314ff6cce9ffdca	7-10	ControlCloseClassification	packages/dsh_remote/lib/src/protocol	source-sample	确认关闭原因与重试语义独立；不实现远控协议。
+packages/dsh_remote/lib/src/server/server_api.dart	e77aadd6e678316102a8c527e6d40ad422b2bb00	71	RemoteApiException	packages/dsh_remote/lib/src/server	metadata	仅核对服务异常声明；不调用服务。
+packages/dsh_remote/lib/src/state.dart	9cb054bf2e96f8cb1e943bf9e7bf121dc3b4bba1	17-20	RemoteFailure	packages/dsh_remote/lib/src	source-sample	失败状态含是否可重试字段；仅核对状态类型，不迁移连接。
+packages/dsh_remote/lib/src/transport/transport.dart	898c1ecd5f34cdeb0e8069e77a0cc5036c138f50	25	RemoteTransportMode	packages/dsh_remote/lib/src/transport	metadata	仅核对传输模式类型；不建立连接。
+packages/dsh_remote/lib/src/util/bytes.dart	4d74825de55f9a3fc36d707b9bdbe691962b31ec	11	JsonMap	packages/dsh_remote/lib/src/util	metadata	仅核对公共数据类型；不处理密钥。
+packages/dsh_remote/pubspec.yaml	b4a343d789ed665b799ca5488847b1cb7eb2b0bc	1-5	name:	packages/dsh_remote	metadata	远程包清单独立；不集成账户或远程通道。
+packages/dsh_remote/test/account_cross_instance_logout_test.dart	d0f0e6cc7781066065e560afd2d88a0f054565fd	8-11	_TrackedStore	packages/dsh_remote/test	source-sample	只识别跨实例退出夹具；不运行账户测试。
+packages/dsh_remote/tool/e2e/p2p_emulator.sh	5ae88cc4942456d8190af64e85cee96d70dc3ad2	-	-	packages/dsh_remote/tool	inventory	远程端到端工具；目录识别，不运行。
+packages/dsh_tavern/assets/spreset_page_runtime.js	67a3a0741e662b5d448c36a2cf1d1b617bc2c9c4	7-11	sessions	packages/dsh_tavern/assets	source-sample	页面运行时用会话表维护实例；不接入用户脚本。
+packages/dsh_tavern/docs/SPRESET-HOST.md	ea3b0a11fb91673754033f095c867daf10d514e9	1-2	SPreset	packages/dsh_tavern/docs	metadata	独立宿主约定；不声明角色协议兼容。
+packages/dsh_tavern/lib/dsh_tavern.dart	a713d7a00a3efe34bf0649d93320e909f278883c	5-9	src/api.dart	packages/dsh_tavern/lib	source-sample	角色库导出创作能力；不作为 Agent 主会话 API。
+packages/dsh_tavern/lib/src/director/direct_tool.dart	c1bb3dfbeb734ef3570df6f94c325b555c2e1087	21-25	directorSystemPrompt	packages/dsh_tavern/lib/src/director	source-sample	只识别剧情规划与主回复分层；不使用其提示内容。
+packages/dsh_tavern/lib/src/engine.dart	737e57d1ebd8bd71136bf5bb4cd98476bf737047	168-172	openTavern	packages/dsh_tavern/lib/src	source-sample	角色引擎按目录打开和恢复；不导入角色数据。
+packages/dsh_tavern/lib/src/io/tavern_backup.dart	0879e318f3af53a09ad6c2d235c7315e31af43ad	12-16	_backupFormat	packages/dsh_tavern/lib/src/io	source-sample	角色备份有独立格式和版本；不转换天玄数据库。
+packages/dsh_tavern/lib/src/llm/model_metadata.dart	0dfe50ca983a2dbe034d64eea96ff03273d2c338	3-7	_usageFields	packages/dsh_tavern/lib/src/llm	source-sample	用量字段与输出内容分开；不冒充模型计费依据。
+packages/dsh_tavern/lib/src/macros/macro_engine.dart	4a83b8677ac545bd65e4302e7fb2a0cb7da1f8ff	17-21	MacroMessage	packages/dsh_tavern/lib/src/macros	source-sample	宏消息区分角色；不解释外部模板。
+packages/dsh_tavern/lib/src/mvu/schema.dart	7917c6b90b37c9bb41d0c955f287d5a63d1511ab	8-12	_mvuExtensibleMarker	packages/dsh_tavern/lib/src/mvu	source-sample	状态生成有独立扩展标记；不引入角色状态机。
+packages/dsh_tavern/lib/src/prompt/prompt_assembler.dart	fe5424259582c8cc91c742135cdc4f1291589d3d	16-20	PromptInput	packages/dsh_tavern/lib/src/prompt	source-sample	输入分预设、卡片、历史；不改变天玄提示预算。
+packages/dsh_tavern/lib/src/regex/regex_worker.dart	56a55b9970c9f7bda654fc5c9273cdb0c19b03eb	12-16	RegexWorkerSpawner	packages/dsh_tavern/lib/src/regex	source-sample	规则执行由独立工作单元处理；不执行任意规则。
+packages/dsh_tavern/lib/src/slash/slash_parser.dart	aadc960556ee3b4e35c53b5cc2c20c7166b13ff5	5-9	SlashParser	packages/dsh_tavern/lib/src/slash	source-sample	命令解析接受取消检查；本轮不引入命令解释器。
+packages/dsh_tavern/lib/src/spreset/config.dart	ff59f960c8c6c4b6fce19cc165a40facb4dcd41d	5-9	SPresetConfig	packages/dsh_tavern/lib/src/spreset	source-sample	预设区分外部来源；不导入外部脚本。
+packages/dsh_tavern/lib/src/state/schema.dart	a22e557b766918bed0eea0055abca6b971771603	3-7	_types	packages/dsh_tavern/lib/src/state	source-sample	角色状态 schema 指明允许类型；不合并核心模型。
+packages/dsh_tavern/lib/src/store/chat_store.dart	0150c41549fa078eb82619cd2131768b498dcda1	32-36	_StoredAncestorDataError	packages/dsh_tavern/lib/src/store	source-sample	祖先数据损坏有专门错误；保留天玄分支存储。
+packages/dsh_tavern/lib/src/story/story_engine.dart	35fe101e828d4dc0ff3a8eb75ee1a07ef6aac6a3	11-15	_Json	packages/dsh_tavern/lib/src/story	source-sample	叙事快照与模型输入分开；不把角色状态推送给模型。
+packages/dsh_tavern/lib/src/worldinfo/world_info.dart	1fee555c7e4e43edc61355e4c218857f1d8e9dfe	21-25	WorldInfoSource	packages/dsh_tavern/lib/src/worldinfo	source-sample	知识来源与使用策略独立；不当成天玄知识库实现。
+packages/dsh_tavern/pubspec.yaml	d676b574e31c0e473414a4e4a63a61d2a943cd2b	1-5	name:	packages/dsh_tavern	metadata	角色扮演包有独立清单；不并入编程助手。
+packages/dsh_tavern/test/authoring_draft_test.dart	d7a4ab220fc01f1d9b8f65574cf52635d44f4870	14-18	_deadline	packages/dsh_tavern/test	source-sample	创作测试有独立截止时限；未运行。
+packages/dsh_tavern/tool/make_chat_read_probe.mjs	4f1201a56ebf48e48eaaa7a89a8f9c417f48385d	5-9	expected	packages/dsh_tavern/tool	source-sample	阅读探针有固定校验值；不调用线上服务。
+runtime/boot/boot-cache.mjs	b63298ce50f6eb2aff4bf63aaf1358fdacbedcca	19-23	ROOTS	runtime/boot	source-sample	启动缓存限定目录并提供未命中回退；不更改天玄文件系统。
+runtime/bridge/dsh-go-bridge/lib/index.js	47e3c2479874fc3ef2acbf3b2aeb97ba27d3a22e	38-42	name	runtime/bridge/dsh-go-bridge	source-sample	宿主桥接为独立插件；不接入远端控制或转发。
+runtime/build-runtime.sh	df8e25eabeece11e141f39e0bd6e035101960c5e	113-115	sha256	runtime	source-sample	已有文件有预期摘要时核对后复用；不复用上游运行时产物。
+runtime/direct/paths.mjs	7f07440aed834f67746b7dc2e968451965229427	5-9	within	runtime/direct	source-sample	引擎工作目录统一归一化；保留天玄自有沙箱路径。
+runtime/ios/browser/agent.js	3695b079cd562f686c394975a7400239f929e734	7-11	VERSION	runtime/ios/browser	source-sample	iOS 浏览器页面脚本有独立协议版本；不移植注入能力。
+runtime/ios/guest/paths.mjs	8f03a7676bdd0690bf607863931bac4ebd04f143	4-8	denied	runtime/ios/guest	source-sample	客体路径越界有拒绝结果；不移植 iOS 客体访问。
+runtime/ios/host/activity_clock.h	40fcd5d50a560e9f6b9b52405256c2908d29258f	11-15	ActivityClock	runtime/ios/host	source-sample	宿主活动时钟区分采样和间隔；不套用其阈值。
+runtime/ios/image/ios-sharp.cjs	fb1761f1a352d46302e24dc9686f117245899527	13-17	invalid	runtime/ios/image	source-sample	图片处理依赖 iOS 原生绑定；本轮不接入。
+runtime/ios/lifecycle/clock.mjs	4fed801e3de87432fb452d71c21c503ba35cc2d6	4-8	read	runtime/ios/lifecycle	source-sample	生命周期时钟依赖原生扩展；天玄保留系统单调时钟。
+runtime/ios/phone/actions.mjs	fb6ad7491fc13a33c2aa688abc03afc03cb1bff7	-	-	runtime/ios/phone	inventory	iOS 手机执行桥；仅目录识别，不接入。
+runtime/ios/process/worker-env.mjs	f63a3c0d2f6458d9da3f8cdcdfb36a9afbcf34d2	4-8	workerEnvironment	runtime/ios/process	source-sample	工作进程环境与宿主隔离；不改变 Android 运行环境授权。
+runtime/ios/storage/relocate.mjs	927852efb8f89f4e16200a0886521e4df74da55f	14-18	MAX_METADATA	runtime/ios/storage	source-sample	会话迁移有格式和元数据限额；不直接读取用户档案。
+runtime/ios/system/actions.mjs	269274a9f7073e71e6a85716ab0e77559b8d6566	2-5	names	runtime/ios/system	source-sample	仅核对平台能力清单；不接入联系人、照片、定位等设备能力。
+runtime/lib/android_recipe.py	73b326cd311492783025f60d14468e147b3448e6	12-16	digest	runtime/lib	source-sample	构建输入独立计算摘要；天玄不复用上游制品。
+runtime/locks/dsh-0.2.1-rc.4/package.json	eb6c8376f6684879e444be261b85cefb56f2336b	2-3	dependencies	runtime/locks/dsh-0.2.1-rc.4	metadata	早期 DSH 版本锁，非天玄运行时兼容承诺。
+runtime/locks/dsh-0.2.2-rc.1/package.json	e47e090d78c80c36dab075657581995022a20d7b	2-3	dependencies	runtime/locks/dsh-0.2.2-rc.1	metadata	第二组 DSH 版本锁，不混合不同预发布版。
+runtime/locks/dsh-0.3.0-rc.1/package.json	ca488191f41adc42a82a38f2f4457d8e3c1c1637	2-3	dependencies	runtime/locks/dsh-0.3.0-rc.1	metadata	新版 DSH 锁与旧版分开；不据此推断天玄已集成该版本。
+runtime/locks/pnpm-11.28.5/package.json	2d61c7b9a010cb18b988c285b9e4628a7b435269	2-3	dependencies	runtime/locks/pnpm-11.28.5	metadata	包管理器另锁版本；不新增 Node 工具链。
+runtime/locks/ubuntu-noble-arm64.json	8e268b8f85e665b1db275895d103b8f3909123d6	11-15	version	runtime/locks	metadata	Ubuntu ARM64 输入按包版本和摘要固定；不下载第三方包。
+runtime/media/dsh-media/src/index.js	e9e6a0057994c4e6fa9c7054bb3ab3475fc52c2d	14-18	name	runtime/media/dsh-media	source-sample	媒体插件显式列依赖；不接入生成接口或凭据。
+runtime/ohos/capabilities/index.mjs	019ae33a9537ceee3efc509919e793461c0cb311	5-9	name	runtime/ohos/capabilities	source-sample	鸿蒙能力报告有独立插件；不将其能力作为 Android 状态。
+runtime/ohos/host/lifecycle_snapshot.h	e865f69ea977e84eab81150aee60f4a0f8ff56c9	4-8	DshHostLifecycleSnapshotV1	runtime/ohos/host	source-sample	宿主生命周期快照区分引擎和持有者代次；只对照身份分层。
+runtime/ohos/image/encoding_ladder.c	34980996c6bd9252999f126500e92436fa9885a8	5-9	dsh_image_encode_status	runtime/ohos/image	source-sample	编码错误保留状态与质量信息；不引入图像编解码器。
+runtime/ohos/licenses/texts/ini-6.0.0/LICENSE	19129e315fe593965a2fdd50ec0d1253bcbd2ece	1-5	The ISC License	runtime/ohos/licenses	metadata	平台依赖附带独立许可；不复制依赖。
+runtime/ohos/lifecycle/budget.mjs	83425e28d68f3f67e8242b4a9b9dc3e496b0e3e3	8-12	ActiveBudgetClock	runtime/ohos/lifecycle	source-sample	活跃时钟分离暂停与截止；不改 Android dataSync 时限。
+runtime/ohos/linux/job-diagnostics.mjs	8dd5fddceb96c738d89653a96583cf5d2d1b1d8a	7-11	hint	runtime/ohos/linux	source-sample	证据不足不猜测网络失败类别；天玄提示不冒充任务失败。
+runtime/ohos/native/build-sqlite.py	1f4d5db463cca7d5084b99cffe2dedb110ca7dc6	32-36	digest	runtime/ohos/native	source-sample	原生库构建校验摘要；不引入鸿蒙二进制。
+runtime/ohos/net/bootstrap.mjs	17bfc17b50582858940ba37c3d846fd52a85cf56	6-10	failure	runtime/ohos/net	source-sample	网络启动依赖清单与 API 检查；不变更 Android 请求。
+runtime/ohos/node/build-node.py	89e625a314fe2168c705bf942b95eacca70f9970	26-30	digest	runtime/ohos/node	source-sample	Node 构建输入有单独摘要；不替换 Android 工具链。
+runtime/ohos/package/validate-manifest.mjs	de32f2626c3816f996f0db775c3838f6e4a856d1	7-11	source	runtime/ohos/package	source-sample	清单验证是平台独立步骤；不执行外部校验脚本。
+runtime/ohos/phone/catalog.mjs	9d74702ab904ada7c467ab48b2d4893496439fae	-	-	runtime/ohos/phone	inventory	鸿蒙手机操作桥；目录识别，不接入。
+runtime/ohos/plugins/registry.mjs	96e216ad322032e0560deeb2783c3389a24f7521	3-7	semver	runtime/ohos/plugins	source-sample	插件注册表约束名称及元数据规模；不连接注册表。
+runtime/ohos/preload.mjs	12ff49d111f66b45411305046bf7ad10cc6c92cd	4-8	import	runtime/ohos	source-sample	鸿蒙宿主自有预载阶段；不移植进程层。
+runtime/ohos/process/owned-resources.mjs	a46b18dea3f776d90d38e4e82142cdd1baf9c35a	9-13	maximumContentBytes	runtime/ohos/process	source-sample	子进程资源有独立归属和上限；不放宽本地沙箱边界。
+runtime/ohos/publication/ledger.mjs	800c89bb7ad56a808451a3e81f201f0c6c40ade7	8-12	fail	runtime/ohos/publication	source-sample	发布台账比较文件身份；不发起发布。
+runtime/ohos/python/prepare-bundle.py	576d4972bdc9ae86234783ca13010c5180174d07	21-24	args.version	runtime/ohos/python	source-sample	目标 Python 与构建版本一致才打包；不安装解释器。
+runtime/ohos/sim/fake-model.mjs	5d40f343187278a92f6821ed9f056b3aff18b2e5	7-11	startFakeModel	runtime/ohos/sim	source-sample	模拟模型有离线用例；不当作实机调用成功。
+runtime/patches/companion/dsh-session-data-persisted.diff	c05b3ffa37da38f7ec948b335d892ece21cb2c2e	15-18	guardSession	runtime/patches/companion	source-sample	角色分支在恢复前检查归属；不引入角色专属规则。
+runtime/patches/dsh-session-auto-resume.diff	3d0c8d3e643ed2b6bc011f9b02026f636bdb67ef	16-19	titled	runtime/patches	source-sample	恢复补丁区分任务所有权与权限；不直接套用上游 diff。
+runtime/patches/ohos/dsh-session-data-persisted.diff	45b128e4d65da808bc76712526204f2340795314	21-24	checkSessionLog	runtime/patches/ohos	source-sample	鸿蒙持久化有独立日志收尾；不替换天玄事务。
+runtime/provider-discovery/generate.py	467b8a2b308a31ed9d8f9487d48ae51cd0a869f3	37-41	replace	runtime/provider-discovery	source-sample	提供方发现补丁要求唯一匹配；不修改天玄模型源。
+runtime/session-deletion/core.mjs	cef1ad994dc91ef6dc0e2cd933ee05a80c877744	10-14	failure	runtime/session-deletion	source-sample	删除逻辑有独立存储接口；不执行会话删除。
+runtime/tawcroot/source.json	f7e7069697a279d391b6fb9015ef460f332fa8d3	1-5	commit	runtime/tawcroot	metadata	第三方运行时来源固定到提交；不迁移宿主安装路径。
+runtime/tests/session-deletion-core.test.mjs	04129c51da8657b168086ca5d8a8f27f6adc9c97	20-24	leases	runtime/tests	source-sample	删除测试包含重复持有者夹具；未运行。
+runtime/tools/terminal-tail-benchmark.mjs	358bff65a4d417fb33fbafe2c2a9cb0c5bee3f7a	5-9	cap	runtime/tools	source-sample	终端长输出基准包含 Unicode 与容量边界；不宣称天玄跑分。
+sdk/README.md	166742ca4c6963aa84799da14b54f9d21053b3d9	1-5	sdk	sdk	metadata	SDK 自带组件、静态校验与协议；不宣称天玄兼容其插件。
+sdk/plugin-kit/bin/check.mjs	3ee1a5a1ee187fa32597fa6daa31cc921dbc9bee	3-8	main	sdk/plugin-kit	source-sample	命令行检查返回退出状态；不运行其 CLI 或加载插件。
+sdk/plugin-kit/lib/bridge/capabilities.js	ba5b7726b1e36248eb89ca313c3716b959df4253	7-15	FILE_LIMITS	sdk/plugin-kit	source-sample	文件选择器预算与功能声明分开；不授予新目录访问。
+sdk/plugin-kit/lib/effect-check.js	40941a9e966a34fb157a25ee0192727e050ec235	13-20	checkEffects	sdk/plugin-kit	source-sample	能力与用户交互是不同检查项；不移植插件执行器。
+services/share-worker/docs/workshop-api.md	f82cab94ccf477ca0636ab53b3f5b924dec24e57	1-2	工坊	services/share-worker/docs	metadata	工坊 API 文档独立描述数据合同；不发布内容。
+services/share-worker/package.json	2145d9ed9085b5e984385027e5b1eefc627a29da	2-6	name	services/share-worker	metadata	分享后端有独立服务包；不接入托管。
+services/share-worker/scripts/build-site.mjs	83dd4180ea2b2b26913f2395fe3b90b056e1c371	25-29	here	services/share-worker/scripts	source-sample	站点构建输入路径与服务包分离；不运行部署。
+services/share-worker/src/index.ts	d9f4a27e07291ca91db6f6784f809b0b995ea0d0	37-43	route	services/share-worker/src	source-sample	服务端按路径与请求方法分派；不部署或接入分享服务。
+services/share-worker/src/limits.ts	1c283ab54a37c09dd9a258562f58d1c938a6f3fd	1-14	RateLimiter	services/share-worker/src	source-sample	服务端配额与客户端能力分开；不据此推断第三方可用额度。
+services/share-worker/src/routes.ts	337f3cf9eff6d318072894664558ce661e1873c7	17-21	RouteId	services/share-worker/src	source-sample	路由按来源分类；不把服务端下载路线直接写入 Android。
+services/share-worker/test/provision-routes.test.ts	726409444b0966f69beb90c561fdc32f601b853a	7-11	worker	services/share-worker/test	source-sample	测试使用合成目标；不连接生产或运行部署。
+services/share-worker/third_party/Unicode-15.0-LICENSE.txt	56da58912807030b451a4700687d5bd02c72d6ed	1-3	UNICODE	services/share-worker/third_party	metadata	Unicode 数据独立许可；不复制。
+site/home/server.mjs	a67024bef55b8c2fae4569204530f3da08c68922	5-9	root	site/home	source-sample	首页服务从静态构建路径读取资源；不启动服务器。
+site/share/viewer.js	5aa379ba6a80267859848d04343a0d87ac207f9c	20-24	browserLanguage	site/share	source-sample	分享查看器按浏览器语言选文案；不生成分享链接。
+tooling/check_apk_jni.py	4dc437f1e1f57b784bbb5d0fc537a63ac88d2a78	19-23	ApkJniError	tooling	source-sample	APK 检查把 JNI 相关错误单列；天玄沿用独立成包验收。
+tooling/companion/check-adapt-contract.dart	d4dae49c30dca9ca051d934c85de5873d0995d1a	7-11	expect	tooling/companion	source-sample	角色适配的断言工具；不运行。
+tooling/fixtures/diagnostic-redaction.json	26c54927230cea753e730e0020b704ea8f259896	-	-	tooling/fixtures	inventory	诊断脱敏夹具；仅目录识别，不读取用户诊断。
+tooling/ios/check-archive.sh	1bd3c37fb9c0a229e2e60af377e20641d1a5c74e	29-32	status	tooling/ios	source-sample	iOS 归档失败有单独错误摘要；不触发 Xcode 构建。
+tooling/ohos/runtime_archive_audit.py	5ee6917ecbd430ed024fcca52a54c900bd970355	25-29	require	tooling/ohos	source-sample	鸿蒙运行归档单独检查；不推出 Android 验收结论。
+tooling/phone_task_benchmark/README.md	a6bda6543d66dd58fa59ac6b8476d7aa76b257d4	1-2	基准	tooling/phone_task_benchmark	metadata	手机任务基准文档；不启动设备操作或评测。
+tooling/whale-island/verify_render.mjs	b5ffa0ae85332471a1a24e5ccd2a822400fface3	11-15	REPO_ROOT	tooling/whale-island	source-sample	三维场景渲染校验工具；不复制资源、不运行浏览器脚本。
