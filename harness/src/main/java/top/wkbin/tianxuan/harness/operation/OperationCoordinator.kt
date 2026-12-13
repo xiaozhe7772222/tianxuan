@@ -12,6 +12,7 @@ import top.wkbin.tianxuan.core.database.HarnessUsageEntity
 import top.wkbin.tianxuan.harness.ChatUsage
 import top.wkbin.tianxuan.harness.HarnessMessage
 import top.wkbin.tianxuan.harness.ToolResult
+import top.wkbin.tianxuan.harness.serialType
 import top.wkbin.tianxuan.harness.events.HarnessEvent
 import top.wkbin.tianxuan.harness.events.HarnessEventBus
 import top.wkbin.tianxuan.harness.session.SessionLaneLocks.withRetainedLaneLock
@@ -168,16 +169,6 @@ class OperationCoordinator(
             ReplayPolicy.NEVER,
         )
     }
-
-    // 审批参数只在原请求中冻结；不能沿用同轮最后一个并发工具的参数或安全重放标记。
-    private fun approvalSnapshot(round: Int, toolCallId: String?, requestId: String?) = OperationSnapshot(
-        phase = OperationPhase.WAITING_APPROVAL.id,
-        round = round,
-        effectKind = "tool",
-        effectId = toolCallId,
-        approvalRequestId = requestId,
-        replayPolicy = ReplayPolicy.NEVER.id,
-    )
 
     /** Reconciles a pending request written before its result was committed (including older builds). */
     suspend fun waitingApproval(operationId: String, toolCallId: String? = null, requestId: String? = null) {
@@ -399,14 +390,4 @@ class OperationCoordinator(
         json.decodeFromString(OperationSnapshot.serializer(), operation.stateJson)
 
     private fun replayPolicy(id: String): ReplayPolicy = ReplayPolicy.entries.firstOrNull { it.id == id } ?: ReplayPolicy.NEVER
-}
-
-private fun HarnessMessage.serialType(): String = when (this) {
-    is top.wkbin.tianxuan.harness.UserMessage -> "user"
-    is top.wkbin.tianxuan.harness.AssistantText -> "assistant"
-    is top.wkbin.tianxuan.harness.ToolCall -> "tool_call"
-    is top.wkbin.tianxuan.harness.ToolResult -> "tool_result"
-    is top.wkbin.tianxuan.harness.CapabilityEvent -> "capability_event"
-    is top.wkbin.tianxuan.harness.SkillSuggestion -> "skill_suggestion"
-    is top.wkbin.tianxuan.harness.ModelSwitchEvent -> "model_switch"
 }

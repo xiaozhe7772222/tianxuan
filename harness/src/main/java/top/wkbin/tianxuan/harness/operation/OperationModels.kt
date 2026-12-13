@@ -39,3 +39,13 @@ data class OperationSnapshot(
     val approvalRequestId: String? = null,
     val requiresReview: Boolean = false,
 )
+
+// 审批参数只在原请求中冻结；不能沿用同轮最后一个并发工具的参数或安全重放标记。
+internal fun approvalSnapshot(round: Int, toolCallId: String?, requestId: String?) = OperationSnapshot(
+    phase = OperationPhase.WAITING_APPROVAL.id,
+    round = round,
+    effectKind = "tool",
+    effectId = toolCallId,
+    approvalRequestId = requestId,
+    replayPolicy = ReplayPolicy.NEVER.id,
+)

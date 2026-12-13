@@ -13,6 +13,7 @@ import top.wkbin.tianxuan.harness.ModelSwitchEvent
 import top.wkbin.tianxuan.harness.ToolCall
 import top.wkbin.tianxuan.harness.ToolResult
 import top.wkbin.tianxuan.harness.UserMessage
+import top.wkbin.tianxuan.harness.serialType
 import java.lang.ref.SoftReference
 
 /** Serialization and active-branch projection for the immutable session tree. */
@@ -68,7 +69,7 @@ class SessionTreeStore(
                 parentId = lane.leafId,
                 createdAt = message.createdAt,
                 entryType = "message",
-                customType = messageType(message),
+                customType = message.serialType(),
                 payloadJson = json.encodeToString(HarnessMessage.serializer(), message),
             )
             repository.appendToLane(sessionId, laneName, entry)
@@ -211,16 +212,6 @@ class SessionTreeStore(
         return runCatching { json.decodeFromString(HarnessMessage.serializer(), entity.payloadJson) }
             .onFailure { logger.w("Skipping invalid harness entry ${entity.id}: ${it.message}") }
             .getOrNull()
-    }
-
-    private fun messageType(message: HarnessMessage): String = when (message) {
-        is UserMessage -> "user"
-        is AssistantText -> "assistant"
-        is ToolCall -> "tool_call"
-        is ToolResult -> "tool_result"
-        is CapabilityEvent -> "capability_event"
-        is SkillSuggestion -> "skill_suggestion"
-        is ModelSwitchEvent -> "model_switch"
     }
 
     private fun searchableText(message: HarnessMessage): String = when (message) {

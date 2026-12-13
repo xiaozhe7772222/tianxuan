@@ -40,7 +40,7 @@ class PromptQueueManager(
         queue: PromptQueue,
         prompt: PendingMessage,
         laneName: String = SessionTreeStore.MAIN_LANE,
-    ): String {
+    ): String = sessionStore.withLaneLock(sessionId, laneName) {
         val lane = repository.ensureLane(sessionId, laneName)
         // NEXT_RUN survives completion, cancellation of an old run and process restart.
         // Explicit user cancellation still clears the session queue.
@@ -57,7 +57,7 @@ class PromptQueueManager(
                 payloadJson = json.encodeToString(PendingMessage.serializer(), prompt),
             ),
         )
-        return id
+        id
     }
 
     suspend fun list(
@@ -88,12 +88,39 @@ class PromptQueueManager(
         decodeOrCancel(item)?.let { QueuedPrompt(item.id, queue, it) }
     }
 
+    /** Edit and return the exact original row. Never apply a stale list index to a changed queue. */
+    internal suspend fun editById(
+        sessionId: String,
+        promptId: String,
+        toSteer: Boolean,
+        laneName: String = SessionTreeStore.MAIN_LANE,
+    ): QueuedPrompt? = sessionStore.withLaneLock(sessionId, laneName) {
+        val row = repository.listAllQueues(sessionId, laneName).singleOrNull { it.id == promptId }
+            ?: return@withLaneLock null
+        val queue = PromptQueue.entries.firstOrNull { it.id == row.queueType } ?: return@withLaneLock null
+        val pending = decodeOrCancel(row) ?: return@withLaneLock null
+        val replacement = if (toSteer) {
+            if (queue == PromptQueue.STEER) return@withLaneLock null
+            val id = repository.findLane(sessionId, laneName)?.currentOperationId ?: return@withLaneLock null
+            row.copy(
+                queueType = PromptQueue.STEER.id,
+                operationId = id,
+                payloadJson = json.encodeToString(PendingMessage.serializer(), pending.copy(taskId = null)),
+            )
+        } else null
+        if (!repository.editQueuedPrompt(row, replacement, pending.taskId)) return@withLaneLock null
+        QueuedPrompt(row.id, queue, pending)
+    }
+
     suspend fun cancel(sessionId: String, queue: PromptQueue, index: Int, laneName: String = SessionTreeStore.MAIN_LANE) {
-        list(sessionId, queue, laneName).getOrNull(index)?.first?.let { repository.cancelQueued(it) }
+        val id = list(sessionId, queue, laneName).getOrNull(index)?.first ?: return
+        editById(sessionId, id, toSteer = false, laneName = laneName)
     }
 
     suspend fun clear(sessionId: String, queue: PromptQueue, laneName: String = SessionTreeStore.MAIN_LANE) {
-        repository.clearQueue(sessionId, laneName, queue.id)
+        sessionStore.withLaneLock(sessionId, laneName) {
+            repository.clearQueue(sessionId, laneName, queue.id)
+        }
     }
 
     /** Atomically turns queued prompts into immutable entries on the given lane. */

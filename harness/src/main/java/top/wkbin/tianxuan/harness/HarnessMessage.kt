@@ -181,3 +181,13 @@ data class ToolResult(
      */
     val imageDataUrl: String? = null,
 ) : HarnessMessage
+
+internal fun HarnessMessage.serialType(): String = when (this) {
+    is UserMessage -> "user"
+    is AssistantText -> "assistant"
+    is ToolCall -> "tool_call"
+    is ToolResult -> "tool_result"
+    is CapabilityEvent -> "capability_event"
+    is SkillSuggestion -> "skill_suggestion"
+    is ModelSwitchEvent -> "model_switch"
+}

@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import top.wkbin.tianxuan.core.database.AgentApprovalRepository
@@ -51,21 +53,6 @@ import top.wkbin.tianxuan.harness.projection.CurrentSessionTracker
 import top.wkbin.tianxuan.harness.projection.SessionMessageProjector
 import top.wkbin.tianxuan.harness.projection.SessionStateMirrors
 import top.wkbin.tianxuan.harness.skill.SkillEvolutionAdvisor
-
-/** 先登记再启动；到期后在会话锁内认领，旧任务不能消费替代它的新定时器。 */
-internal class ApprovalTimeoutJobs {
-    private val timers = ConcurrentHashMap<String, Job>()
-    fun cancel(id: String) { timers.remove(id)?.cancel() }
-    fun schedule(scope: CoroutineScope, id: String, block: suspend (claim: () -> Boolean) -> Unit) {
-        val job = scope.launch(start = CoroutineStart.LAZY) {
-            val self = requireNotNull(coroutineContext[Job])
-            block { self.isActive && timers.remove(id, self) }
-        }
-        timers.put(id, job)?.cancel()
-        job.invokeOnCompletion { timers.remove(id, job) }
-        job.start()
-    }
-}
 
 /** Agent 单次运行的结构化结果，外层据此设置会话状态，避免内部失败被误标为 COMPLETED。 */
 private sealed interface RunResult {
@@ -120,6 +107,7 @@ class HarnessLoop(
     private val sessionJobs = ConcurrentHashMap<String, Job>()
     private val sessionCancelEpochs = ConcurrentHashMap<String, AtomicLong>()
     private val foregroundLoadGeneration = AtomicLong()
+    private val foregroundGate = Mutex()
     private val cancellingSessions = ConcurrentHashMap.newKeySet<String>()
     private val sessionLoopDetectors = ConcurrentHashMap<String, ToolCallLoopDetector>()
     /** Sessions being deleted; reject new runs and skip pending drainage. */
@@ -308,12 +296,8 @@ class HarnessLoop(
     /** 新建会话。workspace 为关联的工作区 Linux 路径（如 /workspace/proj），空串表示不关联。 */
     suspend fun newSession(title: String, workspace: String = "", projectType: String = ""): String {
         val id = UUID.randomUUID().toString()
+        val generation = foregroundLoadGeneration.incrementAndGet()
         val defaultModel = modelRepository.activeModel()
-        foregroundLoadGeneration.incrementAndGet()
-        tombstonedSessions.remove(id)
-        sessionTracker.setCurrent(id)
-        _workspace.value = workspace
-        _projectType.value = projectType
         sessionDao.upsert(
             HarnessSessionEntity(
                 id = id,
@@ -328,38 +312,44 @@ class HarnessLoop(
                 runMode = approvalRepository.currentRunMode().id,
             ),
         )
-        messageProjector.seedEmpty(id)
-        messageProjector.resetForegroundProjection(emptyList())
-        _sessionPendingMessages[id] = MutableStateFlow(emptyList())
-        stateMirrors.ensureFlows(id)
-        stateMirrors.setRunState(id, SessionRunState.IDLE)
-        stateMirrors.setStatus(id, null)
+        foregroundGate.withLock {
+            if (generation != foregroundLoadGeneration.get()) return id
+            sessionTracker.setCurrent(id)
+            _workspace.value = workspace
+            _projectType.value = projectType
+            messageProjector.seedEmpty(id)
+            messageProjector.resetForegroundProjection(emptyList())
+            _sessionPendingMessages[id] = MutableStateFlow(emptyList())
+            stateMirrors.ensureFlows(id)
+            stateMirrors.setRunState(id, SessionRunState.IDLE)
+            stateMirrors.setStatus(id, null)
 
-        stateMirrors.resetForeground()
-        _pendingMessages.value = emptyList()
-        _queuedPrompts.value = emptyList()
-        refreshMcpRecommendations(workspace)
+            stateMirrors.resetForeground()
+            _pendingMessages.value = emptyList()
+            _queuedPrompts.value = emptyList()
+            refreshMcpRecommendations(workspace)
+        }
         return id
     }
 
     /** 恢复已有会话的历史消息与工作区关联，不中断正在后台运行的任何会话。 */
     suspend fun loadSession(id: String) {
         val generation = foregroundLoadGeneration.incrementAndGet()
-        sessionTracker.setCurrent(id)
-        val sessionEntity = withContext(Dispatchers.IO) { sessionDao.findById(id) }
-        if (!isCurrentLoad(id, generation)) return
-        _workspace.value = sessionEntity?.workspace.orEmpty()
-        _projectType.value = sessionEntity?.projectType.orEmpty()
-        refreshMcpRecommendations(_workspace.value)
-
+        val sessionEntity = withContext(Dispatchers.IO) { sessionDao.findById(id) } ?: return
+        if (generation != foregroundLoadGeneration.get() || id in tombstonedSessions) return
         val liveFlow = messageProjector.preparedForLoad(id)
-        if (!isCurrentLoad(id, generation)) return
-
-        messageProjector.resetForegroundProjection(liveFlow.value)
-        stateMirrors.setForegroundRunning(sessionJobs[id]?.isActive == true)
-        stateMirrors.restoreForegroundError(id, stateMirrors.errorOf(id))
-        stateMirrors.setStatus(id, stateMirrors.lastStatus(id))
-        stateMirrors.setThinkingLive(id, stateMirrors.thinkingLiveOf(id))
+        foregroundGate.withLock {
+            if (generation != foregroundLoadGeneration.get() || id in tombstonedSessions) return
+            sessionTracker.setCurrent(id)
+            _workspace.value = sessionEntity.workspace.orEmpty()
+            _projectType.value = sessionEntity.projectType.orEmpty()
+            refreshMcpRecommendations(_workspace.value)
+            messageProjector.resetForegroundProjection(liveFlow.value)
+            stateMirrors.setForegroundRunning(sessionJobs[id]?.isActive == true)
+            stateMirrors.restoreForegroundError(id, stateMirrors.errorOf(id))
+            stateMirrors.setStatus(id, stateMirrors.lastStatus(id))
+            stateMirrors.setThinkingLive(id, stateMirrors.thinkingLiveOf(id))
+        }
         refreshPendingProjection(id)
 
         val hasPendingApprovals = withContext(Dispatchers.IO) { approvalRepository.pendingNow(id).isNotEmpty() }
@@ -807,45 +797,40 @@ class HarnessLoop(
         }
     }
 
-    /** 移除某会话排队中的消息 */
-    fun removePendingMessage(index: Int, targetSessionId: String? = null) {
-        val sessId = targetSessionId?.ifBlank { null } ?: sessionTracker.currentSessionId.value
-        if (sessId.isBlank()) return
-        loopScope.launch {
-            val taskId = promptQueueManager.list(sessId, PromptQueue.NEXT_RUN)
-                .getOrNull(index)?.second?.taskId
-            promptQueueManager.cancel(sessId, PromptQueue.NEXT_RUN, index)
-            taskId?.let { agentTaskStateMachine.markCancelled(it, "已从等待队列移除") }
-            refreshPendingProjection(sessId)
+    /** Atomically remove the prompt that was displayed, not whatever now occupies its index. */
+    suspend fun takeQueuedPrompt(promptId: String, targetSessionId: String): QueuedPrompt? =
+        editForegroundPrompt(promptId, targetSessionId, toSteer = false)
+
+    suspend fun convertQueuedPromptToSteer(promptId: String, targetSessionId: String): Boolean =
+        editForegroundPrompt(promptId, targetSessionId, toSteer = true) != null
+
+    private suspend fun editForegroundPrompt(promptId: String, sessionId: String, toSteer: Boolean): QueuedPrompt? {
+        if (promptId.isBlank() || sessionId.isBlank()) return null
+        return turnCoordinator.withSessionMutex(sessionId) {
+            foregroundGate.withLock {
+                if (!sessionTracker.isForeground(sessionId) || sessionId in tombstonedSessions ||
+                    sessionId in cancellingSessions || (toSteer && !isSessionBusy(sessionId))
+                ) return@withLock null
+                val removed = promptQueueManager.editById(sessionId, promptId, toSteer)
+                refreshPendingProjection(sessionId)
+                removed
+            }
         }
     }
+
+    fun removePendingMessage(index: Int, targetSessionId: String? = null) =
+        removeQueuedPrompt(PromptQueue.NEXT_RUN, index, targetSessionId)
 
     fun removeQueuedPrompt(queue: PromptQueue, index: Int, targetSessionId: String? = null) {
-        val sessId = targetSessionId?.ifBlank { null } ?: sessionTracker.currentSessionId.value
-        if (sessId.isBlank()) return
-        loopScope.launch {
-            val taskId = if (queue == PromptQueue.NEXT_RUN) {
-                promptQueueManager.list(sessId, queue).getOrNull(index)?.second?.taskId
-            } else {
-                null
-            }
-            promptQueueManager.cancel(sessId, queue, index)
-            taskId?.let { agentTaskStateMachine.markCancelled(it, "已从等待队列移除") }
-            refreshPendingProjection(sessId)
-        }
+        val id = targetSessionId?.ifBlank { null } ?: sessionTracker.foregroundId
+        val prompt = _queuedPrompts.value.filter { it.queue == queue }.getOrNull(index) ?: return
+        loopScope.launch { takeQueuedPrompt(prompt.id, id) }
     }
 
-    /** 清空某会话全部排队消息 */
     fun clearPendingMessages(targetSessionId: String? = null) {
-        val sessId = targetSessionId?.ifBlank { null } ?: sessionTracker.currentSessionId.value
-        if (sessId.isBlank()) return
-        loopScope.launch {
-            val queuedTaskIds = promptQueueManager.list(sessId, PromptQueue.NEXT_RUN)
-                .mapNotNull { it.second.taskId }
-            promptQueueManager.clear(sessId, PromptQueue.NEXT_RUN)
-            queuedTaskIds.forEach { agentTaskStateMachine.markCancelled(it, "等待队列已清空") }
-            refreshPendingProjection(sessId)
-        }
+        val id = targetSessionId?.ifBlank { null } ?: sessionTracker.foregroundId
+        val prompts = _queuedPrompts.value.filter { it.queue == PromptQueue.NEXT_RUN }
+        loopScope.launch { prompts.forEach { takeQueuedPrompt(it.id, id) } }
     }
 
     private suspend fun refreshPendingProjection(sessId: String) {

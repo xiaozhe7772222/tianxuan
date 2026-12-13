@@ -66,6 +66,12 @@ interface HarnessRuntimeRepository {
     suspend fun enqueue(item: HarnessQueueItemEntity)
     suspend fun listQueue(sessionId: String, laneName: String, queueType: String): List<HarnessQueueItemEntity>
     suspend fun listAllQueues(sessionId: String, laneName: String): List<HarnessQueueItemEntity>
+    /** Removes or promotes only the exact queued row, and retires its queued task in the same transaction. */
+    suspend fun editQueuedPrompt(
+        expected: HarnessQueueItemEntity,
+        replacement: HarnessQueueItemEntity?,
+        taskId: String?,
+    ): Boolean = false
     suspend fun cancelQueued(itemId: String)
     suspend fun clearQueue(sessionId: String, laneName: String, queueType: String)
     suspend fun consumeQueued(itemId: String, entry: HarnessEntryEntity, lane: HarnessLaneEntity)
@@ -266,6 +272,11 @@ class RoomHarnessRuntimeRepository(
         dao.listQueue(sessionId, laneName, queueType)
     override suspend fun listAllQueues(sessionId: String, laneName: String) =
         dao.listAllQueues(sessionId, laneName)
+    override suspend fun editQueuedPrompt(
+        expected: HarnessQueueItemEntity,
+        replacement: HarnessQueueItemEntity?,
+        taskId: String?,
+    ): Boolean = dao.editQueuedPrompt(expected, replacement, taskId)
     override suspend fun cancelQueued(itemId: String) = dao.deleteQueueItem(itemId)
     override suspend fun clearQueue(sessionId: String, laneName: String, queueType: String) =
         dao.clearQueue(sessionId, laneName, queueType)

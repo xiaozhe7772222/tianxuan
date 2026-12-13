@@ -13,24 +13,6 @@ interface HarnessRuntimeDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertEntry(entry: HarnessEntryEntity): Long
 
-    /**
-     * Insert entry or accept an idempotent duplicate (same session + payload).
-     * A silent [OnConflictStrategy.IGNORE] against a different row must abort the
-     * surrounding `@Transaction` so callers never advance `leafId` to a missing/wrong id.
-     */
-    suspend fun insertEntryOrThrow(entry: HarnessEntryEntity) {
-        val rowId = insertEntry(entry)
-        if (rowId != -1L) return
-        val existing = findEntry(entry.id)
-        check(
-            existing != null &&
-                existing.sessionId == entry.sessionId &&
-                existing.payloadJson == entry.payloadJson,
-        ) {
-            "Harness entry insert ignored for ${entry.id}; refusing to mutate lane/operation without a stored row"
-        }
-    }
-
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertUsage(usage: HarnessUsageEntity): Long
 
@@ -257,6 +239,17 @@ interface HarnessRuntimeDao {
     @Query("DELETE FROM harness_queue_items WHERE id = :itemId AND sessionId = :sessionId AND laneName = :laneName AND (:type IS NULL OR queueType = :type)")
     suspend fun claimQueueItem(itemId: String, sessionId: String, laneName: String, type: String?): Int
 
+    @Query("""UPDATE agent_tasks SET status = 'CANCELLED', statusDetail = :detail, updatedAt = :now, completedAt = :now
+        WHERE id = :taskId AND sessionId = :sessionId AND status = 'QUEUED'""")
+    suspend fun cancelQueuedTask(sessionId: String, taskId: String, detail: String, now: Long)
+
+    @Transaction
+    suspend fun editQueuedPrompt(
+        expected: HarnessQueueItemEntity,
+        replacement: HarnessQueueItemEntity?,
+        taskId: String?,
+    ): Boolean = editPromptIfCurrent(expected, replacement, taskId)
+
     @Query("DELETE FROM harness_entries WHERE sessionId = :sessionId")
     suspend fun deleteSessionEntries(sessionId: String)
 
@@ -304,12 +297,7 @@ interface HarnessRuntimeDao {
         entry: HarnessEntryEntity?,
         queueItemId: String?,
     ) {
-        require(expected.sessionId == lane.sessionId && expected.name == lane.name)
-        require(operation.id == lane.currentOperationId && operation.sessionId == lane.sessionId &&
-            operation.laneName == lane.name && operation.startLeafId == expected.leafId)
-        require(queueItemId == null || entry != null)
-        if (entry == null) require(lane.leafId == expected.leafId)
-        else require(entry.sessionId == lane.sessionId && entry.parentId == expected.leafId && entry.id == lane.leafId)
+        lane.validateAdmission(expected, operation, entry, queueItemId)
         check(findLane(lane.sessionId, lane.name) == expected) { "Lane changed during admission" }
         check(findOperation(operation.id) == null) { "Operation already exists" }
         val previous = expected.currentOperationId?.let { findOperation(it) }

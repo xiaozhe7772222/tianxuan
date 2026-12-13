@@ -20,6 +20,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import top.wkbin.tianxuan.core.database.AppDatabase
 import top.wkbin.tianxuan.core.database.RoomHarnessRuntimeRepository
+import top.wkbin.tianxuan.core.database.task.AgentTaskEntity
+import top.wkbin.tianxuan.core.database.task.AgentTaskStatus
+import top.wkbin.tianxuan.harness.events.HarnessEventBus
+import top.wkbin.tianxuan.harness.operation.OperationCoordinator
 import top.wkbin.tianxuan.harness.AssistantText
 import top.wkbin.tianxuan.harness.PendingMessage
 import top.wkbin.tianxuan.harness.UserMessage
@@ -282,6 +286,49 @@ class HarnessCompactionAndQueueIntegrationTest {
                 .let { entry -> Json.decodeFromString(top.wkbin.tianxuan.harness.HarnessMessage.serializer(), entry.payloadJson) }
                 .let { (it as UserMessage).text }
         })
+    }
+
+    @Test
+    fun `queue edits target the exact owner and ID even after an earlier prompt disappeared`() = runBlocking {
+        val id = "owner"
+        val first = queues.enqueue(id, PromptQueue.NEXT_RUN, PendingMessage("first", createdAt = 1L))
+        val second = queues.enqueue(id, PromptQueue.NEXT_RUN, PendingMessage("second", createdAt = 2L))
+        val third = queues.enqueue(id, PromptQueue.NEXT_RUN, PendingMessage("third", createdAt = 3L))
+        assertNull(queues.editById("other", second, toSteer = false))
+        assertNull(queues.editById(id, second, toSteer = false, laneName = "other"))
+        assertNull(queues.editById(id, second, toSteer = true)) // No active turn for steering.
+        assertEquals("first", queues.editById(id, first, toSteer = false)?.message?.text)
+        val claims = (0..3).map {
+            async(Dispatchers.IO) { queues.editById(id, second, toSteer = false) }
+        }.awaitAll()
+        assertEquals("second", claims.filterNotNull().single().message.text)
+        assertEquals(third, queues.listAll(id).single().id)
+    }
+
+    @Test
+    fun `promotion to steer preserves attachments retires queued task and cannot be applied twice`() = runBlocking {
+        val session = "promote"
+        val operations = OperationCoordinator(repository, Json, HarnessEventBus())
+        val op = operations.beginRun(session)
+        val task = AgentTaskEntity(
+            id = "queued", sessionId = session, title = "next", description = "next",
+            status = AgentTaskStatus.QUEUED, createdAt = 1L, updatedAt = 1L,
+        )
+        database.agentTaskDao().upsertTask(task)
+        val message = PendingMessage("next", listOf("image"), createdAt = 2L, taskId = task.id)
+        val id = queues.enqueue(session, PromptQueue.NEXT_RUN, message)
+        val old = repository.listAllQueues(session, "main").single()
+        assertNull(old.operationId)
+        assertEquals(message, queues.editById(session, id, toSteer = true)?.message)
+        assertNull(queues.editById(session, id, toSteer = true))
+        assertTrue(!repository.editQueuedPrompt(old, replacement = null, taskId = task.id))
+        assertEquals(AgentTaskStatus.CANCELLED, database.agentTaskDao().getTaskById(task.id)?.status)
+        val moved = queues.listAll(session).single()
+        assertEquals(PromptQueue.STEER, moved.queue)
+        assertEquals(message.copy(taskId = null), moved.message)
+        assertEquals(op, repository.listAllQueues(session, "main").single().operationId)
+        assertEquals("next", queues.consume(session, PromptQueue.STEER).single().text)
+        assertTrue(queues.listAll(session).isEmpty())
     }
 
     @Test
