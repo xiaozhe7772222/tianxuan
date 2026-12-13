@@ -43,4 +43,18 @@ class WorkspaceBuildInvocationTest {
         assertEquals(2, qemu.lineSequence().count { it.contains("build apk \"\$mode\" --target-platform android-arm64") })
         assertFalse(qemu.contains("build apk --debug"))
     }
+
+    @Test fun offlinePubResolutionIsNotRepeatedByFlutterBuild() {
+        val scripts = File("../app/src/main/assets/scripts")
+        for (script in listOf("build_flutter.sh", "build_flutter_qemu.sh")) {
+            val lines = scripts.resolve(script).readLines().map(String::trim).filterNot { it.startsWith("#") }
+            val pub = lines.indexOfFirst { it.endsWith("pub get --offline --verbose") }
+            val builds = lines.filter { it.contains(" build ") && it.endsWith("--verbose") }
+            assertTrue(pub >= 0)
+            assertEquals(2, builds.size)
+            assertTrue(builds.none { it.contains("--offline") })
+            assertTrue(builds.single { it.contains("--no-pub") }.let { lines.indexOf(it) > pub })
+            assertTrue(builds.any { !it.contains("--no-pub") })
+        }
+    }
 }

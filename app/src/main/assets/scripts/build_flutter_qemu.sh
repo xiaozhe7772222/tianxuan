@@ -57,7 +57,8 @@ else
 fi
 echo "==> [TianXuan QEMU Flutter] 构建 Android ARM64 APK"
 if [ "${TIANXUAN_OFFLINE:-0}" = "1" ]; then
-    exec "$FLUTTER_HOME/bin/flutter" build apk "$mode" --target-platform android-arm64 --offline --verbose
+    # Pub was resolved offline above. "flutter build apk" accepts --no-pub, not --offline.
+    exec "$FLUTTER_HOME/bin/flutter" build apk "$mode" --target-platform android-arm64 --no-pub --verbose
 else
     exec "$FLUTTER_HOME/bin/flutter" build apk "$mode" --target-platform android-arm64 --verbose
 fi

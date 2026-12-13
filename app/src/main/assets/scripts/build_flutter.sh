@@ -422,7 +422,8 @@ EOF
 echo "==> [TianXuan Build] 正在执行 Flutter 打包编译 (flutter build $TARGET)..."
 # 注意：不能用 exec，否则 trap EXIT 不会触发，NDK 版本对齐的临时修改无法恢复。
 if [ "${TIANXUAN_OFFLINE:-0}" = "1" ]; then
-    flutter build $TARGET --offline --verbose
+    # Pub was resolved offline above. "flutter build apk" accepts --no-pub, not --offline.
+    flutter build $TARGET --no-pub --verbose
 else
     flutter build $TARGET --verbose
 fi
