@@ -58,12 +58,21 @@ class TrackedWorkingDiffTest {
     }
 
     @Test
+    fun aiPreviewNeverReturnsUnstagedContents() = withRepo { git, root ->
+        val f = root.resolve("tracked.txt")
+        f.writeText("committed")
+        commitAll(git)
+        f.writeText("private unsent change")
+        assertEquals("", formatCommitPreview(git.repository, 8000))
+    }
+
+    @Test
     fun rendersUnstoredUnicodeBlobAgainstTheIndex() = withRepo { git, root ->
         val path = root.resolve("测试 🌏.txt")
         path.writeText("index\n")
         commitAll(git)
         path.writeText("新内容 🌟\n")
-        val diff = formatCommitPreview(git.repository, 8000)
+        val diff = formatCommitPreview(git.repository, 8000, stagedOnly = false)
         assertTrue(diff, diff.contains("-index\n+新内容 🌟"))
     }
 
@@ -76,7 +85,7 @@ class TrackedWorkingDiffTest {
         check(path.delete())
         root.resolve("ignored.txt").writeText("ignored-content\n")
         root.resolve("private.txt").writeText("untracked-content\n")
-        val diff = formatCommitPreview(git.repository, 8000)
+        val diff = formatCommitPreview(git.repository, 8000, stagedOnly = false)
         assertTrue(diff, diff.contains("-removed"))
         assertFalse(diff, diff.contains("ignored-content"))
         assertFalse(diff, diff.contains("untracked-content"))
@@ -96,7 +105,7 @@ class TrackedWorkingDiffTest {
         } catch (denied: java.nio.file.FileSystemException) {
             assumeNoException(denied) // Windows without permission to create symlinks
         }
-        assertFalse(formatCommitPreview(git.repository, 8000).contains("outside"))
+        assertFalse(formatCommitPreview(git.repository, 8000, stagedOnly = false).contains("outside"))
     }
 
     @Test
@@ -108,15 +117,15 @@ class TrackedWorkingDiffTest {
         commitAll(git)
         large.writeText("🌟".repeat(5000) + "\n")
         next.writeText("after\n")
-        val diff = formatCommitPreview(git.repository, 8000)
+        val diff = formatCommitPreview(git.repository, 8000, stagedOnly = false)
         assertTrue(diff, diff.contains("已截断"))
         assertTrue(diff, diff.contains("+after"))
         assertTrue(diff.length < 2000)
         val bound = diff.indexOf("🌟") + 1
         assertTrue(bound > 0)
-        val short = formatCommitPreview(git.repository, bound)
+        val short = formatCommitPreview(git.repository, bound, stagedOnly = false)
         assertTrue(short.length <= bound)
         assertFalse(short.last().isHighSurrogate())
-        assertEquals("", formatCommitPreview(git.repository, 0))
+        assertEquals("", formatCommitPreview(git.repository, 0, stagedOnly = false))
     }
 }

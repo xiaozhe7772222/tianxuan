@@ -277,7 +277,7 @@ fun GitScreen(
                         onDiscard = { discardTarget = it },
                         onCommit = viewModel::commit,
                         onCommitAndPush = viewModel::commitAndPush,
-                        onGenerateMessage = { viewModel.generateCommitMessage() },
+                        onGenerateMessage = { viewModel.generateCommitMessage(context.getString(R.string.fgit_ai_staged_prompt), context.getString(R.string.fgit_ai_stage_first)) },
                         onMessageChange = viewModel::updateCommitMessageDraft,
                     )
                     else -> TagsTab(
@@ -1124,7 +1124,7 @@ private fun ChangesTab(
                         val aiColor = gitAiColor()
                         Surface(
                             onClick = onGenerateMessage,
-                            enabled = !state.busy && state.changes.isNotEmpty(),
+                            enabled = !state.busy && stagedCount > 0,
                             color = aiColor.copy(alpha = 0.12f),
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.minimumInteractiveComponentSize(),
@@ -1136,7 +1136,7 @@ private fun ChangesTab(
                             ) {
                                 RuntimeIcon(RuntimeIconName.Sparkles, Modifier.size(15.dp), aiColor)
                                 Text(
-                                    stringResource(R.string.fgit_ai_message),
+                                    stringResource(if (stagedCount > 0) R.string.fgit_ai_message else R.string.fgit_ai_stage_first),
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                                     color = aiColor,
                                 )

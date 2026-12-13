@@ -121,8 +121,9 @@ class GitManager(
                 paths.forEach { filePath ->
                     // 同一文件可能同时出现在多个集合（如 staged modified + 又有改动），
                     // 后加的覆盖先加的：保持"最新状态"一条
+                    val previous = merged.firstOrNull { it.path == filePath }
                     merged.removeAll { it.path == filePath }
-                    merged.add(GitFileChange(filePath, type, staged))
+                    merged.add(GitFileChange(filePath, if (previous?.changeType == ChangeType.CONFLICT) ChangeType.CONFLICT else type, staged || previous?.staged == true))
                 }
             }
             put(status.conflicting.toSet(), ChangeType.CONFLICT, staged = true)
@@ -173,8 +174,8 @@ class GitManager(
         }.getOrElse { GitOpResult.Failed(friendlyError(it)) }
     }
 
-    /** 优先预览实际要提交的暂存区，列表和补丁共用同一个字符预算。 */
-    suspend fun buildDiffSummary(hostPath: String, maxTotalChars: Int = 8000): String =
+    /** AI 摘要仅包含暂存区；未暂存内容和冲突不会发送给模型。 */
+    suspend fun buildStagedDiffSummary(hostPath: String, maxTotalChars: Int = 8000): String =
         withContext(Dispatchers.IO) {
             if (maxTotalChars <= 0) return@withContext ""
             try {
@@ -182,7 +183,7 @@ class GitManager(
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                "（无法生成改动摘要）".take(maxTotalChars)
+                ""
             }
         }
 

@@ -359,25 +359,21 @@ class GitViewModel(
     /** 借助当前激活模型，基于改动 diff 生成 commit message（单次非会话调用）。
      *  结果写入 uiState.commitMessageDraft：即使页面已退出组合（用户返回聊天页），
      *  生成结果也不丢失，回到改动页签时输入框仍在。 */
-    fun generateCommitMessage() {
+    fun generateCommitMessage(instructions: String, noStagedChanges: String) {
         val path = _uiState.value.projectPath
         if (path.isBlank() || _uiState.value.busy) return
         viewModelScope.launch {
             _uiState.update { it.copy(operation = GitOperation.AI_MESSAGE, error = null) }
             runCatching {
-                val summary = gitManager.buildDiffSummary(path)
+                val summary = gitManager.buildStagedDiffSummary(path)
+                check(summary.isNotBlank()) { noStagedChanges }
                 val model = providerClient.resolveModel()
                 val result = providerClient.chat(
                     model,
                     listOf(
                         ApiMessage(
                             role = "user",
-                            content = """
-                                你是 Git 提交信息撰写助手。根据以下改动生成一条 commit message。
-                                要求：第一行是 50 字符内的中文祈使句摘要（不加前缀）；若改动较复杂，空一行后附 2-4 条要点列表。只输出提交信息本身，不要任何解释、代码块标记或引号。
-
-                                $summary
-                            """.trimIndent(),
+                            content = "$instructions\n\n$summary",
                         ),
                     ),
                 )

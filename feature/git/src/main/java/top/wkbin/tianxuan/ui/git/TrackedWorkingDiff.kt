@@ -30,13 +30,13 @@ private fun String.preview(limit: Int) = take(limit).trimEnd { it.isHighSurrogat
 
 /**
  * Preview HEAD→index if anything is staged, including in an unborn repository. Only when the
- * index is clean, show index→worktree changes. Use the same formatter for scan and format:
+ * index is clean and the caller explicitly requests a local worktree preview, show index→worktree changes. Use the same formatter for scan and format:
  * a worktree blob need not be a Git object. Never include untracked paths or follow symlinks.
  */
-internal fun formatCommitPreview(repo: Repository, maxTotalChars: Int): String {
+internal fun formatCommitPreview(repo: Repository, maxTotalChars: Int, stagedOnly: Boolean = true): String {
     if (maxTotalChars <= 0) return ""
     val index = repo.readDirCache()
-    if (index.hasUnmergedPaths()) return "（存在未解决的冲突）".preview(maxTotalChars)
+    if (index.hasUnmergedPaths()) return ""
     val head = repo.resolve(Constants.HEAD + "^{tree}")?.let { tree ->
         CanonicalTreeParser().apply { repo.newObjectReader().use { reset(it, tree) } }
     } ?: EmptyTreeIterator()
@@ -48,12 +48,15 @@ internal fun formatCommitPreview(repo: Repository, maxTotalChars: Int): String {
         formatter.setDetectRenames(false)
         formatter.setBinaryFileThreshold(1024 * 1024)
         val staged = formatter.scan(head, DirCacheIterator(index))
-        val entries = staged.ifEmpty { formatter.scan(DirCacheIterator(index), FileTreeIterator(repo)) }
+        val entries = staged.ifEmpty {
+            if (stagedOnly) return ""
+            formatter.scan(DirCacheIterator(index), FileTreeIterator(repo))
+        }
             .filter { entry ->
                 entry.oldMode in allowed && entry.newMode in allowed &&
                     (staged.isNotEmpty() || entry.oldMode != FileMode.MISSING)
             }
-        if (entries.isEmpty()) return "（无可预览的已跟踪改动）".preview(maxTotalChars)
+        if (entries.isEmpty()) return ""
         summary.append(if (staged.isEmpty()) "未暂存改动：\n" else "已暂存改动：\n")
         for (entry in entries) {
             if (summary.length >= minOf(maxTotalChars / 3, 2048)) break
