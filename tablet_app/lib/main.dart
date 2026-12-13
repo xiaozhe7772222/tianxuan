@@ -3,7 +3,7 @@ import 'package:tianxuan_flutter_ui/tianxuan_flutter_ui.dart';
 
 import 'fixture_evidence.dart';
 import 'fixture_workspace.dart';
-import 'session_budget_panel.dart';
+import 'session_sample_panel.dart';
 import 'task_bridge.dart';
 import 'workspace_selftest_button.dart';
 
@@ -106,7 +106,7 @@ class _FixtureSessionState extends State<_FixtureSession> {
         child: IdeShell(
           controller: controller,
           surfaces: IdeSurfaces(
-            chat: (_, session) => SessionBudgetPanel(visible: session.visible),
+            chat: (_, session) => SessionPreviewPane(visible: session.visible),
           ),
         ),
       ),
