@@ -1,0 +1,631 @@
+spec	path	line	owner	field	type	presence
+MCP.param	app/src/main/assets/scripts/apktool_mcp_server.py	197	decode_apk	apk_path	string	required
+MCP.param	app/src/main/assets/scripts/apktool_mcp_server.py	197	decode_apk	output_dir	string	optional
+MCP.param	app/src/main/assets/scripts/apktool_mcp_server.py	209	build_apk	output_apk	string	optional
+MCP.param	app/src/main/assets/scripts/apktool_mcp_server.py	209	build_apk	project_dir	string	required
+MCP.param	app/src/main/assets/scripts/apktool_mcp_server.py	221	analyze_manifest	apk_or_manifest_path	string	required
+MCP.param	app/src/main/assets/scripts/apktool_mcp_server.py	232	extract_strings	apk_or_res_path	string	required
+MCP.param	app/src/main/assets/scripts/apktool_mcp_server.py	243	search_smali	pattern	string	required
+MCP.param	app/src/main/assets/scripts/apktool_mcp_server.py	243	search_smali	project_dir	string	required
+MCP.param	app/src/main/assets/scripts/apktool_mcp_server.py	255	sign_apk	apk_path	string	required
+MCP.param	app/src/main/assets/scripts/apktool_mcp_server.py	255	sign_apk	output_apk	string	optional
+MCP.param	app/src/main/assets/scripts/codegraph_mcp_server.py	662	codegraph_explore	query	string	required
+MCP.param	app/src/main/assets/scripts/codegraph_mcp_server.py	662	codegraph_explore	scope	string	optional
+MCP.param	app/src/main/assets/scripts/codegraph_mcp_server.py	680	codegraph_search	kind	string	optional
+MCP.param	app/src/main/assets/scripts/codegraph_mcp_server.py	680	codegraph_search	query	string	required
+MCP.param	app/src/main/assets/scripts/codegraph_mcp_server.py	692	codegraph_callers	target	string	required
+MCP.param	app/src/main/assets/scripts/codegraph_mcp_server.py	703	codegraph_callees	target	string	required
+MCP.param	app/src/main/assets/scripts/codegraph_mcp_server.py	714	codegraph_impact	target	string	required
+MCP.param	app/src/main/assets/scripts/codegraph_mcp_server.py	725	codegraph_sync	force	boolean	optional
+MCP.empty	app/src/main/assets/scripts/git_mcp_server.py	65	git_status	(none)	object	empty properties
+MCP.param	app/src/main/assets/scripts/git_mcp_server.py	66	git_log	limit	integer	optional
+MCP.param	app/src/main/assets/scripts/git_mcp_server.py	67	git_diff	target	string	optional
+MCP.param	app/src/main/assets/scripts/sqlite_mcp_server.py	23	read_query	query	string	required
+MCP.param	app/src/main/assets/scripts/sqlite_mcp_server.py	24	write_query	query	string	required
+MCP.empty	app/src/main/assets/scripts/sqlite_mcp_server.py	25	list_tables	(none)	object	empty properties
+MCP.param	app/src/main/assets/scripts/sqlite_mcp_server.py	26	describe_table	table_name	string	required
+MCP.param	app/src/main/assets/scripts/websearch_mcp_server.py	252	web_search	engine	string	optional
+MCP.param	app/src/main/assets/scripts/websearch_mcp_server.py	252	web_search	limit	integer	optional
+MCP.param	app/src/main/assets/scripts/websearch_mcp_server.py	252	web_search	query	string	required
+MCP.param	app/src/main/assets/scripts/websearch_mcp_server.py	269	fetch_web_content	max_length	integer	optional
+MCP.param	app/src/main/assets/scripts/websearch_mcp_server.py	269	fetch_web_content	url	string	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	17	AgentApprovalRequestEntity	id	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	18	AgentApprovalRequestEntity	sessionId	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	19	AgentApprovalRequestEntity	toolCallId	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	20	AgentApprovalRequestEntity	toolName	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	21	AgentApprovalRequestEntity	argumentsJson	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	22	AgentApprovalRequestEntity	workspace	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	23	AgentApprovalRequestEntity	riskLevel	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	24	AgentApprovalRequestEntity	reason	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	25	AgentApprovalRequestEntity	summary	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	26	AgentApprovalRequestEntity	status	String	default=STATUS_PENDING
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	27	AgentApprovalRequestEntity	createdAt	Long	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	28	AgentApprovalRequestEntity	resolvedAt	Long?	default=null
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	30	AgentApprovalRequestEntity	operationId	String?	default=null
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	32	AgentApprovalRequestEntity	argsHash	String	default=""
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	34	AgentApprovalRequestEntity	expiresAt	Long	default=Long.MAX_VALUE
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	48	AgentApprovalSettingsEntity	id	Int	default=SINGLETON_ID
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	49	AgentApprovalSettingsEntity	mode	String	default=ApprovalMode.ASSISTED.id
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentApprovalEntity.kt	51	AgentApprovalSettingsEntity	runMode	String	default=RunMode.BUILD.id
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentSkillEntity.kt	20	AgentSkillEntity	id	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentSkillEntity.kt	21	AgentSkillEntity	name	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentSkillEntity.kt	22	AgentSkillEntity	description	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentSkillEntity.kt	23	AgentSkillEntity	systemPrompt	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentSkillEntity.kt	24	AgentSkillEntity	triggerCommand	String?	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentSkillEntity.kt	25	AgentSkillEntity	iconName	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentSkillEntity.kt	26	AgentSkillEntity	isEnabled	Boolean	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentSkillEntity.kt	27	AgentSkillEntity	isBuiltin	Boolean	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentSkillEntity.kt	28	AgentSkillEntity	isImmutable	Boolean	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentSkillEntity.kt	29	AgentSkillEntity	category	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentSkillEntity.kt	30	AgentSkillEntity	resourcePath	String?	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentSkillEntity.kt	53	SkillScanRoot	hostDir	File	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/AgentSkillEntity.kt	54	SkillScanRoot	guestPrefix	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	29	WorkflowEntity	id	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	30	WorkflowEntity	name	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	31	WorkflowEntity	description	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	32	WorkflowEntity	category	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	33	WorkflowEntity	isBuiltin	Boolean	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	34	WorkflowEntity	slashCommand	String?	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	35	WorkflowEntity	jsonContent	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	36	WorkflowEntity	updatedAt	Long	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	52	WorkflowExecutionLogEntity	executionId	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	53	WorkflowExecutionLogEntity	workflowId	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	54	WorkflowExecutionLogEntity	startTime	Long	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	55	WorkflowExecutionLogEntity	endTime	Long?	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	56	WorkflowExecutionLogEntity	status	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	57	WorkflowExecutionLogEntity	finalContextJson	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	60	WorkflowExecutionLogEntity	triggerSource	String	default="MANUAL"
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	61	WorkflowExecutionLogEntity	workflowName	String	default=""
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	62	WorkflowExecutionLogEntity	scheduleId	String?	default=null
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	78	WorkflowScheduleEntity	id	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	79	WorkflowScheduleEntity	workflowId	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	80	WorkflowScheduleEntity	name	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	81	WorkflowScheduleEntity	enabled	Boolean	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	83	WorkflowScheduleEntity	repeatType	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	85	WorkflowScheduleEntity	hour	Int?	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	86	WorkflowScheduleEntity	minute	Int?	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	88	WorkflowScheduleEntity	intervalMinutes	Int?	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	90	WorkflowScheduleEntity	onceAtEpochMillis	Long?	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	92	WorkflowScheduleEntity	weekDays	String?	default=null
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	94	WorkflowScheduleEntity	cronExpression	String?	default=null
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	96	WorkflowScheduleEntity	variablesJson	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	97	WorkflowScheduleEntity	workspacePath	String	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	98	WorkflowScheduleEntity	modelId	String?	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	99	WorkflowScheduleEntity	modelVariant	String?	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	100	WorkflowScheduleEntity	lastExecutionId	String?	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	101	WorkflowScheduleEntity	lastRunAt	Long?	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	102	WorkflowScheduleEntity	nextRunAt	Long?	required
+KT.data	core/database/src/main/java/top/wkbin/tianxuan/core/database/WorkflowPersistence.kt	103	WorkflowScheduleEntity	createdAt	Long	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentPlugin.kt	7	AgentPlugin	id	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentPlugin.kt	8	AgentPlugin	name	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentPlugin.kt	9	AgentPlugin	description	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentPlugin.kt	10	AgentPlugin	version	String	default="1.0.0"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentPlugin.kt	11	AgentPlugin	author	String	default="TianXuan Core Team"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentPlugin.kt	12	AgentPlugin	permissions	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentPlugin.kt	13	AgentPlugin	iconName	String	default="Package"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentPlugin.kt	14	AgentPlugin	isEnabled	Boolean	default=true
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentPlugin.kt	15	AgentPlugin	isBuiltin	Boolean	default=true
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentSkill.kt	7	AgentSkill	id	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentSkill.kt	8	AgentSkill	name	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentSkill.kt	9	AgentSkill	description	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentSkill.kt	10	AgentSkill	systemPrompt	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentSkill.kt	11	AgentSkill	triggerCommand	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentSkill.kt	12	AgentSkill	iconName	String	default="Code"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentSkill.kt	13	AgentSkill	isEnabled	Boolean	default=true
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentSkill.kt	14	AgentSkill	isBuiltin	Boolean	default=true
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentSkill.kt	15	AgentSkill	isImmutable	Boolean	default=false
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentSkill.kt	16	AgentSkill	category	String	default="通用"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/AgentSkill.kt	18	AgentSkill	resourcePath	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolDependency.kt	4	SystemPackage	name	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolDependency.kt	5	Runtime	constraint	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolDependency.kt	5	Runtime	name	RuntimeName	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolDependency.kt	6	Tool	toolId	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolDependency.kt	18	RuntimeRequirement	name	RuntimeName	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolDependency.kt	19	RuntimeRequirement	constraint	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolDependency.kt	23	InstalledRuntime	id	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolDependency.kt	24	InstalledRuntime	name	RuntimeName	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolDependency.kt	25	InstalledRuntime	version	String?	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolDependency.kt	26	InstalledRuntime	executablePath	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolDependency.kt	27	InstalledRuntime	referenceCount	Int	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolImageRef.kt	13	ToolImageRef	id	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolImageRef.kt	14	ToolImageRef	uri	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolImageRef.kt	15	ToolImageRef	mime	String	default="image/png"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolImageRef.kt	16	ToolImageRef	width	Int	default=0
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolImageRef.kt	17	ToolImageRef	height	Int	default=0
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolImageRef.kt	18	ToolImageRef	caption	String	default=""
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	7	ToolManifest	schemaVersion	Int	default=1
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	8	ToolManifest	id	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	9	ToolManifest	name	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	10	ToolManifest	description	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	11	ToolManifest	dependencies	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	12	ToolManifest	launchType	String	default="one_shot"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	13	ToolManifest	servicePort	Int?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	14	ToolManifest	servicePath	String	default="/"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	15	ToolManifest	version	String	default="0.1.0"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	16	ToolManifest	latestVersion	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	17	ToolManifest	enabled	Boolean	default=true
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	18	ToolManifest	icon	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	19	ToolManifest	homepage	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	20	ToolManifest	publisher	String	default=""
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	21	ToolManifest	category	String	default="AI_AGENT"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	22	ToolManifest	architectures	List<String>	default=listOf("ARM64")
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	23	ToolManifest	permissions	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	24	ToolManifest	updateStrategy	String	default="REINSTALL"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	25	ToolManifest	installMethod	String	default="SCRIPT"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	26	ToolManifest	installSteps	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	27	ToolManifest	uninstallSteps	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	28	ToolManifest	launchCommand	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	29	ToolManifest	verifyCommand	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	30	ToolManifest	commandLinks	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	31	ToolManifest	environment	Map<String, String>	default=emptyMap()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	33	ToolManifest	source	String	default="REMOTE"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolManifest.kt	35	ToolManifest	offlineOnly	Boolean	default=false
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolRegistryDocument.kt	8	ToolRegistryDocument	schemaVersion	Int	default=1
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolRegistryDocument.kt	9	ToolRegistryDocument	version	Int	default=1
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/ToolRegistryDocument.kt	10	ToolRegistryDocument	tools	List<ToolManifest>	default=emptyList()
+KT.enum	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	10	SkillPermission	id	String	required
+KT.enum	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	11	SkillPermission	label	String	required
+KT.enum	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	12	SkillPermission	description	String	required
+KT.enum	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	13	SkillPermission	isHighRisk	Boolean	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	63	SkillManifest	id	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	64	SkillManifest	name	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	65	SkillManifest	version	String	default="1.0.0"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	66	SkillManifest	description	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	67	SkillManifest	author	String	default="TianXuan Community"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	68	SkillManifest	license	String?	default="Apache-2.0"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	69	SkillManifest	icon	String	default="Sparkles"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	70	SkillManifest	category	String	default="通用"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	71	SkillManifest	tags	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	72	SkillManifest	minTianXuanVersion	String	default="1.0.0"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	73	SkillManifest	compatibleRuntimes	List<String>	default=listOf("debian", "proot")
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	74	SkillManifest	permissions	List<SkillPermission>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	75	SkillManifest	requiredTools	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	76	SkillManifest	triggerCommand	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	77	SkillManifest	homepage	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	78	SkillManifest	repository	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	86	PromptTemplateBundle	skillMd	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	87	PromptTemplateBundle	agentMd	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	88	PromptTemplateBundle	soulMd	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	89	PromptTemplateBundle	toolsMd	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	90	PromptTemplateBundle	userMd	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	91	PromptTemplateBundle	memoryMd	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	92	PromptTemplateBundle	extraFiles	Map<String, String>	default=emptyMap()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	152	SkillPackage	manifest	SkillManifest	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	153	SkillPackage	templates	PromptTemplateBundle	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	154	SkillPackage	scripts	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	155	SkillPackage	references	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	156	SkillPackage	rawFiles	Map<String, ByteArray>	default=emptyMap()
+KT.enum	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	163	AuditLevel	label	String	required
+KT.enum	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	163	AuditLevel	severity	Int	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	176	AuditFinding	level	AuditLevel	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	177	AuditFinding	ruleId	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	178	AuditFinding	title	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	179	AuditFinding	detail	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	180	AuditFinding	targetFile	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	181	AuditFinding	line	Int?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	182	AuditFinding	snippet	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	190	SecurityAuditReport	level	AuditLevel	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	191	SecurityAuditReport	findings	List<AuditFinding>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	192	SecurityAuditReport	declaredPermissions	Set<SkillPermission>	default=emptySet()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	193	SecurityAuditReport	detectedPermissions	Set<SkillPermission>	default=emptySet()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	194	SecurityAuditReport	undeclaredPermissions	Set<SkillPermission>	default=emptySet()
+KT.enum	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	205	CompatibilityLevel	label	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	216	SkillCompatibilityResult	level	CompatibilityLevel	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	217	SkillCompatibilityResult	missingTools	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	218	SkillCompatibilityResult	unsupportedRuntimes	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	219	SkillCompatibilityResult	notes	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	229	ClawHubMarketItem	id	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	230	ClawHubMarketItem	name	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	231	ClawHubMarketItem	version	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	232	ClawHubMarketItem	description	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	233	ClawHubMarketItem	author	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	234	ClawHubMarketItem	icon	String	default="Sparkles"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	235	ClawHubMarketItem	tags	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	236	ClawHubMarketItem	category	String	default="通用"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	237	ClawHubMarketItem	downloadUrl	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	238	ClawHubMarketItem	stars	Int	default=0
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	239	ClawHubMarketItem	isInstalled	Boolean	default=false
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	240	ClawHubMarketItem	requiredTools	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	241	ClawHubMarketItem	permissions	List<SkillPermission>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	249	ClawHubMarketDetail	item	ClawHubMarketItem	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	250	ClawHubMarketDetail	readmeMarkdown	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	251	ClawHubMarketDetail	license	String?	default="Apache-2.0"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	252	ClawHubMarketDetail	templateSummary	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/skill/SkillModels.kt	253	ClawHubMarketDetail	sampleScripts	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/CronScheduler.kt	35	CronFields	minutes	Set<Int>?	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/CronScheduler.kt	36	CronFields	hours	Set<Int>?	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/CronScheduler.kt	37	CronFields	dayOfMonth	Set<Int>?	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/CronScheduler.kt	38	CronFields	months	Set<Int>?	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/CronScheduler.kt	39	CronFields	dayOfWeek	Set<Int>?	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/HostWorkflowActions.kt	12	HostWorkflowField	key	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/HostWorkflowActions.kt	13	HostWorkflowField	label	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/HostWorkflowActions.kt	14	HostWorkflowField	hint	String	default=""
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/HostWorkflowActions.kt	15	HostWorkflowField	required	Boolean	default=false
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/HostWorkflowActions.kt	16	HostWorkflowField	multiline	Boolean	default=false
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/HostWorkflowActions.kt	20	HostWorkflowActionDef	id	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/HostWorkflowActions.kt	21	HostWorkflowActionDef	label	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/HostWorkflowActions.kt	22	HostWorkflowActionDef	category	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/HostWorkflowActions.kt	23	HostWorkflowActionDef	privilege	HostWorkflowPrivilege	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/HostWorkflowActions.kt	24	HostWorkflowActionDef	description	String	default=""
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/HostWorkflowActions.kt	25	HostWorkflowActionDef	fields	List<HostWorkflowField>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowConditionEvaluator.kt	16	Result	detail	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowConditionEvaluator.kt	16	Result	matched	Boolean	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	8	WorkflowDefinition	id	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	9	WorkflowDefinition	name	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	10	WorkflowDefinition	description	String	default=""
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	11	WorkflowDefinition	iconName	String	default="Play"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	12	WorkflowDefinition	category	String	default="通用"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	13	WorkflowDefinition	isBuiltin	Boolean	default=false
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	14	WorkflowDefinition	trigger	WorkflowTrigger	default=WorkflowTrigger.Manual()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	15	WorkflowDefinition	nodes	List<WorkflowNode>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	16	WorkflowDefinition	edges	List<WorkflowEdge>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	17	WorkflowDefinition	defaultVariables	Map<String, String>	default=emptyMap()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	18	WorkflowDefinition	createdAt	Long	default=0L
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	19	WorkflowDefinition	updatedAt	Long	default=0L
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	26	Manual	slashCommand	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	31	Proactive	eventType	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	32	Proactive	conditionRule	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	33	Proactive	suggestionLabel	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	38	FileWatch	watchPattern	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	59	WorkflowNode	id	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	60	WorkflowNode	type	WorkflowNodeType	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	61	WorkflowNode	title	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	62	WorkflowNode	description	String	default=""
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	63	WorkflowNode	config	Map<String, String>	default=emptyMap()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	64	WorkflowNode	canvasX	Float	default=0f
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	65	WorkflowNode	canvasY	Float	default=0f
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	66	WorkflowNode	timeoutSeconds	Int	default=300
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	67	WorkflowNode	failurePolicy	FailurePolicy	default=FailurePolicy.ABORT
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	75	WorkflowEdge	id	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	76	WorkflowEdge	fromNodeId	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	77	WorkflowEdge	fromPort	String	default="output"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	78	WorkflowEdge	toNodeId	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	79	WorkflowEdge	toPort	String	default="input"
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	80	WorkflowEdge	conditionExpression	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	101	NodeExecutionOutput	status	NodeRunStatus	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	102	NodeExecutionOutput	exitCode	Int	default=0
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	103	NodeExecutionOutput	textOutput	String	default=""
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	104	NodeExecutionOutput	artifacts	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	105	NodeExecutionOutput	variables	Map<String, String>	default=emptyMap()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	106	NodeExecutionOutput	durationMs	Long	default=0L
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	107	NodeExecutionOutput	error	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	112	WorkflowRuntimeContext	executionId	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	113	WorkflowRuntimeContext	workflowId	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	114	WorkflowRuntimeContext	workspacePath	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	115	WorkflowRuntimeContext	globalVariables	Map<String, String>	default=emptyMap()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	116	WorkflowRuntimeContext	nodeOutputs	Map<String, NodeExecutionOutput>	default=emptyMap()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	117	WorkflowRuntimeContext	upstreamNodeIds	List<String>?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	126	WorkflowNodeRunState	status	NodeRunStatus	default=NodeRunStatus.IDLE
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	127	WorkflowNodeRunState	progressMessage	String	default=""
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	128	WorkflowNodeRunState	output	NodeExecutionOutput?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	133	WorkflowRuntimeState	executionId	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	134	WorkflowRuntimeState	definition	WorkflowDefinition	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	135	WorkflowRuntimeState	status	WorkflowRunStatus	default=WorkflowRunStatus.IDLE
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	136	WorkflowRuntimeState	nodeStates	Map<String, WorkflowNodeRunState>	default=emptyMap()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	137	WorkflowRuntimeState	context	WorkflowRuntimeContext?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	138	WorkflowRuntimeState	startedAt	Long?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	139	WorkflowRuntimeState	finishedAt	Long?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	140	WorkflowRuntimeState	error	String?	default=null
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	153	WorkflowApprovalRequest	executionId	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	154	WorkflowApprovalRequest	nodeId	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	155	WorkflowApprovalRequest	title	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	156	WorkflowApprovalRequest	description	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	157	WorkflowApprovalRequest	requestedVariables	List<String>	default=emptyList()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	162	WorkflowApprovalDecision	approved	Boolean	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowModels.kt	163	WorkflowApprovalDecision	variables	Map<String, String>	default=emptyMap()
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowScheduleModels.kt	24	Schedule	scheduleId	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowValidation.kt	3	WorkflowValidationIssue	field	String	required
+KT.data	core/model/src/main/java/top/wkbin/tianxuan/core/model/workflow/WorkflowValidation.kt	3	WorkflowValidationIssue	message	String	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowCanvas2D.kt	434	NodeVisualTheme	accentColor	Color	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowCanvas2D.kt	435	NodeVisualTheme	icon	RuntimeIconName	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowCanvas2D.kt	436	NodeVisualTheme	tag	String	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowCanvas2D.kt	721	CanvasTransform	pan	Offset	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowCanvas2D.kt	721	CanvasTransform	scale	Float	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowCanvas2D.kt	723	CanvasContentBounds	maxX	Float	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowCanvas2D.kt	723	CanvasContentBounds	maxY	Float	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowCanvas2D.kt	723	CanvasContentBounds	minX	Float	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowCanvas2D.kt	723	CanvasContentBounds	minY	Float	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorScreen.kt	1910	NodeTypeMeta	type	WorkflowNodeType	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorScreen.kt	1911	NodeTypeMeta	label	String	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorScreen.kt	1912	NodeTypeMeta	icon	RuntimeIconName	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorScreen.kt	1913	NodeTypeMeta	summary	String	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorScreen.kt	1914	NodeTypeMeta	guide	String	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorState.kt	10	WorkflowEditorUiState	definition	WorkflowDefinition	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorState.kt	11	WorkflowEditorUiState	selectedNodeId	String?	default=null
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorState.kt	12	WorkflowEditorUiState	connectionSourceId	String?	default=null
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorState.kt	13	WorkflowEditorUiState	canUndo	Boolean	default=false
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorState.kt	14	WorkflowEditorUiState	canRedo	Boolean	default=false
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorState.kt	15	WorkflowEditorUiState	isDirty	Boolean	default=false
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorState.kt	16	WorkflowEditorUiState	isSaving	Boolean	default=false
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorState.kt	17	WorkflowEditorUiState	message	String?	default=null
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowViewModel.kt	43	DiscoveredApk	file	File	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowViewModel.kt	44	DiscoveredApk	name	String	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowViewModel.kt	45	DiscoveredApk	relativePath	String	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowViewModel.kt	46	DiscoveredApk	sandboxPath	String	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowViewModel.kt	47	DiscoveredApk	sizeBytes	Long	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowViewModel.kt	48	DiscoveredApk	lastModified	Long	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowViewModel.kt	53	WorkflowHistoryEntry	state	WorkflowRuntimeState	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowViewModel.kt	54	WorkflowHistoryEntry	triggerSource	String	required
+KT.data	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowViewModel.kt	55	WorkflowHistoryEntry	scheduleId	String?	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/ProactiveWorkflowAdvisor.kt	23	BuildFailed	projectName	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/ProactiveWorkflowAdvisor.kt	24	BuildFailed	workspacePath	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/ProactiveWorkflowAdvisor.kt	25	BuildFailed	error	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/ProactiveWorkflowAdvisor.kt	26	BuildFailed	timestamp	Long	default=System.currentTimeMillis()
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/ProactiveWorkflowAdvisor.kt	34	ApkGenerated	projectName	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/ProactiveWorkflowAdvisor.kt	35	ApkGenerated	workspacePath	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/ProactiveWorkflowAdvisor.kt	36	ApkGenerated	apkPath	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/ProactiveWorkflowAdvisor.kt	37	ApkGenerated	timestamp	Long	default=System.currentTimeMillis()
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/ProactiveWorkflowAdvisor.kt	58	ProactiveWorkflowSuggestion	workflowId	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/ProactiveWorkflowAdvisor.kt	59	ProactiveWorkflowSuggestion	title	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/ProactiveWorkflowAdvisor.kt	60	ProactiveWorkflowSuggestion	description	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/ProactiveWorkflowAdvisor.kt	61	ProactiveWorkflowSuggestion	projectName	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/ProactiveWorkflowAdvisor.kt	62	ProactiveWorkflowSuggestion	initialVariables	Map<String, String>	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/ProactiveWorkflowAdvisor.kt	63	ProactiveWorkflowSuggestion	createdAt	Long	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowAgentExecutionPort.kt	16	WorkflowAgentRequest	executionId	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowAgentExecutionPort.kt	17	WorkflowAgentRequest	nodeId	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowAgentExecutionPort.kt	18	WorkflowAgentRequest	nodeTitle	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowAgentExecutionPort.kt	19	WorkflowAgentRequest	prompt	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowAgentExecutionPort.kt	20	WorkflowAgentRequest	workspacePath	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowAgentExecutionPort.kt	21	WorkflowAgentRequest	modelId	String?	default=null
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowAgentExecutionPort.kt	22	WorkflowAgentRequest	modelVariant	String?	default=null
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowAgentExecutionPort.kt	23	WorkflowAgentRequest	role	String	default=""
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowAgentExecutionPort.kt	24	WorkflowAgentRequest	department	String	default=""
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowAgentExecutionPort.kt	25	WorkflowAgentRequest	agentQuery	String	default=""
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowAgentExecutionPort.kt	26	WorkflowAgentRequest	taskName	String	default=""
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowAgentExecutionPort.kt	27	WorkflowAgentRequest	writePaths	List<String>	default=emptyList()
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowAgentExecutionPort.kt	31	WorkflowAgentResult	success	Boolean	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowAgentExecutionPort.kt	32	WorkflowAgentResult	output	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowAgentExecutionPort.kt	33	WorkflowAgentResult	toolCallCount	Int?	default=null
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowRunManager.kt	209	WorkflowStartResult	executionId	String	required
+KT.data	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowRunManager.kt	210	WorkflowStartResult	failureReason	String?	default=null
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	30	Ready	href	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	30	Ready	tabId	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	30	Ready	ts	Long	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	33	NetReq	tabId	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	34	NetReq	ts	Long	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	35	NetReq	id	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	36	NetReq	initiator	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	37	NetReq	url	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	38	NetReq	method	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	39	NetReq	headers	Map<String, String>	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	40	NetReq	body	String?	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	44	NetRes	tabId	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	45	NetRes	ts	Long	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	46	NetRes	id	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	47	NetRes	url	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	48	NetRes	status	Int	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	49	NetRes	statusText	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	50	NetRes	headers	Map<String, String>	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	51	NetRes	body	String?	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	52	NetRes	durationMs	Long	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	53	NetRes	ruleId	String?	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	54	NetRes	actionTaken	String?	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	58	Hit	tabId	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	59	Hit	ts	Long	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	60	Hit	hookId	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	61	Hit	type	HookType?	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	62	Hit	target	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	63	Hit	phase	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	64	Hit	summary	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	65	Hit	detailJson	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	69	Ws	tabId	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	70	Ws	ts	Long	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	71	Ws	url	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	72	Ws	event	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	73	Ws	summary	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	74	Ws	detailJson	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	77	HookError	message	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	77	HookError	stage	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	77	HookError	tabId	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParser.kt	77	HookError	ts	Long	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventPipeline.kt	43	PendingReq	tabId	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventPipeline.kt	44	PendingReq	url	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventPipeline.kt	45	PendingReq	method	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventPipeline.kt	46	PendingReq	initiator	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventPipeline.kt	47	PendingReq	headers	Map<String, String>	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventPipeline.kt	48	PendingReq	body	String?	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventPipeline.kt	49	PendingReq	startedAt	Long	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	45	Log	captureBody	Boolean?	default=null
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	55	Redirect	url	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	61	Mock	status	Int	default=200
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	62	Mock	headers	Map<String, String>	default=emptyMap()
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	63	Mock	body	String	default=""
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	70	ModifyHeaders	request	Map<String, String>	default=emptyMap()
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	71	ModifyHeaders	response	Map<String, String>	default=emptyMap()
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	77	Replace	code	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	82	FakeValue	value	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	91	HookRule	id	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	92	HookRule	type	HookType	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	93	HookRule	target	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	94	HookRule	name	String	default=""
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	95	HookRule	scopeTabId	String?	default=null
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	96	HookRule	method	String	default="*"
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	97	HookRule	actions	List<HookAction>	default=listOf(HookAction.Log())
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	98	HookRule	enabled	Boolean	default=true
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	99	HookRule	captureStack	Boolean	default=false
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	100	HookRule	captureBody	Boolean	default=false
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	101	HookRule	maxHits	Int	default=1000
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	107	HookHitRecord	tabId	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	108	HookHitRecord	hookId	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	109	HookHitRecord	type	HookType	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	110	HookHitRecord	target	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	111	HookHitRecord	phase	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	112	HookHitRecord	summary	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	113	HookHitRecord	detailJson	String	default=""
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	114	HookHitRecord	at	Long	default=System.currentTimeMillis()
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	119	HookRuleInfo	rule	HookRule	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	120	HookRuleInfo	hitCount	Int	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	126	InjectedScript	id	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	127	InjectedScript	name	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	128	InjectedScript	code	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	129	InjectedScript	scopeTabId	String?	default=null
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	135	HookRulesPayload	v	Int	default=1
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	136	HookRulesPayload	config	PayloadConfig	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	137	HookRulesPayload	rules	List<HookRule>	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	138	HookRulesPayload	scripts	List<InjectedScript>	default=emptyList()
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/HookModels.kt	141	PayloadConfig	maxBodyBytes	Int	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/NetworkBodyStore.kt	14	NetworkBody	id	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/NetworkBodyStore.kt	15	NetworkBody	tabId	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/NetworkBodyStore.kt	16	NetworkBody	requestBody	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/NetworkBodyStore.kt	17	NetworkBody	responseBody	String	required
+KT.data	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/hook/NetworkBodyStore.kt	18	NetworkBody	at	Long	default=System.currentTimeMillis()
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/AndroidHttpServer.kt	275	AndroidHttpUri	path	String	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/AndroidHttpServer.kt	276	AndroidHttpUri	query	String?	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	21	WebChatApproval	id	String	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	22	WebChatApproval	toolName	String	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	23	WebChatApproval	argumentsJson	String	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	24	WebChatApproval	workspace	String	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	25	WebChatApproval	riskLevel	String	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	26	WebChatApproval	reason	String	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	27	WebChatApproval	summary	String	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	28	WebChatApproval	createdAt	Long	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	29	WebChatApproval	expiresAt	Long	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	34	WebChatMessage	id	String	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	35	WebChatMessage	user	Int	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	36	WebChatMessage	type	Int	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	37	WebChatMessage	content	JsonObject	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	38	WebChatMessage	createAt	Long	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	39	WebChatMessage	reasoningContent	String?	default=null
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	40	WebChatMessage	isError	Boolean	default=false
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	41	WebChatMessage	isLoading	Boolean	default=false
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	45	WebChatSessionSnapshot	messages	List<WebChatMessage>	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	46	WebChatSessionSnapshot	running	Boolean	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	47	WebChatSessionSnapshot	waitingApproval	Boolean	required
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	48	WebChatSessionSnapshot	approvals	List<WebChatApproval>	default=emptyList()
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt	49	WebChatSessionSnapshot	error	String?	default=null
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt	47	WebChatServerStatus	isRunning	Boolean	default=false
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt	48	WebChatServerStatus	port	Int	default=DEFAULT_WEBCHAT_PORT
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt	49	WebChatServerStatus	localIp	String	default="127.0.0.1"
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt	50	WebChatServerStatus	pinCode	String	default=""
+KT.data	runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt	51	WebChatServerStatus	activeConnections	Int	default=0
+KT.data	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolRegistry.kt	33	SignedRegistryRequest	manifestUrl	String	required
+KT.data	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolRegistry.kt	34	SignedRegistryRequest	signatureUrl	String	required
+KT.data	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolRegistry.kt	36	SignedRegistryRequest	publicKeyBase64	String	required
+KT.data	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolRegistry.kt	40	LocalPluginImportProgress	bytesRead	Long	required
+KT.data	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolRegistry.kt	41	LocalPluginImportProgress	totalBytes	Long?	required
+KT.data	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolRegistry.kt	42	LocalPluginImportProgress	currentEntry	String?	required
+KT.data	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolRegistry.kt	51	LocalPluginPreview	manifest	ToolManifest	required
+KT.data	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolRegistry.kt	52	LocalPluginPreview	archiveSizeBytes	Long?	required
+KT.data	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolRegistry.kt	53	LocalPluginPreview	alreadyImported	Boolean	required
+TS.field	webchat/src/api.ts	9	RequestOptions	method	"GET" | "POST" | "PATCH" | "PUT" | "DELETE"	optional
+TS.field	webchat/src/api.ts	10	RequestOptions	body	unknown	optional
+TS.field	webchat/src/api.ts	11	RequestOptions	query	Record<string, string | number | boolean | null | undefined>	optional
+TS.field	webchat/src/components/ChatPanel.tsx	20	ChatPanelProps	conversation	Conversation | null	required
+TS.field	webchat/src/components/ChatPanel.tsx	21	ChatPanelProps	messages	ChatMessage[]	required
+TS.field	webchat/src/components/ChatPanel.tsx	22	ChatPanelProps	approvals	ApprovalRequest[]	required
+TS.field	webchat/src/components/ChatPanel.tsx	23	ChatPanelProps	globalError	string	required
+TS.field	webchat/src/components/ChatPanel.tsx	24	ChatPanelProps	sending	boolean	required
+TS.field	webchat/src/components/ChatPanel.tsx	25	ChatPanelProps	activeTaskId	string | null	required
+TS.field	webchat/src/components/ChatPanel.tsx	26	ChatPanelProps	onOpenConversations	() => void	required
+TS.field	webchat/src/components/ChatPanel.tsx	27	ChatPanelProps	onDelete	() => void	required
+TS.field	webchat/src/components/ChatPanel.tsx	28	ChatPanelProps	onSend	(text: string, attachments: Attachment[]) => Promise<boolean>	required
+TS.field	webchat/src/components/ChatPanel.tsx	29	ChatPanelProps	onCancel	() => void	required
+TS.field	webchat/src/components/ChatPanel.tsx	30	ChatPanelProps	onResolveApproval	(requestId: string, approved: boolean) => void	required
+TS.field	webchat/src/components/ChatPanel.tsx	31	ChatPanelProps	onClearError	() => void	required
+TS.field	webchat/src/components/ChatPanel.tsx	32	ChatPanelProps	onAttachmentError	(error: unknown) => void	required
+TS.field	webchat/src/components/ChatPanel.tsx	33	ChatPanelProps	quickPhrases	QuickPhrase[]	required
+TS.field	webchat/src/components/ChatPanel.tsx	41	SlotWordRotator	words	string[]	required
+TS.field	webchat/src/components/ChatPanel.tsx	120	MessageAttachments	attachments	Record<string, unknown>[]	required
+TS.field	webchat/src/components/ChatPanel.tsx	187	Message	message	ChatMessage	required
+TS.field	webchat/src/components/ChatPanel.tsx	188	Message	active	boolean	optional
+TS.field	webchat/src/components/ComposerIcons.tsx	4	ComposerIconProps	className	string	optional
+TS.field	webchat/src/components/ContextPane.tsx	7	ContextPaneProps	workspacePath	string	required
+TS.field	webchat/src/components/ContextPane.tsx	8	ContextPaneProps	workspaceItems	WorkspaceItem[]	required
+TS.field	webchat/src/components/ContextPane.tsx	9	ContextPaneProps	workspaceFilePath	string | null	required
+TS.field	webchat/src/components/ContextPane.tsx	10	ContextPaneProps	workspaceContent	string	required
+TS.field	webchat/src/components/ContextPane.tsx	11	ContextPaneProps	workspaceDirty	boolean	required
+TS.field	webchat/src/components/ContextPane.tsx	12	ContextPaneProps	onOpenConversations	() => void	required
+TS.field	webchat/src/components/ContextPane.tsx	13	ContextPaneProps	onWorkspacePath	() => void	required
+TS.field	webchat/src/components/ContextPane.tsx	14	ContextPaneProps	onWorkspaceItem	(item: WorkspaceItem) => void	required
+TS.field	webchat/src/components/ContextPane.tsx	15	ContextPaneProps	onWorkspaceRefresh	() => void	required
+TS.field	webchat/src/components/ContextPane.tsx	16	ContextPaneProps	onWorkspaceContent	(content: string) => void	required
+TS.field	webchat/src/components/ContextPane.tsx	17	ContextPaneProps	onWorkspaceSave	() => void	required
+TS.field	webchat/src/components/ConversationSidebar.tsx	7	ConversationSidebarProps	conversations	Conversation[]	required
+TS.field	webchat/src/components/ConversationSidebar.tsx	8	ConversationSidebarProps	selected	Conversation | null	required
+TS.field	webchat/src/components/ConversationSidebar.tsx	9	ConversationSidebarProps	connectionStatus	ConnectionStatus	required
+TS.field	webchat/src/components/ConversationSidebar.tsx	10	ConversationSidebarProps	onCreate	(target: ConversationCreateTarget) => void	required
+TS.field	webchat/src/components/ConversationSidebar.tsx	11	ConversationSidebarProps	onSelect	(conversation: Conversation) => void	required
+TS.field	webchat/src/components/ConversationSidebar.tsx	12	ConversationSidebarProps	onDelete	(conversation: Conversation) => Promise<void>	required
+TS.alias	webchat/src/components/Icon.tsx	3	IconName	(alias)	| "agent" | "arrow-left" | "arrow-right" | "chat" | "chevron-down" | "chevron-left" | "download" | "file" | "folder" | "menu" | "panel-left" | "panel-right" | "plus" | "refresh" | "save" | "search" | "shield" | "terminal" | "trash" | "workspace" | "x"	named
+TS.base	webchat/src/components/Icon.tsx	26	IconProps	(base)	extends Omit<SVGProps<SVGSVGElement>, "name">	inherited
+TS.field	webchat/src/components/Icon.tsx	27	IconProps	name	IconName	required
+TS.field	webchat/src/components/Icon.tsx	28	IconProps	size	number	optional
+TS.field	webchat/src/components/LoginView.tsx	4	LoginViewProps	initialToken	string	required
+TS.field	webchat/src/components/LoginView.tsx	5	LoginViewProps	busy	boolean	required
+TS.field	webchat/src/components/LoginView.tsx	6	LoginViewProps	error	string	required
+TS.field	webchat/src/components/LoginView.tsx	7	LoginViewProps	onLogin	(token: string) => Promise<void>	required
+TS.field	webchat/src/format.ts	36	renderList	html	string	required
+TS.field	webchat/src/format.ts	36	renderList	next	number	required
+TS.field	webchat/src/format.ts	53	renderTable	html	string	required
+TS.field	webchat/src/format.ts	53	renderTable	next	number	required
+TS.field	webchat/src/quickPhrases.ts	6	normalizeQuickPhrases	sortOrder	number	required
+TS.alias	webchat/src/types.ts	1	ConnectionStatus	(alias)	"connecting" | "online" | "offline"	named
+TS.alias	webchat/src/types.ts	2	MobileSection	(alias)	"chat" | "workspace"	named
+TS.alias	webchat/src/types.ts	3	ConversationMode	(alias)	"normal"	named
+TS.field	webchat/src/types.ts	6	ConversationCreateTarget	mode	ConversationMode	required
+TS.field	webchat/src/types.ts	10	Conversation	id	string | number	required
+TS.field	webchat/src/types.ts	11	Conversation	mode	string	optional
+TS.field	webchat/src/types.ts	12	Conversation	title	string	optional
+TS.field	webchat/src/types.ts	13	Conversation	summary	string	optional
+TS.field	webchat/src/types.ts	14	Conversation	lastMessage	string	optional
+TS.field	webchat/src/types.ts	15	Conversation	messageCount	number	optional
+TS.field	webchat/src/types.ts	16	Conversation	updatedAt	number	optional
+TS.field	webchat/src/types.ts	20	Attachment	fileName	string	required
+TS.field	webchat/src/types.ts	21	Attachment	mimeType	string	required
+TS.field	webchat/src/types.ts	22	Attachment	size	number	required
+TS.field	webchat/src/types.ts	23	Attachment	dataUrl	string	required
+TS.field	webchat/src/types.ts	24	Attachment	isImage	boolean	required
+TS.field	webchat/src/types.ts	28	ChatMessage	id	number | string	optional
+TS.field	webchat/src/types.ts	29	ChatMessage	contentId	string	optional
+TS.field	webchat/src/types.ts	30	ChatMessage	user	number	optional
+TS.field	webchat/src/types.ts	31	ChatMessage	type	number	optional
+TS.field	webchat/src/types.ts	32	ChatMessage	content	unknown	optional
+TS.field	webchat/src/types.ts	33	ChatMessage	streamMeta	Record<string, unknown>	optional
+TS.field	webchat/src/types.ts	34	ChatMessage	reasoning_content	string	optional
+TS.field	webchat/src/types.ts	35	ChatMessage	reasoningContent	string	optional
+TS.field	webchat/src/types.ts	36	ChatMessage	isError	boolean	optional
+TS.field	webchat/src/types.ts	37	ChatMessage	isLoading	boolean	optional
+TS.field	webchat/src/types.ts	38	ChatMessage	createAt	number | string	optional
+TS.field	webchat/src/types.ts	42	WorkspaceInfo	rootPath	string	optional
+TS.field	webchat/src/types.ts	43	WorkspaceInfo	[key: string]	unknown	index_signature
+TS.field	webchat/src/types.ts	47	WorkspaceItem	name	string	required
+TS.field	webchat/src/types.ts	48	WorkspaceItem	path	string	required
+TS.field	webchat/src/types.ts	49	WorkspaceItem	isDirectory	boolean	required
+TS.field	webchat/src/types.ts	50	WorkspaceItem	size	number	optional
+TS.field	webchat/src/types.ts	54	WorkspaceListing	path	string	optional
+TS.field	webchat/src/types.ts	55	WorkspaceListing	items	WorkspaceItem[]	optional
+TS.field	webchat/src/types.ts	59	QuickPhrase	id	string	required
+TS.field	webchat/src/types.ts	60	QuickPhrase	title	string	required
+TS.field	webchat/src/types.ts	61	QuickPhrase	content	string	required
+TS.field	webchat/src/types.ts	62	QuickPhrase	description	string	optional
+TS.field	webchat/src/types.ts	66	BootstrapPayload	workspace	{ workspace?: WorkspaceInfo | null; root?: { path?: string } | null; } | null	optional
+TS.field	webchat/src/types.ts	67	BootstrapPayload.workspace	workspace	WorkspaceInfo | null	optional
+TS.field	webchat/src/types.ts	68	BootstrapPayload.workspace.root	path	string	optional
+TS.field	webchat/src/types.ts	68	BootstrapPayload.workspace	root	{ path?: string } | null	optional
+TS.field	webchat/src/types.ts	70	BootstrapPayload	quickPhrases	QuickPhrase[]	optional
+TS.field	webchat/src/types.ts	74	ApprovalRequest	id	string	required
+TS.field	webchat/src/types.ts	75	ApprovalRequest	toolName	string	required
+TS.field	webchat/src/types.ts	76	ApprovalRequest	argumentsJson	string	required
+TS.field	webchat/src/types.ts	77	ApprovalRequest	workspace	string	required
+TS.field	webchat/src/types.ts	78	ApprovalRequest	riskLevel	string	required
+TS.field	webchat/src/types.ts	79	ApprovalRequest	reason	string	required
+TS.field	webchat/src/types.ts	80	ApprovalRequest	summary	string	required
+TS.field	webchat/src/types.ts	81	ApprovalRequest	createdAt	number	required
+TS.field	webchat/src/types.ts	82	ApprovalRequest	expiresAt	number	required
+TS.field	webchat/src/types.ts	86	RealtimeEventData	conversationId	string | number	optional
+TS.field	webchat/src/types.ts	87	RealtimeEventData	conversationMode	string	optional
+TS.field	webchat/src/types.ts	88	RealtimeEventData	mode	string	optional
+TS.field	webchat/src/types.ts	89	RealtimeEventData	messages	ChatMessage[]	optional
+TS.field	webchat/src/types.ts	90	RealtimeEventData	kind	string	optional
+TS.field	webchat/src/types.ts	91	RealtimeEventData	taskId	string	optional
+TS.field	webchat/src/types.ts	92	RealtimeEventData	toolType	string	optional
+TS.field	webchat/src/types.ts	93	RealtimeEventData	approvals	ApprovalRequest[]	optional
+TS.field	webchat/src/types.ts	94	RealtimeEventData	[key: string]	unknown	index_signature
+TS.alias	webchat/src/types.ts	97	RealtimeEventName	(alias)	| "conversation_created" | "conversation_updated" | "conversation_deleted" | "messages_replaced" | "chat_task_event" | "workspace_changed"	named
+TS.field	webchat/src/types.ts	106	RunResult	taskId	string | number	optional
+TS.field	webchat/src/types.ts	107	RunResult	turnId	string	optional
+TS.field	webchat/src/types.ts	108	RunResult	conversationMode	ConversationMode	optional
+TS.field	webchat/src/types.ts	109	RunResult	conversation	Conversation	optional
+TS.field	webchat/src/types.ts	113	ApprovalResult	accepted	boolean	required
+TS.field	webchat/src/types.ts	114	ApprovalResult	taskId	string	optional
+TS.field	webchat/src/types.ts	118	WorkspaceFilePayload	content	string	optional
