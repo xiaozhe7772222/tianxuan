@@ -1,8 +1,10 @@
 # TianXuan 工作区归档兼容层
 
-本 crate 只处理原版 [项目标记与兼容契约](evidence/README.md)，不是完整 ZIP 导入器。无外部依赖、无文件读写和网络调用。原始归档标记绝不等于受信任项目身份。
+本 crate 只处理原版 [项目标记与 ZIP 成员预检](evidence/README.md)，不是完整 ZIP 导入器。无外部依赖、无文件读写和网络调用。原始归档标记绝不等于受信任项目身份。
 
 ## 接口
+
+- `entries::preflight` 接收实际压缩字节计数、ZIP 全局注释和中央目录各项的原始名称、声明大小、CRC，校验路径/预算/包装层，按输入顺序返回可提升的相对路径。**不能据此直接写文件**，详见 [预检边界](evidence/LAYOUT.md)。
 
 - `MetadataProbe::from_text` 读取有效 Unicode 文本的前 8,192 个 UTF-16 码元，`from_utf16` 可保留宿主探测产生的非成对代理项。四个字段通过 `field` 返回借用切片，区分未找到、空值和未知枚举；`has_type_marker` 对应发现规则，`recognized_type` 对应精确类型识别。两者均不能单独决定注册。原版实际查询 name、type；另两项仅按同一读取规则提供给迁移核对，不解析或信任旧时间戳。
 - `SelectedName::parse` 校验用户选定的标签。它不是路径，不能用于拼接、替换或推断已有工作区目录。参考字符分类来自 JRE 21，详见 [JVM 对照说明](evidence/MARKER.md)。
@@ -14,8 +16,8 @@
 在 crate 根目录，使用 Rust 1.85.1、Node 24 和已安装的 Android ARM64 Rust 标准库：
 
 ```sh
-node --check evidence/verify-marker.mjs
-node evidence/verify-marker.mjs /path/to/tianxuan-v0.46.0
+node --check evidence/verify-layout.mjs
+node evidence/verify-layout.mjs /path/to/tianxuan-v0.46.0
 cargo fmt --all -- --check
 cargo test --locked --offline
 cargo test --locked --offline --release

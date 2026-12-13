@@ -1,8 +1,9 @@
-//! Pure project-marker compatibility for TianXuan v0.46.0.
+//! Pure ZIP preflight and project-marker compatibility for TianXuan v0.46.0.
 //! No ZIP extraction, directory operations, URL/URI access, mounts or registration.
 //! Marker input never grants access, identifies a trusted path or establishes ownership.
 #![forbid(unsafe_code)]
 
+pub mod entries;
 mod name_units;
 
 pub const METADATA: &str = ".tianxuan-project.properties";
