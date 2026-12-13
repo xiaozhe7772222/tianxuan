@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { request, setAuthToken, WebChatHttpError } from "./api";
 import { ChatPanel } from "./components/ChatPanel";
 import { ContextPane } from "./components/ContextPane";
@@ -14,6 +14,7 @@ import { useRealtime } from "./hooks/useRealtime";
 import { normalizeQuickPhrases } from "./quickPhrases";
 import { routeTaskEvent } from "./taskEventGate";
 import { TaskUiState, type UiRun } from "./taskUiState";
+import { prepareWorkspaceWrite } from "./workspaceWrite";
 import type {
   ApprovalRequest,
   ApprovalResult,
@@ -98,6 +99,10 @@ export default function App() {
   const [workspaceFilePath, setWorkspaceFilePath] = useState<string | null>(null);
   const [workspaceContent, setWorkspaceContent] = useState("");
   const [workspaceDirty, setWorkspaceDirty] = useState(false);
+  const workspaceWrite = useMemo(
+    () => workspaceDirty && workspaceFilePath ? prepareWorkspaceWrite(workspaceFilePath, workspaceContent) : null,
+    [workspaceDirty, workspaceFilePath, workspaceContent],
+  );
   const [quickPhrases, setQuickPhrases] = useState<QuickPhrase[]>([]);
   const [mobileSection, setMobileSectionState] = useState<MobileSection>("chat");
   const [conversationsOpen, setConversationsOpen] = useState(false);
@@ -541,11 +546,11 @@ export default function App() {
   }
 
   async function saveWorkspaceFile() {
-    if (!workspaceFilePath || !workspaceDirty) return;
+    if (!workspaceWrite?.usage.allowed) return;
     try {
       await request("/workspaces/file", {
         method: "PUT",
-        body: { path: workspaceFilePath, content: workspaceContent, append: false },
+        body: workspaceWrite.body,
       });
       setWorkspaceDirty(false);
       showToast("文件已保存");
@@ -746,6 +751,7 @@ export default function App() {
           workspaceFilePath={workspaceFilePath}
           workspaceContent={workspaceContent}
           workspaceDirty={workspaceDirty}
+          workspaceWriteUsage={workspaceWrite?.usage ?? null}
           onOpenConversations={() => setConversationsOpen(true)}
           onWorkspacePath={() => {
             const parent = workspaceParentPath();

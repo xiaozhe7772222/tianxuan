@@ -4,11 +4,12 @@ import test from "node:test";
 import { setImmediate as flush } from "node:timers/promises";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
+import { inspectWrite, limits } from "./contracts/workspaceBoundary.ts";
 
 // Boundary test: execute the actual App + useRealtime callbacks without a DOM,
 // live EventSource, storage, or HTTP. Explicit render passes sample hook state;
 // this is not a React renderer or a browser compatibility test.
-function fixture() {
+function fixture(omitEncoder = false) {
   const slots: any[] = [];
   let cursor = 0;
   let effects: Array<() => void> = [];
@@ -19,6 +20,11 @@ function fixture() {
       return [slots[i], (next: any) => {
         slots[i] = typeof next === "function" ? next(slots[i]) : next;
       }];
+    },
+    useMemo<T>(factory: () => T, deps: unknown[]) {
+      const i = cursor++;
+      if (!slots[i] || deps.some((x, j) => slots[i].deps[j] !== x)) slots[i] = { value: factory(), deps };
+      return slots[i].value;
     },
     useRef(value: unknown) {
       const i = cursor++;
@@ -36,6 +42,12 @@ function fixture() {
   let events: { onopen: () => void; onerror: () => void };
   const listeners = new Map<string, (e: { data: string }) => void>();
   const runs: Array<ReturnType<typeof Promise.withResolvers<any>>> = [];
+  const files: Array<{
+    method: string;
+    body?: unknown;
+    query?: unknown;
+    reply: ReturnType<typeof Promise.withResolvers<unknown>>;
+  }> = [];
   const conversations = [{ id: "A" }, { id: "B" }];
   const calls: string[] = [];
   const methods: string[] = [];
@@ -62,10 +74,17 @@ function fixture() {
     ...transport,
     setAuthToken() {},
     eventsUrl: () => "synthetic",
-    async request(path: string, options: { method?: string; cache?: string } = {}) {
+    async request(path: string, options: {
+      method?: string; cache?: string; body?: unknown; query?: unknown;
+    } = {}) {
       calls.push(path);
       methods.push(options.method ?? "GET");
       cacheModes.push(options.cache);
+      if (path === "/workspaces/file") {
+        const reply = Promise.withResolvers<unknown>();
+        files.push({ method: options.method ?? "GET", body: options.body, query: options.query, reply });
+        return reply.promise;
+      }
       if (path === "/session/bootstrap" || path === "/bootstrap") return {};
       if (path === "/conversations") return options.method === "POST" ? creating : conversations;
       if (path.endsWith("/messages")) return messages;
@@ -98,7 +117,7 @@ function fixture() {
     } }).outputText;
     const exports = {};
     runInNewContext(js, {
-      exports, require: load, URL, URLSearchParams, TextEncoder,
+      exports, require: load, URL, URLSearchParams, TextEncoder: omitEncoder ? undefined : TextEncoder,
       window: { location: { href: "https://fixture.invalid/", search: "" }, addEventListener() {}, setTimeout() {} },
       localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
       crypto: { randomUUID: () => "task-" + (runs.length + 1) },
@@ -122,7 +141,7 @@ function fixture() {
     return views.get(component);
   }
   return {
-    render, runs, calls, methods, cacheModes,
+    render, runs, calls, methods, cacheModes, files,
     setRunHttpStatus(status: number) { runHttpStatus = status; },
     disconnect() { events.onerror(); render(); },
     reconnect() { events.onopen(); render(); },
@@ -881,4 +900,129 @@ test("run receipt: a lost creation response does not infer a run, issue a follow
   assert.equal(ui.render().unresolvedSince, null);
   assert.equal(ui.render().activeTaskId, null);
   assert.equal(ui.runs.length, 0);
+});
+
+const syntheticPath = '/workspace/demo/标题 "🙂".txt';
+const pane = (ui: ReturnType<typeof fixture>) => ui.render("ContextPane");
+
+async function editor(omitEncoder = false) {
+  const ui = fixture(omitEncoder);
+  await ui.login();
+  pane(ui).onWorkspaceItem({ name: "example", path: syntheticPath, isDirectory: false });
+  assert.equal(ui.files.length, 1);
+  assert.equal(ui.files[0].method, "GET");
+  assert.equal(JSON.stringify(ui.files[0].query), JSON.stringify({ path: syntheticPath, maxChars: 64_000 }));
+  ui.files[0].reply.resolve({ content: "original" });
+  await flush();
+  assert.equal(pane(ui).workspaceDirty, false);
+  return ui;
+}
+
+test("workspace budget: block a single excess JSON byte, keep the text, never auto-save on shortening", async () => {
+  const ui = await editor();
+  const room = limits.httpRequestBodyBytes - inspectWrite(syntheticPath, "").jsonUtf8Bytes;
+  const content = "a".repeat(room + 1);
+  const before = ui.calls.length;
+  pane(ui).onWorkspaceContent(content);
+  pane(ui).onWorkspaceSave();
+  await flush();
+  assert.equal(ui.calls.length, before);
+  assert.equal(pane(ui).workspaceDirty, true);
+  assert.equal(pane(ui).workspaceContent, content);
+  assert.equal(pane(ui).workspaceWriteUsage.jsonUtf8Bytes, limits.httpRequestBodyBytes + 1);
+  assert.equal(pane(ui).workspaceWriteUsage.allowed, false);
+  pane(ui).onWorkspaceContent(content.slice(1));
+  assert.equal(pane(ui).workspaceWriteUsage.allowed, true);
+  assert.equal(ui.calls.length, before);
+  pane(ui).onWorkspaceSave();
+  assert.deepEqual(ui.calls.slice(before), ["/workspaces/file"]);
+  assert.deepEqual(ui.methods.slice(before), ["PUT"]);
+  ui.files[1].reply.resolve({ saved: true });
+  await flush();
+  assert.equal(pane(ui).workspaceDirty, false);
+  assert.equal(pane(ui).workspaceWriteUsage, null);
+});
+
+test("workspace budget: measured path, escaping, empty content and exact limit match api.ts's actual UTF-8 body", async () => {
+  const source = readFileSync(new URL("../src/api.ts", import.meta.url), "utf8");
+  const compiled = ts.transpileModule(source, { compilerOptions: {
+    target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS,
+  } }).outputText;
+  const transport: any = {};
+  const wire: string[] = [];
+  runInNewContext(compiled, {
+    exports: transport, URL, window: { location: { origin: "https://fixture.invalid" } },
+    fetch: async (url: URL, options: { method: string; body: string }) => {
+      assert.equal(url.pathname, "/webchat/api/workspaces/file");
+      assert.equal(options.method, "PUT");
+      wire.push(options.body);
+      return { ok: true, text: async () => '{"saved":true}' };
+    },
+  });
+  const room = limits.httpRequestBodyBytes - inspectWrite(syntheticPath, "").jsonUtf8Bytes;
+  for (const content of ["", '汉🙂"\\\n\t\0', "\ud800", "a".repeat(room - 1), "a".repeat(room)]) {
+    const ui = await editor();
+    pane(ui).onWorkspaceContent(content);
+    const panel = pane(ui);
+    const measured = panel.workspaceWriteUsage;
+    const oracle = inspectWrite(syntheticPath, content);
+    assert.equal(measured.jsonUtf8Bytes, oracle.jsonUtf8Bytes);
+    assert.equal(measured.contentUtf16Units, oracle.contentUtf16Units);
+    assert.equal(measured.allowed, true);
+    panel.onWorkspaceSave();
+    assert.equal(ui.files.length, 2);
+    const file = ui.files[1];
+    assert.equal(file.method, "PUT");
+    file.reply.resolve(await transport.request("/workspaces/file", file));
+    await flush();
+    const json = wire.at(-1)!;
+    assert.equal(json, JSON.stringify({ path: syntheticPath, content, append: false }));
+    assert.equal(new TextEncoder().encode(json).byteLength, measured.jsonUtf8Bytes);
+  }
+});
+
+test("workspace budget: multibyte, escapes and the separate UTF-16 boundary never issue an oversized PUT", async () => {
+  const ui = await editor();
+  const exact = "🙂".repeat(limits.fileWriteUtf16Units / 2);
+  const before = ui.calls.length;
+  for (const content of ["汉".repeat(700_000), "\n".repeat(1_048_576),
+    exact.slice(0, -2) + "x", exact, exact + "x"]) {
+    pane(ui).onWorkspaceContent(content);
+    const usage = pane(ui).workspaceWriteUsage;
+    const oracle = inspectWrite(syntheticPath, content);
+    assert.equal(usage.contentUtf16Units, oracle.contentUtf16Units);
+    assert.equal(usage.jsonUtf8Bytes, oracle.jsonUtf8Bytes);
+    assert.equal(usage.allowed, false);
+    pane(ui).onWorkspaceSave();
+    await flush();
+    assert.equal(ui.calls.length, before);
+    assert.equal(pane(ui).workspaceDirty, true);
+    assert.equal(pane(ui).workspaceContent, content);
+  }
+});
+
+test("workspace budget: failed byte measurement is not zero and cannot enable save", async () => {
+  const ui = await editor(true);
+  const before = ui.calls.length;
+  pane(ui).onWorkspaceContent("preserve");
+  pane(ui).onWorkspaceSave();
+  await flush();
+  assert.equal(ui.calls.length, before);
+  assert.equal(pane(ui).workspaceWriteUsage.jsonUtf8Bytes, null);
+  assert.equal(pane(ui).workspaceWriteUsage.allowed, false);
+  assert.equal(pane(ui).workspaceContent, "preserve");
+  assert.equal(pane(ui).workspaceDirty, true);
+});
+
+test("workspace budget: sizing a file does not block a separate chat request or mutate its task", async () => {
+  const ui = await editor();
+  pane(ui).onWorkspaceContent("汉".repeat(700_000));
+  assert.equal(pane(ui).workspaceWriteUsage.allowed, false);
+  const send = ui.render().onSend("normal chat", []);
+  ui.runs[0].resolve({ taskId: "task-1" });
+  assert.equal(await send, true);
+  await flush();
+  assert.equal(ui.render().activeTaskId, "task-1");
+  assert.equal(pane(ui).workspaceDirty, true);
+  assert.equal(ui.files.length, 1);
 });

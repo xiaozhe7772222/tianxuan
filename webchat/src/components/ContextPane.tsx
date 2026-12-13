@@ -1,6 +1,7 @@
 import { workspaceDownloadUrl } from "../api";
 import { formatBytes } from "../format";
 import type { WorkspaceItem } from "../types";
+import { FILE_CONTENT_UTF16_UNITS, PUT_BODY_BYTES, type WorkspaceWriteUsage } from "../workspaceWrite";
 import { Icon } from "./Icon";
 
 interface ContextPaneProps {
@@ -9,6 +10,7 @@ interface ContextPaneProps {
   workspaceFilePath: string | null;
   workspaceContent: string;
   workspaceDirty: boolean;
+  workspaceWriteUsage: WorkspaceWriteUsage | null;
   onOpenConversations: () => void;
   onWorkspacePath: () => void;
   onWorkspaceItem: (item: WorkspaceItem) => void;
@@ -17,12 +19,35 @@ interface ContextPaneProps {
   onWorkspaceSave: () => void;
 }
 
+function WorkspaceSaveUsage({ usage }: { usage: WorkspaceWriteUsage }) {
+  const { jsonUtf8Bytes, contentUtf16Units } = usage;
+  const problem = jsonUtf8Bytes === null
+    ? "无法计算请求大小"
+    : contentUtf16Units > FILE_CONTENT_UTF16_UNITS ? "请求体和正文均超限" : "请求体超过 2 MiB";
+  return (
+    <div id="workspace-save-usage" className="workspace-save-usage">
+      <span>
+        请求体（UTF-8 JSON，含路径和转义）：{jsonUtf8Bytes?.toLocaleString("zh-CN") ?? "未知"} / {PUT_BODY_BYTES.toLocaleString("zh-CN")} 字节
+        {jsonUtf8Bytes !== null && jsonUtf8Bytes > PUT_BODY_BYTES
+          && `，超出 ${(jsonUtf8Bytes - PUT_BODY_BYTES).toLocaleString("zh-CN")} 字节`}
+      </span>
+      <span>正文：{contentUtf16Units.toLocaleString("zh-CN")} / {FILE_CONTENT_UTF16_UNITS.toLocaleString("zh-CN")} 个 UTF-16 单元</span>
+      {!usage.allowed && (
+        <strong role="status">
+          {problem}，未发送。草稿仍在编辑器中。{jsonUtf8Bytes !== null && "请缩短内容后再保存。"}
+        </strong>
+      )}
+    </div>
+  );
+}
+
 export function ContextPane({
   workspacePath,
   workspaceItems,
   workspaceFilePath,
   workspaceContent,
   workspaceDirty,
+  workspaceWriteUsage,
   onOpenConversations,
   onWorkspacePath,
   onWorkspaceItem,
@@ -60,7 +85,9 @@ export function ContextPane({
             <button
               className="primary-small-button"
               type="button"
-              disabled={!workspaceDirty || !workspaceFilePath}
+              aria-label="保存工作区文件"
+              aria-describedby={workspaceWriteUsage ? "workspace-save-usage" : undefined}
+              disabled={!workspaceDirty || !workspaceFilePath || !workspaceWriteUsage?.allowed}
               onClick={onWorkspaceSave}
             ><Icon name="save" size={14} /><span>保存</span></button>
           </div>
@@ -85,11 +112,13 @@ export function ContextPane({
             <p>{workspaceFilePath || "选择文件以查看或编辑"}</p>
             <textarea
               id="workspace-editor"
+              aria-describedby={workspaceWriteUsage ? "workspace-save-usage" : undefined}
               spellCheck={false}
               disabled={!workspaceFilePath}
               value={workspaceContent}
               onChange={(event) => onWorkspaceContent(event.target.value)}
             />
+            {workspaceWriteUsage && <WorkspaceSaveUsage usage={workspaceWriteUsage} />}
           </div>
         </div>
       </section>

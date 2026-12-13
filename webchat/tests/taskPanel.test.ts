@@ -182,3 +182,41 @@ test("verification: network loss and unresolved writes are separate; normal stat
     assert.doesNotMatch(render(state), /task-check-guide|本页首次待确认|在天玄应用中核对/);
   }
 });
+
+function renderWorkspace(usage: object | null) {
+  const { ContextPane } = load("./ContextPane");
+  return renderToStaticMarkup(createElement(ContextPane, {
+    workspacePath: "/workspace/demo", workspaceItems: [], workspaceFilePath: "/workspace/demo/example",
+    workspaceContent: "retained", workspaceDirty: usage !== null, workspaceWriteUsage: usage,
+  }));
+}
+
+test("workspace panel: exact counts distinguish JSON bytes from UTF-16 units, including the inclusive limit", () => {
+  const clean = renderWorkspace(null);
+  assert.doesNotMatch(clean, /workspace-save-usage/);
+  const markup = renderWorkspace({ jsonUtf8Bytes: 2_097_152, contentUtf16Units: 2_000_000, allowed: true });
+  assert.match(markup, /UTF-8 JSON.*含路径和转义.*2,097,152.*2,097,152.*字节/);
+  assert.match(markup, /2,000,000.*4,194,304.*UTF-16/);
+  assert.match(markup, /aria-label="保存工作区文件"/);
+  assert.match(markup, /<textarea[^>]*aria-describedby="workspace-save-usage"/);
+  assert.doesNotMatch(markup, /未发送|<button[^>]*primary-small-button[^>]*disabled/);
+});
+
+test("workspace panel: oversized or unmeasurable drafts stay editable with a visible reason", () => {
+  for (const [jsonUtf8Bytes, contentUtf16Units, reason] of [
+    [2_097_153, 2_000_000, "请求体超过 2 MiB"],
+    [8_388_700, 4_194_305, "请求体和正文均超限"],
+    [null, 7, "无法计算请求大小"],
+  ] as const) {
+    const markup = renderWorkspace({ jsonUtf8Bytes, contentUtf16Units, allowed: false });
+    assert.match(markup, /<button[^>]*primary-small-button[^>]*disabled/);
+    assert.match(markup, /role="status"/);
+    assert.ok(markup.includes(reason));
+    if (jsonUtf8Bytes === 2_097_153) assert.match(markup, /超出 1 字节/);
+    if (jsonUtf8Bytes === null) assert.match(markup, /未知.*2,097,152/);
+    assert.match(markup, /未发送/);
+    assert.match(markup, /草稿仍在编辑器中/);
+    assert.doesNotMatch(markup, /<textarea[^>]*disabled/);
+    assert.match(markup, />retained<\/textarea>/);
+  }
+});
