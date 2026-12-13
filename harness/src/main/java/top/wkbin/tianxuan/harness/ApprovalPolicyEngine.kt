@@ -167,11 +167,11 @@ class ApprovalPolicyEngine(
         args: JsonObject,
         rawToolName: String? = null,
     ): String? = when (tool) {
-        // 只读检索与元操作：全放
+        HarnessTool.KB_ADD -> "添加文档会写入知识库；只读规划模式下仅允许检索或查看。"
         HarnessTool.READ, HarnessTool.MEMORY, HarnessTool.PLAN, HarnessTool.SCRATCHPAD,
         HarnessTool.HISTORY_SEARCH, HarnessTool.HISTORY_READ, HarnessTool.LOAD_RULE,
         HarnessTool.LOAD_SKILL, HarnessTool.COMPRESS, HarnessTool.ASK_USER,
-        HarnessTool.KNOWLEDGE, HarnessTool.KB_ADD, HarnessTool.KB_LIST,
+        HarnessTool.KNOWLEDGE, HarnessTool.KB_LIST,
         HarnessTool.GOAL_CREATE, HarnessTool.GOAL_PAUSE, HarnessTool.GOAL_RESUME,
         HarnessTool.GOAL_COMPLETE, HarnessTool.GOAL_BLOCK, HarnessTool.GOAL_STATUS,
         HarnessTool.GOAL_CLEAR, HarnessTool.BATCH -> null

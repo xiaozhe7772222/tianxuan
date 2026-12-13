@@ -4,6 +4,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import top.wkbin.tianxuan.core.model.ApprovalMode
@@ -14,6 +15,22 @@ class ApprovalPolicyEngineTest {
 
     private fun args(vararg pairs: Pair<String, String>) = buildJsonObject {
         pairs.forEach { (key, value) -> put(key, value) }
+    }
+
+    @Test
+    fun `plan blocks persistent knowledge writes without echoing the document`() {
+        val tool = HarnessApiMapper.toolByName("kb_add")
+        assertEquals(HarnessTool.KB_ADD, tool)
+        val input = args("name" to "private-title", "content" to "private-body")
+        val reason = requireNotNull(policy.planBlock(tool, input, "kb_add"))
+        assertTrue(reason.contains("知识库"))
+        assertFalse(reason.contains("private-"))
+    }
+
+    @Test
+    fun `plan keeps knowledge document listings and searches read only`() {
+        assertNull(policy.planBlock(HarnessApiMapper.toolByName("kb_list"), args(), "kb_list"))
+        assertNull(policy.planBlock(HarnessApiMapper.toolByName("kb_search"), args("query" to "notes"), "kb_search"))
     }
 
     @Test
