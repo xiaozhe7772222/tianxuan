@@ -67,8 +67,10 @@ class _EditorViewport extends StatefulWidget {
     required this.buffer,
     required this.work,
     required this.focusNode,
+    required this.search,
   });
   final FocusNode focusNode;
+  final _InFileSearch search;
   final EditorBuffer buffer;
   final WorkspaceController work;
 
@@ -102,6 +104,7 @@ class _EditorViewportState extends State<_EditorViewport> {
     _offsets = _positions[widget.buffer] ??= _ViewOffsets();
     _horizontal = _controller(_offsets.x);
     _vertical = _controller(_offsets.y);
+    widget.search.addListener(_revealHit);
   }
 
   ScrollController _controller(_ScrollAnchor anchor) {
@@ -133,6 +136,7 @@ class _EditorViewportState extends State<_EditorViewport> {
     if (!position.hasContentDimensions) return false;
     final oldViewport = anchor.viewport;
     final oldLimit = anchor.limit;
+    if (oldViewport != position.viewportDimension) _revealHit();
     anchor.viewport = position.viewportDimension;
     anchor.limit = position.maxScrollExtent;
 
@@ -165,6 +169,7 @@ class _EditorViewportState extends State<_EditorViewport> {
 
   @override
   void dispose() {
+    widget.search.removeListener(_revealHit);
     _horizontal.dispose();
     _vertical.dispose();
     super.dispose();
@@ -197,8 +202,42 @@ class _EditorViewportState extends State<_EditorViewport> {
     _distance = 0;
   }
 
+  EditableTextState? get _editable {
+    final editor = widget.focusNode.context
+        ?.findAncestorStateOfType<EditableTextState>();
+    if (editor == null ||
+        !identical(editor.widget.controller, widget.buffer.text))
+      return null;
+    return editor;
+  }
+
+  bool _scheduled = false;
+  void _revealHit() {
+    if (_scheduled || widget.search.range(widget.buffer) == null) return;
+    _scheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scheduled = false;
+      if (!mounted) return;
+      final range = widget.search.range(widget.buffer);
+      final editor = _editable;
+      if (range == null || editor == null) return;
+      // Reveal both edges when possible; prefer the start for very long hits.
+      editor.bringIntoView(range.extent);
+      editor.bringIntoView(range.base);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
   @override
   Widget build(BuildContext context) {
+    return CustomPaint(
+      key: const ValueKey('ide.inFile.mark'),
+      foregroundPainter: _FindMark(this),
+      child: _surface(),
+    );
+  }
+
+  Widget _surface() {
     final active = widget.buffer;
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: _metricsChanged,
@@ -255,4 +294,44 @@ class _EditorViewportState extends State<_EditorViewport> {
       ),
     );
   }
+}
+
+/// The normal selection paint disappears when the query takes focus. Draw
+/// only the active match using the editor's own shaped and scrolled boxes.
+class _FindMark extends CustomPainter {
+  _FindMark(this.viewport)
+    : super(
+        repaint: Listenable.merge([
+          viewport.widget.search,
+          viewport._horizontal,
+          viewport._vertical,
+        ]),
+      );
+  final _EditorViewportState viewport;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final widget = viewport.widget;
+    final range = widget.search.range(widget.buffer);
+    if (range == null || size.isEmpty) return;
+    final render = viewport._editable?.renderEditable;
+    final root = viewport.context.findRenderObject();
+    if (render == null || root == null || !render.attached) return;
+    final origin = render.localToGlobal(Offset.zero, ancestor: root);
+    final fill = Paint()..color = const Color(0x4affc342);
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    for (final box in render.getBoxesForSelection(range)) {
+      final rect = box.toRect().shift(origin);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, const Radius.circular(2)),
+        fill,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_FindMark old) =>
+      !identical(old.viewport, viewport) || viewport.widget.search.active;
 }

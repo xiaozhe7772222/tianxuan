@@ -6,11 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'draft_comparison.dart';
+import 'file_matches.dart';
 import 'runtime_capabilities.dart';
 import 'workspace.dart';
 
 part 'workspace_views.dart';
 part 'quick_open.dart';
+part 'in_file_search.dart';
 part 'save_prompt.dart';
 part 'runtime_status.dart';
 part 'draft_panel.dart';
@@ -151,6 +153,7 @@ class _WorkbenchState extends State<_Workbench> {
   final _area = FocusScopeNode(debugLabel: 'IDE shortcuts');
   final _editorFocus = FocusNode(debugLabel: 'IDE editor');
   final _tools = ScrollController(keepScrollOffset: false);
+  final _search = _InFileSearch();
   bool _tree = true;
 
   Map<IdePanel, IdeSurfaceBuilder> get _builders => {
@@ -167,6 +170,7 @@ class _WorkbenchState extends State<_Workbench> {
   void initState() {
     super.initState();
     _runtime = _RuntimeMonitor(_source);
+    work.addListener(_checkSearchOwner);
     _selected = work.current == null ? IdePanel.files : IdePanel.editor;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && !work.hasListed) unawaited(work.refresh());
@@ -196,6 +200,8 @@ class _WorkbenchState extends State<_Workbench> {
         if (route.isActive) route.navigator?.removeRoute(route);
       });
     }
+    work.removeListener(_checkSearchOwner);
+    _search.dispose();
     _review?.cancel();
     _dismissRuntime();
     _runtime.dispose();
@@ -232,10 +238,49 @@ class _WorkbenchState extends State<_Workbench> {
     }
   }
 
+  void _checkSearchOwner() {
+    if (_search.active && !_search.owns(work.current)) _search.stop();
+  }
+
+  void _findInFile() {
+    final buffer = work.current;
+    if (buffer == null ||
+        !buffer.ready ||
+        _closing ||
+        _finderVisible ||
+        _runtimeRoute != null)
+      return;
+    final composing = buffer.text.value.composing;
+    if (composing.isValid && !composing.isCollapsed) return;
+    setState(
+      () => _search.start(buffer, returnToEditor: _editorFocus.hasFocus),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _search.owns(buffer) && _search.input.canRequestFocus) {
+        _search.input.requestFocus();
+      }
+    });
+  }
+
+  void _finishSearch() {
+    if (!_search.active) return;
+    final buffer = work.current;
+    final selection = _search.range(buffer);
+    final restore = _search.restoreFocus && _search.owns(buffer);
+    setState(_search.stop);
+    if (buffer != null && selection != null) {
+      final composing = buffer.text.value.composing;
+      if (!composing.isValid || composing.isCollapsed)
+        buffer.text.selection = selection;
+    }
+    if (restore && _editorFocus.canRequestFocus) _editorFocus.requestFocus();
+  }
+
   KeyEventResult _shortcuts(FocusNode node, KeyEvent event) {
     if (_selected.isTool &&
         _selected != IdePanel.draft &&
-        !_editorFocus.hasFocus) {
+        !_editorFocus.hasFocus &&
+        !_search.input.hasFocus) {
       return KeyEventResult.ignored;
     }
     final composing = work.current?.text.value.composing;
@@ -244,14 +289,26 @@ class _WorkbenchState extends State<_Workbench> {
         composing.isValid &&
         !composing.isCollapsed)
       return KeyEventResult.ignored;
+    if (_search.input.hasFocus && _search.composing)
+      return KeyEventResult.ignored;
     final keys = HardwareKeyboard.instance;
-    if (event.logicalKey != LogicalKeyboardKey.keyP ||
+    final inFile = event.logicalKey == LogicalKeyboardKey.keyF;
+    if ((!inFile && event.logicalKey != LogicalKeyboardKey.keyP) ||
         (!keys.isControlPressed && !keys.isMetaPressed) ||
         keys.isShiftPressed ||
         keys.isAltPressed) {
       return KeyEventResult.ignored;
     }
-    if (event is KeyDownEvent) unawaited(_findFile());
+    if (inFile) {
+      if ((_selected != IdePanel.editor &&
+              !_editorFocus.hasFocus &&
+              !_search.input.hasFocus) ||
+          work.current?.ready != true)
+        return KeyEventResult.ignored;
+      if (event is KeyDownEvent) _findInFile();
+    } else if (event is KeyDownEvent) {
+      unawaited(_findFile());
+    }
     return KeyEventResult.handled;
   }
 
@@ -313,6 +370,7 @@ class _WorkbenchState extends State<_Workbench> {
   }
 
   void _select(IdePanel panel) {
+    _search.stop();
     _area.focusedChild?.unfocus();
     setState(() {
       _selected = panel;
@@ -355,6 +413,10 @@ class _WorkbenchState extends State<_Workbench> {
 
   Future<void> _back() async {
     if (_closing) return;
+    if (_search.active) {
+      _finishSearch();
+      return;
+    }
     _closing = true;
     try {
       if (_selected == IdePanel.browser && surfaces.browserBack != null) {
@@ -401,6 +463,7 @@ class _WorkbenchState extends State<_Workbench> {
       listenable: work,
       builder: (context, _) {
         final intercept =
+            _search.active ||
             widget.host.onExit != null ||
             work.hasUnsaved ||
             _selected.isTool ||
@@ -694,6 +757,9 @@ class _WorkbenchState extends State<_Workbench> {
           editorWidth,
           _Editor(
             work: work,
+            search: _search,
+            findInFile: _findInFile,
+            closeFind: _finishSearch,
             headerHeight: headerHeight,
             editorFocus: _editorFocus,
             onClose: _closeTab,
