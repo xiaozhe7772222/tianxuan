@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.PaddingValues
@@ -109,19 +111,18 @@ internal fun CollapsibleChatWorkbenchStrip(
     } ?: stringResource(R.string.chat_no_model_selected)
 
     val (modeLabelRes, modeColor) = when (approvalMode) {
-        ApprovalMode.FULL_ACCESS -> R.string.chat_approval_full_access to Color(0xFFE65100)
-        ApprovalMode.ASSISTED -> R.string.chat_approval_assisted to Color(0xFF1976D2)
-        ApprovalMode.REQUEST -> R.string.chat_approval_request to Color(0xFF388E3C)
+        ApprovalMode.FULL_ACCESS -> R.string.chat_approval_full_access to MaterialTheme.colorScheme.error
+        ApprovalMode.ASSISTED -> R.string.chat_approval_assisted to MaterialTheme.colorScheme.primary
+        ApprovalMode.REQUEST -> R.string.chat_approval_request to MaterialTheme.colorScheme.tertiary
     }
 
     val (runModeLabelRes, runModeColor) = when (runMode) {
-        RunMode.BUILD -> R.string.chat_run_mode_build to Color(0xFF546E7A)
-        // 规划模式用紫色以区别于审批模式的三色，并提示"当前只看不动"
-        RunMode.PLAN -> R.string.chat_run_mode_plan to Color(0xFF7B1FA2)
+        RunMode.BUILD -> R.string.chat_run_mode_build to MaterialTheme.colorScheme.onSurfaceVariant
+        RunMode.PLAN -> R.string.chat_run_mode_plan to MaterialTheme.colorScheme.secondary
     }
 
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.65f),
+        color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.96f),
         shape = RectangleShape,
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -181,7 +182,7 @@ internal fun CollapsibleChatWorkbenchStrip(
                 } else {
                     stringResource(R.string.chat_event_count, runtimeEvents.size)
                 },
-                tint = if (running) Color(0xFF7C4DFF) else MaterialTheme.colorScheme.tertiary,
+                tint = if (running) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
                 highlight = running,
                 onClick = onOpenRuntime,
             )
@@ -192,7 +193,7 @@ internal fun CollapsibleChatWorkbenchStrip(
                 WorkbenchStatusItem(
                     icon = RuntimeIconName.GitBranch,
                     label = stringResource(R.string.chat_repository) + if (repositoryHighlight) " •" else "",
-                    tint = if (repositoryHighlight) Color(0xFF2E9E5B) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = if (repositoryHighlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     highlight = repositoryHighlight,
                     onClick = onOpenRepository,
                 )
@@ -204,7 +205,7 @@ internal fun CollapsibleChatWorkbenchStrip(
                 WorkbenchStatusItem(
                     icon = RuntimeIconName.Globe,
                     label = stringResource(R.string.chat_pane_browser) + if (browserHighlight) " •" else "",
-                    tint = if (browserHighlight) Color(0xFF3F8FFF) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = if (browserHighlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     highlight = browserHighlight,
                     onClick = onOpenBrowser,
                 )
@@ -236,25 +237,24 @@ private fun WorkbenchStatusItem(
         onClick = onClick,
         shape = RoundedCornerShape(4.dp),
         color = if (highlight) tint.copy(alpha = 0.14f) else Color.Transparent,
-        modifier = modifier,
+        modifier = modifier.widthIn(min = 48.dp, max = 220.dp).heightIn(min = 48.dp),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             RuntimeIcon(
                 name = icon,
-                modifier = Modifier.size(11.dp),
+                modifier = Modifier.size(16.dp),
                 tint = tint,
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 11.sp,
+                style = MaterialTheme.typography.labelMedium.copy(
                     fontWeight = if (highlight) FontWeight.SemiBold else FontWeight.Medium,
                 ),
-                color = if (highlight) tint else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (highlight) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

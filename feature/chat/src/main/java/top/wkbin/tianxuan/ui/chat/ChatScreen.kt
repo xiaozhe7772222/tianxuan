@@ -735,6 +735,7 @@ fun ChatScreen(
         // 打开挂载面板时自动探测一次 MCP 连通性
         LaunchedEffect(Unit) { viewModel.refreshMcpConnections() }
         SkillsAndMcpSheet(
+            protocol = activeModel.chatToolProtocol(),
             allSkills = allSkills,
             mcpServers = mcpServers,
             mcpConnectionStates = mcpConnectionStates,

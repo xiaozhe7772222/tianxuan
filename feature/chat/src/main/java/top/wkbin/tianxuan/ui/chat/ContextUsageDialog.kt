@@ -42,6 +42,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import top.wkbin.tianxuan.feature.chat.R
 import top.wkbin.tianxuan.ui.components.RuntimeCard
+import top.wkbin.tianxuan.ui.components.RuntimeIconButton
 import top.wkbin.tianxuan.ui.components.RuntimeIcon
 import top.wkbin.tianxuan.ui.components.RuntimeIconName
 import top.wkbin.tianxuan.ui.components.StatusBadge
@@ -77,8 +78,8 @@ fun ContextUsageDialog(
         ) {
             RuntimeCard(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 440.dp),
+                    .widthIn(max = 440.dp)
+                    .fillMaxWidth(),
                 containerColor = cardBg,
                 borderColor = cardBorder,
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp),
@@ -97,17 +98,17 @@ fun ContextUsageDialog(
                     ) {
                         Text(
                             text = stringResource(R.string.chat_context_title),
+                            modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 16.sp,
                                 color = if (isDark) Color(0xFFF3F4F6) else MaterialTheme.colorScheme.onSurface,
                             ),
                         )
-                        Surface(
+                        RuntimeIconButton(
                             onClick = onDismiss,
-                            shape = CircleShape,
-                            color = Color.Transparent,
-                            modifier = Modifier.size(28.dp),
+                            contentDescription = stringResource(R.string.chat_close),
+                            modifier = Modifier.size(48.dp),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 RuntimeIcon(
@@ -127,6 +128,7 @@ fun ContextUsageDialog(
                     ) {
                         Text(
                             text = stringResource(R.string.chat_context_full, displayPercent),
+                            modifier = Modifier.weight(0.4f),
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 13.sp,
@@ -134,6 +136,7 @@ fun ContextUsageDialog(
                             ),
                         )
                         Text(
+                            modifier = Modifier.weight(0.6f),
                             text = stringResource(
                                 R.string.chat_context_tokens_summary,
                                 formatDialogTokenCount(usage.usedTokens),

@@ -10,6 +10,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -86,6 +87,7 @@ internal fun ChatTopBar(
                     .weight(1f, fill = false)
                     .clip(RoundedCornerShape(8.dp))
                     .clickable(onClick = onOpenSessions)
+                    .heightIn(min = 48.dp)
                     .padding(vertical = 2.dp, horizontal = 4.dp),
             ) {
                 TianXuanBrandBadge(28.dp)
