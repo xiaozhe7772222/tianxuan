@@ -114,3 +114,7 @@ cargo build --release --offline
 ## 已登记 chroot 的非交互请求
 
 `read_only_request` 只比较受限请求与独立观测，不产生授权或启动命令。详见[旧版分流点、字段、合成测试与设备证据边界](READ_ONLY_REQUEST.zh-CN.md)。
+
+## 普通应用预览的运行报告
+
+`preview_report` 只处理可信宿主已确认的普通应用路径和本轮示例文件事件。旧回包、过期、重启或撤权不能沿用先前结果。没有接入预览、文件系统、权限或设备。详见[来源、字段与时序约束](PREVIEW_REPORT.zh-CN.md)。
