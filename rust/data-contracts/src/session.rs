@@ -264,6 +264,28 @@ pub fn find_children<'batch, 'text>(
     children
 }
 
+/// DAO findById: no default row or fallback id. Input assumes the unique primary key.
+pub fn find_by_id<'batch, 'text>(
+    rows: &'batch [Session<'text>],
+    id: &[u16],
+) -> Option<&'batch Session<'text>> {
+    rows.iter().find(|row| row.id == id)
+}
+
+/// Choose only the id from a supplied successful first observeAll batch.
+/// Preserve that batch's order; neither missing emissions nor read errors are empty batches.
+/// This selection does not create, load, resume or authorize a session.
+pub fn restore_candidate<'text>(
+    first_batch: &[&Session<'text>],
+    preferred_id: &[u16],
+) -> Option<&'text [u16]> {
+    first_batch
+        .iter()
+        .find(|row| row.id == preferred_id)
+        .or_else(|| first_batch.first())
+        .map(|row| row.id)
+}
+
 #[cfg(test)]
 mod tests {
     use super::dao_count;

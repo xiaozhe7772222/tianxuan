@@ -61,3 +61,11 @@
 - 只读一次直接关系。不会遍历后代、修复循环、写回谱系或据此推断可续跑、委派预算和操作权限。四列也可能暴露私密关系，不打印或导出。
 
 固定合成夹具：`cargo test --locked --offline --test session_lineage`。
+
+## 按 ID 读取与恢复候选不是同一个动作
+
+- `find_by_id` 对应 `HarnessSessionEntity.kt:60–61` 和 `PersistenceRepositories.kt:201`。在主键唯一的合成批次中按精确 ID 查找，找到时借用整行，未找到只返回 None，不选替代行。
+- `restore_candidate` 只对应 `feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ChatViewModel.kt:877–881`（Git blob `944791e7beac6dab1f6af16c3f848d132c2f58f7`）的候选选择。调用方传入一次已成功取得的首批行引用和一个合成首选 ID。旧版 owner 是非空类型 String（同目录 `SessionComposerDrafts.kt:23–24,85`，`f4e761ef724a215198a5c829daea885289a77f47`），并不排除空字符串。按原始 UTF-16 单元精确匹配；未匹配则取已给首批第一行，不重新排序或增加次序键。只返回行上的 ID 借用，不返回首选参数的副本。
+- 仅成功取得的空批次返回无候选。上游未发射、失败或取消不等于空批次，不能据此创建新会话。本函数不读取草稿、启动导航、创建或加载会话，不证明候选仍存在或获准使用。
+
+固定合成夹具：`cargo test --locked --offline --test session_candidate`。
