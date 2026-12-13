@@ -110,7 +110,9 @@
     <string name="chat_approval_required">需要你的批准</string>
     <string name="chat_reject">拒绝</string>
     <string name="chat_approve_continue">批准并继续</string>
-    <string name="chat_approval_remember_session">本会话内同类操作不再询问（仅本会话有效，不会永久记住）</string>
+    <string name="chat_approval_remember_session">仅在本会话的当前工作区，记住这个工具及完全相同的参数</string>
+    <string name="chat_approval_once">仅批准这一次，不记住授权</string>
+    <string name="chat_approval_expired">本次请求已过期，无法批准</string>
     <string name="chat_ask_user_title">智能体提问</string>
     <string name="chat_ask_user_custom_hint">自定义回答…</string>
     <string name="chat_ask_user_submit">提交回答</string>

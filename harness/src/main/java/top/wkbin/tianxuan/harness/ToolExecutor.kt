@@ -171,17 +171,10 @@ class ToolExecutor(
                     }
                 }
                 val decision = approvalPolicyEngine.decide(mode, toolCall.tool, toolCall.args, workspace, toolCall.rawToolName)
-                // 「本会话内记住」授权表豁免：用户此前对该操作类别批准过并勾选了记住，
-                // 同类后续操作免审批直接执行。表只存内存、随会话销毁，无永久授权；
-                // 只豁免本条 required 判定，策略引擎的其余约束不受影响。
-                val grantedBySession = decision.required &&
-                    sessionApprovalGrants != null &&
-                    sessionApprovalGrants.isGranted(
-                        sessionId = sessionId,
-                        toolName = toolCall.rawToolName ?: toolCall.tool.name.lowercase(),
-                        argumentsJson = toolCall.args.toString(),
-                        riskLevel = decision.riskLevel,
-                    )
+                // 后台 Lane 不继承记忆。会话工作区已变化或无法核实时，重新走审批。
+                val grantedBySession = decision.required && allowApprovalRequest &&
+                    session?.workspace == workspace &&
+                    sessionApprovalGrants?.isGranted(sessionId, workspace, toolCall, decision.riskLevel) == true
                 if (decision.required && !grantedBySession) {
                     if (!allowApprovalRequest) {
                         // 后台 Lane 没有可暂停的审批 UI，只能结构化交接：标记 approvalDeferred，

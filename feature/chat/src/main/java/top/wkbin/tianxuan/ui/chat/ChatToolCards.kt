@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import top.wkbin.tianxuan.ui.components.RuntimeButton as Button
@@ -38,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import top.wkbin.tianxuan.feature.chat.R
@@ -59,6 +62,7 @@ import kotlinx.serialization.json.put
 import top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity
 import top.wkbin.tianxuan.feature.a2uipoc.A2uiPocSurfaceCard
 import top.wkbin.tianxuan.harness.AskUserQuestions
+import top.wkbin.tianxuan.harness.approval.SessionApprovalGrants
 
 /** 工具调用卡与审批请求卡。 */
 private val DotRunning = Color(0xFFB25E00)
@@ -239,7 +243,7 @@ internal fun ToolCard(
 
 @Composable
 internal fun ApprovalRequestCard(
-    request: top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity,
+    request: AgentApprovalRequestEntity,
     onApprove: (rememberForSession: Boolean) -> Unit,
     onReject: () -> Unit,
 ) {
@@ -273,67 +277,84 @@ internal fun ApprovalRequestCard(
             Text(request.summary, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
             Text(request.reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-            // 过期倒计时：审批 TTL 默认 10 分钟，超时未决会被 Harness 判定失效。
-            var remainingMinutes by remember(request.expiresAt) { mutableStateOf(Int.MAX_VALUE) }
-            LaunchedEffect(request.expiresAt) {
-                while (true) {
-                    val remaining = request.expiresAt - System.currentTimeMillis()
-                    remainingMinutes = if (remaining <= 0) 0 else ((remaining + 59_999) / 60_000).toInt()
-                    if (remainingMinutes == 0) break
-                    delay(15_000)
+            // 同一个列表位置会先后展示多张卡。不能把前一张的勾选或提交状态沿用到下一张。
+            var rememberForSession by remember(request) { mutableStateOf(false) }
+            var resolving by remember(request) { mutableStateOf(false) }
+            var now by remember(request) { mutableStateOf(System.currentTimeMillis()) }
+            LaunchedEffect(request) {
+                while (request.expiresAt != Long.MAX_VALUE && request.expiresAt > now) {
+                    delay(minOf(15_000L, request.expiresAt - now))
+                    now = System.currentTimeMillis()
                 }
             }
-            if (remainingMinutes > 0 && remainingMinutes != Int.MAX_VALUE) {
-                val urgent = remainingMinutes <= 2
+            val expired = request.expiresAt <= now
+            val canRemember = SessionApprovalGrants.canRemember(request)
+            val canAnswer = !expired && !resolving && request.status == AgentApprovalRequestEntity.STATUS_PENDING
+            if (expired) {
                 Text(
-                    if (remainingMinutes == 1) {
+                    stringResource(R.string.chat_approval_expired),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            } else if (request.expiresAt != Long.MAX_VALUE) {
+                val minutes = (request.expiresAt - now - 1) / 60_000L + 1
+                Text(
+                    if (minutes == 1L) {
                         stringResource(R.string.chat_approval_expires_soon)
                     } else {
-                        stringResource(R.string.chat_approval_expires_minutes, remainingMinutes)
+                        stringResource(R.string.chat_approval_expires_minutes, minutes)
                     },
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (urgent) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (minutes <= 2) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
-            // 「本会话内记住」：critical 风险不提供该选项（host 侧同样拒绝写入授权表）。
-            var rememberForSession by remember { mutableStateOf(false) }
-            if (!request.riskLevel.equals("critical", ignoreCase = true)) {
+            if (!expired && canRemember) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { rememberForSession = !rememberForSession },
+                        .heightIn(min = 48.dp)
+                        .toggleable(
+                            value = rememberForSession,
+                            enabled = canAnswer,
+                            role = Role.Checkbox,
+                            onValueChange = { rememberForSession = it },
+                        ),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Checkbox(
-                        checked = rememberForSession,
-                        onCheckedChange = { rememberForSession = it },
-                    )
+                    Checkbox(checked = rememberForSession, onCheckedChange = null, enabled = canAnswer)
                     Text(
                         stringResource(R.string.chat_approval_remember_session),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            } else if (!expired) {
+                Text(
+                    stringResource(R.string.chat_approval_once),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
 
-            // 审批处理期间禁用按钮，防止重复提交
-            var resolving by remember { mutableStateOf(false) }
+            fun answer(approved: Boolean) {
+                // 同帧连点、后台唤醒或倒计时尚未刷新时也不能重发或提交过期审批。
+                if (!canAnswer || resolving) return
+                now = System.currentTimeMillis()
+                if (request.expiresAt <= now) return
+                resolving = true
+                if (approved) onApprove(canRemember && rememberForSession) else onReject()
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
-                    onClick = {
-                        resolving = true
-                        onReject()
-                    },
-                    enabled = !resolving,
+                    onClick = { answer(false) },
+                    enabled = canAnswer,
                     modifier = Modifier.weight(1f),
                 ) { Text(stringResource(R.string.chat_reject)) }
                 Button(
-                    onClick = {
-                        resolving = true
-                        onApprove(rememberForSession)
-                    },
-                    enabled = !resolving,
+                    onClick = { answer(true) },
+                    enabled = canAnswer,
                     modifier = Modifier.weight(1f),
                 ) { Text(stringResource(R.string.chat_approve_continue)) }
             }

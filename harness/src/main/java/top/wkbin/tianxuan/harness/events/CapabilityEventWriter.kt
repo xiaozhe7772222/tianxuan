@@ -1,11 +1,13 @@
 package top.wkbin.tianxuan.harness.events
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import top.wkbin.tianxuan.core.database.AgentSkillRepository
 import top.wkbin.tianxuan.core.database.McpServerRepository
 import top.wkbin.tianxuan.harness.CapabilityEvent
 import top.wkbin.tianxuan.harness.HarnessMessage
 import top.wkbin.tianxuan.harness.ModelConfig
+import top.wkbin.tianxuan.harness.ToolCallMode
 import top.wkbin.tianxuan.harness.UserMessage
 import top.wkbin.tianxuan.harness.skill.resolveSkillMentions
 import top.wkbin.tianxuan.harness.projection.LiveMessagePort
@@ -32,9 +34,8 @@ class CapabilityEventWriter(
         if (userMessageId.isBlank()) return
         val existing = port.snapshot(sessionId)
         writeSkillEvents(existing, sessionId, userMessageId, mentionedNames)
-        // use_capability 代理后请求路径不再发现 MCP 工具（dynamicMcpTools 恒空），
-        // MCP 挂载事件随之停用——@ 提及对 MCP 可用性已无影响，无需事件提示
-        if (model.dynamicMcpTools.isNotEmpty()) {
+        // 默认代理模式不生成 MCP 提及卡。兼容旧清单时也不能将其当成在线证明。
+        if (model.toolCallMode != ToolCallMode.DISABLED && model.dynamicMcpTools.isNotEmpty()) {
             writeMcpEvents(existing, sessionId, userMessageId, mentionedNames, model)
         }
     }
@@ -72,21 +73,29 @@ class CapabilityEventWriter(
         mentionedNames: Set<String>,
         model: ModelConfig,
     ) {
-        val configuredMcp = runCatching { mcpServerRepository.servers.first() }
-            .getOrDefault(emptyList())
-            .map { it.id to it.name }
-        val discoveredMcp = model.dynamicMcpTools.map { it.serverId to it.serverName }
-        (configuredMcp + discoveredMcp)
-            .distinctBy { it.first }
-            .filter { (serverId, serverName) -> serverId.lowercase() in mentionedNames || serverName.lowercase() in mentionedNames }
-            .forEach { (serverId, serverName) ->
-                val lastError = mcpManager?.getLastError(serverId)
-                val isMounted = model.dynamicMcpTools.any { it.serverId == serverId }
-                val toolCount = model.dynamicMcpTools.count { it.serverId == serverId }
+        // 写入卡片前丢弃服务的连接配置，只保留展示所需的本地字段。
+        data class Mention(val id: String, val name: String, val enabled: Boolean?)
+        val configured = try {
+            mcpServerRepository.servers.first().map { Mention(it.id, it.name, it.isEnabled) }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            emptyList()
+        }
+        val snapshots = model.dynamicMcpTools.groupBy { it.serverId }
+        val snapshotNames = snapshots.map { (id, tools) -> Mention(id, tools.first().serverName, null) }
+        (configured + snapshotNames)
+            .distinctBy { it.id }
+            .filter { it.id.lowercase() in mentionedNames || it.name.lowercase() in mentionedNames }
+            .forEach { (serverId, serverName, enabled) ->
+                // 仅引用本地状态；不发起发现，也不把底层错误细节写入聊天记录。
+                val count = snapshots[serverId].orEmpty().distinctBy { it.name }.size
                 val desc = when {
-                    isMounted -> "MCP 工具已挂载（$toolCount 个工具，模型可按需调用）"
-                    lastError != null -> "⚠️ MCP 服务异常：$lastError"
-                    else -> "已选择 MCP 服务，正在尝试发现工具..."
+                    enabled == null -> "未核实本地配置，不能确认可用"
+                    !enabled -> "本地已停用"
+                    mcpManager?.getLastError(serverId) != null -> "上次检测异常，当前状态未核验"
+                    count > 0 -> "未核验可用性，清单记录 $count 个工具"
+                    else -> "清单未列出工具，未发起检测"
                 }
                 appendEventOnce(
                     existing,

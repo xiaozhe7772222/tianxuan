@@ -1,117 +1,114 @@
 package top.wkbin.tianxuan.harness.approval
 
-import org.junit.Assert.assertEquals
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import top.wkbin.tianxuan.harness.ApprovalDecision
+import top.wkbin.tianxuan.harness.ApprovalPolicyEngine
+import top.wkbin.tianxuan.harness.HarnessPathResolver
+import top.wkbin.tianxuan.harness.HarnessTool
+import top.wkbin.tianxuan.harness.ToolCall
 
-/**
- * 会话内审批授权表测试：类别键归一化、前缀/目录覆盖语义、容量上限与会话清理。
- * 安全不变量：无永久授权（纯内存）、类别粒度不可一揽子放行。
- */
+/** 只构造调用数据；不启动进程、宿主或 MCP。 */
 class SessionApprovalGrantsTest {
+    private val grants = SessionApprovalGrants()
+    private val policy = ApprovalPolicyEngine(HarnessPathResolver())
+    private val workspace = "/workspace/notes"
 
-    @Test
-    fun `command grants cover same prefix and reject other commands`() {
-        val key = SessionApprovalGrants.grantKey(
-            "base",
-            """{"command": "git push origin main", "timeout": 30}""",
-        )
-        assertEquals("cmd:git push", key)
+    private fun write(path: String = "notes/a.txt", text: String = "draft") =
+        ToolCall("call", 1L, HarnessTool.WRITE, Json.parseToJsonElement(
+            """{"path":"$path","content":"$text"}"""
+        ).jsonObject)
 
-        val grants = SessionApprovalGrants()
-        grants.grant("s1", "base", """{"command": "git push origin main"}""")
-        // 同前缀（更长参数）放行
-        assertTrue(grants.isGranted("s1", "base", """{"command": "git push origin dev"}"""))
-        // 精确同命令放行
-        assertTrue(grants.isGranted("s1", "base", """{"command": "git push origin main"}"""))
-        // 不同子命令不放行
-        assertFalse(grants.isGranted("s1", "base", """{"command": "git status"}"""))
-        // 不同会话不共享
-        assertFalse(grants.isGranted("s2", "base", """{"command": "git push origin main"}"""))
+    private fun request(call: ToolCall, risk: String = "normal") =
+        policy.createRequest("s1", call, workspace, ApprovalDecision(true, risk))
+
+    private fun allowed(call: ToolCall, risk: String = "normal") =
+        grants.isGranted("s1", workspace, call, risk)
+
+    @Test fun onlyExactRequestInSameSessionWorkspaceAndToolMatches() {
+        val call = write()
+        grants.grant(request(call))
+        assertTrue(allowed(call.copy(id = "next")))
+        assertFalse(grants.isGranted("other", workspace, call, "normal"))
+        assertFalse(grants.isGranted("s1", "/workspace/drafts", call, "normal"))
+        assertFalse(allowed(call.copy(tool = HarnessTool.EDIT)))
+        assertFalse(allowed(call.copy(tool = HarnessTool.MCP, rawToolName = "write")))
+        assertFalse(allowed(call.copy(rawToolName = "renamed")))
+        assertFalse(allowed(call, "high"))
+        assertFalse(allowed(call, "unknown"))
     }
 
-    @Test
-    fun `env assignment prefix is stripped from command prefix`() {
-        assertEquals("cmd:git push", SessionApprovalGrants.grantKey("base", """{"command": "FOO=1 BAR=2 git push origin"}"""))
+    @Test fun noImplicitApprovalForSiblingChildOrChangedContent() {
+        grants.grant(request(write()))
+        assertFalse(allowed(write("notes/b.txt")))
+        assertFalse(allowed(write("notes/sub/a.txt")))
+        assertFalse(allowed(write("notes/a.txt", "revised")))
     }
 
-    @Test
-    fun `path scoped tools grant by parent directory`() {
-        val key = SessionApprovalGrants.grantKey("write", """{"path": "/sdcard/Download/report.png"}""")
-        assertEquals("dir:/sdcard/Download", key)
-
-        val grants = SessionApprovalGrants()
-        grants.grant("s1", "write", """{"path": "/sdcard/Download/report.png"}""")
-        // 同目录其他文件放行
-        assertTrue(grants.isGranted("s1", "write", """{"path": "/sdcard/Download/other.png"}"""))
-        // 子目录按层级放行
-        assertTrue(grants.isGranted("s1", "write", """{"path": "/sdcard/Download/sub/a.txt"}"""))
-        // 兄弟目录不放行
-        assertFalse(grants.isGranted("s1", "write", """{"path": "/sdcard/Movies/a.mp4"}"""))
+    @Test fun absoluteRootAndWorkspaceAreNotEquivalent() {
+        grants.grant(request(write("/sdcard")))
+        assertFalse(allowed(write("report.md")))
+        assertFalse(allowed(write("/sdcard/other.bin")))
     }
 
-    @Test
-    fun `mcp tools grant per server and tool`() {
-        assertEquals("mcp:browser:navigate", SessionApprovalGrants.grantKey("mcp__browser__navigate", """{"url": "https://a.com"}"""))
-        val grants = SessionApprovalGrants()
-        grants.grant("s1", "mcp__browser__navigate", """{"url": "https://a.com"}""")
-        assertTrue(grants.isGranted("s1", "mcp__browser__navigate", """{"url": "https://b.com"}"""))
-        assertFalse(grants.isGranted("s1", "mcp__browser__click", """{"x": 1}"""))
-        assertFalse(grants.isGranted("s1", "mcp__websearch__search", """{"q": "x"}"""))
+    @Test fun noImplicitApprovalFromCommandPrefixOrEnvironment() {
+        fun command(text: String) = ToolCall("call", 1L, HarnessTool.BASE,
+            Json.parseToJsonElement("""{"command":"$text"}""").jsonObject)
+        val original = command("example render notes")
+        grants.grant(request(original))
+        assertTrue(allowed(original))
+        assertFalse(allowed(command("example render draft")))
+        assertFalse(allowed(command("FORMAT=text example render notes")))
+        assertFalse(allowed(original.copy(tool = HarnessTool.PROCESS)))
     }
 
-    @Test
-    fun `uncategorizable tools fall back to exact args hash`() {
-        val args = """{"action": "screenshot"}"""
-        val key = SessionApprovalGrants.grantKey("host", args)
-        assertTrue(key!!.startsWith("exact:"))
-        val grants = SessionApprovalGrants()
-        grants.grant("s1", "host", args)
-        assertTrue(grants.isGranted("s1", "host", args))
-        assertFalse(grants.isGranted("s1", "host", """{"action": "other"}"""))
-    }
-
-    @Test
-    fun `unparseable arguments never grant and uncategorizable args fall back to exact`() {
-        assertNull(SessionApprovalGrants.grantKey("base", "not json"))
-        // write 无路径参数无法归类为目录键 → 回退到精确参数键（只匹配完全相同的参数，安全）
-        val key = SessionApprovalGrants.grantKey("write", """{"content": "没有路径"}""")
-        assertTrue(key!!.startsWith("exact:"))
-    }
-
-    @Test
-    fun `absolute filesystem root path must not collide with workspace root dir key`() {
-        // 批准下载到 /sdcard 的授权键是 "dir:/"（文件系统根），不得与工作区根 "dir:." 碰撞，
-        // 否则批准一次绝对根路径下载会放行工作区根级文件的写入。
-        assertEquals("dir:/", SessionApprovalGrants.grantKey("download", """{"destination": "/sdcard"}"""))
-        assertEquals("dir:.", SessionApprovalGrants.grantKey("write", """{"path": "report.md"}"""))
-
-        val grants = SessionApprovalGrants()
-        grants.grant("s1", "download", """{"destination": "/sdcard"}""")
-        // 工作区根级相对路径不被连带放行
-        assertFalse(grants.isGranted("s1", "write", """{"path": "report.md"}"""))
-        // 同一绝对根目录下的其他绝对路径放行
-        assertTrue(grants.isGranted("s1", "download", """{"destination": "/sdcard/other.bin"}"""))
-    }
-
-    @Test
-    fun `grant count per session is bounded`() {
-        val grants = SessionApprovalGrants()
-        (1..80).forEach { index ->
-            grants.grant("s1", "base", """{"command": "cmd$index one two three four"}""")
+    @Test fun everyMcpShapeAndHostRequestIsSingleUseEvenWithNormalRisk() {
+        for (name in listOf("mcp", "mcp__notes__view", "mcp__notes__view__abcd", "use_capability", "host", "future")) {
+            val call = write().copy(tool = if (name == "host") HarnessTool.HOST else HarnessTool.MCP, rawToolName = name)
+            val request = request(call)
+            assertFalse(SessionApprovalGrants.canRemember(request))
+            grants.grant(request)
+            assertFalse(allowed(call))
         }
-        // 上限 64：最早写入的 cmd1 应被淘汰
-        assertFalse(grants.isGranted("s1", "base", """{"command": "cmd1 one two three four"}"""))
-        assertTrue(grants.isGranted("s1", "base", """{"command": "cmd80 one two three four"}"""))
     }
 
-    @Test
-    fun `revoke session clears all grants`() {
-        val grants = SessionApprovalGrants()
-        grants.grant("s1", "base", """{"command": "git push origin main"}""")
+    @Test fun failClosedOnUnknownRiskMissingBindingAndStaleRequests() {
+        val call = write()
+        val original = request(call)
+        for (risk in listOf("", "high", " CRITICAL ", "unknown")) {
+            val bad = request(call, risk)
+            assertFalse(SessionApprovalGrants.canRemember(bad))
+            grants.grant(bad)
+            assertFalse(allowed(call, risk))
+        }
+        for (bad in listOf(original.copy(workspace = " "), original.copy(sessionId = ""),
+            original.copy(argsHash = ""), original.copy(status = "rejected"))) {
+            assertFalse(SessionApprovalGrants.canRemember(bad))
+            grants.grant(bad)
+        }
+        grants.grant(original.copy(argumentsJson = "malformed"))
+        grants.grant(original.copy(expiresAt = 1L))
+        assertFalse(allowed(call))
+    }
+
+    @Test fun refreshIsBoundedTo64EntriesPerSession() {
+        for (index in 1..64) grants.grant(request(write("file-$index")))
+        grants.grant(request(write("file-1")))
+        grants.grant(request(write("file-65")))
+        assertTrue(allowed(write("file-1")))
+        assertFalse(allowed(write("file-2")))
+        assertTrue(allowed(write("file-65")))
+    }
+
+    @Test fun revocationAndProcessRestartForgetApproval() {
+        val call = write()
+        grants.grant(request(call))
+        assertTrue(allowed(call))
+        assertFalse(SessionApprovalGrants().isGranted("s1", workspace, call, "normal"))
         grants.revokeSession("s1")
-        assertFalse(grants.isGranted("s1", "base", """{"command": "git push origin main"}"""))
+        assertFalse(allowed(call))
     }
 }

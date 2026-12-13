@@ -1508,10 +1508,8 @@ class HarnessLoop(
                     persisted = true
                     if (!verdict.isInvalid) {
                         approvalRepository.mark(request.id, resumePolicy.finalStatus(approved, result.success))
-                        if (approved && result.success && answersJson == null && rememberForSession &&
-                            !request.riskLevel.equals("critical", ignoreCase = true)
-                        ) {
-                            sessionApprovalGrants.grant(id, request.toolName, request.argumentsJson, request.riskLevel)
+                        if (approved && result.success && answersJson == null && rememberForSession) {
+                            sessionApprovalGrants.grant(request)
                         }
                     }
                     messageProjector.publishPersisted(id, result)

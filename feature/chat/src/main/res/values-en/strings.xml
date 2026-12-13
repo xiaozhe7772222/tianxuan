@@ -505,7 +505,9 @@
     <string name="chat_context_dialogue_tokens">Conversation tokens</string>
     <string name="chat_context_tool_tokens">Tool call and output tokens</string>
     <string name="chat_context_compacted_active">History summarized</string>
-    <string name="chat_approval_remember_session">Skip further prompts for similar actions in this session only</string>
+    <string name="chat_approval_remember_session">Remember this exact tool and its arguments only in this session and workspace</string>
+    <string name="chat_approval_once">This approval applies once and will not be saved.</string>
+    <string name="chat_approval_expired">This request has expired and cannot be approved.</string>
     <string name="chat_ask_user_title">Question from the agent</string>
     <string name="chat_ask_user_custom_hint">Write your answer…</string>
     <string name="chat_ask_user_submit">Submit answer</string>
