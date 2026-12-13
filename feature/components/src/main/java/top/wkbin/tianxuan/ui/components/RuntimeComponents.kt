@@ -278,9 +278,9 @@ private fun LiquidGlassBottomBar(
     val tabsCount = destinations.size
     val capsuleShape = RoundedCornerShape(percent = 50)
     val isLightTheme = MaterialTheme.colorScheme.onSurface.luminance() < 0.5f
-    val accentColor = if (isLightTheme) Color(0xFF0088FF) else Color(0xFF0091FF)
-    val containerColor = if (isLightTheme) Color(0xFFFAFAFA).copy(alpha = 0.4f)
-    else Color(0xFF121212).copy(alpha = 0.4f)
+    val accentColor = MaterialTheme.colorScheme.onSecondaryContainer
+    val containerColor = if (isLightTheme) Color(0xFFFAFAFA).copy(alpha = 0.85f)
+    else Color(0xFF121212).copy(alpha = 0.85f)
     val contentColor = if (isLightTheme) Color.Black else Color.White
 
     val tabsBackdrop = rememberLayerBackdrop()
