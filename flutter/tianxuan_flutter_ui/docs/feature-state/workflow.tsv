@@ -1,0 +1,868 @@
+file	line	column	kind	owner	name	mode	explicit_type	binding	state_calls
+220	8	5	top	-	featureWorkflowModule	val	-	=	viewModel
+221	80	13	top	-	NodeWidth	val	-	=	-
+221	81	13	top	-	NodeHeight	val	-	=	-
+221	82	13	top	-	GridSize	val	-	=	-
+221	83	19	top	-	MinScale	val	-	=	-
+221	84	19	top	-	MaxScale	val	-	=	-
+221	94	5	function-input	WorkflowCanvas2D	definition	-	WorkflowDefinition	-	-
+221	95	5	function-input	WorkflowCanvas2D	state	-	WorkflowRuntimeState?	-	-
+221	96	5	function-input	WorkflowCanvas2D	modifier	-	Modifier	default	-
+221	97	5	function-input	WorkflowCanvas2D	editable	-	Boolean	default	-
+221	98	5	function-input	WorkflowCanvas2D	selectedNodeId	-	String?	default	-
+221	99	5	function-input	WorkflowCanvas2D	connectionSourceId	-	String?	default	-
+221	100	5	function-input	WorkflowCanvas2D	onNodeSelected	-	(String?) -> Unit	default	-
+221	101	5	function-input	WorkflowCanvas2D	onNodeClicked	-	(String) -> Unit	default	-
+221	102	5	function-input	WorkflowCanvas2D	onCanvasTapped	-	() -> Unit	default	-
+221	103	5	function-input	WorkflowCanvas2D	onNodeMoved	-	(String, Float, Float) -> Unit	default	-
+221	103	53	lambda	WorkflowCanvas2D	_	-	-	-	-
+221	103	56	lambda	WorkflowCanvas2D	_	-	-	-	-
+221	103	59	lambda	WorkflowCanvas2D	_	-	-	-	-
+221	104	5	function-input	WorkflowCanvas2D	onConnectionRequested	-	(String, String) -> Unit	default	-
+221	104	57	lambda	WorkflowCanvas2D	_	-	-	-	-
+221	104	60	lambda	WorkflowCanvas2D	_	-	-	-	-
+221	105	5	function-input	WorkflowCanvas2D	onBeginConnection	-	(String) -> Unit	default	-
+221	106	5	function-input	WorkflowCanvas2D	onRemoveNode	-	(String) -> Unit	default	-
+221	107	5	function-input	WorkflowCanvas2D	onConfigureNode	-	(String) -> Unit	default	-
+221	109	9	local	WorkflowCanvas2D	density	val	-	=	-
+221	110	9	local	WorkflowCanvas2D	nodeWidthPx	val	-	=	-
+221	111	9	local	WorkflowCanvas2D	nodeHeightPx	val	-	=	-
+221	112	9	local	WorkflowCanvas2D	gridSizePx	val	-	=	-
+221	113	9	local	WorkflowCanvas2D	fitPaddingPx	val	-	=	-
+221	114	9	local	WorkflowCanvas2D	viewConfiguration	val	-	=	-
+221	115	9	local	WorkflowCanvas2D	touchSlop	val	-	=	-
+221	116	9	local	WorkflowCanvas2D	positions	val	-	=	remember,mutableStateMapOf
+221	118	47	lambda	WorkflowCanvas2D	index	-	-	-	-
+221	118	54	lambda	WorkflowCanvas2D	node	-	-	-	-
+221	124	39	lambda	WorkflowCanvas2D	index	-	-	-	-
+221	124	46	lambda	WorkflowCanvas2D	node	-	-	-	-
+221	133	9	local	WorkflowCanvas2D	resolvedPositions	val	-	=	-
+221	134	9	local	WorkflowCanvas2D	bounds	val	-	=	-
+221	136	9	local	WorkflowCanvas2D	viewportSize	var	-	by	remember,mutableStateOf
+221	137	9	local	WorkflowCanvas2D	scale	var	-	by	remember,mutableFloatStateOf
+221	138	9	local	WorkflowCanvas2D	pan	var	-	by	remember,mutableStateOf
+221	141	13	local	WorkflowCanvas2D.fitToContent	transform	val	-	=	-
+221	146	16	function-input	WorkflowCanvas2D.zoomBy	factor	-	Float	-	-
+221	147	13	local	WorkflowCanvas2D.zoomBy	centroid	val	-	=	-
+221	148	13	local	WorkflowCanvas2D.zoomBy	transformed	val	-	=	-
+221	158	9	local	WorkflowCanvas2D	prevNodeCount	var	-	by	remember,mutableStateOf
+221	160	13	local	WorkflowCanvas2D	currentCount	val	-	=	-
+221	167	9	local	WorkflowCanvas2D	surfaceColor	val	-	=	-
+221	168	9	local	WorkflowCanvas2D	gridColor	val	-	=	-
+221	169	9	local	WorkflowCanvas2D	labelBackground	val	-	=	-
+221	170	9	local	WorkflowCanvas2D	labelTextColor	val	-	=	-
+221	171	9	local	WorkflowCanvas2D	inactiveEdgeColor	val	-	=	-
+221	179	43	lambda	WorkflowCanvas2D	centroid	-	-	-	-
+221	179	53	lambda	WorkflowCanvas2D	gesturePan	-	-	-	-
+221	179	65	lambda	WorkflowCanvas2D	zoom	-	-	-	-
+221	179	71	lambda	WorkflowCanvas2D	_	-	-	-	-
+221	180	25	local	WorkflowCanvas2D	transformed	val	-	=	-
+221	194	17	local	WorkflowCanvas2D	spacing	val	-	=	-
+221	196	21	local	WorkflowCanvas2D	x	var	-	=	-
+221	198	25	local	WorkflowCanvas2D	y	var	-	=	-
+221	224	43	lambda	WorkflowCanvas2D	index	-	-	-	-
+221	224	50	lambda	WorkflowCanvas2D	node	-	-	-	-
+221	226	21	local	WorkflowCanvas2D	run	val	-	=	-
+221	238	33	local	WorkflowCanvas2D	worldPos	val	-	=	-
+221	241	33	local	WorkflowCanvas2D	screenPos	val	-	=	-
+221	244	35	lambda	WorkflowCanvas2D	measurable	-	-	-	-
+221	244	47	lambda	WorkflowCanvas2D	constraints	-	-	-	-
+221	245	33	local	WorkflowCanvas2D	placeable	val	-	=	-
+221	259	37	local	WorkflowCanvas2D	down	val	-	=	-
+221	261	37	local	WorkflowCanvas2D	isDrag	var	-	=	-
+221	262	37	local	WorkflowCanvas2D	pointerId	val	-	=	-
+221	263	37	local	WorkflowCanvas2D	totalPan	var	-	=	-
+221	264	37	local	WorkflowCanvas2D	initialWorldPos	val	-	=	-
+221	269	41	local	WorkflowCanvas2D	event	val	-	=	-
+221	270	41	local	WorkflowCanvas2D	change	val	-	=	-
+221	275	49	local	WorkflowCanvas2D	source	val	-	=	-
+221	282	49	local	WorkflowCanvas2D	current	val	-	=	-
+221	284	53	local	WorkflowCanvas2D	snapped	val	-	=	-
+221	299	41	local	WorkflowCanvas2D	panDelta	val	-	=	-
+221	308	49	local	WorkflowCanvas2D	current	val	-	=	-
+221	340	5	function-input	WorkflowEdges	definition	-	WorkflowDefinition	-	-
+221	341	5	function-input	WorkflowEdges	state	-	WorkflowRuntimeState?	-	-
+221	342	5	function-input	WorkflowEdges	positions	-	Map<String, Offset>	-	-
+221	343	5	function-input	WorkflowEdges	scale	-	Float	-	-
+221	344	5	function-input	WorkflowEdges	pan	-	Offset	-	-
+221	345	5	function-input	WorkflowEdges	nodeWidthPx	-	Float	-	-
+221	346	5	function-input	WorkflowEdges	nodeHeightPx	-	Float	-	-
+221	347	5	function-input	WorkflowEdges	labelBackground	-	Color	-	-
+221	348	5	function-input	WorkflowEdges	labelTextColor	-	Color	-	-
+221	349	5	function-input	WorkflowEdges	inactiveColor	-	Color	-	-
+221	350	5	function-input	WorkflowEdges	modifier	-	Modifier	default	-
+221	352	9	local	WorkflowEdges	density	val	-	=	-
+221	353	9	local	WorkflowEdges	labelPaint	val	-	=	remember
+221	360	9	local	WorkflowEdges	statusColors	val	-	=	-
+221	363	36	lambda	WorkflowEdges	edge	-	-	-	-
+221	364	17	local	WorkflowEdges	sourceWorld	val	-	=	-
+221	365	17	local	WorkflowEdges	targetWorld	val	-	=	-
+221	366	17	local	WorkflowEdges	sourceCenterWorld	val	-	=	-
+221	367	17	local	WorkflowEdges	targetCenterWorld	val	-	=	-
+221	368	17	local	WorkflowEdges	deltaWorld	val	-	=	-
+221	369	17	local	WorkflowEdges	distanceWorld	val	-	=	-
+221	371	17	local	WorkflowEdges	direction	val	-	=	-
+221	372	17	local	WorkflowEdges	startWorld	val	-	=	-
+221	373	17	local	WorkflowEdges	endWorld	val	-	=	-
+221	374	17	local	WorkflowEdges	bendWorld	val	-	=	-
+221	375	17	local	WorkflowEdges	directionSign	val	-	=	-
+221	376	17	local	WorkflowEdges	control1World	val	-	=	-
+221	377	17	local	WorkflowEdges	control2World	val	-	=	-
+221	380	17	local	WorkflowEdges	start	val	-	=	-
+221	381	17	local	WorkflowEdges	end	val	-	=	-
+221	382	17	local	WorkflowEdges	control1	val	-	=	-
+221	383	17	local	WorkflowEdges	control2	val	-	=	-
+221	385	17	local	WorkflowEdges	path	val	-	=	-
+221	390	17	local	WorkflowEdges	sourceStatus	val	-	=	-
+221	391	17	local	WorkflowEdges	active	val	-	=	-
+221	392	17	local	WorkflowEdges	color	val	-	=	-
+221	393	17	local	WorkflowEdges	dash	val	-	=	-
+221	394	17	local	WorkflowEdges	strokeWidth	val	-	=	-
+221	402	17	local	WorkflowEdges	endAngle	val	-	=	-
+221	403	17	local	WorkflowEdges	arrowSize	val	-	=	-
+221	404	17	local	WorkflowEdges	arrow	val	-	=	-
+221	412	71	lambda	WorkflowEdges	label	-	-	-	-
+221	413	21	local	WorkflowEdges	midpoint	val	-	=	-
+221	414	21	local	WorkflowEdges	width	val	-	=	-
+221	415	21	local	WorkflowEdges	height	val	-	=	-
+221	434	9	constructor-property	NodeVisualTheme	accentColor	val	Color	-	-
+221	435	9	constructor-property	NodeVisualTheme	icon	val	RuntimeIconName	-	-
+221	436	9	constructor-property	NodeVisualTheme	tag	val	String	-	-
+221	508	5	function-input	WorkflowNodeCard	node	-	WorkflowNode	-	-
+221	509	5	function-input	WorkflowNodeCard	status	-	NodeRunStatus	-	-
+221	510	5	function-input	WorkflowNodeCard	progress	-	String	-	-
+221	511	5	function-input	WorkflowNodeCard	selected	-	Boolean	-	-
+221	512	5	function-input	WorkflowNodeCard	connecting	-	Boolean	-	-
+221	513	5	function-input	WorkflowNodeCard	onConfigure	-	() -> Unit	default	-
+221	514	5	function-input	WorkflowNodeCard	onBeginConnection	-	() -> Unit	default	-
+221	515	5	function-input	WorkflowNodeCard	onRemove	-	() -> Unit	default	-
+221	516	5	function-input	WorkflowNodeCard	modifier	-	Modifier	default	-
+221	518	9	local	WorkflowNodeCard	theme	val	-	=	-
+221	519	9	local	WorkflowNodeCard	statusClr	val	-	=	-
+221	520	9	local	WorkflowNodeCard	borderColor	val	-	=	-
+221	526	9	local	WorkflowNodeCard	borderWidth	val	-	=	-
+221	527	9	local	WorkflowNodeCard	shape	val	-	=	-
+221	642	29	local	WorkflowNodeCard	previewText	val	-	=	-
+221	670	5	function-input	ViewportControls	scale	-	Float	-	-
+221	671	5	function-input	ViewportControls	onZoomOut	-	() -> Unit	-	-
+221	672	5	function-input	ViewportControls	onFit	-	() -> Unit	-	-
+221	673	5	function-input	ViewportControls	onZoomIn	-	() -> Unit	-	-
+221	674	5	function-input	ViewportControls	modifier	-	Modifier	default	-
+221	721	41	constructor-property	CanvasTransform	scale	val	Float	-	-
+221	721	59	constructor-property	CanvasTransform	pan	val	Offset	-	-
+221	723	45	constructor-property	CanvasContentBounds	minX	val	Float	-	-
+221	723	62	constructor-property	CanvasContentBounds	minY	val	Float	-	-
+221	723	79	constructor-property	CanvasContentBounds	maxX	val	Float	-	-
+221	723	96	constructor-property	CanvasContentBounds	maxY	val	Float	-	-
+221	726	5	function-input	zoomAround	current	-	CanvasTransform	-	-
+221	727	5	function-input	zoomAround	centroid	-	Offset	-	-
+221	728	5	function-input	zoomAround	zoomFactor	-	Float	-	-
+221	729	5	function-input	zoomAround	minScale	-	Float	-	-
+221	730	5	function-input	zoomAround	maxScale	-	Float	-	-
+221	732	9	local	zoomAround	newScale	val	-	=	-
+221	733	9	local	zoomAround	scaleChange	val	-	=	-
+221	738	5	function-input	fitTransform	bounds	-	CanvasContentBounds	-	-
+221	739	5	function-input	fitTransform	viewport	-	IntSize	-	-
+221	740	5	function-input	fitTransform	padding	-	Float	-	-
+221	741	5	function-input	fitTransform	minScale	-	Float	-	-
+221	742	5	function-input	fitTransform	maxScale	-	Float	-	-
+221	745	9	local	fitTransform	contentWidth	val	-	=	-
+221	746	9	local	fitTransform	contentHeight	val	-	=	-
+221	747	9	local	fitTransform	availableWidth	val	-	=	-
+221	748	9	local	fitTransform	availableHeight	val	-	=	-
+221	749	9	local	fitTransform	scale	val	-	=	-
+221	759	27	function-input	contentBounds	positions	-	Collection<Offset>	-	-
+221	759	58	function-input	contentBounds	nodeWidth	-	Float	-	-
+221	759	76	function-input	contentBounds	nodeHeight	-	Float	-	-
+221	769	27	function-input	rectangleEdge	center	-	Offset	-	-
+221	769	43	function-input	rectangleEdge	direction	-	Offset	-	-
+221	769	62	function-input	rectangleEdge	width	-	Float	-	-
+221	769	76	function-input	rectangleEdge	height	-	Float	-	-
+221	770	9	local	rectangleEdge	xDistance	val	-	=	-
+221	771	9	local	rectangleEdge	yDistance	val	-	=	-
+221	775	24	function-input	cubicPoint	start	-	Offset	-	-
+221	775	39	function-input	cubicPoint	c1	-	Offset	-	-
+221	775	51	function-input	cubicPoint	c2	-	Offset	-	-
+221	775	63	function-input	cubicPoint	end	-	Offset	-	-
+221	775	76	function-input	cubicPoint	t	-	Float	-	-
+221	776	9	local	cubicPoint	u	val	-	=	-
+221	780	23	function-input	edgeLabel	port	-	String	-	-
+221	780	37	function-input	edgeLabel	condition	-	String?	-	-
+221	783	28	function-input	positiveModulo	value	-	Float	-	-
+221	783	42	function-input	positiveModulo	modulus	-	Float	-	-
+221	785	26	function-input	nodePosition	node	-	WorkflowNode	-	-
+221	785	46	function-input	nodePosition	index	-	Int	-	-
+221	785	58	function-input	nodePosition	density	-	Float	-	-
+221	791	5	function-input	resolveNodePositions	nodes	-	List<WorkflowNode>	-	-
+221	792	5	function-input	resolveNodePositions	current	-	Map<String, Offset>	-	-
+221	793	5	function-input	resolveNodePositions	density	-	Float	-	-
+221	794	45	lambda	resolveNodePositions	index	-	-	-	-
+221	794	52	lambda	resolveNodePositions	node	-	-	-	-
+222	92	13	top	-	PrettyJson	val	-	=	-
+222	96	5	function-input	WorkflowEditorView	state	-	WorkflowEditorUiState	-	-
+222	97	5	function-input	WorkflowEditorView	activeRunState	-	WorkflowRuntimeState?	default	-
+222	98	5	function-input	WorkflowEditorView	onRun	-	() -> Unit	default	-
+222	99	5	function-input	WorkflowEditorView	onCancelRun	-	() -> Unit	default	-
+222	100	5	function-input	WorkflowEditorView	onSelectNode	-	(String?) -> Unit	-	-
+222	101	5	function-input	WorkflowEditorView	onMoveNode	-	(String, Float, Float) -> Unit	-	-
+222	102	5	function-input	WorkflowEditorView	onBeginConnection	-	(String) -> Unit	-	-
+222	103	5	function-input	WorkflowEditorView	onCancelConnection	-	() -> Unit	-	-
+222	104	5	function-input	WorkflowEditorView	onConnect	-	(String) -> Unit	-	-
+222	105	5	function-input	WorkflowEditorView	onAddNode	-	(WorkflowNodeType) -> Unit	-	-
+222	106	5	function-input	WorkflowEditorView	onUpdateNode	-	(WorkflowNode) -> Unit	-	-
+222	107	5	function-input	WorkflowEditorView	onUpdateMetadata	-	(String, String, String) -> Unit	-	-
+222	108	5	function-input	WorkflowEditorView	onRemoveNode	-	() -> Unit	-	-
+222	109	5	function-input	WorkflowEditorView	onRemoveNodeById	-	(String) -> Unit	default	-
+222	110	5	function-input	WorkflowEditorView	onConnectNodes	-	(String, String, String, String?) -> Unit	default	-
+222	110	67	lambda	WorkflowEditorView	_	-	-	-	-
+222	110	70	lambda	WorkflowEditorView	_	-	-	-	-
+222	110	73	lambda	WorkflowEditorView	_	-	-	-	-
+222	110	76	lambda	WorkflowEditorView	_	-	-	-	-
+222	111	5	function-input	WorkflowEditorView	onDisconnectNodes	-	(String, String) -> Unit	default	-
+222	111	53	lambda	WorkflowEditorView	_	-	-	-	-
+222	111	56	lambda	WorkflowEditorView	_	-	-	-	-
+222	112	5	function-input	WorkflowEditorView	onDisconnectAllForNode	-	(String) -> Unit	default	-
+222	113	5	function-input	WorkflowEditorView	onUpdateEdge	-	(WorkflowEdge) -> Unit	-	-
+222	114	5	function-input	WorkflowEditorView	onRemoveEdge	-	(String) -> Unit	-	-
+222	115	5	function-input	WorkflowEditorView	onUndo	-	() -> Unit	-	-
+222	116	5	function-input	WorkflowEditorView	onRedo	-	() -> Unit	-	-
+222	117	5	function-input	WorkflowEditorView	onSave	-	() -> Unit	-	-
+222	118	5	function-input	WorkflowEditorView	onAutoLayout	-	() -> Unit	-	-
+222	119	5	function-input	WorkflowEditorView	modifier	-	Modifier	default	-
+222	121	9	local	WorkflowEditorView	isRunning	val	-	=	-
+222	122	9	local	WorkflowEditorView	sheetExpanded	var	-	by	remember,mutableStateOf
+222	123	9	local	WorkflowEditorView	showRunConsole	var	-	by	remember,mutableStateOf
+222	124	9	local	WorkflowEditorView	nodePendingDelete	var	-	by	remember,mutableStateOf
+222	127	13	local	WorkflowEditorView	editorHeight	val	-	=	-
+222	128	13	local	WorkflowEditorView	isWideScreen	val	-	=	-
+222	129	13	local	WorkflowEditorView	selectedNode	val	-	=	-
+222	130	13	local	WorkflowEditorView	isInspectorOpen	val	-	=	-
+222	133	34	lambda	WorkflowEditorView	message	-	-	-	-
+222	156	21	local	WorkflowEditorView	canvas	val	@Composable (Modifier) -> Unit	=	-
+222	156	64	lambda	WorkflowEditorView	canvasModifier	-	-	-	-
+222	164	43	lambda	WorkflowEditorView	nodeId	-	-	-	-
+222	173	51	lambda	WorkflowEditorView	_	-	-	-	-
+222	173	54	lambda	WorkflowEditorView	target	-	-	-	-
+222	175	42	lambda	WorkflowEditorView	nodeId	-	-	-	-
+222	176	33	local	WorkflowEditorView	target	val	-	=	-
+222	179	45	lambda	WorkflowEditorView	nodeId	-	-	-	-
+222	186	21	local	WorkflowEditorView	inspector	val	@Composable (Modifier) -> Unit	=	-
+222	186	67	lambda	WorkflowEditorView	inspectorModifier	-	-	-	-
+222	195	33	local	WorkflowEditorView	selected	val	-	=	-
+222	221	45	local	WorkflowEditorView	theme	val	-	=	-
+222	264	51	lambda	WorkflowEditorView	expanded	-	-	-	-
+222	289	29	local	WorkflowEditorView	selected	val	-	=	-
+222	308	30	lambda	WorkflowEditorView	target	-	-	-	-
+222	326	29	local	WorkflowEditorView	id	val	-	=	-
+222	355	5	function-input	EditorBottomSheetLayout	maxHeight	-	Dp	-	-
+222	356	5	function-input	EditorBottomSheetLayout	selectedNode	-	WorkflowNode?	-	-
+222	357	5	function-input	EditorBottomSheetLayout	sheetExpanded	-	Boolean	-	-
+222	358	5	function-input	EditorBottomSheetLayout	onSheetExpandedChange	-	(Boolean) -> Unit	-	-
+222	359	5	function-input	EditorBottomSheetLayout	isRunning	-	Boolean	-	-
+222	360	5	function-input	EditorBottomSheetLayout	canvas	-	@Composable (Modifier) -> Unit	-	-
+222	361	5	function-input	EditorBottomSheetLayout	inspector	-	@Composable (Modifier) -> Unit	-	-
+222	375	21	local	EditorBottomSheetLayout	theme	val	-	=	-
+222	464	5	function-input	EditorBottomDock	state	-	WorkflowEditorUiState	-	-
+222	465	5	function-input	EditorBottomDock	activeRunState	-	WorkflowRuntimeState?	-	-
+222	466	5	function-input	EditorBottomDock	onAddNode	-	(WorkflowNodeType) -> Unit	-	-
+222	467	5	function-input	EditorBottomDock	onDeleteSelectedNode	-	() -> Unit	-	-
+222	468	5	function-input	EditorBottomDock	onToggleConsole	-	() -> Unit	-	-
+222	469	5	function-input	EditorBottomDock	onUndo	-	() -> Unit	-	-
+222	470	5	function-input	EditorBottomDock	onRedo	-	() -> Unit	-	-
+222	471	5	function-input	EditorBottomDock	onSave	-	() -> Unit	-	-
+222	472	5	function-input	EditorBottomDock	onAutoLayout	-	() -> Unit	-	-
+222	473	5	function-input	EditorBottomDock	onRun	-	() -> Unit	-	-
+222	474	5	function-input	EditorBottomDock	onCancelRun	-	() -> Unit	-	-
+222	476	9	local	EditorBottomDock	addDialogVisible	var	-	by	remember,mutableStateOf
+222	477	9	local	EditorBottomDock	isRunning	val	-	=	-
+222	599	26	lambda	EditorBottomDock	type	-	-	-	-
+222	609	5	function-input	DockActionButton	icon	-	RuntimeIconName	-	-
+222	610	5	function-input	DockActionButton	label	-	String	-	-
+222	611	5	function-input	DockActionButton	onClick	-	() -> Unit	-	-
+222	612	5	function-input	DockActionButton	modifier	-	Modifier	default	-
+222	613	5	function-input	DockActionButton	enabled	-	Boolean	default	-
+222	614	5	function-input	DockActionButton	tint	-	Color	default	-
+222	615	5	function-input	DockActionButton	badge	-	(@Composable BoxScope.() -> Unit)?	default	-
+222	649	5	function-input	RunConsoleModal	activeRunState	-	WorkflowRuntimeState	-	-
+222	650	5	function-input	RunConsoleModal	onDismiss	-	() -> Unit	-	-
+222	651	5	function-input	RunConsoleModal	onCancelRun	-	() -> Unit	-	-
+222	652	5	function-input	RunConsoleModal	onRerun	-	() -> Unit	-	-
+222	654	9	local	RunConsoleModal	clipboard	val	-	=	-
+222	655	9	local	RunConsoleModal	clipboardScope	val	-	=	rememberCoroutineScope
+222	656	9	local	RunConsoleModal	isRunning	val	-	=	-
+222	657	9	local	RunConsoleModal	startedAt	val	-	=	-
+222	658	9	local	RunConsoleModal	finishedAt	val	-	=	-
+222	659	9	local	RunConsoleModal	durationMs	val	-	=	-
+222	667	9	local	RunConsoleModal	consoleOutput	val	-	=	remember
+222	675	55	lambda	RunConsoleModal	node	-	-	-	-
+222	676	21	local	RunConsoleModal	run	val	-	=	-
+222	677	21	local	RunConsoleModal	status	val	-	=	-
+222	680	21	local	RunConsoleModal	progress	val	-	=	-
+222	681	21	local	RunConsoleModal	textOutput	val	-	=	-
+222	682	21	local	RunConsoleModal	errorOutput	val	-	=	-
+222	698	9	local	RunConsoleModal	scrollState	val	-	=	rememberScrollState
+222	735	63	lambda	RunConsoleModal	node	-	-	-	-
+222	736	29	local	RunConsoleModal	nodeRun	val	-	=	-
+222	737	29	local	RunConsoleModal	st	val	-	=	-
+222	809	28	function-input	statusIconText	status	-	NodeRunStatus	-	-
+222	820	28	function-input	runStatusColor	status	-	WorkflowRunStatus	-	-
+222	827	28	function-input	runStatusLabel	status	-	WorkflowRunStatus	-	-
+222	839	5	function-input	NodePickerModal	onDismiss	-	() -> Unit	-	-
+222	840	5	function-input	NodePickerModal	onSelect	-	(WorkflowNodeType) -> Unit	-	-
+222	859	52	lambda	NodePickerModal	type	-	-	-	-
+222	860	25	local	NodePickerModal	meta	val	-	=	-
+222	903	5	function-input	EditorInspector	state	-	WorkflowEditorUiState	-	-
+222	904	5	function-input	EditorInspector	activeRunState	-	WorkflowRuntimeState?	-	-
+222	905	5	function-input	EditorInspector	onUpdateNode	-	(WorkflowNode) -> Unit	-	-
+222	906	5	function-input	EditorInspector	onUpdateMetadata	-	(String, String, String) -> Unit	-	-
+222	907	5	function-input	EditorInspector	onBeginConnection	-	(String) -> Unit	-	-
+222	908	5	function-input	EditorInspector	onCancelConnection	-	() -> Unit	-	-
+222	909	5	function-input	EditorInspector	onRemoveNode	-	() -> Unit	-	-
+222	910	5	function-input	EditorInspector	onConnectNodes	-	(String, String, String, String?) -> Unit	-	-
+222	911	5	function-input	EditorInspector	onDisconnectAllForNode	-	(String) -> Unit	-	-
+222	912	5	function-input	EditorInspector	onUpdateEdge	-	(WorkflowEdge) -> Unit	-	-
+222	913	5	function-input	EditorInspector	onRemoveEdge	-	(String) -> Unit	-	-
+222	914	5	function-input	EditorInspector	onOpenConsole	-	() -> Unit	-	-
+222	915	5	function-input	EditorInspector	modifier	-	Modifier	default	-
+222	917	9	local	EditorInspector	selected	val	-	=	-
+222	929	17	local	EditorInspector	nodeRun	val	-	=	-
+222	986	34	function-input	WorkflowMetadataCard	state	-	WorkflowEditorUiState	-	-
+222	986	64	function-input	WorkflowMetadataCard	onApply	-	(String, String, String) -> Unit	-	-
+222	987	9	local	WorkflowMetadataCard	name	var	-	by	remember,mutableStateOf
+222	988	9	local	WorkflowMetadataCard	description	var	-	by	remember,mutableStateOf
+222	989	9	local	WorkflowMetadataCard	category	var	-	by	remember,mutableStateOf
+222	990	9	local	WorkflowMetadataCard	expanded	var	-	by	remember,mutableStateOf
+222	1025	5	function-input	NodeInspectorCard	state	-	WorkflowEditorUiState	-	-
+222	1026	5	function-input	NodeInspectorCard	node	-	WorkflowNode	-	-
+222	1027	5	function-input	NodeInspectorCard	isConnecting	-	Boolean	-	-
+222	1028	5	function-input	NodeInspectorCard	onApply	-	(WorkflowNode) -> Unit	-	-
+222	1029	5	function-input	NodeInspectorCard	onBeginConnection	-	() -> Unit	-	-
+222	1030	5	function-input	NodeInspectorCard	onCancelConnection	-	() -> Unit	-	-
+222	1031	5	function-input	NodeInspectorCard	onRemove	-	() -> Unit	-	-
+222	1032	5	function-input	NodeInspectorCard	onConnectNodes	-	(String, String, String, String?) -> Unit	-	-
+222	1033	5	function-input	NodeInspectorCard	onRemoveEdge	-	(String) -> Unit	-	-
+222	1035	9	local	NodeInspectorCard	meta	val	-	=	-
+222	1036	9	local	NodeInspectorCard	title	var	-	by	remember,mutableStateOf
+222	1037	9	local	NodeInspectorCard	description	var	-	by	remember,mutableStateOf
+222	1038	9	local	NodeInspectorCard	timeout	var	-	by	remember,mutableStateOf
+222	1039	9	local	NodeInspectorCard	policy	var	-	by	remember,mutableStateOf
+222	1040	9	local	NodeInspectorCard	policyExpanded	var	-	by	remember,mutableStateOf
+222	1042	9	local	NodeInspectorCard	configMap	val	-	=	remember,mutableStateMapOf
+222	1045	9	local	NodeInspectorCard	showAdvancedJson	var	-	by	remember,mutableStateOf
+222	1046	9	local	NodeInspectorCard	rawJsonText	var	-	by	remember,mutableStateOf
+222	1049	9	local	NodeInspectorCard	parsedConfig	val	-	=	remember
+222	1155	46	destructured	NodeInspectorCard	name	val	-	-	-
+222	1155	52	destructured	NodeInspectorCard	cmd	val	-	-	-
+222	1278	25	local	NodeInspectorCard	modeExpanded	var	-	by	remember,mutableStateOf
+222	1279	25	local	NodeInspectorCard	typeExpanded	var	-	by	remember,mutableStateOf
+222	1280	25	local	NodeInspectorCard	currentMode	val	-	=	-
+222	1281	25	local	NodeInspectorCard	currentType	val	-	=	-
+222	1289	111	destructured	NodeInspectorCard	m	val	-	-	-
+222	1289	114	destructured	NodeInspectorCard	l	val	-	-	-
+222	1299	89	lambda	NodeInspectorCard	t	-	-	-	-
+222	1322	78	lambda	NodeInspectorCard	ch	-	-	-	-
+222	1397	45	lambda	NodeInspectorCard	parsed	-	-	-	-
+222	1424	57	lambda	NodeInspectorCard	item	-	-	-	-
+222	1440	29	local	NodeInspectorCard	finalConfig	val	-	=	-
+222	1461	36	function-input	HostActionConfigFields	configMap	-	MutableMap<String, String>	-	-
+222	1462	9	local	HostActionConfigFields	categoryExpanded	var	-	by	remember,mutableStateOf
+222	1463	9	local	HostActionConfigFields	actionExpanded	var	-	by	remember,mutableStateOf
+222	1464	9	local	HostActionConfigFields	grouped	val	-	=	remember
+222	1465	9	local	HostActionConfigFields	currentActionId	val	-	=	-
+222	1466	9	local	HostActionConfigFields	currentDef	val	-	=	-
+222	1467	9	local	HostActionConfigFields	currentCategory	val	-	=	-
+222	1476	44	lambda	HostActionConfigFields	category	-	-	-	-
+222	1481	37	local	HostActionConfigFields	first	val	-	=	-
+222	1493	66	lambda	HostActionConfigFields	action	-	-	-	-
+222	1513	27	lambda	HostActionConfigFields	def	-	-	-	-
+222	1521	34	lambda	HostActionConfigFields	field	-	-	-	-
+222	1547	5	function-input	BranchRouterCard	state	-	WorkflowEditorUiState	-	-
+222	1548	5	function-input	BranchRouterCard	node	-	WorkflowNode	-	-
+222	1549	5	function-input	BranchRouterCard	onConnectNodes	-	(String, String, String, String?) -> Unit	-	-
+222	1550	5	function-input	BranchRouterCard	onRemoveEdge	-	(String) -> Unit	-	-
+222	1552	9	local	BranchRouterCard	branchEdges	val	-	=	-
+222	1553	9	local	BranchRouterCard	otherNodes	val	-	=	-
+222	1555	9	local	BranchRouterCard	successEdge	val	-	=	-
+222	1556	9	local	BranchRouterCard	failureEdge	val	-	=	-
+222	1558	9	local	BranchRouterCard	successTargetId	var	-	by	remember,mutableStateOf
+222	1559	9	local	BranchRouterCard	failureTargetId	var	-	by	remember,mutableStateOf
+222	1560	9	local	BranchRouterCard	successExpanded	var	-	by	remember,mutableStateOf
+222	1561	9	local	BranchRouterCard	failureExpanded	var	-	by	remember,mutableStateOf
+222	1594	25	local	BranchRouterCard	target	val	-	=	-
+222	1609	25	local	BranchRouterCard	currentSuccessNode	val	-	=	-
+222	1616	54	lambda	BranchRouterCard	target	-	-	-	-
+222	1639	25	local	BranchRouterCard	target	val	-	=	-
+222	1654	25	local	BranchRouterCard	currentFailureNode	val	-	=	-
+222	1661	54	lambda	BranchRouterCard	target	-	-	-	-
+222	1684	5	function-input	NodeConnectionsCard	state	-	WorkflowEditorUiState	-	-
+222	1685	5	function-input	NodeConnectionsCard	node	-	WorkflowNode	-	-
+222	1686	5	function-input	NodeConnectionsCard	onConnectNodes	-	(String, String, String, String?) -> Unit	-	-
+222	1687	5	function-input	NodeConnectionsCard	onDisconnectAll	-	(String) -> Unit	-	-
+222	1688	5	function-input	NodeConnectionsCard	onUpdateEdge	-	(WorkflowEdge) -> Unit	-	-
+222	1689	5	function-input	NodeConnectionsCard	onRemoveEdge	-	(String) -> Unit	-	-
+222	1691	9	local	NodeConnectionsCard	outgoingEdges	val	-	=	-
+222	1692	9	local	NodeConnectionsCard	incomingEdges	val	-	=	-
+222	1693	9	local	NodeConnectionsCard	allConnected	val	-	=	-
+222	1695	9	local	NodeConnectionsCard	otherNodes	val	-	=	remember
+222	1699	9	local	NodeConnectionsCard	selectedTargetId	var	-	by	remember,mutableStateOf
+222	1700	9	local	NodeConnectionsCard	selectedPort	var	-	by	remember,mutableStateOf
+222	1701	9	local	NodeConnectionsCard	conditionText	var	-	by	remember,mutableStateOf
+222	1702	9	local	NodeConnectionsCard	targetExpanded	var	-	by	remember,mutableStateOf
+222	1703	9	local	NodeConnectionsCard	portExpanded	var	-	by	remember,mutableStateOf
+222	1731	41	lambda	NodeConnectionsCard	edge	-	-	-	-
+222	1732	25	local	NodeConnectionsCard	targetNode	val	-	=	-
+222	1790	41	lambda	NodeConnectionsCard	edge	-	-	-	-
+222	1791	25	local	NodeConnectionsCard	sourceNode	val	-	=	-
+222	1841	21	local	NodeConnectionsCard	currentTargetNode	val	-	=	-
+222	1851	50	lambda	NodeConnectionsCard	target	-	-	-	-
+222	1872	53	lambda	NodeConnectionsCard	port	-	-	-	-
+222	1910	9	constructor-property	NodeTypeMeta	type	val	WorkflowNodeType	-	-
+222	1911	9	constructor-property	NodeTypeMeta	label	val	String	-	-
+222	1912	9	constructor-property	NodeTypeMeta	icon	val	RuntimeIconName	-	-
+222	1913	9	constructor-property	NodeTypeMeta	summary	val	String	-	-
+222	1914	9	constructor-property	NodeTypeMeta	guide	val	String	-	-
+222	2019	13	top	-	EdgePorts	val	-	=	-
+223	10	9	constructor-property	WorkflowEditorUiState	definition	val	WorkflowDefinition	-	-
+223	11	9	constructor-property	WorkflowEditorUiState	selectedNodeId	val	String?	default	-
+223	12	9	constructor-property	WorkflowEditorUiState	connectionSourceId	val	String?	default	-
+223	13	9	constructor-property	WorkflowEditorUiState	canUndo	val	Boolean	default	-
+223	14	9	constructor-property	WorkflowEditorUiState	canRedo	val	Boolean	default	-
+223	15	9	constructor-property	WorkflowEditorUiState	isDirty	val	Boolean	default	-
+223	16	9	constructor-property	WorkflowEditorUiState	isSaving	val	Boolean	default	-
+223	17	9	constructor-property	WorkflowEditorUiState	message	val	String?	default	-
+223	22	5	constructor-input	WorkflowEditHistory	initial	-	WorkflowDefinition	-	-
+223	23	5	constructor-input	WorkflowEditHistory	initiallySaved	-	Boolean	-	-
+223	24	17	constructor-property	WorkflowEditHistory	capacity	val	Int	default	-
+223	26	9	member	WorkflowEditHistory	current	var	WorkflowDefinition	=	-
+223	28	17	member	WorkflowEditHistory	saved	var	WorkflowDefinition?	=	-
+223	29	17	member	WorkflowEditHistory	undo	val	-	=	-
+223	30	17	member	WorkflowEditHistory	redo	val	-	=	-
+223	32	9	member	WorkflowEditHistory	canUndo	val	-	getter	-
+223	33	9	member	WorkflowEditHistory	canRedo	val	-	getter	-
+223	34	9	member	WorkflowEditHistory	isDirty	val	-	getter	-
+223	36	16	function-input	WorkflowEditHistory.commit	next	-	WorkflowDefinition	-	-
+223	46	13	local	WorkflowEditHistory.undo	previous	val	-	=	-
+223	53	13	local	WorkflowEditHistory.redo	next	val	-	=	-
+223	66	9	function-input	WorkflowGraphEditor.calculateNextNodePosition	existingNodes	-	List<WorkflowNode>	-	-
+223	67	9	function-input	WorkflowGraphEditor.calculateNextNodePosition	selectedNodeId	-	String?	default	-
+223	70	13	local	WorkflowGraphEditor.calculateNextNodePosition	selectedNode	val	-	=	-
+223	71	13	local	WorkflowGraphEditor.calculateNextNodePosition	baseX	val	-	=	-
+223	72	13	local	WorkflowGraphEditor.calculateNextNodePosition	baseY	val	-	=	-
+223	74	13	local	WorkflowGraphEditor.calculateNextNodePosition	targetX	var	-	=	-
+223	75	13	local	WorkflowGraphEditor.calculateNextNodePosition	targetY	var	-	=	-
+223	77	22	function-input	WorkflowGraphEditor.calculateNextNodePosition.overlaps	x	-	Float	-	-
+223	77	32	function-input	WorkflowGraphEditor.calculateNextNodePosition.overlaps	y	-	Float	-	-
+223	77	73	lambda	WorkflowGraphEditor.calculateNextNodePosition.overlaps	node	-	-	-	-
+223	88	17	function-input	WorkflowGraphEditor.addNode	definition	-	WorkflowDefinition	-	-
+223	88	49	function-input	WorkflowGraphEditor.addNode	node	-	WorkflowNode	-	-
+223	93	20	function-input	WorkflowGraphEditor.updateNode	definition	-	WorkflowDefinition	-	-
+223	93	52	function-input	WorkflowGraphEditor.updateNode	node	-	WorkflowNode	-	-
+223	101	20	function-input	WorkflowGraphEditor.removeNode	definition	-	WorkflowDefinition	-	-
+223	101	52	function-input	WorkflowGraphEditor.removeNode	nodeId	-	String	-	-
+223	107	17	function-input	WorkflowGraphEditor.connect	definition	-	WorkflowDefinition	-	-
+223	107	49	function-input	WorkflowGraphEditor.connect	edge	-	WorkflowEdge	-	-
+223	115	13	local	WorkflowGraphEditor.connect	candidate	val	-	=	-
+223	122	20	function-input	WorkflowGraphEditor.updateEdge	definition	-	WorkflowDefinition	-	-
+223	122	52	function-input	WorkflowGraphEditor.updateEdge	edge	-	WorkflowEdge	-	-
+223	127	13	local	WorkflowGraphEditor.updateEdge	validationError	val	-	=	-
+223	135	20	function-input	WorkflowGraphEditor.removeEdge	definition	-	WorkflowDefinition	-	-
+223	135	52	function-input	WorkflowGraphEditor.removeEdge	edgeId	-	String	-	-
+224	21	34	function-input	WorkflowNodeDetails	run	-	WorkflowNodeRunState?	-	-
+224	22	9	local	WorkflowNodeDetails	expanded	var	-	by	remember,mutableStateOf
+224	23	9	local	WorkflowNodeDetails	output	val	-	=	-
+224	29	25	lambda	WorkflowNodeDetails	error	-	-	-	-
+224	35	9	local	WorkflowNodeDetails	log	val	-	=	-
+224	45	30	function-input	WorkflowElapsed	state	-	WorkflowRuntimeState	-	-
+224	46	9	local	WorkflowElapsed	now	var	-	by	remember,mutableStateOf
+224	50	9	local	WorkflowElapsed	elapsed	val	-	=	-
+224	56	5	function-input	WorkflowStartDialog	definition	-	WorkflowDefinition	-	-
+224	57	5	function-input	WorkflowStartDialog	supplied	-	Map<String, String>	-	-
+224	58	5	function-input	WorkflowStartDialog	models	-	List<AiModelEntity>	-	-
+224	59	5	function-input	WorkflowStartDialog	availableApks	-	List<DiscoveredApk>	default	-
+224	60	5	function-input	WorkflowStartDialog	onRefreshApks	-	(() -> Unit)?	default	-
+224	61	5	function-input	WorkflowStartDialog	onDismiss	-	() -> Unit	-	-
+224	62	5	function-input	WorkflowStartDialog	onStart	-	(Map<String, String>) -> Unit	-	-
+224	64	9	local	WorkflowStartDialog	required	val	-	=	remember
+224	71	9	local	WorkflowStartDialog	editableDefaults	val	-	=	remember
+224	74	9	local	WorkflowStartDialog	needsModel	val	-	=	remember
+224	81	9	local	WorkflowStartDialog	values	val	-	=	remember,mutableStateMapOf
+224	85	9	local	WorkflowStartDialog	isApkWorkflow	val	-	=	-
+224	92	9	local	WorkflowStartDialog	active	val	-	=	-
+224	93	9	local	WorkflowStartDialog	selectedModelId	var	-	by	remember,mutableStateOf
+224	96	28	lambda	WorkflowStartDialog	id	-	-	-	-
+224	101	9	local	WorkflowStartDialog	selectedProfile	val	-	=	-
+224	102	9	local	WorkflowStartDialog	variants	val	-	=	remember
+224	105	9	local	WorkflowStartDialog	selectedVariant	var	-	by	remember,mutableStateOf
+224	112	9	local	WorkflowStartDialog	canStart	val	-	=	-
+224	136	42	lambda	WorkflowStartDialog	model	-	-	-	-
+224	137	33	local	WorkflowStartDialog	selected	val	-	=	-
+224	141	41	local	WorkflowStartDialog	nextVariants	val	-	=	-
+224	189	48	lambda	WorkflowStartDialog	variant	-	-	-	-
+224	190	37	local	WorkflowStartDialog	selected	val	-	=	-
+224	226	67	lambda	WorkflowStartDialog	key	-	-	-	-
+224	234	44	lambda	WorkflowStartDialog	key	-	-	-	-
+224	248	25	local	WorkflowStartDialog	payload	val	-	=	-
+224	251	29	local	WorkflowStartDialog	variant	val	-	=	-
+224	264	5	function-input	ApkSelectorSection	selectedPath	-	String	-	-
+224	265	5	function-input	ApkSelectorSection	availableApks	-	List<DiscoveredApk>	-	-
+224	266	5	function-input	ApkSelectorSection	onSelectApk	-	(String) -> Unit	-	-
+224	267	5	function-input	ApkSelectorSection	onRefresh	-	(() -> Unit)?	-	-
+224	269	9	local	ApkSelectorSection	showManualInput	var	-	by	remember,mutableStateOf
+224	295	44	lambda	ApkSelectorSection	index	-	-	-	-
+224	295	51	lambda	ApkSelectorSection	apk	-	-	-	-
+224	296	21	local	ApkSelectorSection	isSelected	val	-	=	-
+224	421	27	function-input	formatApkSize	bytes	-	Long	-	-
+224	428	27	function-input	formatApkTime	timestamp	-	Long	-	-
+224	430	9	local	formatApkTime	sdf	val	-	=	-
+225	46	25	function-input	scheduleRepeatLabel	entity	-	WorkflowScheduleEntity	-	-
+225	63	5	function-input	WorkflowScheduleEditDialog	definitions	-	List<WorkflowDefinition>	-	-
+225	64	5	function-input	WorkflowScheduleEditDialog	models	-	List<AiModelEntity>	-	-
+225	65	5	function-input	WorkflowScheduleEditDialog	existing	-	WorkflowScheduleEntity?	-	-
+225	66	5	function-input	WorkflowScheduleEditDialog	onDismiss	-	() -> Unit	-	-
+225	67	5	function-input	WorkflowScheduleEditDialog	onSave	-	(WorkflowScheduleEntity) -> Unit	-	-
+225	69	9	local	WorkflowScheduleEditDialog	name	var	-	by	remember,mutableStateOf
+225	70	9	local	WorkflowScheduleEditDialog	workflowId	var	-	by	remember,mutableStateOf
+225	71	9	local	WorkflowScheduleEditDialog	repeat	var	-	by	remember,mutableStateOf
+225	74	9	local	WorkflowScheduleEditDialog	hour	var	-	by	remember,mutableStateOf
+225	75	9	local	WorkflowScheduleEditDialog	minute	var	-	by	remember,mutableStateOf
+225	76	9	local	WorkflowScheduleEditDialog	intervalMinutes	var	-	by	remember,mutableStateOf
+225	79	9	local	WorkflowScheduleEditDialog	onceAt	var	-	by	remember,mutableStateOf
+225	86	9	local	WorkflowScheduleEditDialog	weekDays	var	-	by	remember,mutableStateOf
+225	87	9	local	WorkflowScheduleEditDialog	cronExpression	var	-	by	remember,mutableStateOf
+225	88	9	local	WorkflowScheduleEditDialog	variablesText	var	-	by	remember,mutableStateOf
+225	89	9	local	WorkflowScheduleEditDialog	workspacePath	var	-	by	remember,mutableStateOf
+225	92	9	local	WorkflowScheduleEditDialog	modelId	var	-	by	remember,mutableStateOf
+225	93	9	local	WorkflowScheduleEditDialog	error	var	-	by	remember,mutableStateOf
+225	144	88	lambda	WorkflowScheduleEditDialog	c	-	-	-	-
+225	190	25	local	WorkflowScheduleEditDialog	parsed	val	-	=	-
+225	209	5	function-input	validateAndBuild	existing	-	WorkflowScheduleEntity?	-	-
+225	210	5	function-input	validateAndBuild	name	-	String	-	-
+225	211	5	function-input	validateAndBuild	workflowId	-	String	-	-
+225	212	5	function-input	validateAndBuild	definitions	-	List<WorkflowDefinition>	-	-
+225	213	5	function-input	validateAndBuild	repeat	-	WorkflowScheduleRepeat	-	-
+225	214	5	function-input	validateAndBuild	hour	-	String	-	-
+225	215	5	function-input	validateAndBuild	minute	-	String	-	-
+225	216	5	function-input	validateAndBuild	intervalMinutes	-	String	-	-
+225	217	5	function-input	validateAndBuild	onceAt	-	String	-	-
+225	218	5	function-input	validateAndBuild	weekDays	-	String	-	-
+225	219	5	function-input	validateAndBuild	cronExpression	-	String	-	-
+225	220	5	function-input	validateAndBuild	variablesText	-	String	-	-
+225	221	5	function-input	validateAndBuild	workspacePath	-	String	-	-
+225	222	5	function-input	validateAndBuild	modelId	-	String	-	-
+225	226	9	local	validateAndBuild	variables	val	-	=	-
+225	230	9	local	validateAndBuild	now	val	-	=	-
+225	233	17	local	validateAndBuild	h	val	-	=	-
+225	234	17	local	validateAndBuild	m	val	-	=	-
+225	239	17	local	validateAndBuild	minutes	val	-	=	-
+225	247	17	local	validateAndBuild	parser	val	-	=	-
+225	248	17	local	validateAndBuild	target	val	-	=	-
+225	250	22	catch	validateAndBuild	_	-	ParseException	-	-
+225	257	17	local	validateAndBuild	h	val	-	=	-
+225	258	17	local	validateAndBuild	m	val	-	=	-
+225	260	17	local	validateAndBuild	days	val	-	=	-
+225	265	17	local	validateAndBuild	expr	val	-	=	-
+225	269	17	local	validateAndBuild	next	val	-	=	-
+225	277	5	function-input	buildEntity	existing	-	WorkflowScheduleEntity?	-	-
+225	278	5	function-input	buildEntity	name	-	String	-	-
+225	279	5	function-input	buildEntity	workflowId	-	String	-	-
+225	280	5	function-input	buildEntity	repeat	-	WorkflowScheduleRepeat	-	-
+225	281	5	function-input	buildEntity	hour	-	Int?	-	-
+225	282	5	function-input	buildEntity	minute	-	Int?	-	-
+225	283	5	function-input	buildEntity	intervalMinutes	-	Int?	-	-
+225	284	5	function-input	buildEntity	onceAtEpochMillis	-	Long?	-	-
+225	285	5	function-input	buildEntity	variables	-	Map<String, String>	-	-
+225	286	5	function-input	buildEntity	workspacePath	-	String	-	-
+225	287	5	function-input	buildEntity	modelId	-	String	-	-
+225	288	5	function-input	buildEntity	now	-	Long	-	-
+225	289	5	function-input	buildEntity	weekDays	-	String?	default	-
+225	290	5	function-input	buildEntity	cronExpression	-	String?	default	-
+225	313	28	function-input	parseVariables	text	-	String	-	-
+225	314	9	local	parseVariables	map	val	-	=	-
+225	315	28	lambda	parseVariables	raw	-	-	-	-
+225	316	13	local	parseVariables	line	val	-	=	-
+225	317	13	local	parseVariables	index	val	-	=	-
+225	324	29	function-input	formatVariables	variablesJson	-	String?	-	-
+225	335	5	function-input	SimplePickerField	label	-	String	-	-
+225	336	5	function-input	SimplePickerField	value	-	String	-	-
+225	337	5	function-input	SimplePickerField	options	-	List<Pair<String, String>>	-	-
+225	338	5	function-input	SimplePickerField	onSelect	-	(String) -> Unit	-	-
+225	340	9	local	SimplePickerField	expanded	var	-	by	remember,mutableStateOf
+225	341	9	local	SimplePickerField	interactionSource	val	-	=	remember
+225	367	32	destructured	SimplePickerField	id	val	-	-	-
+225	367	36	destructured	SimplePickerField	optionLabel	val	-	-	-
+226	67	5	function-input	WorkflowScreen	projectName	-	String	default	-
+226	68	5	function-input	WorkflowScreen	initialWorkflowId	-	String?	default	-
+226	69	5	function-input	WorkflowScreen	initialVariables	-	Map<String, String>	default	-
+226	70	5	function-input	WorkflowScreen	initialExecutionId	-	String?	default	-
+226	71	5	function-input	WorkflowScreen	onBack	-	() -> Unit	-	-
+226	72	5	function-input	WorkflowScreen	viewModel	-	WorkflowViewModel	default	koinViewModel
+226	74	9	local	WorkflowScreen	definitions	val	-	by	collectAsStateWithLifecycle
+226	75	9	local	WorkflowScreen	history	val	-	by	collectAsStateWithLifecycle
+226	76	9	local	WorkflowScreen	models	val	-	by	collectAsStateWithLifecycle
+226	77	9	local	WorkflowScreen	schedules	val	-	by	collectAsStateWithLifecycle
+226	78	9	local	WorkflowScreen	backgroundRuns	val	-	by	collectAsStateWithLifecycle
+226	79	9	local	WorkflowScreen	error	val	-	by	collectAsStateWithLifecycle
+226	80	9	local	WorkflowScreen	snackbar	val	-	=	remember
+226	82	9	local	WorkflowScreen	pendingRun	var	-	by	remember,mutableStateOf
+226	83	9	local	WorkflowScreen	scheduleEditor	var	-	by	remember,mutableStateOf
+226	84	9	local	WorkflowScreen	scheduleEditorIsNew	var	-	by	remember,mutableStateOf
+226	85	9	local	WorkflowScreen	activeState	val	-	by	collectAsStateWithLifecycle
+226	86	9	local	WorkflowScreen	approval	val	-	by	collectAsStateWithLifecycle
+226	87	9	local	WorkflowScreen	editorState	val	-	by	collectAsStateWithLifecycle
+226	88	9	local	WorkflowScreen	discardRequested	var	-	by	rememberSaveable,mutableStateOf
+226	93	9	local	WorkflowScreen	autoStarted	var	-	by	rememberSaveable,mutableStateOf
+226	118	9	lambda	WorkflowScreen	padding	-	-	-	-
+226	179	21	lambda	WorkflowScreen	request	-	-	-	-
+226	180	48	lambda	WorkflowScreen	approved	-	-	-	-
+226	180	58	lambda	WorkflowScreen	variables	-	-	-	-
+226	182	23	lambda	WorkflowScreen	definition	-	-	-	-
+226	184	13	local	WorkflowScreen	apks	var	-	by	remember,mutableStateOf
+226	185	13	local	WorkflowScreen	apkScope	val	-	=	rememberCoroutineScope
+226	198	13	lambda	WorkflowScreen	variables	-	-	-	-
+226	223	24	lambda	WorkflowScreen	entity	-	-	-	-
+226	234	5	function-input	WorkflowCatalog	definitions	-	List<WorkflowDefinition>	-	-
+226	235	5	function-input	WorkflowCatalog	onRun	-	(WorkflowDefinition) -> Unit	-	-
+226	236	5	function-input	WorkflowCatalog	onEdit	-	(WorkflowDefinition) -> Unit	-	-
+226	237	5	function-input	WorkflowCatalog	onDelete	-	(WorkflowDefinition) -> Unit	-	-
+226	238	5	function-input	WorkflowCatalog	onCreate	-	() -> Unit	-	-
+226	239	5	function-input	WorkflowCatalog	history	-	List<WorkflowHistoryEntry>	-	-
+226	240	5	function-input	WorkflowCatalog	onHistory	-	(WorkflowRuntimeState) -> Unit	-	-
+226	241	5	function-input	WorkflowCatalog	onRerun	-	(WorkflowHistoryEntry) -> Unit	-	-
+226	242	5	function-input	WorkflowCatalog	backgroundRuns	-	List<WorkflowRuntimeState>	-	-
+226	243	5	function-input	WorkflowCatalog	onViewBackgroundRun	-	(String) -> Unit	-	-
+226	244	5	function-input	WorkflowCatalog	schedules	-	List<WorkflowScheduleEntity>	default	-
+226	245	5	function-input	WorkflowCatalog	onNewSchedule	-	() -> Unit	default	-
+226	246	5	function-input	WorkflowCatalog	onEditSchedule	-	(WorkflowScheduleEntity) -> Unit	default	-
+226	247	5	function-input	WorkflowCatalog	onToggleSchedule	-	(String, Boolean) -> Unit	default	-
+226	247	53	lambda	WorkflowCatalog	_	-	-	-	-
+226	247	56	lambda	WorkflowCatalog	_	-	-	-	-
+226	248	5	function-input	WorkflowCatalog	onDeleteSchedule	-	(String) -> Unit	default	-
+226	249	5	function-input	WorkflowCatalog	modifier	-	Modifier	default	-
+226	251	9	local	WorkflowCatalog	deleteRequested	var	-	by	remember,mutableStateOf
+226	302	47	lambda	WorkflowCatalog	workflow	-	-	-	-
+226	354	63	lambda	WorkflowCatalog	schedule	-	-	-	-
+226	355	21	local	WorkflowCatalog	workflowName	val	-	=	-
+226	365	67	lambda	WorkflowCatalog	next	-	-	-	-
+226	376	67	lambda	WorkflowCatalog	last	-	-	-	-
+226	394	71	lambda	WorkflowCatalog	entry	-	-	-	-
+226	395	17	local	WorkflowCatalog	run	val	-	=	-
+226	427	28	lambda	WorkflowCatalog	workflow	-	-	-	-
+226	447	5	function-input	WorkflowRunView	state	-	WorkflowRuntimeState	-	-
+226	448	5	function-input	WorkflowRunView	onCancel	-	() -> Unit	-	-
+226	449	5	function-input	WorkflowRunView	modifier	-	Modifier	default	-
+226	452	13	local	WorkflowRunView	selectedNode	var	-	by	remember,mutableStateOf
+226	458	25	local	WorkflowRunView	node	val	-	=	-
+226	480	26	function-input	WorkflowTimelineView	state	-	WorkflowRuntimeState	-	-
+226	480	55	function-input	WorkflowTimelineView	modifier	-	Modifier	default	-
+226	485	58	lambda	WorkflowTimelineView	node	-	-	-	-
+226	486	17	local	WorkflowTimelineView	run	val	-	=	-
+226	487	17	local	WorkflowTimelineView	status	val	-	=	-
+226	488	17	local	WorkflowTimelineView	isRunning	val	-	=	-
+226	489	17	local	WorkflowTimelineView	isWaiting	val	-	=	-
+226	490	17	local	WorkflowTimelineView	color	val	-	=	-
+226	492	17	local	WorkflowTimelineView	pulseAlpha	val	-	=	-
+226	493	21	local	WorkflowTimelineView	infiniteTransition	val	-	=	rememberInfiniteTransition
+226	494	21	local	WorkflowTimelineView	alpha	val	-	by	-
+226	510	17	local	WorkflowTimelineView	cardContainerColor	val	-	=	-
+226	529	29	local	WorkflowTimelineView	duration	val	-	=	-
+226	547	24	function-input	RunSummary	state	-	WorkflowRuntimeState	-	-
+226	548	9	local	RunSummary	color	val	-	=	-
+226	567	28	function-input	ApprovalDialog	request	-	WorkflowApprovalRequest	-	-
+226	567	62	function-input	ApprovalDialog	onDecision	-	(Boolean, Map<String, String>) -> Unit	-	-
+226	568	9	local	ApprovalDialog	haptic	val	-	=	-
+226	572	9	local	ApprovalDialog	values	val	-	=	remember,mutableStateMapOf
+226	579	54	lambda	ApprovalDialog	key	-	-	-	-
+226	590	26	function-input	statusColor	status	-	NodeRunStatus	-	-
+226	598	25	function-input	statusIcon	status	-	NodeRunStatus	-	-
+226	607	26	function-input	statusLabel	status	-	NodeRunStatus	-	-
+226	619	28	function-input	runStatusLabel	status	-	WorkflowRunStatus	-	-
+227	43	9	constructor-property	DiscoveredApk	file	val	File	-	-
+227	44	9	constructor-property	DiscoveredApk	name	val	String	-	-
+227	45	9	constructor-property	DiscoveredApk	relativePath	val	String	-	-
+227	46	9	constructor-property	DiscoveredApk	sandboxPath	val	String	-	-
+227	47	9	constructor-property	DiscoveredApk	sizeBytes	val	Long	-	-
+227	48	9	constructor-property	DiscoveredApk	lastModified	val	Long	-	-
+227	53	9	constructor-property	WorkflowHistoryEntry	state	val	WorkflowRuntimeState	-	-
+227	54	9	constructor-property	WorkflowHistoryEntry	triggerSource	val	String	-	-
+227	55	9	constructor-property	WorkflowHistoryEntry	scheduleId	val	String?	-	-
+227	59	17	constructor-property	WorkflowViewModel	repository	val	WorkflowRepository	-	-
+227	60	17	constructor-property	WorkflowViewModel	runManager	val	WorkflowRunManager	-	-
+227	61	17	constructor-property	WorkflowViewModel	scheduleRepository	val	WorkflowScheduleRepository	-	-
+227	62	17	constructor-property	WorkflowViewModel	hud	val	WorkflowGuiHudBridge	-	-
+227	63	17	constructor-property	WorkflowViewModel	appContext	val	Context	-	-
+227	64	5	constructor-input	WorkflowViewModel	aiModelRepository	-	AiModelRepository	-	-
+227	65	17	constructor-property	WorkflowViewModel	pathManager	val	RuntimePathManager	-	-
+227	66	17	constructor-property	WorkflowViewModel	json	val	Json	-	-
+227	68	9	member	WorkflowViewModel	definitions	val	StateFlow<List<WorkflowDefinition>>	=	stateIn
+227	70	9	member	WorkflowViewModel	history	val	StateFlow<List<WorkflowHistoryEntry>>	=	stateIn
+227	71	16	lambda	WorkflowViewModel	logs	-	-	-	-
+227	73	9	member	WorkflowViewModel	models	val	-	=	stateIn
+227	77	9	member	WorkflowViewModel	schedules	val	StateFlow<List<WorkflowScheduleEntity>>	=	stateIn
+227	80	22	function-input	WorkflowViewModel.saveSchedule	entity	-	WorkflowScheduleEntity	-	-
+227	84	24	function-input	WorkflowViewModel.deleteSchedule	id	-	String	-	-
+227	88	24	function-input	WorkflowViewModel.toggleSchedule	id	-	String	-	-
+227	88	36	function-input	WorkflowViewModel.toggleSchedule	enabled	-	Boolean	-	-
+227	91	17	member	WorkflowViewModel	_error	val	-	=	MutableStateFlow
+227	92	9	member	WorkflowViewModel	error	val	-	=	asStateFlow
+227	96	9	member	WorkflowViewModel	allRuns	val	StateFlow<Map<String, WorkflowRuntimeState>>	=	-
+227	97	9	member	WorkflowViewModel	running	val	StateFlow<Boolean>	=	-
+227	100	9	member	WorkflowViewModel	backgroundActiveRuns	val	StateFlow<List<WorkflowRuntimeState>>	=	stateIn
+227	101	16	lambda	WorkflowViewModel	runs	-	-	-	-
+227	108	17	member	WorkflowViewModel	_viewingRunId	val	-	=	MutableStateFlow
+227	109	9	member	WorkflowViewModel	viewingRunId	val	-	=	asStateFlow
+227	112	17	member	WorkflowViewModel	_historySnapshot	val	-	=	MutableStateFlow
+227	115	9	member	WorkflowViewModel	activeState	val	StateFlow<WorkflowRuntimeState?>	=	stateIn
+227	119	9	lambda	WorkflowViewModel	runs	-	-	-	-
+227	119	15	lambda	WorkflowViewModel	id	-	-	-	-
+227	119	19	lambda	WorkflowViewModel	snapshot	-	-	-	-
+227	129	9	member	WorkflowViewModel	approvalRequest	val	StateFlow<WorkflowApprovalRequest?>	=	stateIn
+227	129	94	lambda	WorkflowViewModel	id	-	-	-	-
+227	133	17	member	WorkflowViewModel	_editorState	val	-	=	MutableStateFlow
+227	134	9	member	WorkflowViewModel	editorState	val	-	=	asStateFlow
+227	136	17	member	WorkflowViewModel	editHistory	var	WorkflowEditHistory?	=	-
+227	146	35	function-input	WorkflowViewModel.scanWorkspaceApks	projectName	-	String	-	-
+227	151	15	function-input	WorkflowViewModel.start	definition	-	WorkflowDefinition	-	-
+227	151	47	function-input	WorkflowViewModel.start	projectName	-	String	-	-
+227	151	68	function-input	WorkflowViewModel.start	variables	-	Map<String, String>	default	-
+227	152	13	local	WorkflowViewModel.start	safeProject	val	-	=	-
+227	153	13	local	WorkflowViewModel.start	workspace	val	-	=	-
+227	159	15	function-input	WorkflowViewModel.rerun	entry	-	WorkflowHistoryEntry	-	-
+227	160	13	local	WorkflowViewModel.rerun	snapshot	val	-	=	-
+227	161	13	local	WorkflowViewModel.rerun	workspace	val	-	=	-
+227	165	31	function-input	WorkflowViewModel.launchAndShow	definition	-	WorkflowDefinition	-	-
+227	165	63	function-input	WorkflowViewModel.launchAndShow	variables	-	Map<String, String>	-	-
+227	165	95	function-input	WorkflowViewModel.launchAndShow	workspace	-	String	-	-
+227	168	17	local	WorkflowViewModel.launchAndShow	result	val	-	=	-
+227	182	17	function-input	WorkflowViewModel.viewRun	executionId	-	String	-	-
+227	186	16	function-input	WorkflowViewModel.decide	nodeId	-	String	-	-
+227	186	32	function-input	WorkflowViewModel.decide	approved	-	Boolean	-	-
+227	186	51	function-input	WorkflowViewModel.decide	variables	-	Map<String, String>	default	-
+227	187	13	local	WorkflowViewModel.decide	executionId	val	-	=	-
+227	192	13	local	WorkflowViewModel.cancel	executionId	val	-	=	-
+227	196	21	function-input	WorkflowViewModel.showHistory	state	-	WorkflowRuntimeState	-	-
+227	212	13	local	WorkflowViewModel.createWorkflow	suffix	val	-	=	-
+227	230	14	function-input	WorkflowViewModel.edit	definition	-	WorkflowDefinition	-	-
+227	232	17	local	WorkflowViewModel.edit	suffix	val	-	=	-
+227	249	28	function-input	WorkflowViewModel.openEditor	definition	-	WorkflowDefinition	-	-
+227	249	60	function-input	WorkflowViewModel.openEditor	initiallySaved	-	Boolean	-	-
+227	250	13	local	WorkflowViewModel.openEditor	history	val	-	=	-
+227	260	20	function-input	WorkflowViewModel.selectNode	nodeId	-	String?	-	-
+227	264	25	function-input	WorkflowViewModel.beginConnection	nodeId	-	String	-	-
+227	272	19	function-input	WorkflowViewModel.connectTo	targetNodeId	-	String	-	-
+227	273	13	local	WorkflowViewModel.connectTo	source	val	-	=	-
+227	283	17	function-input	WorkflowViewModel.addNode	type	-	WorkflowNodeType	-	-
+227	284	13	local	WorkflowViewModel.addNode	state	val	-	=	-
+227	285	13	local	WorkflowViewModel.addNode	suffix	val	-	=	-
+227	286	14	destructured	WorkflowViewModel.addNode	nextX	val	-	-	-
+227	286	21	destructured	WorkflowViewModel.addNode	nextY	val	-	-	-
+227	290	13	local	WorkflowViewModel.addNode	node	val	-	=	-
+227	302	24	function-input	WorkflowViewModel.updateMetadata	name	-	String	-	-
+227	302	38	function-input	WorkflowViewModel.updateMetadata	description	-	String	-	-
+227	302	59	function-input	WorkflowViewModel.updateMetadata	category	-	String	-	-
+227	306	20	function-input	WorkflowViewModel.updateNode	node	-	WorkflowNode	-	-
+227	310	18	function-input	WorkflowViewModel.moveNode	nodeId	-	String	-	-
+227	310	34	function-input	WorkflowViewModel.moveNode	x	-	Float	-	-
+227	310	44	function-input	WorkflowViewModel.moveNode	y	-	Float	-	-
+227	310	90	lambda	WorkflowViewModel.moveNode	definition	-	-	-	-
+227	311	13	local	WorkflowViewModel.moveNode	node	val	-	=	-
+227	316	13	local	WorkflowViewModel.removeSelectedNode	nodeId	val	-	=	-
+227	320	20	function-input	WorkflowViewModel.removeNode	nodeId	-	String	-	-
+227	326	22	function-input	WorkflowViewModel.connectNodes	fromNodeId	-	String	-	-
+227	326	42	function-input	WorkflowViewModel.connectNodes	toNodeId	-	String	-	-
+227	326	60	function-input	WorkflowViewModel.connectNodes	port	-	String	default	-
+227	326	85	function-input	WorkflowViewModel.connectNodes	condition	-	String?	default	-
+227	327	13	local	WorkflowViewModel.connectNodes	edge	val	-	=	-
+227	337	25	function-input	WorkflowViewModel.disconnectNodes	fromNodeId	-	String	-	-
+227	337	45	function-input	WorkflowViewModel.disconnectNodes	toNodeId	-	String	-	-
+227	338	18	lambda	WorkflowViewModel.disconnectNodes	definition	-	-	-	-
+227	339	17	local	WorkflowViewModel.disconnectNodes	toRemove	val	-	=	-
+227	340	41	lambda	WorkflowViewModel.disconnectNodes	acc	-	-	-	-
+227	340	46	lambda	WorkflowViewModel.disconnectNodes	edge	-	-	-	-
+227	344	30	function-input	WorkflowViewModel.disconnectAllForNode	nodeId	-	String	-	-
+227	345	18	lambda	WorkflowViewModel.disconnectAllForNode	definition	-	-	-	-
+227	346	17	local	WorkflowViewModel.disconnectAllForNode	toRemove	val	-	=	-
+227	347	41	lambda	WorkflowViewModel.disconnectAllForNode	acc	-	-	-	-
+227	347	46	lambda	WorkflowViewModel.disconnectAllForNode	edge	-	-	-	-
+227	351	20	function-input	WorkflowViewModel.updateEdge	edge	-	WorkflowEdge	-	-
+227	353	20	function-input	WorkflowViewModel.removeEdge	edgeId	-	String	-	-
+227	356	13	local	WorkflowViewModel.undoEdit	history	val	-	=	-
+227	361	13	local	WorkflowViewModel.redoEdit	history	val	-	=	-
+227	366	13	local	WorkflowViewModel.saveEditor	history	val	-	=	-
+227	374	30	lambda	WorkflowViewModel.saveEditor	error	-	-	-	-
+227	380	24	function-input	WorkflowViewModel.deleteWorkflow	definition	-	WorkflowDefinition	-	-
+227	385	24	function-input	WorkflowViewModel.mutate	selectedNodeId	-	String?	default	-
+227	385	86	function-input	WorkflowViewModel.mutate	block	-	(WorkflowDefinition) -> WorkflowDefinition	-	-
+227	386	13	local	WorkflowViewModel.mutate	history	val	-	=	-
+227	388	26	lambda	WorkflowViewModel.mutate	next	-	-	-	-
+227	392	26	lambda	WorkflowViewModel.mutate	error	-	-	-	-
+227	397	31	function-input	WorkflowViewModel.publishEditor	history	-	WorkflowEditHistory	-	-
+227	397	61	function-input	WorkflowViewModel.publishEditor	selectedNodeId	-	String?	-	-
+227	397	86	function-input	WorkflowViewModel.publishEditor	message	-	String?	default	-
+227	398	13	local	WorkflowViewModel.publishEditor	connectionSourceId	val	-	=	-
+227	399	24	lambda	WorkflowViewModel.publishEditor	id	-	-	-	-
+227	402	55	lambda	WorkflowViewModel.publishEditor	id	-	-	-	-
+227	411	31	function-input	WorkflowViewModel.decodeHistory	log	-	WorkflowExecutionLogEntity	-	-
+227	412	13	local	WorkflowViewModel.decodeHistory	state	val	-	=	-
+227	450	34	function-input	scanApksInWorkspace	workspaceDir	-	File	-	-
+227	450	54	function-input	scanApksInWorkspace	projectName	-	String	-	-
+227	451	9	local	scanApksInWorkspace	safeProject	val	-	=	-
+227	452	9	local	scanApksInWorkspace	projectDir	val	-	=	-
+227	455	9	local	scanApksInWorkspace	targetDirs	val	-	=	-
+227	460	9	local	scanApksInWorkspace	results	val	-	=	-
+227	461	9	local	scanApksInWorkspace	seenPaths	val	-	=	-
+227	463	10	for	scanApksInWorkspace	dir	-	-	-	-
+227	464	13	local	scanApksInWorkspace	isProjectScope	val	-	=	-
+227	469	28	lambda	scanApksInWorkspace	file	-	-	-	-
+227	470	25	local	scanApksInWorkspace	relPath	val	-	=	-
+227	471	25	local	scanApksInWorkspace	sandboxPath	val	-	=	-
+227	474	29	local	scanApksInWorkspace	relToWorkspace	val	-	=	-
+228	18	17	member	WorkflowHudLifecycleOwner	lifecycleRegistry	val	-	=	-
+228	19	17	member	WorkflowHudLifecycleOwner	savedStateRegistryController	val	-	=	-
+228	20	17	member	WorkflowHudLifecycleOwner	store	val	-	=	-
+228	22	18	member	WorkflowHudLifecycleOwner	lifecycle	val	Lifecycle	getter	-
+228	23	18	member	WorkflowHudLifecycleOwner	viewModelStore	val	ViewModelStore	getter	-
+228	24	18	member	WorkflowHudLifecycleOwner	savedStateRegistry	val	SavedStateRegistry	getter	-
+228	46	16	function-input	WorkflowHudLifecycleOwner.attach	view	-	View	-	-
+229	32	5	function-input	WorkflowHudOverlay	session	-	WorkflowGuiHudBridge.Session	-	-
+229	33	5	function-input	WorkflowHudOverlay	onStop	-	() -> Unit	-	-
+229	34	5	function-input	WorkflowHudOverlay	onDismiss	-	() -> Unit	-	-
+229	36	9	local	WorkflowHudOverlay	phaseColor	val	-	=	-
+229	43	9	local	WorkflowHudOverlay	phaseLabel	val	-	=	-
+230	38	9	member	WorkflowHudService	hud	val	WorkflowGuiHudBridge	by	-
+230	40	17	member	WorkflowHudService	windowManager	var	WindowManager?	=	-
+230	41	17	member	WorkflowHudService	composeView	var	ComposeView?	=	-
+230	42	17	member	WorkflowHudService	lifecycleOwner	var	WorkflowHudLifecycleOwner?	=	-
+230	43	17	member	WorkflowHudService	windowParams	var	WindowManager.LayoutParams?	=	-
+230	44	17	member	WorkflowHudService	attached	var	-	=	-
+230	45	17	member	WorkflowHudService	serviceScope	val	-	=	-
+230	48	17	member	WorkflowHudService	appInForeground	var	-	=	-
+230	49	17	member	WorkflowHudService	startedActivities	var	-	=	-
+230	50	17	member	WorkflowHudService	lastSession	var	WorkflowGuiHudBridge.Session?	=	-
+230	51	17	member	WorkflowHudService	dismissJob	var	Job?	=	-
+230	53	17	member	WorkflowHudService	activityCallbacks	val	-	=	-
+230	54	40	function-input	WorkflowHudService.<object>.onActivityStarted	activity	-	android.app.Activity	-	-
+230	62	40	function-input	WorkflowHudService.<object>.onActivityStopped	activity	-	android.app.Activity	-	-
+230	70	40	function-input	WorkflowHudService.<object>.onActivityCreated	activity	-	android.app.Activity	-	-
+230	70	72	function-input	WorkflowHudService.<object>.onActivityCreated	savedInstanceState	-	Bundle?	-	-
+230	71	50	function-input	WorkflowHudService.<object>.onActivitySaveInstanceState	activity	-	android.app.Activity	-	-
+230	71	82	function-input	WorkflowHudService.<object>.onActivitySaveInstanceState	outState	-	Bundle	-	-
+230	72	40	function-input	WorkflowHudService.<object>.onActivityResumed	activity	-	android.app.Activity	-	-
+230	73	39	function-input	WorkflowHudService.<object>.onActivityPaused	activity	-	android.app.Activity	-	-
+230	74	42	function-input	WorkflowHudService.<object>.onActivityDestroyed	activity	-	android.app.Activity	-	-
+230	77	25	function-input	WorkflowHudService.onBind	intent	-	Intent?	-	-
+230	91	13	local	WorkflowHudService.onCreate	params	val	-	=	-
+230	110	13	local	WorkflowHudService.onCreate	owner	val	-	=	-
+230	114	13	local	WorkflowHudService.onCreate	view	val	-	=	-
+230	120	25	local	WorkflowHudService.onCreate	session	val	-	by	collectAsState
+230	121	25	local	WorkflowHudService.onCreate	current	val	-	=	-
+230	138	35	lambda	WorkflowHudService.onCreate	session	-	-	-	-
+230	151	29	local	WorkflowHudService.onCreate	s	val	-	=	-
+230	165	13	local	WorkflowHudService.updateAttachment	session	val	-	=	-
+230	166	13	local	WorkflowHudService.updateAttachment	shouldShow	val	-	=	-
+230	174	13	local	WorkflowHudService.attachOverlay	wm	val	-	=	-
+230	175	13	local	WorkflowHudService.attachOverlay	view	val	-	=	-
+230	176	13	local	WorkflowHudService.attachOverlay	params	val	-	=	-
+230	186	13	local	WorkflowHudService.detachOverlay	wm	val	-	=	-
+230	187	13	local	WorkflowHudService.detachOverlay	view	val	-	=	-
+230	208	19	function-input	WorkflowHudService.Companion.start	context	-	Context	-	-
+230	212	18	function-input	WorkflowHudService.Companion.stop	context	-	Context	-	-

@@ -26,4 +26,4 @@ dart analyze --fatal-infos lib test tool
 flutter test --no-pub -r expanded
 ```
 
-路由来源与范围见 [导航账本](docs/navigation.md)。测试夹具只在 test/，包括迟到回包、并发保存、空稿、外部冲突、窄窗输入法、硬键盘快捷键、浏览器返回及隐藏面板状态。云端组件测试不能替代 ARM64 平板上触摸、旋转、IME、WebView 和 PTY 的实测。
+路由来源与范围见 [导航账本](docs/navigation.md)。17 个 feature 模块的具名与无名输入见 [静态字段索引](docs/feature-state/README.md)。测试夹具只在 test/，包括迟到回包、并发保存、空稿、外部冲突、窄窗输入法、硬键盘快捷键、浏览器返回及隐藏面板状态。云端组件测试不能替代 ARM64 平板上触摸、旋转、IME、WebView 和 PTY 的实测。

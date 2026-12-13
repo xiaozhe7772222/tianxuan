@@ -1,0 +1,101 @@
+file	line	column	kind	owner	name	mode	explicit_type	binding	state_calls
+120	7	5	top	-	featureKnowledgeModule	val	-	=	viewModel
+121	23	5	function-input	AddDocumentDialog	onDismiss	-	() -> Unit	-	-
+121	24	5	function-input	AddDocumentDialog	onAdd	-	(name: String, content: String) -> Unit	-	-
+121	24	13	function-type	AddDocumentDialog	name	-	String	-	-
+121	24	27	function-type	AddDocumentDialog	content	-	String	-	-
+121	25	5	function-input	AddDocumentDialog	isLoading	-	Boolean	-	-
+121	27	9	local	AddDocumentDialog	name	var	-	by	remember,mutableStateOf
+121	28	9	local	AddDocumentDialog	content	var	-	by	remember,mutableStateOf
+122	22	5	function-input	EmbeddingSettingsCard	embeddingModel	-	String	-	-
+122	23	5	function-input	EmbeddingSettingsCard	embeddingEndpointSuffix	-	String	-	-
+122	24	5	function-input	EmbeddingSettingsCard	onSave	-	(String, String) -> Unit	-	-
+122	25	5	function-input	EmbeddingSettingsCard	onSemanticSearch	-	() -> Unit	-	-
+122	26	5	function-input	EmbeddingSettingsCard	canSearch	-	Boolean	-	-
+122	28	9	local	EmbeddingSettingsCard	expanded	var	-	by	remember,mutableStateOf
+122	34	17	local	EmbeddingSettingsCard	model	var	-	by	remember,mutableStateOf
+122	35	17	local	EmbeddingSettingsCard	suffix	var	-	by	remember,mutableStateOf
+122	36	17	local	EmbeddingSettingsCard	changed	val	-	=	-
+123	53	5	function-input	KnowledgeScreen	onBack	-	() -> Unit	-	-
+123	54	5	function-input	KnowledgeScreen	viewModel	-	KnowledgeViewModel	default	koinViewModel
+123	56	9	local	KnowledgeScreen	context	val	-	=	-
+123	57	9	local	KnowledgeScreen	documents	val	-	by	collectAsStateWithLifecycle
+123	58	9	local	KnowledgeScreen	query	val	-	by	collectAsStateWithLifecycle
+123	59	9	local	KnowledgeScreen	hits	val	-	by	collectAsStateWithLifecycle
+123	60	9	local	KnowledgeScreen	searching	val	-	by	collectAsStateWithLifecycle
+123	61	9	local	KnowledgeScreen	error	val	-	by	collectAsStateWithLifecycle
+123	62	9	local	KnowledgeScreen	adding	val	-	by	collectAsStateWithLifecycle
+123	63	9	local	KnowledgeScreen	reEmbedding	val	-	by	collectAsStateWithLifecycle
+123	64	9	local	KnowledgeScreen	embeddingModel	val	-	by	collectAsStateWithLifecycle
+123	65	9	local	KnowledgeScreen	suffix	val	-	by	collectAsStateWithLifecycle
+123	66	9	local	KnowledgeScreen	showAddDialog	var	-	by	remember,mutableStateOf
+123	67	9	local	KnowledgeScreen	deleting	var	-	by	remember,mutableStateOf
+123	68	9	local	KnowledgeScreen	embedding	var	-	by	remember,mutableStateOf
+123	69	9	local	KnowledgeScreen	picker	val	-	=	rememberLauncherForActivityResult
+123	69	94	lambda	KnowledgeScreen	uri	-	-	-	-
+123	72	96	lambda	KnowledgeScreen	padding	-	-	-	-
+123	110	58	lambda	KnowledgeScreen	doc	-	-	-	-
+123	121	32	lambda	KnowledgeScreen	model	-	-	-	-
+123	121	39	lambda	KnowledgeScreen	endpoint	-	-	-	-
+123	136	23	lambda	KnowledgeScreen	name	-	-	-	-
+123	136	29	lambda	KnowledgeScreen	text	-	-	-	-
+123	143	21	lambda	KnowledgeScreen	doc	-	-	-	-
+123	147	22	lambda	KnowledgeScreen	doc	-	-	-	-
+123	151	18	lambda	KnowledgeScreen	message	-	-	-	-
+123	162	25	function-input	ImportCard	adding	-	Boolean	-	-
+123	162	42	function-input	ImportCard	onPick	-	() -> Unit	-	-
+123	162	62	function-input	ImportCard	onPaste	-	() -> Unit	-	-
+123	185	22	function-input	HitCard	hit	-	KnowledgeHit	-	-
+123	186	9	local	HitCard	expanded	var	-	by	remember,mutableStateOf
+123	203	26	function-input	DocumentCard	doc	-	KbDocumentEntity	-	-
+123	203	49	function-input	DocumentCard	onDelete	-	() -> Unit	-	-
+123	203	71	function-input	DocumentCard	onEmbed	-	() -> Unit	-	-
+123	203	92	function-input	DocumentCard	embeddingId	-	String?	-	-
+123	204	9	local	DocumentCard	context	val	-	=	-
+123	205	9	local	DocumentCard	personal	val	-	=	-
+123	206	9	local	DocumentCard	status	val	-	=	-
+123	221	25	local	DocumentCard	clipboard	val	-	=	-
+123	237	27	function-input	ConfirmAction	title	-	String	-	-
+123	237	42	function-input	ConfirmAction	body	-	String	-	-
+123	237	56	function-input	ConfirmAction	label	-	String	-	-
+123	237	71	function-input	ConfirmAction	dismiss	-	() -> Unit	-	-
+123	237	92	function-input	ConfirmAction	action	-	() -> Unit	-	-
+124	22	17	constructor-property	KnowledgeViewModel	knowledgeManager	val	KnowledgeManager	-	-
+124	23	17	constructor-property	KnowledgeViewModel	settingsDataStore	val	SettingsDataStore	-	-
+124	25	17	member	KnowledgeViewModel	sharing	val	-	=	-
+124	26	9	member	KnowledgeViewModel	embeddingModel	val	-	=	stateIn
+124	28	9	member	KnowledgeViewModel	embeddingEndpointSuffix	val	-	=	stateIn
+124	31	27	function-input	KnowledgeViewModel.setEmbeddingModel	value	-	String	-	-
+124	35	36	function-input	KnowledgeViewModel.setEmbeddingEndpointSuffix	value	-	String	-	-
+124	39	9	member	KnowledgeViewModel	documents	val	StateFlow<List<KbDocumentEntity>>	=	stateIn
+124	42	17	member	KnowledgeViewModel	_searchQuery	val	-	=	MutableStateFlow
+124	43	9	member	KnowledgeViewModel	searchQuery	val	StateFlow<String>	=	-
+124	44	17	member	KnowledgeViewModel	_searchResults	val	-	=	MutableStateFlow
+124	45	9	member	KnowledgeViewModel	searchResults	val	StateFlow<List<KnowledgeHit>>	=	-
+124	46	17	member	KnowledgeViewModel	_searching	val	-	=	MutableStateFlow
+124	47	9	member	KnowledgeViewModel	searching	val	StateFlow<Boolean>	=	-
+124	48	17	member	KnowledgeViewModel	_error	val	-	=	MutableStateFlow
+124	49	9	member	KnowledgeViewModel	error	val	StateFlow<String?>	=	-
+124	50	17	member	KnowledgeViewModel	_adding	val	-	=	MutableStateFlow
+124	51	9	member	KnowledgeViewModel	adding	val	StateFlow<Boolean>	=	-
+124	52	17	member	KnowledgeViewModel	_reEmbedding	val	-	=	MutableStateFlow
+124	53	9	member	KnowledgeViewModel	reEmbedding	val	StateFlow<String?>	=	-
+124	55	21	function-input	KnowledgeViewModel.addDocument	name	-	String	-	-
+124	55	35	function-input	KnowledgeViewModel.addDocument	content	-	String	-	-
+124	57	24	function-input	KnowledgeViewModel.importDocument	resolver	-	ContentResolver	-	-
+124	57	51	function-input	KnowledgeViewModel.importDocument	uri	-	Uri	-	-
+124	59	21	function-input	KnowledgeViewModel.add	action	-	suspend () -> String	-	-
+124	67	22	catch	KnowledgeViewModel.add	cancel	-	CancellationException	-	-
+124	69	22	catch	KnowledgeViewModel.add	invalid	-	IllegalArgumentException	-	-
+124	71	22	catch	KnowledgeViewModel.add	_	-	Exception	-	-
+124	79	24	function-input	KnowledgeViewModel.removeDocument	docId	-	String	-	-
+124	84	22	catch	KnowledgeViewModel.removeDocument	cancel	-	CancellationException	-	-
+124	86	22	catch	KnowledgeViewModel.removeDocument	_	-	Exception	-	-
+124	92	17	function-input	KnowledgeViewModel.reEmbed	docId	-	String	-	-
+124	98	22	catch	KnowledgeViewModel.reEmbed	cancel	-	CancellationException	-	-
+124	100	22	catch	KnowledgeViewModel.reEmbed	_	-	Exception	-	-
+124	108	17	member	KnowledgeViewModel	searchJob	var	Job?	=	-
+124	110	16	function-input	KnowledgeViewModel.search	query	-	String	-	-
+124	110	31	function-input	KnowledgeViewModel.search	semantic	-	Boolean	default	-
+124	120	22	catch	KnowledgeViewModel.search	cancel	-	CancellationException	-	-
+124	122	22	catch	KnowledgeViewModel.search	_	-	Exception	-	-

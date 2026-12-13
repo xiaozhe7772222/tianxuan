@@ -1,0 +1,118 @@
+file	line	column	kind	owner	name	mode	explicit_type	binding	state_calls
+125	17	5	top	-	navigationModule	val	-	=	-
+126	41	5	function-input	AdaptiveAppShell	selected	-	MainDestination	-	-
+126	42	5	function-input	AdaptiveAppShell	onNavigate	-	(MainDestination) -> Unit	-	-
+126	43	5	function-input	AdaptiveAppShell	modifier	-	Modifier	default	-
+126	44	5	function-input	AdaptiveAppShell	widthClass	-	TianXuanWidthClass	default	rememberWidthClass
+126	46	5	function-input	AdaptiveAppShell	content	-	@Composable (Modifier) -> Unit	-	-
+126	78	5	function-input	AdaptiveNavigationScaffold	selected	-	MainDestination	-	-
+126	79	5	function-input	AdaptiveNavigationScaffold	onNavigate	-	(MainDestination) -> Unit	-	-
+126	80	5	function-input	AdaptiveNavigationScaffold	modifier	-	Modifier	default	-
+126	81	5	function-input	AdaptiveNavigationScaffold	widthClass	-	TianXuanWidthClass	default	rememberWidthClass
+126	82	5	function-input	AdaptiveNavigationScaffold	hasLiquidBackdrop	-	Boolean	-	-
+126	84	5	function-input	AdaptiveNavigationScaffold	bottomBarVisible	-	Boolean	-	-
+126	85	5	function-input	AdaptiveNavigationScaffold	content	-	@Composable (Modifier) -> Unit	-	-
+126	87	9	local	AdaptiveNavigationScaffold	usePermanentNav	val	-	=	-
+126	97	17	local	AdaptiveNavigationScaffold	isVisible	val	-	by	rememberUpdatedState
+126	98	17	local	AdaptiveNavigationScaffold	interaction	val	-	=	-
+126	114	36	lambda	AdaptiveNavigationScaffold	destination	-	-	-	-
+127	19	18	function-input	GuestTerminalActivity.Companion.open	context	-	Context	-	-
+127	24	27	function-input	GuestTerminalActivity.onCreate	savedInstanceState	-	Bundle?	-	-
+127	34	33	function-input	StandaloneTerminal	onBack	-	() -> Unit	-	-
+127	34	53	function-input	StandaloneTerminal	project	-	String	-	-
+127	35	9	local	StandaloneTerminal	context	val	-	=	-
+128	29	5	function-input	HomeGitProjectChooser	onBack	-	() -> Unit	-	-
+128	30	5	function-input	HomeGitProjectChooser	onOpenProject	-	(String) -> Unit	-	-
+128	31	5	function-input	HomeGitProjectChooser	onOpenProjects	-	() -> Unit	-	-
+128	32	5	function-input	HomeGitProjectChooser	viewModel	-	WorkspaceViewModel	default	koinViewModel
+128	34	9	local	HomeGitProjectChooser	projects	val	-	by	collectAsStateWithLifecycle
+128	35	9	local	HomeGitProjectChooser	loading	val	-	by	collectAsStateWithLifecycle
+128	39	10	lambda	HomeGitProjectChooser	padding	-	-	-	-
+128	65	45	lambda	HomeGitProjectChooser	project	-	-	-	-
+129	7	5	function-input	homeStarGateNavigator	navigateMain	-	(MainDestination) -> Unit	-	-
+129	8	5	function-input	homeStarGateNavigator	pushFromHome	-	(AppDestination) -> Unit	-	-
+129	9	25	lambda	homeStarGateNavigator	gate	-	-	-	-
+130	70	62	constructor-property	WorkshopScriptEditorDestination	type	val	String	-	-
+130	71	59	constructor-property	WorkspaceExplorerDestination	projectName	val	String	-	-
+130	71	84	constructor-property	WorkspaceExplorerDestination	initialPath	val	String	default	-
+130	72	52	constructor-property	CodeEditorDestination	projectName	val	String	-	-
+130	72	77	constructor-property	CodeEditorDestination	relativePath	val	String	-	-
+130	88	52	constructor-property	ToolDetailDestination	toolId	val	String	-	-
+130	98	53	constructor-property	ModelEditorDestination	modelId	val	String?	default	-
+130	108	50	constructor-property	TerminalDestination	toolId	val	String	default	-
+130	108	75	constructor-property	TerminalDestination	project	val	String	default	-
+130	111	55	constructor-property	GitRepositoryDestination	projectName	val	String	-	-
+130	113	9	constructor-property	WorkflowDestination	projectName	val	String	default	-
+130	114	9	constructor-property	WorkflowDestination	workflowId	val	String?	default	-
+130	115	9	constructor-property	WorkflowDestination	initialVariables	val	Map<String, String>	default	-
+130	117	9	constructor-property	WorkflowDestination	executionId	val	String?	default	-
+130	125	5	function-input	TianXuanNavHost	globalNavigationBus	-	top.wkbin.tianxuan.core.common.navigation.GlobalNavigationBus?	default	-
+130	130	9	local	TianXuanNavHost	chatViewModel	val	ChatViewModel	=	koinViewModel
+130	133	9	local	TianXuanNavHost	browserViewModel	val	top.wkbin.tianxuan.ui.browser.BrowserViewModel	=	koinViewModel
+130	134	9	local	TianXuanNavHost	browserUiState	val	-	by	collectAsStateWithLifecycle
+130	138	9	local	TianXuanNavHost	settingsViewModel	val	SettingsViewModel	=	koinViewModel
+130	139	9	local	TianXuanNavHost	homeStack	val	-	=	rememberNavBackStack
+130	140	9	local	TianXuanNavHost	agentStack	val	-	=	rememberNavBackStack
+130	141	9	local	TianXuanNavHost	workspaceStack	val	-	=	rememberNavBackStack
+130	142	9	local	TianXuanNavHost	settingsStack	val	-	=	rememberNavBackStack
+130	143	9	local	TianXuanNavHost	pendingHealingTask	var	-	by	remember,mutableStateOf
+130	144	9	local	TianXuanNavHost	selectedMain	var	-	by	rememberSaveable,mutableStateOf
+130	146	38	function-input	TianXuanNavHost.pushRaw	destination	-	NavKey	-	-
+130	152	56	lambda	TianXuanNavHost	request	-	-	-	-
+130	159	48	lambda	TianXuanNavHost	target	-	-	-	-
+130	192	9	local	TianXuanNavHost	activeStack	val	-	=	-
+130	199	22	function-input	TianXuanNavHost.navigateMain	destination	-	MainDestination	-	-
+130	204	35	function-input	TianXuanNavHost.push	from	-	NavKey	-	-
+130	204	49	function-input	TianXuanNavHost.push	destination	-	NavKey	-	-
+130	217	9	function-input	TianXuanNavHost.GuardedEntry	destination	-	NavKey	-	-
+130	218	9	function-input	TianXuanNavHost.GuardedEntry	content	-	@Composable () -> Unit	-	-
+130	220	13	local	TianXuanNavHost.GuardedEntry	isActive	val	-	=	-
+130	229	37	local	TianXuanNavHost.GuardedEntry	event	val	-	=	-
+130	239	9	local	TianXuanNavHost	appEntryProvider	val	(NavKey) -> NavEntry<NavKey>	=	-
+130	253	51	lambda	TianXuanNavHost	task	-	-	-	-
+130	261	42	lambda	TianXuanNavHost	project	-	-	-	-
+130	262	41	lambda	TianXuanNavHost	onExit	-	-	-	-
+130	270	40	lambda	TianXuanNavHost	projectName	-	-	-	-
+130	270	53	lambda	TianXuanNavHost	relativePath	-	-	-	-
+130	273	46	lambda	TianXuanNavHost	projectName	-	-	-	-
+130	283	44	lambda	TianXuanNavHost	projectName	-	-	-	-
+130	284	44	lambda	TianXuanNavHost	project	-	-	-	-
+130	287	45	lambda	TianXuanNavHost	projectName	-	-	-	-
+130	291	42	lambda	TianXuanNavHost	destination	-	-	-	-
+130	308	42	lambda	TianXuanNavHost	type	-	-	-	-
+130	322	54	lambda	TianXuanNavHost	destination	-	-	-	-
+130	330	51	lambda	TianXuanNavHost	destination	-	-	-	-
+130	336	40	lambda	TianXuanNavHost	relativePath	-	-	-	-
+130	339	44	lambda	TianXuanNavHost	project	-	-	-	-
+130	345	44	lambda	TianXuanNavHost	destination	-	-	-	-
+130	374	48	lambda	TianXuanNavHost	target	-	-	-	-
+130	593	41	lambda	TianXuanNavHost	toolId	-	-	-	-
+130	594	46	lambda	TianXuanNavHost	toolId	-	-	-	-
+130	595	46	lambda	TianXuanNavHost	toolId	-	-	-	-
+130	595	54	lambda	TianXuanNavHost	toolName	-	-	-	-
+130	595	64	lambda	TianXuanNavHost	logs	-	-	-	-
+130	596	33	local	TianXuanNavHost	prompt	val	-	=	-
+130	605	25	local	TianXuanNavHost	context	val	-	=	-
+130	608	46	lambda	TianXuanNavHost	executable	-	-	-	-
+130	609	43	lambda	TianXuanNavHost	url	-	-	-	-
+130	610	33	local	TianXuanNavHost	targetUrl	val	-	=	-
+130	611	33	local	TianXuanNavHost	intent	val	-	=	-
+130	623	44	lambda	TianXuanNavHost	destination	-	-	-	-
+130	628	46	lambda	TianXuanNavHost	toolId	-	-	-	-
+130	629	46	lambda	TianXuanNavHost	toolId	-	-	-	-
+130	629	54	lambda	TianXuanNavHost	toolName	-	-	-	-
+130	629	64	lambda	TianXuanNavHost	logs	-	-	-	-
+130	630	33	local	TianXuanNavHost	prompt	val	-	=	-
+130	678	36	lambda	TianXuanNavHost	modelId	-	-	-	-
+130	691	45	lambda	TianXuanNavHost	destination	-	-	-	-
+130	746	46	lambda	TianXuanNavHost	prompt	-	-	-	-
+130	753	42	lambda	TianXuanNavHost	destination	-	-	-	-
+130	769	47	lambda	TianXuanNavHost	destination	-	-	-	-
+130	778	9	local	TianXuanNavHost	density	val	-	=	-
+130	779	9	local	TianXuanNavHost	liquidGlassBackdrop	val	-	=	-
+130	780	9	local	TianXuanNavHost	widthClass	val	-	=	rememberWidthClass
+130	782	9	local	TianXuanNavHost	showLiquidBottomBar	val	-	=	-
+130	788	9	local	TianXuanNavHost	entryDecorators	val	-	=	rememberSaveableStateHolderNavEntryDecorator,rememberViewModelStoreNavEntryDecorator
+130	796	9	lambda	TianXuanNavHost	paneModifier	-	-	-	-
+130	818	9	constructor-property	HealingTask	title	val	String	-	-
+130	819	9	constructor-property	HealingTask	prompt	val	String	-	-
