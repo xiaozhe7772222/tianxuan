@@ -1,6 +1,6 @@
 import { workspaceDownloadUrl } from "../api";
 import { formatBytes } from "../format";
-import type { WorkspaceItem } from "../types";
+import { rootHint, WORKSPACE_ROOT, type WorkspaceRow } from "../workspaceRoots";
 import { FILE_CONTENT_UTF16_UNITS, PUT_BODY_BYTES, type WorkspaceWriteUsage } from "../workspaceWrite";
 import { Icon } from "./Icon";
 
@@ -15,7 +15,8 @@ export type WorkspaceSaveStatus = "idle" | keyof typeof SAVE_MESSAGES;
 
 interface ContextPaneProps {
   workspacePath: string;
-  workspaceItems: WorkspaceItem[];
+  workspaceItems: WorkspaceRow[];
+  workspaceListIssue: string;
   workspaceFilePath: string | null;
   workspaceContent: string;
   workspaceDirty: boolean;
@@ -24,7 +25,7 @@ interface ContextPaneProps {
   workspaceSaveStatus: WorkspaceSaveStatus;
   onOpenConversations: () => void;
   onWorkspacePath: () => void;
-  onWorkspaceItem: (item: WorkspaceItem) => void;
+  onWorkspaceItem: (item: WorkspaceRow) => void;
   onWorkspaceRefresh: () => void;
   onWorkspaceContent: (content: string) => void;
   onWorkspaceSave: () => void;
@@ -55,6 +56,7 @@ function WorkspaceSaveUsage({ usage }: { usage: WorkspaceWriteUsage }) {
 export function ContextPane({
   workspacePath,
   workspaceItems,
+  workspaceListIssue,
   workspaceFilePath,
   workspaceContent,
   workspaceDirty,
@@ -110,20 +112,26 @@ export function ContextPane({
         </header>
         <div className="workspace-layout">
           <div className="workspace-list">
-            {!workspaceItems.length && <div className="list-empty">当前工作区为空</div>}
-            {workspaceItems.map((item) => (
-              <button
-                className={`workspace-item${item.path === workspaceFilePath ? " active" : ""}`}
-                type="button"
-                disabled={saving && !item.isDirectory}
-                onClick={() => onWorkspaceItem(item)}
-                key={item.path}
-              >
-                <Icon name={item.isDirectory ? "folder" : "file"} size={15} />
-                <span>{item.name}</span>
-                <small>{item.isDirectory ? "" : formatBytes(item.size)}</small>
-              </button>
-            ))}
+            {workspaceListIssue
+              ? <div className="workspace-file-issue" role="alert">{workspaceListIssue}</div>
+              : !workspaceItems.length && <div className="list-empty">当前工作区为空</div>}
+            {workspaceItems.map((item, index) => {
+              const root = workspacePath === WORKSPACE_ROOT;
+              const hint = root ? rootHint(item.rootStatus) : "";
+              return (
+                <button
+                  className={`workspace-item${item.path === workspaceFilePath ? " active" : ""}${hint ? " unavailable" : ""}`}
+                  type="button"
+                  disabled={Boolean(hint) || (saving && !item.isDirectory)}
+                  onClick={() => onWorkspaceItem(item)}
+                  key={root ? index : item.path}
+                >
+                  <Icon name={item.isDirectory ? "folder" : "file"} size={15} />
+                  <span>{item.name}</span>
+                  <small>{hint || (item.isDirectory ? "" : formatBytes(item.size))}</small>
+                </button>
+              );
+            })}
           </div>
           <div className="workspace-editor-wrap">
             <div className="workspace-editor-heading">

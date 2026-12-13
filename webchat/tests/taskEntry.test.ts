@@ -50,6 +50,9 @@ function fixture(omitEncoder = false) {
   }> = [];
   const listings: Array<ReturnType<typeof Promise.withResolvers<unknown>>> = [];
   const confirmations: string[] = [];
+  const listedPaths: unknown[] = [];
+  const createdWorkspaces: unknown[] = [];
+  let bootstrapRoot: { path: string; payload: unknown } | null = null;
   let discard = false;
   const conversations = [{ id: "A" }, { id: "B" }];
   const calls: string[] = [];
@@ -83,7 +86,19 @@ function fixture(omitEncoder = false) {
       calls.push(path);
       methods.push(options.method ?? "GET");
       cacheModes.push(options.cache);
+      if (path === "/bootstrap" && bootstrapRoot) {
+        return { workspace: { workspace: { rootPath: bootstrapRoot.path }, root: { path: bootstrapRoot.path } } };
+      }
+      if (path === "/conversations" && options.method === "POST") {
+        createdWorkspaces.push((options.body as { workspace?: unknown }).workspace);
+      }
       if (path === "/workspaces") {
+        listedPaths.push((options.query as { path: unknown }).path);
+        if (bootstrapRoot) {
+          const { payload } = bootstrapRoot;
+          bootstrapRoot = null;
+          return payload;
+        }
         const pending = Promise.withResolvers<unknown>();
         listings.push(pending);
         return pending.promise;
@@ -152,7 +167,8 @@ function fixture(omitEncoder = false) {
     return views.get(component);
   }
   return {
-    render, runs, calls, methods, cacheModes, files, listings, confirmations,
+    render, runs, calls, methods, cacheModes, files, listings, confirmations, listedPaths, createdWorkspaces,
+    setRoot(payload: unknown, path = "/workspace") { bootstrapRoot = { path, payload }; },
     allowDiscard(answer: boolean) { discard = answer; },
     setRunHttpStatus(status: number) { runHttpStatus = status; },
     disconnect() { events.onerror(); render(); },
@@ -1346,4 +1362,211 @@ test("workspace saves: stale callbacks cannot bypass the new revision's size gat
   assert.equal(ui.files.length, 2);
   assert.equal(pane(ui).workspaceContent, "new draft");
   assert.equal(pane(ui).workspaceDirty, true);
+});
+
+const rootEntry = (name: string, path: string) => ({ name, path, isDirectory: true, size: 0 });
+async function rootView(items: unknown[]) {
+  const ui = fixture();
+  ui.setRoot({ path: "/workspace", items });
+  await ui.login();
+  assert.deepEqual(ui.listedPaths, ["/workspace"]);
+  return ui;
+}
+
+test("workspace roots: guest aliases and nested paths never target another registration or bind a draft", async () => {
+  for (const entries of [
+    [rootEntry("alias", "/workspace/demo"), rootEntry("demo", "/workspace/other")],
+    [rootEntry("child", "/workspace/parent/child"), rootEntry("parent", "/workspace/elsewhere")],
+  ]) {
+    const ui = await rootView(entries);
+    const before = ui.calls.length;
+    const panel = pane(ui);
+    for (const row of panel.workspaceItems) panel.onWorkspaceItem(row);
+    assert.equal(ui.calls.length, before);
+    assert.equal(pane(ui).workspacePath, "/workspace");
+    assert.equal(ui.files.length, 0);
+    ui.draft();
+    const send = ui.render().onSend("unbound", []);
+    await flush();
+    assert.deepEqual(ui.createdWorkspaces, [undefined]);
+    ui.runs[0].resolve({ taskId: "task-1" });
+    await send;
+  }
+});
+
+test("workspace roots: guest shared locations and reserved roots are visible but never rewritten or queried", async () => {
+  const ui = await rootView([
+    rootEntry("shared", "/sdcard/Download/opaque"),
+    rootEntry("storage", "/sdcard"),
+    rootEntry("sdcard", "/workspace/sdcard"),
+    rootEntry("reserved", "/workspace/sdcard/child"),
+  ]);
+  const panel = pane(ui);
+  assert.equal(panel.workspaceItems.length, 4);
+  const before = ui.calls.length;
+  for (const row of panel.workspaceItems) panel.onWorkspaceItem(row);
+  assert.equal(ui.calls.length, before);
+  assert.equal(panel.workspaceItems[0].rootStatus, "shared");
+  assert.equal(panel.workspaceItems[1].rootStatus, "shared");
+  assert.equal(panel.workspaceItems[2].rootStatus, "reserved");
+  assert.equal(panel.workspaceItems[3].rootStatus, "reserved");
+});
+
+test("workspace roots: matching names, Unicode, a project named sdcard-docs and a child named sdcard still work", async () => {
+  for (const name of ["演示_2.0-甲", "sdcard-docs", "SDCard", "a".repeat(64)]) {
+    const path = "/workspace/" + name;
+    const ui = await rootView([rootEntry(name, path)]);
+    const root = pane(ui);
+    assert.equal(root.workspaceItems[0].rootStatus, "ready");
+    root.onWorkspaceItem(root.workspaceItems[0]);
+    assert.deepEqual(ui.listedPaths, ["/workspace", path]);
+    const childPath = path + "/sdcard";
+    ui.listings[0].resolve({ path, items: [rootEntry("sdcard", childPath)] });
+    await flush();
+    const child = pane(ui);
+    assert.equal(child.workspaceItems[0].rootStatus, undefined);
+    child.onWorkspaceItem(child.workspaceItems[0]);
+    assert.deepEqual(ui.listedPaths, ["/workspace", path, childPath]);
+    const leaf = childPath + "/文 +%2F.txt";
+    ui.listings[1].resolve({ path: childPath, items: [{ name: "文 +%2F.txt", path: leaf, isDirectory: false }] });
+    await flush();
+    pane(ui).onWorkspaceItem(pane(ui).workspaceItems[0]);
+    assert.equal((ui.files[0].query as { path: string }).path, leaf);
+    ui.files[0].reply.resolve({ content: "text" });
+    await flush();
+    assert.equal(pane(ui).workspaceFilePath, leaf);
+    ui.draft();
+    const send = ui.render().onSend("bound", []);
+    await flush();
+    assert.deepEqual(ui.createdWorkspaces, [path]);
+    ui.runs[0].resolve({ taskId: "task-1" });
+    await send;
+  }
+});
+
+test("workspace roots: duplicate names or guest paths cannot turn one row into another", async () => {
+  for (const entries of [
+    [rootEntry("demo", "/workspace/demo"), rootEntry("demo", "/workspace/other")],
+    [rootEntry("demo", "/workspace/demo"), rootEntry("alias", "/workspace/demo")],
+  ]) {
+    const ui = await rootView([...entries, rootEntry("ok", "/workspace/ok")]);
+    const panel = pane(ui);
+    const before = ui.calls.length;
+    for (const row of panel.workspaceItems.slice(0, 2)) {
+      panel.onWorkspaceItem(row);
+      assert.equal(row.rootStatus, "duplicate");
+    }
+    assert.equal(ui.calls.length, before);
+    assert.equal(panel.workspaceItems[2].rootStatus, "ready");
+  }
+});
+
+test("workspace roots: malformed or unstable rows cannot be mistaken for a directory or a file", async () => {
+  const ui = await rootView([
+    null, "invalid", {}, { name: 1, path: "/workspace/1", isDirectory: true },
+    { name: "file", path: "/workspace/file", isDirectory: false },
+    { name: "dir", path: "/workspace/dir", isDirectory: "true" },
+    { name: "x", path: "/workspace/y", isDirectory: true, rootStatus: "ready" },
+    ...["bad name", "_bad", "a".repeat(65), "𐐀", "bad\nname", "é\u0301"].map(name => rootEntry(name, "/workspace/" + name)),
+    ...["/workspaceX/a", "/workspace/a/", "/workspace/a ", "/workspace//a", "/workspace/./a",
+      "/workspace/a/../b", "/workspace/a\\b", "/workspace/%61", "/workspace/A", "/sdcard2/a"].map(
+      (path, index) => rootEntry("row" + index, path)),
+  ]);
+  const panel = pane(ui);
+  const before = ui.calls.length;
+  for (const row of panel.workspaceItems) {
+    assert.ok(row && typeof row.name === "string" && row.name);
+    assert.notEqual(row.rootStatus, "ready");
+    panel.onWorkspaceItem(row);
+  }
+  assert.equal(ui.calls.length, before);
+  assert.equal(ui.files.length, 0);
+});
+
+test("workspace roots: invalid root envelopes clear stale controls and do not report an empty workspace", async () => {
+  for (const payload of [null, {}, { path: "/workspace", items: "bad" },
+    { path: "/workspace/other", items: [rootEntry("other", "/workspace/other")] }]) {
+    const ui = await rootView([rootEntry("demo", "/workspace/demo")]);
+    const old = pane(ui);
+    old.onWorkspaceRefresh();
+    ui.listings[0].resolve(payload);
+    await flush();
+    const panel = pane(ui);
+    assert.equal(panel.workspacePath, "/workspace");
+    assert.equal(panel.workspaceItems.length, 0);
+    assert.match(panel.workspaceListIssue, /无法核对项目列表/);
+    const before = ui.calls.length;
+    old.onWorkspaceItem(old.workspaceItems[0]);
+    assert.equal(ui.calls.length, before);
+  }
+});
+
+test("workspace roots: stale callbacks and copied rows cannot reuse a previously matching project", async () => {
+  const ui = await rootView([rootEntry("demo", "/workspace/demo")]);
+  const old = pane(ui);
+  const row = old.workspaceItems[0];
+  old.onWorkspaceRefresh();
+  ui.listings[0].resolve({ path: "/workspace", items: [rootEntry("demo", "/workspace/renamed")] });
+  await flush();
+  const current = pane(ui);
+  const before = ui.calls.length;
+  old.onWorkspaceItem(row);
+  current.onWorkspaceItem(row);
+  current.onWorkspaceItem({ ...row });
+  assert.equal(ui.calls.length, before);
+  assert.equal(current.workspaceItems[0].rootStatus, "alias");
+});
+
+test("workspace roots: a failed refresh invalidates prior clicks; a later explicit refresh restores matching rows", async () => {
+  const row = rootEntry("demo", "/workspace/demo");
+  const ui = await rootView([row]);
+  const old = pane(ui);
+  old.onWorkspaceRefresh();
+  ui.listings[0].reject(new Error("synthetic failure"));
+  await flush();
+  const broken = pane(ui);
+  assert.match(broken.workspaceListIssue, /无法核对项目列表/);
+  assert.equal(broken.workspaceItems.length, 0);
+  old.onWorkspaceItem(old.workspaceItems[0]);
+  assert.deepEqual(ui.listedPaths, ["/workspace", "/workspace"]);
+  broken.onWorkspaceRefresh();
+  ui.listings[1].resolve({ path: "/workspace", items: [row] });
+  await flush();
+  assert.equal(pane(ui).workspaceListIssue, "");
+  pane(ui).onWorkspaceItem(pane(ui).workspaceItems[0]);
+  assert.deepEqual(ui.listedPaths, ["/workspace", "/workspace", "/workspace", "/workspace/demo"]);
+  ui.listings[2].resolve({ path: "/workspace/demo", items: [] });
+  await flush();
+});
+
+test("workspace roots: existing non-root shared listings are not reinterpreted or granted new routes", async () => {
+  // Synthetic starting view to isolate the non-root branch. The old native
+  // bootstrap actually starts at /workspace; this does not add a route to it.
+  const ui = fixture();
+  const path = "/workspace/sdcard/Download";
+  const file = path + "/合法 +%2F.txt";
+  ui.setRoot({ path, items: [{ name: "合法 +%2F.txt", path: file, isDirectory: false }] }, path);
+  await ui.login();
+  const current = pane(ui);
+  assert.equal(current.workspaceItems[0].rootStatus, undefined);
+  current.onWorkspaceItem(current.workspaceItems[0]);
+  assert.deepEqual(ui.listedPaths, [path]);
+  assert.equal(ui.files.length, 1);
+  assert.equal(ui.files[0].method, "GET");
+  assert.equal((ui.files[0].query as { path: string }).path, file);
+  ui.files[0].reply.resolve({ content: "shared" });
+  await flush();
+  assert.equal(pane(ui).workspaceFilePath, file);
+});
+
+test("workspace roots: no case folding, Unicode normalization, slash trimming or percent decoding", async () => {
+  for (const [name, path] of [["demo", "/workspace/Demo"], ["é", "/workspace/e\u0301"],
+    ["demo", "/workspace/demo/"], ["demo", "/workspace/%64emo"], ["demo", "/workspace/demo "]]) {
+    const ui = await rootView([rootEntry(name, path)]);
+    const panel = pane(ui);
+    const before = ui.calls.length;
+    panel.onWorkspaceItem(panel.workspaceItems[0]);
+    assert.equal(ui.calls.length, before);
+    assert.notEqual(panel.workspaceItems[0].rootStatus, "ready");
+  }
 });

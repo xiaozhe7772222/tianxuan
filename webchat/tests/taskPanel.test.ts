@@ -273,3 +273,36 @@ test("workspace saves: current, earlier and unconfirmed receipts have different 
   assert.match(saved, /<button[^>]*primary-small-button[^>]*disabled/);
   assert.doesNotMatch(saved, /结果待确认|当前修改尚未保存/);
 });
+
+function renderRoots(workspaceItems: object[], workspaceListIssue = "") {
+  const { ContextPane } = load("./ContextPane");
+  return renderToStaticMarkup(createElement(ContextPane, {
+    workspacePath: "/workspace", workspaceItems, workspaceListIssue,
+    workspaceFilePath: null, workspaceContent: "", workspaceDirty: false,
+    workspaceFileIssue: "", workspaceWriteUsage: null, workspaceSaveStatus: "idle",
+  }));
+}
+
+test("workspace roots: show only the project label and a usable explanation for each unavailable root", () => {
+  const statuses = ["alias", "nested", "shared", "reserved", "duplicate", "invalid", "ready"];
+  const markup = renderRoots(statuses.map((rootStatus, index) => ({
+    name: "示例" + index, path: "/workspace/private-value-" + index, isDirectory: true, rootStatus,
+  })));
+  const rows = markup.match(/<button class="workspace-item[^>]*>[\s\S]*?<\/button>/g)!;
+  assert.equal(rows.length, 7);
+  for (const [index, reason] of ["登记名与目录名不同", "多级项目目录", "共享存储", "共享入口", "项目名或路径重复", "无法核对项目"].entries()) {
+    assert.ok(rows[index].includes("示例" + index));
+    assert.ok(rows[index].includes(reason));
+    assert.match(rows[index], /disabled/);
+    assert.match(rows[index], /天玄应用/);
+  }
+  assert.doesNotMatch(rows[6], /disabled|天玄应用/);
+  assert.doesNotMatch(markup, /private-value-|href=|权限不足|申请权限/);
+});
+
+test("workspace roots: unavailable root listing and a checked empty list have separate messages", () => {
+  const broken = renderRoots([], "无法核对项目列表，请刷新。");
+  assert.match(broken, /role="alert">无法核对项目列表/);
+  assert.doesNotMatch(broken, /当前工作区为空/);
+  assert.match(renderRoots([]), /当前工作区为空/);
+});

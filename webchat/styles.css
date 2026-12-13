@@ -1904,6 +1904,23 @@ button.conversation-section-header:hover {
   font-size: 9px;
 }
 
+.workspace-item.unavailable {
+  background: transparent;
+  color: var(--muted);
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 3px 6px;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.workspace-item.unavailable small {
+  grid-column: 2;
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .workspace-editor-wrap {
   min-height: 0;
   display: grid;

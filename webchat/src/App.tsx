@@ -15,6 +15,7 @@ import { normalizeQuickPhrases } from "./quickPhrases";
 import { routeTaskEvent } from "./taskEventGate";
 import { TaskUiState, type UiRun } from "./taskUiState";
 import { prepareWorkspaceWrite } from "./workspaceWrite";
+import { reviewWorkspaceRoots, ROOT_LIST_ISSUE, WORKSPACE_ROOT, type WorkspaceRow } from "./workspaceRoots";
 import type {
   ApprovalRequest,
   ApprovalResult,
@@ -31,7 +32,6 @@ import type {
   RunResult,
   WorkspaceFilePayload,
   WorkspaceInfo,
-  WorkspaceItem,
   WorkspaceListing,
 } from "./types";
 
@@ -103,7 +103,9 @@ export default function App() {
   );
   const [workspaceInfo, setWorkspaceInfo] = useState<WorkspaceInfo | null>(null);
   const [workspacePath, setWorkspacePath] = useState("");
-  const [workspaceItems, setWorkspaceItems] = useState<WorkspaceItem[]>([]);
+  const [workspaceItems, setWorkspaceItems] = useState<WorkspaceRow[]>([]);
+  const [workspaceListIssue, setWorkspaceListIssue] = useState("");
+  const latestItems = useRef(workspaceItems);
   const [workspaceEditor, setWorkspaceEditor] = useState<WorkspaceEditor | null>(null);
   const [workspaceFileIssue, setWorkspaceFileIssue] = useState("");
   const [workspaceSaveStatus, setWorkspaceSaveStatus] = useState<WorkspaceSaveStatus>("idle");
@@ -303,6 +305,14 @@ export default function App() {
     }
   }
 
+  function showWorkspaceListing(path: string, rows: WorkspaceRow[], issue = "") {
+    latestItems.current = rows;
+    workspacePathRef.current = path;
+    setWorkspacePath(path);
+    setWorkspaceItems(rows);
+    setWorkspaceListIssue(issue);
+  }
+
   async function loadWorkspace(path = workspacePathRef.current, foreground = true) {
     // Bootstrap and SSE refreshes must not supersede a user's navigation.
     if (!path || (!foreground && pendingListing.current?.foreground)) return;
@@ -312,12 +322,17 @@ export default function App() {
     try {
       const payload = await request<WorkspaceListing>("/workspaces", { query: { path } });
       if (pendingListing.current !== ticket) return;
+      if (path === WORKSPACE_ROOT && (payload?.path !== WORKSPACE_ROOT || !Array.isArray(payload.items))) {
+        showWorkspaceListing(WORKSPACE_ROOT, [], ROOT_LIST_ISSUE);
+        return;
+      }
       const nextPath = String(payload?.path ?? path);
-      workspacePathRef.current = nextPath;
-      setWorkspacePath(nextPath);
-      setWorkspaceItems(Array.isArray(payload?.items) ? payload.items : []);
+      const items = Array.isArray(payload?.items) ? payload.items : [];
+      showWorkspaceListing(nextPath, nextPath === WORKSPACE_ROOT ? reviewWorkspaceRoots(items) : items);
     } catch (error) {
-      if (foreground && pendingListing.current === ticket) showError(error);
+      if (pendingListing.current !== ticket) return;
+      if (path === WORKSPACE_ROOT) showWorkspaceListing(WORKSPACE_ROOT, [], ROOT_LIST_ISSUE);
+      else if (foreground) showError(error);
     } finally {
       if (pendingListing.current === ticket) pendingListing.current = null;
     }
@@ -815,6 +830,7 @@ export default function App() {
         <ContextPane
           workspacePath={workspacePath}
           workspaceItems={workspaceItems}
+          workspaceListIssue={workspaceListIssue}
           workspaceFilePath={workspaceFilePath}
           workspaceContent={workspaceContent}
           workspaceDirty={workspaceDirty}
@@ -827,6 +843,9 @@ export default function App() {
             if (parent && parent !== workspacePathRef.current) void loadWorkspace(parent);
           }}
           onWorkspaceItem={(item) => {
+            if (latestItems.current !== workspaceItems) return;
+            if (workspacePath === WORKSPACE_ROOT
+                && (!workspaceItems.includes(item) || item.rootStatus !== "ready")) return;
             if (item.isDirectory) void loadWorkspace(item.path);
             else void openWorkspaceFile(item.path);
           }}
