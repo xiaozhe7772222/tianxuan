@@ -1,0 +1,10 @@
+{
+  "flutter": "tools/flutter",
+  "pub": "pub-cache",
+  "rust": "tools/rust-1.85.1",
+  "android": "android-sdk",
+  "jdk": "tools/jdk21",
+  "gradle": "tools/gradle-9.5.0",
+  "archives": "toolchain-fetch",
+  "maven": "maven-mirror"
+}
