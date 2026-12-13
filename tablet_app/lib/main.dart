@@ -3,6 +3,7 @@ import 'package:tianxuan_flutter_ui/tianxuan_flutter_ui.dart';
 
 import 'fixture_evidence.dart';
 import 'fixture_workspace.dart';
+import 'session_budget_panel.dart';
 import 'task_bridge.dart';
 import 'workspace_selftest_button.dart';
 
@@ -101,7 +102,14 @@ class _FixtureSessionState extends State<_FixtureSession> {
       colorSchemeSeed: const Color(0xff374f6b),
     ),
     home: Scaffold(
-      body: SafeArea(child: IdeShell(controller: controller)),
+      body: SafeArea(
+        child: IdeShell(
+          controller: controller,
+          surfaces: IdeSurfaces(
+            chat: (_, session) => SessionBudgetPanel(visible: session.visible),
+          ),
+        ),
+      ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
