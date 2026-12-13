@@ -1,0 +1,5598 @@
+{
+  "schema": "tianxuan.preview-gap-snapshot.v1",
+  "scope": {
+    "tag": "v0.46.0",
+    "candidate": "0.1.4",
+    "parityClaim": false,
+    "coveragePercentage": null,
+    "deviceTestPerformed": false,
+    "buildPerformed": false,
+    "networkUsed": false,
+    "boundary": "Only launch, SDK/ABI and WebChat boundaries adjoining four preview source trees; not a repository-wide status update.",
+    "limits": [
+      "Only identical entry names or SHA-256 establish presence by those tests; renamed, transformed, embedded or alternative implementations are not excluded by absence.",
+      "Source declarations, compiled fields, APK bytes, historical observations and a synthetic trace are different evidence. Values are not inherited across versions.",
+      "Release code is not a requirement to reintroduce every privilege or dependency. Unsupported, intentionally isolated and undecided cases remain distinct from acceptance."
+    ]
+  },
+  "baseline": {
+    "commit": "4fd6a503b33ec1888824957bfdbbd71735716024",
+    "tree": "1ec4c5201cabde36703f4a2186d5df461a1b37be",
+    "ledgerSha256": "479d3420e7e5ac00834c41f0544f08c5a3b12965dc751dd526c7b1bcb87472a6",
+    "ledgerCount": 1860,
+    "selected": {
+      "app/src/main/assets/webchat/assets/index-BUyJ-AEA.js": {
+        "oid": "0d580cfddd7650fba038e31448cd40fdc52e8cda",
+        "sha256": "bae722ff44d124c4f30d80652375a864d7be3aec298f6cd60e452424e3e4293b",
+        "bytes": 230727
+      },
+      "app/src/main/assets/webchat/assets/index-Y1f61e-E.css": {
+        "oid": "5de7970bc98b60e3811269a539b71bfe4b053f86",
+        "sha256": "9c3d8fc54e1362ab7b7bd476b4b249a4221405368c13788e211269fefb12169d",
+        "bytes": 33313
+      },
+      "app/src/main/assets/webchat/index.html": {
+        "oid": "78d77eb6c7a6a01754644f9faa98660ca2e1d1bc",
+        "sha256": "685ad5c36b1afa9bd48c71a3f4603e75613e9a2f0b5d164fa3bf0b90728d57c1",
+        "bytes": 757
+      },
+      "app/src/main/cpp/CMakeLists.txt": {
+        "oid": "db992002ca13e45504e0d41cb3d74a748fc353da",
+        "sha256": "283f4dc7b910d6f1ea19d4a4aa2bcd97cf9b20befb50f5d9bafe638e648adc88",
+        "bytes": 196
+      },
+      "app/src/main/cpp/pty_native.c": {
+        "oid": "d299f387468c1f8b5f33ebd58f2fba1b7574fc98",
+        "sha256": "6046962df2ea9856d06dd86a0f38c065084b45e743460e86c911b4d66e3ff095",
+        "bytes": 9426
+      },
+      "app/src/main/java/top/wkbin/tianxuan/webchat/TianXuanWebChatAgentGateway.kt": {
+        "oid": "242da72d3543d72dce7e45e525b230168e2a6654",
+        "sha256": "aca82064c6d4119fa9d0e01c1de40a9006b81142a2452c2fa02ea4d3f5088207",
+        "bytes": 8804
+      },
+      "app/src/main/jniLibs/arm64-v8a/libandroid-shmem.so": {
+        "oid": "e1167eb464264094441b1cd645f04f9723da2f5b",
+        "sha256": "84475798e07c8174dbbfaec70a827fdb02f19ffa69a589380c13e7507fd0e731",
+        "bytes": 14432
+      },
+      "app/src/main/jniLibs/arm64-v8a/libproot-loader.so": {
+        "oid": "f123455e5037a5d49e0d64c9b330949ff64e4d25",
+        "sha256": "44ef39c1e1a18c09f6e4c4b5d6f8bba82d30596598bd155ec162d05c5122ff04",
+        "bytes": 18136
+      },
+      "app/src/main/jniLibs/arm64-v8a/libproot.so": {
+        "oid": "0d34448889c4d13f4e16857332421cef371c2573",
+        "sha256": "ea47e17da8e6ff4882c169c6508861e5b4be9227e477c6020f4f14facc85c10d",
+        "bytes": 244088
+      },
+      "app/src/main/jniLibs/arm64-v8a/libpty_native.so": {
+        "oid": "8a581cfa34cdc6910f68314e91e3bd562755ab6a",
+        "sha256": "5e3f5d7f23285bb38fe99ac0d4887e8300c2bf174ebbce30ad0cfcdd5022ba41",
+        "bytes": 10680
+      },
+      "app/src/main/jniLibs/arm64-v8a/libtalloc.so": {
+        "oid": "9e0ca31673d7fc565a178ee07dd58c3c23e6fed9",
+        "sha256": "3c9b207c0a6ea2896b7523e03f55d9ab0d9e88baa115d4c32b84058ff4246fbb",
+        "bytes": 31440
+      },
+      "app/src/main/res/xml/tianxuan_file_paths.xml": {
+        "oid": "d0c7bbdbaa6fb60381384da11ef25ff34f79f9ee",
+        "sha256": "2ce02ac4e89dab05baa5352a40599f1d61fdb6c408e9ff291a86904a28c61859",
+        "bytes": 215
+      },
+      "app/src/main/res/xml/tianxuan_gui_accessibility_service.xml": {
+        "oid": "06b49901745623f819a3b8f9c4cde57fb15cbdd5",
+        "sha256": "1338a374f49633a697f3108a8a8b9bcb2f31d4b0695ad058dff8de1262d2f758",
+        "bytes": 426
+      },
+      "app/src/main/res/xml/tianxuan_locales_config.xml": {
+        "oid": "19332a4f4460d7be10e1d4af5fb3255a9d3c83ca",
+        "sha256": "1ff0fc7f9f2ec50c542e508355e162230ecd0c03aea6514c7da3950f657c980e",
+        "bytes": 200
+      },
+      "app/src/main/res/xml/tianxuan_network_security_config.xml": {
+        "oid": "6aac5b9ba35fea2e7c6395f2b462e59f097b6546",
+        "sha256": "b737c6e4b72c9dc77179d1afb6263c29220f6edb10ea69a1cce04a62c9a33559",
+        "bytes": 847
+      },
+      "repo/com/termux/terminal-emulator/0.118.0/terminal-emulator-0.118.0.aar": {
+        "oid": "e5fc8520e6302fc7e6fa9bc33fb596e3ae7f02d3",
+        "sha256": "41a86008edfa5e6a10cf3bae9d1cc704f96cdee63dd95ea5f6a642977a56c663",
+        "bytes": 80227
+      },
+      "repo/com/termux/terminal-emulator/0.118.0/terminal-emulator-0.118.0.pom": {
+        "oid": "72a905868181613647786efbfbf7fa95566e00eb",
+        "sha256": "a5dd79656ce750e3cf6a8369baa4aba6023753fa6d4bef3e0400b871fe6600f7",
+        "bytes": 494
+      },
+      "repo/com/termux/terminal-view/0.118.0/terminal-view-0.118.0.aar": {
+        "oid": "4c6db9583a1f58a2b8ce4710b33564f7d85713ae",
+        "sha256": "06b3e83cf34c40e82ba5348a88fc72657ebf35177e28f567e86b2389c34cd2d0",
+        "bytes": 40528
+      },
+      "repo/com/termux/terminal-view/0.118.0/terminal-view-0.118.0.pom": {
+        "oid": "4178c3749756f722f01e46bd34238dac886e190f",
+        "sha256": "a98c650f992b4505e15eb6f4b221644a31b47198d1e06846bde4d568f68ba7e6",
+        "bytes": 703
+      },
+      "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/AndroidHttpServer.kt": {
+        "oid": "6a12a92feef25765dc0acce07a52c531e3b6b22b",
+        "sha256": "39af9f3bfbf27b2ba8534ef07338915ec3d71d26d6dd8030eea052bee8d40cf1",
+        "bytes": 14171
+      },
+      "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/PinVerifier.kt": {
+        "oid": "3b6efe77a97b1d68518ec069898015727bc4bcf2",
+        "sha256": "593486eb6854db3c002053ba971f2b9bfb8329598fcd4165ccdc05092e64e92b",
+        "bytes": 2008
+      },
+      "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt": {
+        "oid": "3ca7b36fdcfc7068189ae3c3fa2f15e677471ebc",
+        "sha256": "ae32a88e45341237bf7d41ea3a6de8e98937b5bd05611f439fa1d3163c184b04",
+        "bytes": 1608
+      },
+      "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAssets.kt": {
+        "oid": "b7c180fdee12d80771a672700102a91f1e4954c3",
+        "sha256": "dbc0d73b7bf358fd8ae8b6fef8e853ba2e7ef230cef32eeab416ed2824d2f760",
+        "bytes": 1608
+      },
+      "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt": {
+        "oid": "1e641b4e366359d366265dc92d79b938146c5b57",
+        "sha256": "d877c5c371e152a5b2d12d89366c282816b4d08ea0cd7d37a70ff3e03632f28a",
+        "bytes": 33106
+      },
+      "runtime/src/test/java/top/wkbin/tianxuan/runtime/webchat/AndroidHttpServerTest.kt": {
+        "oid": "35e7280a3cfe6bf45da710c1660dc9e4e99420e7",
+        "sha256": "fead08de5154422275f9d01ac1ff6367b22d14f968f4ed5d2719b82dd767e4e3",
+        "bytes": 5525
+      },
+      "runtime/src/test/java/top/wkbin/tianxuan/runtime/webchat/PinVerifierTest.kt": {
+        "oid": "5b3965b640721c156349514f643834fb477ea7b2",
+        "sha256": "5083d96da844a750a5b6066a12f5142344f0c89d8ce051edfd21a49ee33ad60c",
+        "bytes": 4330
+      },
+      "webchat/index.html": {
+        "oid": "7385286b71193125354bde285e482733bbb8c6ba",
+        "sha256": "131483152ab79946341f4d37b7fe547a9b0ae8ed6aa012b7fcca684b54bc526a",
+        "bytes": 642
+      },
+      "webchat/package.json": {
+        "oid": "1485a8db83fe58cf519cac2b05f04ac95a361b4f",
+        "sha256": "2b2cd2c988dafa3905ec365a29e0c21173500a47b87a521781a83a100a643cbf",
+        "bytes": 726
+      },
+      "webchat/pnpm-lock.yaml": {
+        "oid": "f74e2e2b07956c2e3e2f22f005252fbdbb5466d5",
+        "sha256": "da9721ea679286828e3e7cce1cb9c302667a0311fcdaf378c74d92da7ec61e2f",
+        "bytes": 36835
+      },
+      "webchat/src/App.tsx": {
+        "oid": "bbf3979706bd62744464da79a201ad9141095a58",
+        "sha256": "b779f16e6abf43c77ac9c609c0666bee0fe1e383e5ad0efbaedad75ca90add23",
+        "bytes": 26948
+      },
+      "webchat/src/api.ts": {
+        "oid": "c5b47fecdcb9883ef59945959a70cd12b34d18d4",
+        "sha256": "3d897d8ea6c0889596a46d95fd37712c4af38a33ef58101015c2a42c292b3684",
+        "bytes": 1990
+      },
+      "webchat/src/components/ChatPanel.tsx": {
+        "oid": "de32134144b4a59b1688ebd2a4006840aef671c2",
+        "sha256": "c354962bd1df7eb7c4c991afe2d3ee52931fa6b4ff2dcae5df08eb70a4a40527",
+        "bytes": 17558
+      },
+      "webchat/src/components/ComposerIcons.tsx": {
+        "oid": "af61168487b7a9695ea974f821a43a773faf810c",
+        "sha256": "57f5728760167e6623ee7e8a2579dafe8029b8bc79728ab42c022dd69be0edcf",
+        "bytes": 4292
+      },
+      "webchat/src/components/ContextPane.tsx": {
+        "oid": "03cee117069bae866c0d9620b7b4d98c6d56bb12",
+        "sha256": "7797677a4bedb8a8f6da92c4a67d4e73560fc13832137e707575345b79e48c32",
+        "bytes": 3526
+      },
+      "webchat/src/components/ConversationSidebar.tsx": {
+        "oid": "856a56c1f183d64d8fe297ca4e50b1f3878de749",
+        "sha256": "e5c9f566803e67a205839519d05abef98663b88d951fb233f0459d00c7f93434",
+        "bytes": 4042
+      },
+      "webchat/src/components/Icon.tsx": {
+        "oid": "a1f3404278e19f055f25af846c9054912821dbc3",
+        "sha256": "d5b88c9c1f90a5b3e98024ef60598965b170f5300a7a76c4349e745f698327a1",
+        "bytes": 2966
+      },
+      "webchat/src/components/LoginView.tsx": {
+        "oid": "16ad48195dcbadc2d2c41491385df9e0a584fe81",
+        "sha256": "eb0143b93a806efdb88e3889e63865a61d80f720b12badffb0454113dc6a7765",
+        "bytes": 1279
+      },
+      "webchat/src/conversationDraft.ts": {
+        "oid": "6cdb2d79c4811e707761342030652970a4964b3b",
+        "sha256": "ea1806846fe4927403622da864989ce4d928931b8bb467ead9ccd7d26e24a9e0",
+        "bytes": 501
+      },
+      "webchat/src/format.ts": {
+        "oid": "f6eba17b75f91306f39e2e91627473261d0c5642",
+        "sha256": "c005ae407ad4883d434d989499ca2db093182bfb00bc3d23cdd1a61e8db52aaa",
+        "bytes": 6346
+      },
+      "webchat/src/hooks/useRealtime.ts": {
+        "oid": "9baa1cfdd0622700eb0bca65c6701a6a49e580c8",
+        "sha256": "adc2d00775fd5ddb21399aac9b259373fa88d0a346c5b8b44b9842074f14ff17",
+        "bytes": 1624
+      },
+      "webchat/src/main.tsx": {
+        "oid": "b6d06cd95164f5d63db8eea7db61e97dbe828190",
+        "sha256": "c3d9cd0ae8322fe4aa23d40d769f839072df6c70ac1b0b4c6d1fa71ecd81eba7",
+        "bytes": 238
+      },
+      "webchat/src/quickPhrases.ts": {
+        "oid": "63237139a337df23796870455460d209e152ebb7",
+        "sha256": "3d6032631488a8d6b45270b2311419c548cf3b9191d4586b41b21ed811cbc6a7",
+        "bytes": 1076
+      },
+      "webchat/src/types.ts": {
+        "oid": "f41d2a3b6aa0f1786d072a5696301c40dfe5dae7",
+        "sha256": "4ae4d9f98e7cfd11ba7d830564be5919a3ee4f9a4fbf1f6b7d2f9d71628b3e56",
+        "bytes": 2367
+      },
+      "webchat/styles.css": {
+        "oid": "f49ae0f685c998dfba45a665758de6b99152bed0",
+        "sha256": "be3f35d9e8073699adcbc4b92e74e5e601151f320df82e00092aa24b6f33ca6a",
+        "bytes": 44349
+      },
+      "webchat/tests/conversationDraft.test.ts": {
+        "oid": "3f52354c76ac40c9d14a3695aac6c1e25bb44f03",
+        "sha256": "f94e264b606b1895521d23ab852d32079c62e58cae1d11e4a1e5ffeab38c591c",
+        "bytes": 792
+      },
+      "webchat/tests/quickPhrases.test.ts": {
+        "oid": "299ee666aa3adc9e14210e0351e90b04ffee1fb4",
+        "sha256": "21bcb9a1bcd639bdec492fe91edfd448b71b4db0bf508f23d6422cbb4378043a",
+        "bytes": 1323
+      },
+      "webchat/tsconfig.json": {
+        "oid": "d5b5c40566c88878e22a83523770fa1a11936f26",
+        "sha256": "cc32a3c2be133425d30e112e3dc863c9dbe1ecbbdd81123abf6d6a0300a8ae5c",
+        "bytes": 525
+      },
+      "webchat/vite.config.ts": {
+        "oid": "d0d98d4992c14b3798ed759d69f826a969fbc1bd",
+        "sha256": "4637012dec61b1396b32f9b19d6737a9d7bb5d9b60d3d9888b6c3f3e0f3869b5",
+        "bytes": 534
+      },
+      "app/src/main/AndroidManifest.xml": {
+        "oid": "449f5ccd3f0f982a1eef66ae7b1390d49c6070ca",
+        "sha256": "9c26fc27fd43f6e2c6fbc83ae9dbaf8bdfe3a2a8c8e07fa5854f6da3e897c277",
+        "bytes": 10517
+      },
+      "feature/chat/src/main/AndroidManifest.xml": {
+        "oid": "4aec78fd87caeec1ef137ab7c0c1d84f9b6cf00f",
+        "sha256": "8adc6e72fdd8750c7bf2623366f14881b7f59d64865d592603b98c7c98f8041d",
+        "bytes": 470
+      },
+      "feature/navigation/src/main/AndroidManifest.xml": {
+        "oid": "0f7deb0d5949034fd91035950020112cd088da95",
+        "sha256": "139e175f8c070dd98b3cecacab4a1db662dc734420b47ee0b2383eb888b7aa77",
+        "bytes": 507
+      },
+      "feature/workflow/src/main/AndroidManifest.xml": {
+        "oid": "cd2c446a8f30463d6566d30f24bd5dee15a16a17",
+        "sha256": "bee45a78379925f7b061befbc1dedb44afd7a4bac1b9d374b5f1dcb165689e60",
+        "bytes": 14
+      },
+      "runtime/browser/src/main/AndroidManifest.xml": {
+        "oid": "3cb3262db44804f197337767666adce9c84c1e33",
+        "sha256": "40538115e1b0d52e3347af82fad7654d58c79a91e3a86c473ce75b75e4a68a26",
+        "bytes": 267
+      },
+      "showerclient/src/main/AndroidManifest.xml": {
+        "oid": "592c6db8fc9121acdf41963d82554dbd7220b1ec",
+        "sha256": "cde23ed3223e9f64013fa61411f4509c524c4c32b473e3d4163684bd58d2182d",
+        "bytes": 223
+      },
+      "app/build.gradle.kts": {
+        "oid": "7afc56e94907fd9404d2006d1b6ee0ce83fb3913",
+        "sha256": "b3065ffcd089e06fa98994d1c59f33000a46c79f6a7ac3be1683313653b9d5f5",
+        "bytes": 18287
+      },
+      "app/src/main/res/values/themes.xml": {
+        "oid": "26739fe7c8804dc8f266c317c646da4162e14be5",
+        "sha256": "8a1462a051293e86b113c147bcc8f7bfb7cbabd76851ee8151e90fdf88081f7c",
+        "bytes": 579
+      },
+      "gradle.properties": {
+        "oid": "a208123ab9ecf514e946020eb0f436011d50cd22",
+        "sha256": "d9707bdf30033acefde655945ef96df0c9518f6c5e6bfd02e30b373b1e0b1dce",
+        "bytes": 2292
+      },
+      "gradle/libs.versions.toml": {
+        "oid": "91c1b4592be8dad0352e2a8463aac8c899d25dd4",
+        "sha256": "8cf3e3b15b63c615262ecfaa1f75674b10fc4144770e9b59542652a148ae98e3",
+        "bytes": 11683
+      },
+      "gradle/wrapper/gradle-wrapper.properties": {
+        "oid": "09aa5f089d34f513e671e8a82af22ad71a2c60b4",
+        "sha256": "043cec679ab354d32353e1dc395e5897c9c9fe7c068fab68108e8d82ca21f325",
+        "bytes": 319
+      },
+      "runtime/build.gradle.kts": {
+        "oid": "265f453fa85b9792fe041c698ffbdb59c31da34b",
+        "sha256": "163ce75689decb8d3ccab94a1380c19598c8e4136336e8321f74e9a906e94bb2",
+        "bytes": 1470
+      },
+      "build-logic/convention/src/main/kotlin/AndroidApplicationConventionPlugin.kt": {
+        "oid": "91609453f1890b806fe26c39f56c632ae1b8d2a9",
+        "sha256": "e2eb613e99ce7a53309ecc7f3193522145997d8f44d5bc9a75398aa8304180ba",
+        "bytes": 608
+      },
+      "build-logic/convention/src/main/kotlin/top/wkbin/tianxuan/buildlogic/KotlinAndroid.kt": {
+        "oid": "e3ca6e80d75159e2958285e30cd5ad1e847d0548",
+        "sha256": "6860e4b07304ee4193e72e2f727553c23e6f2cd617be373eae08585048a8fe31",
+        "bytes": 2036
+      },
+      "core/database/src/main/java/top/wkbin/tianxuan/core/database/task/AgentTaskEntity.kt": {
+        "oid": "74db5fe29745624a02ef266695f5bc170b20c43f",
+        "sha256": "7808938bbc998b021f774029cc0dd74e7f58cd3f407c13c1d4d10cfc1098baf3",
+        "bytes": 2161
+      },
+      "harness/src/main/java/top/wkbin/tianxuan/harness/task/AgentStateMachine.kt": {
+        "oid": "5b0a6b4e1d0e64c5909eb6c92009006acf246ab1",
+        "sha256": "3c2e06555c86703a426a85f0c19ad7398889a6c74f4a070314e4fd8111dddcf9",
+        "bytes": 10084
+      },
+      "app/src/main/java/top/wkbin/tianxuan/MainActivity.kt": {
+        "oid": "41a9c8c8c9b91eceffcd560686b3d76f53a9b42a",
+        "sha256": "2af345f9e0bcff6dd9534d46d006d4abaad2cc6dd475976241bb5ef84efcc243",
+        "bytes": 20630
+      },
+      "app/src/main/java/top/wkbin/tianxuan/TianXuanApplication.kt": {
+        "oid": "1479fae2f43d75655e587e71be7e996657352147",
+        "sha256": "569e43eb9857ba636fd3beba000aaea2a7f0da7991858a5409c48e4abaef2229",
+        "bytes": 11357
+      },
+      "app/src/main/java/top/wkbin/tianxuan/WorkflowLaunchReceipt.kt": {
+        "oid": "5bb49ea34c5ac9501236bd082de598f2d4f44b4e",
+        "sha256": "fbe64c223c33f5364cf5da1be96385500c556a3d94e4e04ed73e3df307432d37",
+        "bytes": 2768
+      },
+      "app/src/main/java/top/wkbin/tianxuan/di/app/KoinModule.kt": {
+        "oid": "819ca912d8a1d3f0db6b4b6ee6e19300212cb5ea",
+        "sha256": "2791a2e24e43cd9982cc80bf8ff8baebcf4123cf19b567768c589f918b2bf857",
+        "bytes": 10773
+      },
+      "runtime/src/main/java/top/wkbin/tianxuan/runtime/pty/NativePty.kt": {
+        "oid": "28f583f092500b9a5833834deb1d1790b63fdedc",
+        "sha256": "9a41c17f82ac7c59ab3c9777477da21f61c212d003f1cdb81067fb05b2e6f6ad",
+        "bytes": 1029
+      },
+      "runtime/src/main/java/top/wkbin/tianxuan/di/runtime/KoinModule.kt": {
+        "oid": "1d46b3519a40d2b1d216c723c7557b675591a29f",
+        "sha256": "8753e10842e1461dae1a8e6e76b5d7d53cd1ca0accc5e04d23b2cc5664c47294",
+        "bytes": 10748
+      }
+    },
+    "apk": {
+      "bytes": 38072203,
+      "sha256": "c1a788a4bf3aff927735b262172765fbfa095c6d932739900baf3c790b073061",
+      "entries": 1070,
+      "manifest": {
+        "path": "AndroidManifest.xml",
+        "bytes": 22328,
+        "sha256": "0ad1858cd744d6cd0059157e63d02ca8faf22d4ec34410e527a88bd37bce891d"
+      },
+      "signatureCheck": "not-performed",
+      "device": "not-examined"
+    }
+  },
+  "target": {
+    "commit": "11eac7c44c15273806a609ec3ec5b0b831b3bcef",
+    "reviewedUI": "9e9f6da684475dbebb7b221afb9b036cc2857c29",
+    "reviewedFixture": "b124a5e4edc4087cf4c309ad48b5c3b2664bdcaa",
+    "sourceManifestSha256": "8ce2048493a38a57657e27500416b648c04ca91b47759b4a489f8db4f85cd48e",
+    "treeCounts": {
+      "flutter/tianxuan_flutter_ui": 57,
+      "tablet_app": 44,
+      "rust/agent-core": 9,
+      "rust/android-bridge": 3
+    },
+    "selected": {
+      "flutter/tianxuan_flutter_ui/lib/src/destinations.dart": {
+        "oid": "3ea5be544d3161975f60044cfe190aad82769382",
+        "sha256": "f27e226d3e467249069ed67a53735f1ef14a9eb09c8902a65261d5cff215afbe",
+        "bytes": 9217,
+        "role": "aot-input"
+      },
+      "flutter/tianxuan_flutter_ui/lib/src/draft_comparison.dart": {
+        "oid": "f6a27612e0c2f7d5244fee2f493171336d9de049",
+        "sha256": "acbd410251be7b827143c92d26efd627e9587d82f9e39849a4c231f1efd495cd",
+        "bytes": 4825,
+        "role": "aot-input"
+      },
+      "flutter/tianxuan_flutter_ui/lib/src/draft_panel.dart": {
+        "oid": "e86246fe44c0eb9107eded947a3651826c61d990",
+        "sha256": "ecfaa3700773bb747830400fbfde8f697e40dcea27e6c63152ada600159365ea",
+        "bytes": 7424,
+        "role": "aot-input"
+      },
+      "flutter/tianxuan_flutter_ui/lib/src/editor_viewport.dart": {
+        "oid": "886d6dfc4c7a8f20d4cbba55f518cd960e4b9d7e",
+        "sha256": "6465bf5fb6f24675a500be886198a8bdb8b7a18c5aaa1aea7d87403c835faea9",
+        "bytes": 8817,
+        "role": "aot-input"
+      },
+      "flutter/tianxuan_flutter_ui/lib/src/ide_shell.dart": {
+        "oid": "19baae8409514481e6dc5523ef5cab612a82ee34",
+        "sha256": "c587dc4438b7382c9157cdc3c94bbd8e546b06beae6cd452a996e5010ed8c81f",
+        "bytes": 24526,
+        "role": "aot-input"
+      },
+      "flutter/tianxuan_flutter_ui/lib/src/quick_open.dart": {
+        "oid": "2c6f7cc982f5953aad477ea2ff1cf27c678aca8b",
+        "sha256": "ffe8b63ff9624ebae7347347db304e65d57ba921ab640f8be77801b958c1dbaa",
+        "bytes": 18919,
+        "role": "aot-input"
+      },
+      "flutter/tianxuan_flutter_ui/lib/src/runtime_capabilities.dart": {
+        "oid": "e252dafd7e9437bd69ac2a300a635ec798b92763",
+        "sha256": "fe7ca423f0705d456e5aefd34a23f995634a571e83bdd0bb7a4219bd5d69f293",
+        "bytes": 11112,
+        "role": "aot-input"
+      },
+      "flutter/tianxuan_flutter_ui/lib/src/runtime_status.dart": {
+        "oid": "2c6f92f6f65ddff47bbc702da0bdaaf5b07e332e",
+        "sha256": "1fc35a99971706bd0a06a79662e387beda47fa756b4faf151405ca5828da6670",
+        "bytes": 10591,
+        "role": "aot-input"
+      },
+      "flutter/tianxuan_flutter_ui/lib/src/save_prompt.dart": {
+        "oid": "46728ed7bdeec93195fa309d10b67eea947db5f9",
+        "sha256": "64abe93a345c8880cf43816c1260f9a2d382cf53fda5848cccb0d27f08c9e2e5",
+        "bytes": 6649,
+        "role": "aot-input"
+      },
+      "flutter/tianxuan_flutter_ui/lib/src/workspace.dart": {
+        "oid": "7bf7f3cb41f871c90d554a1fb81df6d9a08680c0",
+        "sha256": "e61ae80fe7af3bbd4b8d1a5991058e7e270d40bcd8901f8a6e177c87a1c7f4b4",
+        "bytes": 9617,
+        "role": "aot-input"
+      },
+      "flutter/tianxuan_flutter_ui/lib/src/workspace_views.dart": {
+        "oid": "052cbd907b3a80685efd6c2285a568ccda502547",
+        "sha256": "e633d92e8815b385ae6deed9c099351367de0bfd5399f7d5425d6ddb40d954ce",
+        "bytes": 18399,
+        "role": "aot-input"
+      },
+      "flutter/tianxuan_flutter_ui/lib/tianxuan_flutter_ui.dart": {
+        "oid": "b9f68672c788b847c0cc12bf29821b4db2fc7393",
+        "sha256": "078e5901bc47522bd276f5505951e4cb261094c49a52fb4cb48733249edae6d8",
+        "bytes": 225,
+        "role": "aot-input"
+      },
+      "rust/agent-core/Cargo.lock": {
+        "oid": "b999c6ac652f4f7b06dfa88e1c2ec44d532e786c",
+        "sha256": "07efbcd6ea4e975fbd91a70da4f4830ee7baec5b9dda28fdcba1f87085655910",
+        "bytes": 163,
+        "role": "rust-source"
+      },
+      "rust/agent-core/Cargo.toml": {
+        "oid": "d408fc73d93815f79767c24e80021575449545d5",
+        "sha256": "67ea0f0f9b0fecf98349172eeb67a1b110a999f8e7cfb7337c8fcd4f2bbb8d0e",
+        "bytes": 106,
+        "role": "rust-source"
+      },
+      "rust/agent-core/src/lib.rs": {
+        "oid": "9bec8d018341a29a610305d0c354eaf985f73b7a",
+        "sha256": "3fcd8bb3df1111684913f35234e0b235bcb37782fdac15363784f5bca147443e",
+        "bytes": 131,
+        "role": "rust-source"
+      },
+      "rust/agent-core/src/status.rs": {
+        "oid": "1dfe28f7ea97dc38d6cd9113aa32cfa70b3730c4",
+        "sha256": "dbb2248e7d9c990eeffdb6e42e1f98cac0d561be4e1121d53773dbf52d85b2f7",
+        "bytes": 2692,
+        "role": "rust-source"
+      },
+      "rust/agent-core/tests/fixtures/task-status.tsv": {
+        "oid": "0c9806d7016551239e49108fc605c0ec6d4e49db",
+        "sha256": "dcfbf68e6f8fe467cdd38216d751662334ef2e28c765c2f0bc76498e050bcfbf",
+        "bytes": 369,
+        "role": "test-oracle"
+      },
+      "rust/agent-core/tools/task-status-fixture.mjs": {
+        "oid": "f5bd33564768feb97e4e2f5955569f422c198dd9",
+        "sha256": "68522aabe420cc6bf347033b720ad9f6aeeddab5e87c5b71d2525ffb84028755",
+        "bytes": 2263,
+        "role": "js-tool"
+      },
+      "rust/android-bridge/Cargo.lock": {
+        "oid": "d9efc32fef573325a48734fe7ef58b2e636655b4",
+        "sha256": "f9b5fd4f2df3e6cfcc4c6bcde59ef3f177f5c9985a54a78a9ed406fa984a5ffc",
+        "bytes": 270,
+        "role": "rust-source"
+      },
+      "rust/android-bridge/Cargo.toml": {
+        "oid": "ba924b4ca797fff23dacabd23ab46f211f8ad87b",
+        "sha256": "80d05c7d2177fc85c4355c217866c25c8f098fb77dea460cba002b0515329ad3",
+        "bytes": 231,
+        "role": "rust-source"
+      },
+      "rust/android-bridge/src/lib.rs": {
+        "oid": "f14c4373500a3938b5a1667d1435246542516dab",
+        "sha256": "1af427fcb24225e26c600863f3e9690e28708e743fe62b3e00a709577a33a1ae",
+        "bytes": 1961,
+        "role": "rust-source"
+      },
+      "tablet_app/TABLET_0.1.1_AND_CHROOT.zh-CN.md": {
+        "oid": "d0dc9f1a48dd3a47e28e40c211c22d91080cd185",
+        "sha256": "73883e68a32a29a67f888fbb470598cd11f9f63f4ea469cae435fbb6c6e76394",
+        "bytes": 1576,
+        "role": "historical-record"
+      },
+      "tablet_app/TABLET_SMOKE_RECEIPT.zh-CN.md": {
+        "oid": "9ee47b9073dfa3964fc1e70856a91325276aac69",
+        "sha256": "9c56b3c99275b0442d190f6a3275890f8c95ef11e96e1bcb83bcd7af9417e04a",
+        "bytes": 1708,
+        "role": "historical-record"
+      },
+      "tablet_app/android/app/build.gradle.kts": {
+        "oid": "409f98d8a4223a9faab735b9cde64ecd0707fab1",
+        "sha256": "0ad94330f8475497f3a64ecb25209c29ddc8a6c63060225b1815b9103f37108c",
+        "bytes": 1766,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/android/app/src/debug/AndroidManifest.xml": {
+        "oid": "399f6981d5d35475eb18e6068ae67cdd7c731978",
+        "sha256": "30b0832ed8b92dfbd6ae2abfa939ccf26333d37600056b1572bd4a397a18a74b",
+        "bytes": 378,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/android/app/src/main/AndroidManifest.xml": {
+        "oid": "271d253bb952b3fe495657638011146afbce0e06",
+        "sha256": "68984a443ab43e4ad3f58d1e502673dd6649360e03686e46353086e244e2f13d",
+        "bytes": 2277,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/android/app/src/main/res/drawable-v21/launch_background.xml": {
+        "oid": "f74085f3f6a2b995f8ad1f9ff7b2c46dc118a9e0",
+        "sha256": "7ca6d5cec2169c5a98661a119db23a6f3399c8fef2256ff04f3a642831282478",
+        "bytes": 438,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/android/app/src/main/res/drawable/launch_background.xml": {
+        "oid": "304732f8842013497e14bd02f67a55f2614fb8f7",
+        "sha256": "94433756fe10005ddd6fc55cc5c0b1e9f3c10b66a08ceac795ece6713d34e28a",
+        "bytes": 434,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/android/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
+        "oid": "db77bb4b7b0906d62b1847e87f15cdcacf6a4f29",
+        "sha256": "6a7c8f0d703e3682108f9662f813302236240d3f8f638bb391e32bfb96055fef",
+        "bytes": 544,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/android/app/src/main/res/mipmap-mdpi/ic_launcher.png": {
+        "oid": "17987b79bb8a35cc66c3c1fd44f5a5526c1b78be",
+        "sha256": "c7c0c0189145e4e32a401c61c9bdc615754b0264e7afae24e834bb81049eaf81",
+        "bytes": 442,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
+        "oid": "09d4391482be68e9e4a07fab769b5de337d16eb1",
+        "sha256": "e14aa40904929bf313fded22cf7e7ffcbf1d1aac4263b5ef1be8bfce650397aa",
+        "bytes": 721,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
+        "oid": "d5f1c8d34e7a88e3f88bea192c3a370d44689c3c",
+        "sha256": "4d470bf22d5c17d84edc5f82516d1ba8a1c09559cd761cefb792f86d9f52b540",
+        "bytes": 1031,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
+        "oid": "4d6372eebdb28e45604e46eeda8dd24651419bc0",
+        "sha256": "3c34e1f298d0c9ea3455d46db6b7759c8211a49e9ec6e44b635fc5c87dfb4180",
+        "bytes": 1443,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/android/app/src/main/res/values-night/styles.xml": {
+        "oid": "06952be745f9fa6fa75196e830d9578eb2ee631d",
+        "sha256": "8c5bad5152f217e837519f9c15211d19f39bd45f5f67faf6dd81cb4b299e518f",
+        "bytes": 995,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/android/app/src/main/res/values/styles.xml": {
+        "oid": "cb1ef88056edd1caf99a935e434e7ff6943a0ef6",
+        "sha256": "937d7c82f539c72eb94fd3a3773f29b3d3fef1997213c92cb632298cedf4bda9",
+        "bytes": 996,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/android/app/src/profile/AndroidManifest.xml": {
+        "oid": "399f6981d5d35475eb18e6068ae67cdd7c731978",
+        "sha256": "30b0832ed8b92dfbd6ae2abfa939ccf26333d37600056b1572bd4a397a18a74b",
+        "bytes": 378,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/android/build.gradle.kts": {
+        "oid": "dbee657bb5b9158516486b3a1b47ef8b6fc72a2a",
+        "sha256": "6a26dba2cb8dfba1e74f540b0d17a89d96c1301d3c3bfda14348bed257fddcba",
+        "bytes": 537,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/android/gradle.properties": {
+        "oid": "e96108cfe4c4d200adab58b532e95774c88e485b",
+        "sha256": "0f82b18017fba6bb5ce3aa4b2d1a00c9382fc8aae7b1d9326e44b18abd66d80b",
+        "bytes": 300,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/android/gradle/wrapper/gradle-wrapper.properties": {
+        "oid": "92a735fb3004991ba0bf39b21c9a212abdeb7344",
+        "sha256": "ea8383b792ee7f3a691e97b67799f8a4ac43f958ad66e61eab20dcfcc6bcf16a",
+        "bytes": 290,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/android/settings.gradle.kts": {
+        "oid": "989ac5e463b472d59780570a3616e969e3a728f0",
+        "sha256": "fd28aa10f4f4f4d8adb544e83b8c7c80b27fb4425044f951f6a5434d01d0b8bb",
+        "bytes": 771,
+        "role": "android-config-or-resource"
+      },
+      "tablet_app/lib/fixture_evidence.dart": {
+        "oid": "196c8dcf9caaec89a236cec40d09b8d183376f8f",
+        "sha256": "66fec185946f1c704a6dea8dab4d4612784a93ec397df4cf62b602b401031d76",
+        "bytes": 4186,
+        "role": "aot-input"
+      },
+      "tablet_app/lib/fixture_workspace.dart": {
+        "oid": "7aec20a5af5abba722f315b54a62bb733cf18044",
+        "sha256": "bc9dfc60950c8057c8bdb452f961e64eb33e154046186104020a187ff070910f",
+        "bytes": 5949,
+        "role": "aot-input"
+      },
+      "tablet_app/lib/main.dart": {
+        "oid": "c145e2fd488224248f6c4cb13ec53adb342f7851",
+        "sha256": "0dfe8a682fe1a0f04e1b93ef1a718b0d5412d3d4a3e830cc7107ebe981ce05b8",
+        "bytes": 4117,
+        "role": "aot-input"
+      },
+      "tablet_app/lib/task_bridge.dart": {
+        "oid": "17ff45ebfab0954b17cb44b6894ae8b1e7417dc6",
+        "sha256": "03fe8d34776b1e14e7c8b595d2e0a24d175025105c92c9f7814f9c6388fe0e10",
+        "bytes": 1075,
+        "role": "aot-input"
+      },
+      "tablet_app/pubspec.yaml": {
+        "oid": "661d378cd3bf64dd407b8d803b2b99dbab3b74da",
+        "sha256": "90645a7ca718001bf7118af349138e53496ca7cf4cc95bc0e2e0a335384b2fb7",
+        "bytes": 407,
+        "role": "aot-input"
+      },
+      "tablet_app/tool/stage-native.mjs": {
+        "oid": "d0ccedf2b24f270dd74fbfc74aa970e2c83bcd48",
+        "sha256": "6cec92cb1e69ad1ff0cdfff6e784b09a4e3e9319c8281f296bec809129b69718",
+        "bytes": 1096,
+        "role": "js-tool"
+      }
+    },
+    "packageName": "top.wkbin.tianxuan.rewrite",
+    "recordedPreviewCertificateSha256": "82564fbb047170aed38fc26c491b7fda847cfecb621ca21b4cc8c149c99e7250",
+    "aotInputs": {
+      "source": 17,
+      "flutter-sdk": 697,
+      "pub-cache": 488
+    },
+    "recordedOfflinePasses": {
+      "app": 30,
+      "diagnostics": 2,
+      "ui": 116
+    },
+    "excludedFromSelectedTrees": [
+      "webchat",
+      "app/src/main/assets/webchat",
+      "rust/runtime-core"
+    ],
+    "receiptsAt": "abdecf369bc3e5a3737043de536f298c39851cf2"
+  },
+  "history": [
+    {
+      "version": "0.1.0",
+      "code": 1,
+      "commit": "a2a50c66750283a10e0cba3739885bec6ba24db6",
+      "sha256": "e1f1ead6a795af0a51b41dce8722f4d2bc21b47ec917940024a2269303aa1874",
+      "bytes": 17647366,
+      "receiptSha256": "2b3a54034bd9e1d0509847575529a835d573a384f466543a963ab6647cb7450e",
+      "sourceCount": 37,
+      "sourceScope": "selected-only",
+      "entries": 64,
+      "manifestSha256": "379713a6c2bb707220e428f69a0d16446cd33f8dfadfab4bb634f91e9677475b",
+      "nativeEntries": {
+        "lib/arm64-v8a/libapp.so": "987c3188d6ad1ccf6fdb6589a5ab85244c9e5200c61e34dd73e88092de20d4dc",
+        "lib/arm64-v8a/libflutter.so": "9370c34473be5c35119881c8ed97487da1023b7db48a6dbf612dd7653ed4f4ed",
+        "lib/arm64-v8a/libtianxuan_android_bridge.so": "a30e9c5b20d0325916456e504a5866c724e6abc4546875bcccd4c58cd87cf002"
+      },
+      "webchatPaths": [],
+      "matchingWebchatAssetDigests": [],
+      "device": {
+        "level": "limited-smoke",
+        "recordIn014": "tablet_app/TABLET_SMOKE_RECEIPT.zh-CN.md",
+        "observed": [
+          "fresh-install-hash",
+          "cold-start",
+          "policy-loaded-label",
+          "fixture-edit-save-close-reopen-same-process"
+        ]
+      }
+    },
+    {
+      "version": "0.1.1",
+      "code": 2,
+      "commit": "895827d5e097f2a771037740a4d1eb7b21cdd9a3",
+      "sha256": "77d786f626e942f87f51b84739dbfcdd0f819db5d70a71ab201f7269a1f99747",
+      "bytes": 17843974,
+      "receiptSha256": "f8603efb5e4057f801e6d1455906e8751bc24b269b13122a39cf212702181999",
+      "sourceCount": 90,
+      "sourceScope": "four-trees",
+      "entries": 64,
+      "manifestSha256": "a1e08a639e6c1c80fac5dc8c858338baf2b2ac9960e4aaf8363385e2575ae842",
+      "nativeEntries": {
+        "lib/arm64-v8a/libapp.so": "99bfcedf7185f3f607468400776d8c758822dd7837bc4a8e7370e313be96beab",
+        "lib/arm64-v8a/libflutter.so": "9370c34473be5c35119881c8ed97487da1023b7db48a6dbf612dd7653ed4f4ed",
+        "lib/arm64-v8a/libtianxuan_android_bridge.so": "a30e9c5b20d0325916456e504a5866c724e6abc4546875bcccd4c58cd87cf002"
+      },
+      "webchatPaths": [],
+      "matchingWebchatAssetDigests": [],
+      "device": {
+        "level": "limited-entry",
+        "recordIn014": "tablet_app/TABLET_0.1.1_AND_CHROOT.zh-CN.md",
+        "observed": [
+          "same-preview-upgrade-hash",
+          "cold-start",
+          "policy-loaded-label",
+          "quick-open-entry-only",
+          "stopped-on-focus-loss"
+        ]
+      }
+    },
+    {
+      "version": "0.1.2",
+      "code": 3,
+      "commit": "6140ce3309bfcc20ec9027d4497aacad75346d90",
+      "sha256": "0b2d6c7799563a13e3c0ba4eae07ff09541dfb6db2bc29456e6602f6927cd6c6",
+      "bytes": 17843978,
+      "receiptSha256": "a5fb8741388cfff804f1efbe4b2536f8d4b1f3024e960be06472be64a63ef9fc",
+      "sourceCount": 100,
+      "sourceScope": "four-trees",
+      "entries": 64,
+      "manifestSha256": "db5dd4883f253371a01f1d844ae40bc8b66e2d6dcf0d4c781aa4b3de2a5fe973",
+      "nativeEntries": {
+        "lib/arm64-v8a/libapp.so": "efe4ef39bfa8c261de5a4b29168e88db1f34264825489802a70e54d7c07086fa",
+        "lib/arm64-v8a/libflutter.so": "9370c34473be5c35119881c8ed97487da1023b7db48a6dbf612dd7653ed4f4ed",
+        "lib/arm64-v8a/libtianxuan_android_bridge.so": "a30e9c5b20d0325916456e504a5866c724e6abc4546875bcccd4c58cd87cf002"
+      },
+      "webchatPaths": [],
+      "matchingWebchatAssetDigests": [],
+      "device": {
+        "level": "no-device-proof-in-scope",
+        "observed": [],
+        "recordIn014": null
+      }
+    },
+    {
+      "version": "0.1.3",
+      "code": 4,
+      "commit": "5edcdc0e342a4a1d804b4ac64fcf599199ae45df",
+      "sha256": "f2218fa0302fbb269cc9fd64700ff67efd195ff2a7746ebb13508f4bf99c53ed",
+      "bytes": 17843978,
+      "receiptSha256": "d0aa0e39ffb9c8f33022d0aa9e37a15d4e7ba9a12642ce75400354ed36e874fe",
+      "sourceCount": 105,
+      "sourceScope": "four-trees",
+      "entries": 64,
+      "manifestSha256": "7d03939bf6ec9f2b3d5428fd594f7e89fe15fd22f77ccff8e5e328aacafd1ece",
+      "nativeEntries": {
+        "lib/arm64-v8a/libapp.so": "d67ce9014040811f342a2c08c1a4e7f747f2614f2bef0af8b3398b0c2ab7020f",
+        "lib/arm64-v8a/libflutter.so": "9370c34473be5c35119881c8ed97487da1023b7db48a6dbf612dd7653ed4f4ed",
+        "lib/arm64-v8a/libtianxuan_android_bridge.so": "a30e9c5b20d0325916456e504a5866c724e6abc4546875bcccd4c58cd87cf002"
+      },
+      "webchatPaths": [],
+      "matchingWebchatAssetDigests": [],
+      "device": {
+        "level": "no-device-proof-in-scope",
+        "observed": [],
+        "recordIn014": null
+      }
+    },
+    {
+      "version": "0.1.4",
+      "code": 5,
+      "commit": "11eac7c44c15273806a609ec3ec5b0b831b3bcef",
+      "sha256": "2dcd7a98447006722e3127da622a544819340284a03639c359d5e8df85e2b094",
+      "bytes": 17909514,
+      "receiptSha256": "297025ebb759ff771adc0fb6009c5fff32d9423b34befcc945d3d78b00916abb",
+      "sourceCount": 113,
+      "sourceScope": "four-trees",
+      "entries": 64,
+      "manifestSha256": "80bbfc835c9350b228a20f403f2a64ab95ee91057275f7d48dedecec5ce7d63a",
+      "nativeEntries": {
+        "lib/arm64-v8a/libapp.so": "bede0536ae97c1c75df1528d0093842eb5836f4b03287d21206f93f491f2fe8c",
+        "lib/arm64-v8a/libflutter.so": "9370c34473be5c35119881c8ed97487da1023b7db48a6dbf612dd7653ed4f4ed",
+        "lib/arm64-v8a/libtianxuan_android_bridge.so": "a30e9c5b20d0325916456e504a5866c724e6abc4546875bcccd4c58cd87cf002"
+      },
+      "webchatPaths": [],
+      "matchingWebchatAssetDigests": [],
+      "device": {
+        "level": "no-device-proof-in-scope",
+        "observed": [],
+        "recordIn014": null
+      }
+    }
+  ],
+  "device014": {
+    "contract": "rewrite/tests/tablet-014/contract.mjs",
+    "contractOid": "f3c33abe49dc269353d04a87e2a6cad6bff57443",
+    "requiredSteps": [
+      "installed",
+      "foreground",
+      "entries",
+      "runtime",
+      "dismiss",
+      "finder",
+      "filter",
+      "pick",
+      "reuse",
+      "focus",
+      "append",
+      "compare",
+      "editor",
+      "save",
+      "close",
+      "reopen",
+      "runtimeAgain",
+      "dismissAgain"
+    ],
+    "observedSteps": [],
+    "level": "synthetic-contract-only",
+    "noInputIf": [
+      "screen-off",
+      "locked",
+      "other-app-foreground",
+      "unknown-focus",
+      "ambiguous-target",
+      "session-discontinuity"
+    ],
+    "counterScope": "completed-fixture-operations-only",
+    "nextCheck": "device"
+  },
+  "android": {
+    "releaseDump": {
+      "dump": "aapt2-legacy.txt",
+      "dumpSha256": "81719ad426414c67298ef36ae8eda0c389a3ca93e54a7168fd8ab88f222e1585",
+      "elements": 105,
+      "attributes": 209,
+      "declarations": 65
+    },
+    "previewDump": {
+      "dump": "aapt2-014.txt",
+      "dumpSha256": "ad195603f75bed9737e320a8eb54a756cd3cb33e330fed18875b8777baeb46d4",
+      "elements": 29,
+      "attributes": 54,
+      "declarations": 12
+    },
+    "sourceManifests": {
+      "app/src/main/AndroidManifest.xml": {
+        "elements": 63,
+        "attributes": 115,
+        "declarations": 41
+      },
+      "feature/chat/src/main/AndroidManifest.xml": {
+        "elements": 3,
+        "attributes": 4,
+        "declarations": 3
+      },
+      "feature/navigation/src/main/AndroidManifest.xml": {
+        "elements": 3,
+        "attributes": 4,
+        "declarations": 3
+      },
+      "feature/workflow/src/main/AndroidManifest.xml": {
+        "elements": 1,
+        "attributes": 0,
+        "declarations": 1
+      },
+      "runtime/browser/src/main/AndroidManifest.xml": {
+        "elements": 3,
+        "attributes": 2,
+        "declarations": 3
+      },
+      "showerclient/src/main/AndroidManifest.xml": {
+        "elements": 1,
+        "attributes": 0,
+        "declarations": 1
+      },
+      "tablet_app/android/app/src/main/AndroidManifest.xml": {
+        "elements": 12,
+        "attributes": 20,
+        "declarations": 5
+      },
+      "tablet_app/android/app/src/debug/AndroidManifest.xml": {
+        "elements": 2,
+        "attributes": 1,
+        "declarations": 2
+      },
+      "tablet_app/android/app/src/profile/AndroidManifest.xml": {
+        "elements": 2,
+        "attributes": 1,
+        "declarations": 2
+      }
+    },
+    "nonReleasePreviewDeclarations": {
+      "manifest": [
+        {
+          "path": "tablet_app/android/app/src/debug/AndroidManifest.xml",
+          "fields": {}
+        },
+        {
+          "path": "tablet_app/android/app/src/profile/AndroidManifest.xml",
+          "fields": {}
+        }
+      ],
+      "uses-permission:android.permission.INTERNET": [
+        {
+          "path": "tablet_app/android/app/src/debug/AndroidManifest.xml",
+          "fields": {
+            "android:name": "android.permission.INTERNET"
+          }
+        },
+        {
+          "path": "tablet_app/android/app/src/profile/AndroidManifest.xml",
+          "fields": {
+            "android:name": "android.permission.INTERNET"
+          }
+        }
+      ]
+    },
+    "rows": [
+      {
+        "id": "activity:LAUNCHER",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": ".MainActivity",
+              "android:exported": "true",
+              "android:launchMode": "singleTask",
+              "android:configChanges": "orientation|screenSize|smallestScreenSize|screenLayout|uiMode|fontScale|density|keyboardHidden|navigation",
+              "android:theme": "@style/tianxuan_theme",
+              "android:windowSoftInputMode": "adjustResize|stateHidden",
+              "intent-filter[1]/action[1]/android:name": "android.intent.action.MAIN",
+              "intent-filter[1]/category[1]/android:name": "android.intent.category.LAUNCHER",
+              "intent-filter[2]/action[1]/android:name": "android.intent.action.VIEW",
+              "intent-filter[2]/category[1]/android:name": "android.intent.category.DEFAULT",
+              "intent-filter[2]/category[2]/android:name": "android.intent.category.BROWSABLE",
+              "intent-filter[2]/data[1]/android:scheme": "tianxuan",
+              "intent-filter[2]/data[1]/android:host": "oauth",
+              "intent-filter[2]/data[1]/android:path": "/mcp"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:theme": "@0x7f100170",
+          "android:name": "top.wkbin.tianxuan.MainActivity",
+          "android:exported": "true",
+          "android:launchMode": "2",
+          "android:configChanges": "0x40001fe0",
+          "android:windowSoftInputMode": "0x00000012",
+          "intent-filter[1]/action[1]/android:name": "android.intent.action.MAIN",
+          "intent-filter[1]/category[1]/android:name": "android.intent.category.LAUNCHER",
+          "intent-filter[2]/action[1]/android:name": "android.intent.action.VIEW",
+          "intent-filter[2]/category[1]/android:name": "android.intent.category.DEFAULT",
+          "intent-filter[2]/category[2]/android:name": "android.intent.category.BROWSABLE",
+          "intent-filter[2]/data[1]/android:scheme": "tianxuan",
+          "intent-filter[2]/data[1]/android:host": "oauth",
+          "intent-filter[2]/data[1]/android:path": "/mcp"
+        },
+        "previewSource": [
+          {
+            "path": "tablet_app/android/app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "io.flutter.embedding.android.FlutterActivity",
+              "android:exported": "true",
+              "android:launchMode": "singleTop",
+              "android:taskAffinity": "",
+              "android:theme": "@style/LaunchTheme",
+              "android:configChanges": "orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode",
+              "android:hardwareAccelerated": "true",
+              "android:windowSoftInputMode": "adjustResize",
+              "meta-data[1]/android:name": "io.flutter.embedding.android.NormalTheme",
+              "meta-data[1]/android:resource": "@style/NormalTheme",
+              "intent-filter[1]/action[1]/android:name": "android.intent.action.MAIN",
+              "intent-filter[1]/category[1]/android:name": "android.intent.category.LAUNCHER"
+            }
+          }
+        ],
+        "previewApk": {
+          "android:theme": "@0x7f0c0000",
+          "android:name": "io.flutter.embedding.android.FlutterActivity",
+          "android:exported": "true",
+          "android:taskAffinity": "",
+          "android:launchMode": "1",
+          "android:configChanges": "0x40003fb4",
+          "android:windowSoftInputMode": "0x00000010",
+          "android:hardwareAccelerated": "true",
+          "meta-data[1]/android:name": "io.flutter.embedding.android.NormalTheme",
+          "meta-data[1]/android:resource": "@0x7f0c0001",
+          "intent-filter[1]/action[1]/android:name": "android.intent.action.MAIN",
+          "intent-filter[1]/category[1]/android:name": "android.intent.category.LAUNCHER"
+        },
+        "staticDelta": "changed-literals",
+        "nextCheck": "launch"
+      },
+      {
+        "id": "activity:com.google.android.gms.common.api.GoogleApiActivity",
+        "legacySource": [],
+        "legacyApk": {
+          "android:theme": "@0x01030010",
+          "android:name": "com.google.android.gms.common.api.GoogleApiActivity",
+          "android:exported": "false"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "activity"
+      },
+      {
+        "id": "activity:top.wkbin.tianxuan.ui.navigation.GuestTerminalActivity",
+        "legacySource": [
+          {
+            "path": "feature/navigation/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "top.wkbin.tianxuan.ui.navigation.GuestTerminalActivity",
+              "android:configChanges": "orientation|screenSize|smallestScreenSize|screenLayout|uiMode|fontScale|density|keyboardHidden|navigation",
+              "android:exported": "false",
+              "android:windowSoftInputMode": "adjustResize|stateHidden"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "top.wkbin.tianxuan.ui.navigation.GuestTerminalActivity",
+          "android:exported": "false",
+          "android:configChanges": "0x40001fe0",
+          "android:windowSoftInputMode": "0x00000012"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "activity"
+      },
+      {
+        "id": "application",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": ".TianXuanApplication",
+              "android:allowBackup": "false",
+              "android:icon": "@mipmap/tianxuan_launcher",
+              "android:label": "${appLabel}",
+              "android:largeHeap": "true",
+              "android:localeConfig": "@xml/tianxuan_locales_config",
+              "android:networkSecurityConfig": "@xml/tianxuan_network_security_config",
+              "android:requestLegacyExternalStorage": "true",
+              "android:roundIcon": "@mipmap/tianxuan_launcher",
+              "android:supportsRtl": "true",
+              "android:theme": "@style/tianxuan_theme"
+            }
+          },
+          {
+            "path": "feature/chat/src/main/AndroidManifest.xml",
+            "fields": {}
+          },
+          {
+            "path": "feature/navigation/src/main/AndroidManifest.xml",
+            "fields": {}
+          }
+        ],
+        "legacyApk": {
+          "android:theme": "@0x7f100170",
+          "android:label": "天玄",
+          "android:icon": "@0x7f0c0002",
+          "android:name": "top.wkbin.tianxuan.TianXuanApplication",
+          "android:allowBackup": "false",
+          "android:largeHeap": "true",
+          "android:supportsRtl": "true",
+          "android:extractNativeLibs": "true",
+          "android:networkSecurityConfig": "@0x7f120004",
+          "android:roundIcon": "@0x7f0c0002",
+          "android:appComponentFactory": "androidx.core.app.CoreComponentFactory",
+          "android:requestLegacyExternalStorage": "true",
+          "android:localeConfig": "@0x7f120003"
+        },
+        "previewSource": [
+          {
+            "path": "tablet_app/android/app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:label": "天玄 · 重写预览",
+              "android:name": "${applicationName}",
+              "android:allowBackup": "false",
+              "android:icon": "@mipmap/ic_launcher"
+            }
+          }
+        ],
+        "previewApk": {
+          "android:label": "天玄 · 重写预览",
+          "android:icon": "@0x7f0a0000",
+          "android:name": "android.app.Application",
+          "android:allowBackup": "false",
+          "android:extractNativeLibs": "false",
+          "android:appComponentFactory": "androidx.core.app.CoreComponentFactory"
+        },
+        "staticDelta": "changed-literals",
+        "nextCheck": "process"
+      },
+      {
+        "id": "manifest",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {}
+          },
+          {
+            "path": "feature/chat/src/main/AndroidManifest.xml",
+            "fields": {}
+          },
+          {
+            "path": "feature/navigation/src/main/AndroidManifest.xml",
+            "fields": {}
+          },
+          {
+            "path": "feature/workflow/src/main/AndroidManifest.xml",
+            "fields": {}
+          },
+          {
+            "path": "runtime/browser/src/main/AndroidManifest.xml",
+            "fields": {}
+          },
+          {
+            "path": "showerclient/src/main/AndroidManifest.xml",
+            "fields": {}
+          }
+        ],
+        "legacyApk": {
+          "android:versionCode": "62",
+          "android:versionName": "0.46.0",
+          "android:compileSdkVersion": "37",
+          "android:compileSdkVersionCodename": "17",
+          "package": "top.wkbin.tianxuan",
+          "platformBuildVersionCode": "37",
+          "platformBuildVersionName": "17"
+        },
+        "previewSource": [
+          {
+            "path": "tablet_app/android/app/src/main/AndroidManifest.xml",
+            "fields": {}
+          }
+        ],
+        "previewApk": {
+          "android:versionCode": "5",
+          "android:versionName": "0.1.4",
+          "android:compileSdkVersion": "37",
+          "android:compileSdkVersionCodename": "17",
+          "package": "top.wkbin.tianxuan.rewrite",
+          "platformBuildVersionCode": "37",
+          "platformBuildVersionName": "17"
+        },
+        "staticDelta": "changed-literals",
+        "nextCheck": "package"
+      },
+      {
+        "id": "meta-data:com.google.android.gms.version",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "com.google.android.gms.version",
+          "android:value": "@0x7f090005"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "dependency"
+      },
+      {
+        "id": "meta-data:flutterEmbedding",
+        "legacySource": [],
+        "legacyApk": null,
+        "previewSource": [
+          {
+            "path": "tablet_app/android/app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "flutterEmbedding",
+              "android:value": "2"
+            }
+          }
+        ],
+        "previewApk": {
+          "android:name": "flutterEmbedding",
+          "android:value": "2"
+        },
+        "staticDelta": "preview-only",
+        "nextCheck": "dependency"
+      },
+      {
+        "id": "meta-data:moe.shizuku.client.V3_SUPPORT",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "moe.shizuku.client.V3_SUPPORT",
+          "android:value": "true"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "dependency"
+      },
+      {
+        "id": "permission:top.wkbin.tianxuan.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "top.wkbin.tianxuan.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+          "android:protectionLevel": "0x00000002"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "permission:top.wkbin.tianxuan.rewrite.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "legacySource": [],
+        "legacyApk": null,
+        "previewSource": [],
+        "previewApk": {
+          "android:name": "top.wkbin.tianxuan.rewrite.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+          "android:protectionLevel": "0x00000002"
+        },
+        "staticDelta": "preview-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "provider:androidx.core.content.FileProvider",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "androidx.core.content.FileProvider",
+              "android:authorities": "${applicationId}.fileprovider",
+              "android:exported": "false",
+              "android:grantUriPermissions": "true",
+              "meta-data[1]/android:name": "android.support.FILE_PROVIDER_PATHS",
+              "meta-data[1]/android:resource": "@xml/tianxuan_file_paths"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "androidx.core.content.FileProvider",
+          "android:exported": "false",
+          "android:authorities": "top.wkbin.tianxuan.fileprovider",
+          "android:grantUriPermissions": "true",
+          "meta-data[1]/android:name": "android.support.FILE_PROVIDER_PATHS",
+          "meta-data[1]/android:resource": "@0x7f120001"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "provider"
+      },
+      {
+        "id": "provider:androidx.startup.InitializationProvider",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "androidx.startup.InitializationProvider",
+              "android:authorities": "${applicationId}.androidx-startup",
+              "android:exported": "false",
+              "tools:node": "merge",
+              "meta-data[1]/android:name": "androidx.work.WorkManagerInitializer",
+              "meta-data[1]/android:value": "androidx.startup",
+              "meta-data[1]/tools:node": "remove"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "androidx.startup.InitializationProvider",
+          "android:exported": "false",
+          "android:authorities": "top.wkbin.tianxuan.androidx-startup",
+          "meta-data[1]/android:name": "androidx.emoji2.text.EmojiCompatInitializer",
+          "meta-data[1]/android:value": "androidx.startup",
+          "meta-data[2]/android:name": "androidx.lifecycle.ProcessLifecycleInitializer",
+          "meta-data[2]/android:value": "androidx.startup",
+          "meta-data[3]/android:name": "okhttp3.internal.platform.PlatformInitializer",
+          "meta-data[3]/android:value": "androidx.startup",
+          "meta-data[4]/android:name": "androidx.profileinstaller.ProfileInstallerInitializer",
+          "meta-data[4]/android:value": "androidx.startup"
+        },
+        "previewSource": [],
+        "previewApk": {
+          "android:name": "androidx.startup.InitializationProvider",
+          "android:exported": "false",
+          "android:authorities": "top.wkbin.tianxuan.rewrite.androidx-startup",
+          "meta-data[1]/android:name": "androidx.lifecycle.ProcessLifecycleInitializer",
+          "meta-data[1]/android:value": "androidx.startup",
+          "meta-data[2]/android:name": "androidx.profileinstaller.ProfileInstallerInitializer",
+          "meta-data[2]/android:value": "androidx.startup"
+        },
+        "staticDelta": "changed-literals",
+        "nextCheck": "provider"
+      },
+      {
+        "id": "provider:com.google.mlkit.common.internal.MlKitInitProvider",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "com.google.mlkit.common.internal.MlKitInitProvider",
+          "android:exported": "false",
+          "android:authorities": "top.wkbin.tianxuan.mlkitinitprovider",
+          "android:initOrder": "99"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "provider"
+      },
+      {
+        "id": "provider:rikka.shizuku.ShizukuProvider",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "rikka.shizuku.ShizukuProvider",
+              "android:authorities": "${applicationId}.shizuku",
+              "android:multiprocess": "false",
+              "android:enabled": "true",
+              "android:exported": "true",
+              "android:permission": "android.permission.INTERACT_ACROSS_USERS_FULL"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "rikka.shizuku.ShizukuProvider",
+          "android:permission": "android.permission.INTERACT_ACROSS_USERS_FULL",
+          "android:enabled": "true",
+          "android:exported": "true",
+          "android:multiprocess": "false",
+          "android:authorities": "top.wkbin.tianxuan.shizuku"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "provider"
+      },
+      {
+        "id": "queries/intent:android.intent.action.PROCESS_TEXT|text/plain",
+        "legacySource": [],
+        "legacyApk": null,
+        "previewSource": [
+          {
+            "path": "tablet_app/android/app/src/main/AndroidManifest.xml",
+            "fields": {
+              "action[1]/android:name": "android.intent.action.PROCESS_TEXT",
+              "data[1]/android:mimeType": "text/plain"
+            }
+          }
+        ],
+        "previewApk": {
+          "action[1]/android:name": "android.intent.action.PROCESS_TEXT",
+          "data[1]/android:mimeType": "text/plain"
+        },
+        "staticDelta": "preview-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "queries/intent:android.intent.action.VIEW|mqqapi",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "action[1]/android:name": "android.intent.action.VIEW",
+              "data[1]/android:scheme": "mqqapi"
+            }
+          }
+        ],
+        "legacyApk": {
+          "action[1]/android:name": "android.intent.action.VIEW",
+          "data[1]/android:scheme": "mqqapi"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "queries/intent:android.intent.action.VIEW|mqqopensdkapi",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "action[1]/android:name": "android.intent.action.VIEW",
+              "data[1]/android:scheme": "mqqopensdkapi"
+            }
+          }
+        ],
+        "legacyApk": {
+          "action[1]/android:name": "android.intent.action.VIEW",
+          "data[1]/android:scheme": "mqqopensdkapi"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "queries/package:com.tencent.mobileqq",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "com.tencent.mobileqq"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "com.tencent.mobileqq"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "queries/package:com.tencent.tim",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "com.tencent.tim"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "com.tencent.tim"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "queries/package:moe.shizuku.privileged.api",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "moe.shizuku.privileged.api"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "moe.shizuku.privileged.api"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "receiver:androidx.profileinstaller.ProfileInstallReceiver",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "androidx.profileinstaller.ProfileInstallReceiver",
+          "android:permission": "android.permission.DUMP",
+          "android:enabled": "true",
+          "android:exported": "true",
+          "android:directBootAware": "false",
+          "intent-filter[1]/action[1]/android:name": "androidx.profileinstaller.action.INSTALL_PROFILE",
+          "intent-filter[2]/action[1]/android:name": "androidx.profileinstaller.action.SKIP_FILE",
+          "intent-filter[3]/action[1]/android:name": "androidx.profileinstaller.action.SAVE_PROFILE",
+          "intent-filter[4]/action[1]/android:name": "androidx.profileinstaller.action.BENCHMARK_OPERATION"
+        },
+        "previewSource": [],
+        "previewApk": {
+          "android:name": "androidx.profileinstaller.ProfileInstallReceiver",
+          "android:permission": "android.permission.DUMP",
+          "android:enabled": "true",
+          "android:exported": "true",
+          "android:directBootAware": "false",
+          "intent-filter[1]/action[1]/android:name": "androidx.profileinstaller.action.INSTALL_PROFILE",
+          "intent-filter[2]/action[1]/android:name": "androidx.profileinstaller.action.SKIP_FILE",
+          "intent-filter[3]/action[1]/android:name": "androidx.profileinstaller.action.SAVE_PROFILE",
+          "intent-filter[4]/action[1]/android:name": "androidx.profileinstaller.action.BENCHMARK_OPERATION"
+        },
+        "staticDelta": "same-literals",
+        "nextCheck": "receiver"
+      },
+      {
+        "id": "receiver:androidx.work.impl.background.systemalarm.RescheduleReceiver",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "androidx.work.impl.background.systemalarm.RescheduleReceiver",
+          "android:enabled": "false",
+          "android:exported": "false",
+          "android:directBootAware": "false",
+          "intent-filter[1]/action[1]/android:name": "android.intent.action.BOOT_COMPLETED"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "receiver"
+      },
+      {
+        "id": "receiver:androidx.work.impl.diagnostics.DiagnosticsReceiver",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "androidx.work.impl.diagnostics.DiagnosticsReceiver",
+          "android:permission": "android.permission.DUMP",
+          "android:enabled": "true",
+          "android:exported": "true",
+          "android:directBootAware": "false",
+          "intent-filter[1]/action[1]/android:name": "androidx.work.diagnostics.REQUEST_DIAGNOSTICS"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "receiver"
+      },
+      {
+        "id": "receiver:androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver",
+          "android:enabled": "true",
+          "android:exported": "false",
+          "android:directBootAware": "false"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "receiver"
+      },
+      {
+        "id": "receiver:com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver",
+          "android:exported": "false"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "receiver"
+      },
+      {
+        "id": "receiver:top.wkbin.tianxuan.runtime.virtualdisplay.ShowerBinderReceiver",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "top.wkbin.tianxuan.runtime.virtualdisplay.ShowerBinderReceiver",
+              "android:exported": "true",
+              "intent-filter[1]/action[1]/android:name": "com.ai.assistance.operit.action.SHOWER_BINDER_READY"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "top.wkbin.tianxuan.runtime.virtualdisplay.ShowerBinderReceiver",
+          "android:exported": "true",
+          "intent-filter[1]/action[1]/android:name": "com.ai.assistance.operit.action.SHOWER_BINDER_READY"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "receiver"
+      },
+      {
+        "id": "receiver:top.wkbin.tianxuan.service.AgentReplyReceiver",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": ".service.AgentReplyReceiver",
+              "android:exported": "false"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "top.wkbin.tianxuan.service.AgentReplyReceiver",
+          "android:exported": "false"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "receiver"
+      },
+      {
+        "id": "receiver:top.wkbin.tianxuan.service.adb.AdbNotificationReceiver",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": ".service.adb.AdbNotificationReceiver",
+              "android:exported": "false"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "top.wkbin.tianxuan.service.adb.AdbNotificationReceiver",
+          "android:exported": "false"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "receiver"
+      },
+      {
+        "id": "receiver:top.wkbin.tianxuan.workflow.WorkflowApprovalReceiver",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": ".workflow.WorkflowApprovalReceiver",
+              "android:exported": "false"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "top.wkbin.tianxuan.workflow.WorkflowApprovalReceiver",
+          "android:exported": "false"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "receiver"
+      },
+      {
+        "id": "service:androidx.appcompat.app.AppLocalesMetadataHolderService",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "androidx.appcompat.app.AppLocalesMetadataHolderService",
+              "android:enabled": "false",
+              "android:exported": "false",
+              "meta-data[1]/android:name": "autoStoreLocales",
+              "meta-data[1]/android:value": "true"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "androidx.appcompat.app.AppLocalesMetadataHolderService",
+          "android:enabled": "false",
+          "android:exported": "false",
+          "meta-data[1]/android:name": "autoStoreLocales",
+          "meta-data[1]/android:value": "true"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "service"
+      },
+      {
+        "id": "service:androidx.room.MultiInstanceInvalidationService",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "androidx.room.MultiInstanceInvalidationService",
+          "android:exported": "false",
+          "android:directBootAware": "true"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "service"
+      },
+      {
+        "id": "service:androidx.work.impl.background.systemjob.SystemJobService",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "androidx.work.impl.background.systemjob.SystemJobService",
+          "android:permission": "android.permission.BIND_JOB_SERVICE",
+          "android:enabled": "@0x7f040004",
+          "android:exported": "true",
+          "android:directBootAware": "false"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "service"
+      },
+      {
+        "id": "service:androidx.work.impl.foreground.SystemForegroundService",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "androidx.work.impl.foreground.SystemForegroundService",
+          "android:enabled": "@0x7f040003",
+          "android:exported": "false",
+          "android:directBootAware": "false"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "service"
+      },
+      {
+        "id": "service:com.google.android.datatransport.runtime.backends.TransportBackendDiscovery",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery",
+          "android:exported": "false",
+          "meta-data[1]/android:name": "backend:com.google.android.datatransport.cct.CctBackendFactory",
+          "meta-data[1]/android:value": "cct"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "service"
+      },
+      {
+        "id": "service:com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService",
+          "android:permission": "android.permission.BIND_JOB_SERVICE",
+          "android:exported": "false"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "service"
+      },
+      {
+        "id": "service:com.google.mlkit.common.internal.MlKitComponentDiscoveryService",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "com.google.mlkit.common.internal.MlKitComponentDiscoveryService",
+          "android:exported": "false",
+          "android:directBootAware": "true",
+          "meta-data[1]/android:name": "com.google.firebase.components:com.google.mlkit.nl.translate.NaturalLanguageTranslateRegistrar",
+          "meta-data[1]/android:value": "com.google.firebase.components.ComponentRegistrar",
+          "meta-data[2]/android:name": "com.google.firebase.components:com.google.mlkit.common.internal.CommonComponentRegistrar",
+          "meta-data[2]/android:value": "com.google.firebase.components.ComponentRegistrar"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "service"
+      },
+      {
+        "id": "service:top.wkbin.tianxuan.runtime.gui.TianXuanGuiAccessibilityService",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "top.wkbin.tianxuan.runtime.gui.TianXuanGuiAccessibilityService",
+              "android:exported": "true",
+              "android:label": "@string/tianxuan_app_name",
+              "android:permission": "android.permission.BIND_ACCESSIBILITY_SERVICE",
+              "intent-filter[1]/action[1]/android:name": "android.accessibilityservice.AccessibilityService",
+              "meta-data[1]/android:name": "android.accessibilityservice",
+              "meta-data[1]/android:resource": "@xml/tianxuan_gui_accessibility_service"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:label": "@0x7f0f0705",
+          "android:name": "top.wkbin.tianxuan.runtime.gui.TianXuanGuiAccessibilityService",
+          "android:permission": "android.permission.BIND_ACCESSIBILITY_SERVICE",
+          "android:exported": "true",
+          "intent-filter[1]/action[1]/android:name": "android.accessibilityservice.AccessibilityService",
+          "meta-data[1]/android:name": "android.accessibilityservice",
+          "meta-data[1]/android:resource": "@0x7f120002"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "service"
+      },
+      {
+        "id": "service:top.wkbin.tianxuan.runtime.service.RuntimeForegroundService",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": ".runtime.service.RuntimeForegroundService",
+              "android:exported": "false",
+              "android:foregroundServiceType": "dataSync",
+              "android:stopWithTask": "false"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "top.wkbin.tianxuan.runtime.service.RuntimeForegroundService",
+          "android:exported": "false",
+          "android:stopWithTask": "false",
+          "android:foregroundServiceType": "0x00000001"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "service"
+      },
+      {
+        "id": "service:top.wkbin.tianxuan.service.AgentForegroundService",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": ".service.AgentForegroundService",
+              "android:exported": "false",
+              "android:foregroundServiceType": "dataSync",
+              "android:stopWithTask": "false"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "top.wkbin.tianxuan.service.AgentForegroundService",
+          "android:exported": "false",
+          "android:stopWithTask": "false",
+          "android:foregroundServiceType": "0x00000001"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "service"
+      },
+      {
+        "id": "service:top.wkbin.tianxuan.service.AgentMcpForegroundService",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": ".service.AgentMcpForegroundService",
+              "android:exported": "false",
+              "android:foregroundServiceType": "specialUse",
+              "android:stopWithTask": "false",
+              "property[1]/android:name": "android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE",
+              "property[1]/android:value": "Local MCP server kept alive so external AI clients can connect at any time"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "top.wkbin.tianxuan.service.AgentMcpForegroundService",
+          "android:exported": "false",
+          "android:stopWithTask": "false",
+          "android:foregroundServiceType": "0x40000000",
+          "property[1]/android:name": "android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE",
+          "property[1]/android:value": "Local MCP server kept alive so external AI clients can connect at any time"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "service"
+      },
+      {
+        "id": "service:top.wkbin.tianxuan.service.WorkflowForegroundService",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": ".service.WorkflowForegroundService",
+              "android:exported": "false",
+              "android:foregroundServiceType": "dataSync",
+              "android:stopWithTask": "false"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "top.wkbin.tianxuan.service.WorkflowForegroundService",
+          "android:exported": "false",
+          "android:stopWithTask": "false",
+          "android:foregroundServiceType": "0x00000001"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "service"
+      },
+      {
+        "id": "service:top.wkbin.tianxuan.ui.chat.PdfPreviewService",
+        "legacySource": [
+          {
+            "path": "feature/chat/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "top.wkbin.tianxuan.ui.chat.PdfPreviewService",
+              "android:exported": "false",
+              "android:isolatedProcess": "true",
+              "android:process": ":pdf_preview"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "top.wkbin.tianxuan.ui.chat.PdfPreviewService",
+          "android:exported": "false",
+          "android:process": ":pdf_preview",
+          "android:isolatedProcess": "true"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "service"
+      },
+      {
+        "id": "service:top.wkbin.tianxuan.ui.chat.floating.FloatingChatService",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "top.wkbin.tianxuan.ui.chat.floating.FloatingChatService",
+              "android:exported": "false"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "top.wkbin.tianxuan.ui.chat.floating.FloatingChatService",
+          "android:exported": "false"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "service"
+      },
+      {
+        "id": "service:top.wkbin.tianxuan.ui.workflow.hud.WorkflowHudService",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "top.wkbin.tianxuan.ui.workflow.hud.WorkflowHudService",
+              "android:exported": "false"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "top.wkbin.tianxuan.ui.workflow.hud.WorkflowHudService",
+          "android:exported": "false"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "service"
+      },
+      {
+        "id": "uses-library:androidx.window.extensions",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "androidx.window.extensions",
+          "android:required": "false"
+        },
+        "previewSource": [],
+        "previewApk": {
+          "android:name": "androidx.window.extensions",
+          "android:required": "false"
+        },
+        "staticDelta": "same-literals",
+        "nextCheck": "dependency"
+      },
+      {
+        "id": "uses-library:androidx.window.sidecar",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "androidx.window.sidecar",
+          "android:required": "false"
+        },
+        "previewSource": [],
+        "previewApk": {
+          "android:name": "androidx.window.sidecar",
+          "android:required": "false"
+        },
+        "staticDelta": "same-literals",
+        "nextCheck": "dependency"
+      },
+      {
+        "id": "uses-permission:android.permission.ACCESS_LOCAL_NETWORK",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.ACCESS_LOCAL_NETWORK"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.ACCESS_LOCAL_NETWORK"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.ACCESS_NETWORK_STATE",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.ACCESS_NETWORK_STATE"
+            }
+          },
+          {
+            "path": "runtime/browser/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.ACCESS_NETWORK_STATE"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.ACCESS_NETWORK_STATE"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.ACCESS_WIFI_STATE",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.ACCESS_WIFI_STATE"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.ACCESS_WIFI_STATE"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.CHANGE_WIFI_MULTICAST_STATE"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.CHANGE_WIFI_MULTICAST_STATE"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.FOREGROUND_SERVICE",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.FOREGROUND_SERVICE"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.FOREGROUND_SERVICE"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.FOREGROUND_SERVICE_SPECIAL_USE"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.FOREGROUND_SERVICE_SPECIAL_USE"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.INTERNET",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.INTERNET"
+            }
+          },
+          {
+            "path": "runtime/browser/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.INTERNET"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.INTERNET"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.MANAGE_EXTERNAL_STORAGE",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.MANAGE_EXTERNAL_STORAGE"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.MANAGE_EXTERNAL_STORAGE"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.POST_NOTIFICATIONS",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.POST_NOTIFICATIONS"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.POST_NOTIFICATIONS"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.QUERY_ALL_PACKAGES",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.QUERY_ALL_PACKAGES"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.QUERY_ALL_PACKAGES"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.READ_EXTERNAL_STORAGE",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.READ_EXTERNAL_STORAGE",
+              "android:maxSdkVersion": "29"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.READ_EXTERNAL_STORAGE",
+          "android:maxSdkVersion": "29"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.RECEIVE_BOOT_COMPLETED",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "android.permission.RECEIVE_BOOT_COMPLETED"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.REQUEST_INSTALL_PACKAGES",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.REQUEST_INSTALL_PACKAGES"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.REQUEST_INSTALL_PACKAGES"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.SYSTEM_ALERT_WINDOW",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.SYSTEM_ALERT_WINDOW"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.SYSTEM_ALERT_WINDOW"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.WAKE_LOCK",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.WAKE_LOCK"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.WAKE_LOCK"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.WRITE_EXTERNAL_STORAGE",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.WRITE_EXTERNAL_STORAGE",
+              "android:maxSdkVersion": "29"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.WRITE_EXTERNAL_STORAGE",
+          "android:maxSdkVersion": "29"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:android.permission.WRITE_SETTINGS",
+        "legacySource": [
+          {
+            "path": "app/src/main/AndroidManifest.xml",
+            "fields": {
+              "android:name": "android.permission.WRITE_SETTINGS",
+              "tools:ignore": "ProtectedPermissions"
+            }
+          }
+        ],
+        "legacyApk": {
+          "android:name": "android.permission.WRITE_SETTINGS"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:moe.shizuku.manager.permission.API_V23",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "moe.shizuku.manager.permission.API_V23"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:top.wkbin.tianxuan.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "legacySource": [],
+        "legacyApk": {
+          "android:name": "top.wkbin.tianxuan.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        },
+        "previewSource": [],
+        "previewApk": null,
+        "staticDelta": "release-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-permission:top.wkbin.tianxuan.rewrite.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "legacySource": [],
+        "legacyApk": null,
+        "previewSource": [],
+        "previewApk": {
+          "android:name": "top.wkbin.tianxuan.rewrite.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        },
+        "staticDelta": "preview-only",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "uses-sdk",
+        "legacySource": [],
+        "legacyApk": {
+          "android:minSdkVersion": "29",
+          "android:targetSdkVersion": "37"
+        },
+        "previewSource": [],
+        "previewApk": {
+          "android:minSdkVersion": "29",
+          "android:targetSdkVersion": "37"
+        },
+        "staticDelta": "same-literals",
+        "nextCheck": "package"
+      }
+    ],
+    "resourceFields": {
+      "sourceScope": "source-only; APK numeric references are local to each resource table",
+      "legacy": {
+        "app/src/main/res/values/themes.xml": {
+          "style[1]/name": "tianxuan_theme",
+          "style[1]/parent": "Theme.SplashScreen",
+          "style[1]/item[1]/name": "windowSplashScreenBackground",
+          "style[1]/item[1]/#text": "#101A38",
+          "style[1]/item[2]/name": "windowSplashScreenAnimatedIcon",
+          "style[1]/item[2]/#text": "@drawable/tianxuan_launcher_foreground",
+          "style[1]/item[3]/name": "postSplashScreenTheme",
+          "style[1]/item[3]/#text": "@style/tianxuan_post_splash_theme",
+          "style[2]/name": "tianxuan_post_splash_theme",
+          "style[2]/parent": "Theme.AppCompat.DayNight.NoActionBar"
+        },
+        "app/src/main/res/xml/tianxuan_file_paths.xml": {
+          "cache-path[1]/name": "cache",
+          "cache-path[1]/path": ".",
+          "external-cache-path[1]/name": "external_cache",
+          "external-cache-path[1]/path": ".",
+          "external-files-path[1]/name": "external_files",
+          "external-files-path[1]/path": "."
+        },
+        "app/src/main/res/xml/tianxuan_gui_accessibility_service.xml": {
+          "android:accessibilityEventTypes": "typeWindowStateChanged",
+          "android:accessibilityFeedbackType": "feedbackGeneric",
+          "android:accessibilityFlags": "flagDefault",
+          "android:canPerformGestures": "true",
+          "android:description": "@string/tianxuan_gui_a11y_description",
+          "android:notificationTimeout": "200"
+        },
+        "app/src/main/res/xml/tianxuan_locales_config.xml": {
+          "locale[1]/android:name": "zh-CN",
+          "locale[2]/android:name": "en"
+        },
+        "app/src/main/res/xml/tianxuan_network_security_config.xml": {
+          "base-config[1]/cleartextTrafficPermitted": "true",
+          "domain-config[1]/cleartextTrafficPermitted": "true",
+          "domain-config[1]/domain[1]/includeSubdomains": "false",
+          "domain-config[1]/domain[1]/#text": "localhost",
+          "domain-config[1]/domain[2]/includeSubdomains": "false",
+          "domain-config[1]/domain[2]/#text": "127.0.0.1",
+          "domain-config[1]/domain[3]/includeSubdomains": "false",
+          "domain-config[1]/domain[3]/#text": "::1",
+          "domain-config[1]/domain[4]/includeSubdomains": "false",
+          "domain-config[1]/domain[4]/#text": "10.0.2.2"
+        }
+      },
+      "preview": {
+        "tablet_app/android/app/src/main/res/drawable-v21/launch_background.xml": {
+          "item[1]/android:drawable": "?android:colorBackground"
+        },
+        "tablet_app/android/app/src/main/res/drawable/launch_background.xml": {
+          "item[1]/android:drawable": "@android:color/white"
+        },
+        "tablet_app/android/app/src/main/res/values-night/styles.xml": {
+          "style[1]/name": "LaunchTheme",
+          "style[1]/parent": "@android:style/Theme.Black.NoTitleBar",
+          "style[1]/item[1]/name": "android:windowBackground",
+          "style[1]/item[1]/#text": "@drawable/launch_background",
+          "style[2]/name": "NormalTheme",
+          "style[2]/parent": "@android:style/Theme.Black.NoTitleBar",
+          "style[2]/item[1]/name": "android:windowBackground",
+          "style[2]/item[1]/#text": "?android:colorBackground"
+        },
+        "tablet_app/android/app/src/main/res/values/styles.xml": {
+          "style[1]/name": "LaunchTheme",
+          "style[1]/parent": "@android:style/Theme.Light.NoTitleBar",
+          "style[1]/item[1]/name": "android:windowBackground",
+          "style[1]/item[1]/#text": "@drawable/launch_background",
+          "style[2]/name": "NormalTheme",
+          "style[2]/parent": "@android:style/Theme.Light.NoTitleBar",
+          "style[2]/item[1]/name": "android:windowBackground",
+          "style[2]/item[1]/#text": "?android:colorBackground"
+        }
+      },
+      "nextCheck": "resources"
+    }
+  },
+  "buildAxes": [
+    {
+      "field": "minSdk",
+      "legacy": 29,
+      "preview": 29,
+      "legacyPath": "app/build.gradle.kts",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "source-and-both-manifests",
+      "nextCheck": "package"
+    },
+    {
+      "field": "targetSdk",
+      "legacy": 37,
+      "preview": 37,
+      "legacyPath": "app/build.gradle.kts",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "source-and-both-manifests",
+      "nextCheck": "package"
+    },
+    {
+      "field": "applicationId",
+      "legacy": "top.wkbin.tianxuan",
+      "preview": "top.wkbin.tianxuan.rewrite",
+      "legacyPath": "app/build.gradle.kts",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "source-and-both-manifests",
+      "nextCheck": "package"
+    },
+    {
+      "field": "versionName",
+      "legacy": "0.46.0",
+      "preview": "0.1.4",
+      "legacyPath": "gradle.properties",
+      "previewPath": "tablet_app/pubspec.yaml",
+      "evidenceScope": "source-and-both-manifests",
+      "nextCheck": "package"
+    },
+    {
+      "field": "versionCode",
+      "legacy": 62,
+      "preview": 5,
+      "legacyPath": "gradle.properties",
+      "previewPath": "tablet_app/pubspec.yaml",
+      "evidenceScope": "source-and-both-manifests",
+      "nextCheck": "package"
+    },
+    {
+      "field": "compileSdk",
+      "legacy": 37,
+      "preview": 37,
+      "legacyPath": "build-logic/convention/src/main/kotlin/top/wkbin/tianxuan/buildlogic/KotlinAndroid.kt",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "source-and-both-manifests",
+      "nextCheck": "configure"
+    },
+    {
+      "field": "compileSdkMinor",
+      "legacy": 1,
+      "preview": 1,
+      "legacyPath": "build-logic/convention/src/main/kotlin/top/wkbin/tianxuan/buildlogic/KotlinAndroid.kt",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "declared-in-source-only",
+      "nextCheck": "configure"
+    },
+    {
+      "field": "javaSource",
+      "legacy": 17,
+      "preview": 17,
+      "legacyPath": "build-logic/convention/src/main/kotlin/top/wkbin/tianxuan/buildlogic/KotlinAndroid.kt",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "declared-in-source-only",
+      "nextCheck": "configure"
+    },
+    {
+      "field": "javaTarget",
+      "legacy": 17,
+      "preview": 17,
+      "legacyPath": "build-logic/convention/src/main/kotlin/top/wkbin/tianxuan/buildlogic/KotlinAndroid.kt",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "declared-in-source-only",
+      "nextCheck": "configure"
+    },
+    {
+      "field": "kotlinJvmTarget",
+      "legacy": 17,
+      "preview": 17,
+      "legacyPath": "build-logic/convention/src/main/kotlin/top/wkbin/tianxuan/buildlogic/KotlinAndroid.kt",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "declared-in-source-only",
+      "nextCheck": "configure"
+    },
+    {
+      "field": "ndkVersion",
+      "legacy": "30.0.15729638",
+      "preview": "30.0.15729638",
+      "legacyPath": "app/build.gradle.kts",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "declared-in-source-only",
+      "nextCheck": "configure"
+    },
+    {
+      "field": "namespace",
+      "legacy": "top.wkbin.tianxuan",
+      "preview": "top.wkbin.tianxuan.rewrite",
+      "legacyPath": "app/build.gradle.kts",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "declared-in-source-only",
+      "nextCheck": "configure"
+    },
+    {
+      "field": "agp",
+      "legacy": "9.4.1",
+      "preview": "9.3.1",
+      "legacyPath": "gradle/libs.versions.toml",
+      "previewPath": "tablet_app/android/settings.gradle.kts",
+      "evidenceScope": "catalog-vs-plugin-declaration-apply-false",
+      "nextCheck": "configure"
+    },
+    {
+      "field": "kotlinPlugin",
+      "legacy": "2.4.21",
+      "preview": "2.4.20",
+      "legacyPath": "gradle/libs.versions.toml",
+      "previewPath": "tablet_app/android/settings.gradle.kts",
+      "evidenceScope": "catalog-vs-plugin-declaration-apply-false",
+      "nextCheck": "configure"
+    },
+    {
+      "field": "gradleWrapper",
+      "legacy": "9.8.1",
+      "preview": "9.5.0",
+      "legacyPath": "gradle/wrapper/gradle-wrapper.properties",
+      "previewPath": "tablet_app/android/gradle/wrapper/gradle-wrapper.properties",
+      "evidenceScope": "declared-in-source-only",
+      "nextCheck": "configure"
+    },
+    {
+      "field": "android.useAndroidX",
+      "legacy": true,
+      "preview": true,
+      "legacyPath": "gradle.properties",
+      "previewPath": "tablet_app/android/gradle.properties",
+      "evidenceScope": "explicit-property-in-these-files-only",
+      "nextCheck": "configure"
+    },
+    {
+      "field": "android.builtInKotlin",
+      "legacy": null,
+      "preview": false,
+      "legacyPath": "gradle.properties",
+      "previewPath": "tablet_app/android/gradle.properties",
+      "evidenceScope": "explicit-property-in-these-files-only",
+      "nextCheck": "configure"
+    },
+    {
+      "field": "android.newDsl",
+      "legacy": null,
+      "preview": false,
+      "legacyPath": "gradle.properties",
+      "previewPath": "tablet_app/android/gradle.properties",
+      "evidenceScope": "explicit-property-in-these-files-only",
+      "nextCheck": "configure"
+    },
+    {
+      "field": "releaseSigning",
+      "legacy": "conditional-source-config",
+      "preview": "Android Debug v2 single signer",
+      "legacyPath": "app/build.gradle.kts",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "legacy-config-only-vs-preview-verified-record",
+      "nextCheck": "package"
+    },
+    {
+      "field": "releaseMinify",
+      "legacy": false,
+      "preview": "minifyReleaseWithR8",
+      "legacyPath": "gradle.properties",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "legacy-explicit-property-vs-preview-final-tasks",
+      "nextCheck": "configure"
+    },
+    {
+      "field": "leakcanaryProperty",
+      "legacy": false,
+      "preview": null,
+      "legacyPath": "gradle.properties",
+      "previewPath": "tablet_app/android/gradle.properties",
+      "evidenceScope": "explicit-property-in-these-files-only",
+      "nextCheck": "configure"
+    },
+    {
+      "field": "abiFolders",
+      "legacy": [
+        "arm64-v8a"
+      ],
+      "preview": [
+        "arm64-v8a"
+      ],
+      "legacyPath": "app/build.gradle.kts",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "exact-apk-native-entry-prefixes",
+      "nextCheck": "native"
+    },
+    {
+      "field": "legacyDexPackaging",
+      "legacy": true,
+      "preview": null,
+      "legacyPath": "app/build.gradle.kts",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "explicit-in-app-gradle-only",
+      "nextCheck": "native"
+    },
+    {
+      "field": "legacyJniPackaging",
+      "legacy": true,
+      "preview": null,
+      "legacyPath": "app/build.gradle.kts",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "explicit-in-app-gradle-only",
+      "nextCheck": "native"
+    },
+    {
+      "field": "extractNativeLibs",
+      "legacy": true,
+      "preview": false,
+      "legacyPath": "app/build.gradle.kts",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "both-compiled-manifests",
+      "nextCheck": "native"
+    },
+    {
+      "field": "abiExclusions",
+      "legacy": [
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "preview": null,
+      "legacyPath": "app/build.gradle.kts",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "explicit-in-app-gradle-only",
+      "nextCheck": "native"
+    },
+    {
+      "field": "keepDebugSymbols",
+      "legacy": [
+        "**/libproot-loader.so"
+      ],
+      "preview": null,
+      "legacyPath": "app/build.gradle.kts",
+      "previewPath": "tablet_app/android/app/build.gradle.kts",
+      "evidenceScope": "explicit-in-app-gradle-only",
+      "nextCheck": "native"
+    }
+  ],
+  "startup": {
+    "sourceFiles": {
+      "application": "app/src/main/java/top/wkbin/tianxuan/TianXuanApplication.kt",
+      "activity": "app/src/main/java/top/wkbin/tianxuan/MainActivity.kt",
+      "workflow": "app/src/main/java/top/wkbin/tianxuan/WorkflowLaunchReceipt.kt"
+    },
+    "facets": {
+      "process": {
+        "paths": [
+          "tablet_app/lib/main.dart",
+          "tablet_app/lib/task_bridge.dart",
+          "rust/android-bridge/src/lib.rs",
+          "rust/agent-core/src/status.rs"
+        ],
+        "fact": "Flutter 绑定初始化后只探测 ABI 与两个任务迁移，再创建临时示例；编译清单 Application 为 android.app.Application。"
+      },
+      "launch": {
+        "paths": [
+          "tablet_app/lib/main.dart",
+          "flutter/tianxuan_flutter_ui/lib/src/ide_shell.dart",
+          "flutter/tianxuan_flutter_ui/lib/src/destinations.dart"
+        ],
+        "fact": "FlutterActivity → MaterialApp → SafeArea → IdeShell；存在路由类型，不证明 Android Intent 分发。"
+      },
+      "appearance": {
+        "paths": [
+          "tablet_app/lib/main.dart",
+          "tablet_app/android/app/src/main/res/values/styles.xml",
+          "tablet_app/android/app/src/main/res/values-night/styles.xml"
+        ],
+        "fact": "IDE 使用固定明亮 Material 3；宿主各有日/夜启动主题，不等于恢复主题偏好。"
+      },
+      "fixture": {
+        "paths": [
+          "tablet_app/lib/fixture_workspace.dart",
+          "tablet_app/lib/fixture_evidence.dart",
+          "tablet_app/lib/main.dart"
+        ],
+        "fact": "新建隔离临时目录和实例计数，只统计已完成打开及有改动的保存。"
+      },
+      "runtime": {
+        "paths": [
+          "flutter/tianxuan_flutter_ui/lib/src/runtime_capabilities.dart",
+          "flutter/tianxuan_flutter_ui/lib/src/runtime_status.dart",
+          "tablet_app/lib/main.dart"
+        ],
+        "fact": "只读展示与示例操作；此宿主未传入运行时探测或特权后端。"
+      },
+      "policy": {
+        "paths": [
+          "tablet_app/lib/task_bridge.dart",
+          "rust/android-bridge/src/lib.rs",
+          "rust/agent-core/src/status.rs"
+        ],
+        "fact": "只确认数字状态策略导出。不是持久任务、启动恢复、PTY、网络或工作流 FFI。"
+      }
+    },
+    "rows": [
+      {
+        "id": "workers",
+        "source": "application",
+        "lines": [
+          47,
+          52
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "自定义 WorkerFactory 与按需初始化顺序",
+        "nextCheck": "process"
+      },
+      {
+        "id": "isolated-uid",
+        "source": "application",
+        "lines": [
+          80,
+          84
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "隔离 PDF 进程跳过主进程启动",
+        "nextCheck": "process"
+      },
+      {
+        "id": "orphan-notices",
+        "source": "application",
+        "lines": [
+          86,
+          86
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "清除旧任务进度，保留有效通知",
+        "nextCheck": "process"
+      },
+      {
+        "id": "dependency-init",
+        "source": "application",
+        "lines": [
+          87,
+          91
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "依赖注入唯一性及装配顺序",
+        "nextCheck": "process"
+      },
+      {
+        "id": "cursor-capacity",
+        "source": "application",
+        "lines": [
+          92,
+          92
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "超大持久记录读取与失败降级，不照搬反射",
+        "nextCheck": "process"
+      },
+      {
+        "id": "crash-capture",
+        "source": "application",
+        "lines": [
+          93,
+          93
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "异常捕获和敏感数据控制",
+        "nextCheck": "process"
+      },
+      {
+        "id": "memory-guard",
+        "source": "application",
+        "lines": [
+          94,
+          94
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "水位启动与可再生缓存释放",
+        "nextCheck": "process"
+      },
+      {
+        "id": "crash-export",
+        "source": "application",
+        "lines": [
+          101,
+          101
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "崩溃记录导出范围、同意与失败隔离",
+        "nextCheck": "process"
+      },
+      {
+        "id": "privilege-mode",
+        "source": "application",
+        "lines": [
+          102,
+          102
+        ],
+        "previewFacet": "runtime",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "已保存首选、实际授权与撤回后停止必须独立核实",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "browser-bootstrap",
+        "source": "application",
+        "lines": [
+          104,
+          104
+        ],
+        "previewFacet": "runtime",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "浏览器工具启动前置条件与失败隔离",
+        "nextCheck": "process"
+      },
+      {
+        "id": "mcp-opt-in",
+        "source": "application",
+        "lines": [
+          106,
+          106
+        ],
+        "previewFacet": "runtime",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "受控端默认关闭、显式授权及偏好更改",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "skills-seed",
+        "source": "application",
+        "lines": [
+          107,
+          110
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "首次预设初始化与重入",
+        "nextCheck": "process"
+      },
+      {
+        "id": "skills-import",
+        "source": "application",
+        "lines": [
+          113,
+          124
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "技能目录边界、去重和未授权拒绝",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "mcp-seed",
+        "source": "application",
+        "lines": [
+          126,
+          126
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "MCP 预设就绪与失败隔离",
+        "nextCheck": "process"
+      },
+      {
+        "id": "launch-count",
+        "source": "application",
+        "lines": [
+          128,
+          128
+        ],
+        "previewFacet": "fixture",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "启动次数，不是示例打开及保存次数",
+        "nextCheck": "process"
+      },
+      {
+        "id": "startup-order",
+        "source": "application",
+        "lines": [
+          129,
+          136
+        ],
+        "previewFacet": "policy",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "预热与 Harness 构造先后及单项失败",
+        "nextCheck": "process"
+      },
+      {
+        "id": "agent-notice",
+        "source": "application",
+        "lines": [
+          139,
+          145
+        ],
+        "previewFacet": "policy",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "运行状态与前台通知联动",
+        "nextCheck": "service"
+      },
+      {
+        "id": "interrupted-session",
+        "source": "application",
+        "lines": [
+          147,
+          156
+        ],
+        "previewFacet": "policy",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "中断检查点、审批冻结、重放约束与恢复预算",
+        "nextCheck": "policy"
+      },
+      {
+        "id": "foreground-tracker",
+        "source": "application",
+        "lines": [
+          159,
+          160
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "应用前台观察注册及清理",
+        "nextCheck": "process"
+      },
+      {
+        "id": "workflow-controller",
+        "source": "application",
+        "lines": [
+          161,
+          161
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "工作流 UI 状态监听",
+        "nextCheck": "workflow"
+      },
+      {
+        "id": "workflow-approval",
+        "source": "application",
+        "lines": [
+          162,
+          162
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "工作流审批通知和回执归属",
+        "nextCheck": "workflow"
+      },
+      {
+        "id": "workflow-interrupted",
+        "source": "application",
+        "lines": [
+          163,
+          164
+        ],
+        "previewFacet": "policy",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "非终态工作流对账与中断标记",
+        "nextCheck": "workflow"
+      },
+      {
+        "id": "workflow-notice",
+        "source": "application",
+        "lines": [
+          165,
+          171
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "工作流运行状态与前台服务联动",
+        "nextCheck": "service"
+      },
+      {
+        "id": "termination",
+        "source": "application",
+        "lines": [
+          175,
+          179
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "内存哨兵、作用域取消及生命周期清理",
+        "nextCheck": "process"
+      },
+      {
+        "id": "video-trim",
+        "source": "application",
+        "lines": [
+          187,
+          192
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "视频缓冲释放与恢复",
+        "nextCheck": "process"
+      },
+      {
+        "id": "cursor-policy",
+        "source": "application",
+        "lines": [
+          199,
+          207
+        ],
+        "previewFacet": "process",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "旧 100 MiB 目标与大记录替代策略的边界测试",
+        "nextCheck": "process"
+      },
+      {
+        "id": "notification-result",
+        "source": "activity",
+        "lines": [
+          92,
+          99
+        ],
+        "previewFacet": "runtime",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "通知授权结果、拒绝与受限启动",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "splash",
+        "source": "activity",
+        "lines": [
+          107,
+          111
+        ],
+        "previewFacet": "appearance",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "首帧等待条件与恢复",
+        "nextCheck": "launch"
+      },
+      {
+        "id": "launch-intent",
+        "source": "activity",
+        "lines": [
+          112,
+          113
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "初次 Intent 路由及工作流投递分离",
+        "nextCheck": "launch"
+      },
+      {
+        "id": "edge-to-edge",
+        "source": "activity",
+        "lines": [
+          114,
+          115
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "系统栏、分屏和键盘 Insets",
+        "nextCheck": "launch"
+      },
+      {
+        "id": "theme-mode",
+        "source": "activity",
+        "lines": [
+          116,
+          116
+        ],
+        "previewFacet": "appearance",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "系统/浅色/深色偏好",
+        "nextCheck": "resources"
+      },
+      {
+        "id": "theme-style",
+        "source": "activity",
+        "lines": [
+          117,
+          117
+        ],
+        "previewFacet": "appearance",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "风格 ID 与默认值",
+        "nextCheck": "resources"
+      },
+      {
+        "id": "dynamic-color",
+        "source": "activity",
+        "lines": [
+          118,
+          118
+        ],
+        "previewFacet": "appearance",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "动态色偏好与回退",
+        "nextCheck": "resources"
+      },
+      {
+        "id": "theme-background",
+        "source": "activity",
+        "lines": [
+          119,
+          119
+        ],
+        "previewFacet": "appearance",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "背景 URI 失效时回退",
+        "nextCheck": "resources"
+      },
+      {
+        "id": "page-scale",
+        "source": "activity",
+        "lines": [
+          120,
+          140
+        ],
+        "previewFacet": "appearance",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "0.8–1.3 页面密度和系统字体缩放独立响应",
+        "nextCheck": "resources"
+      },
+      {
+        "id": "notice-warning",
+        "source": "activity",
+        "lines": [
+          129,
+          132
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "通知不可用时的警示",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "onboarding-splash",
+        "source": "activity",
+        "lines": [
+          142,
+          155
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "引导状态读盘后结束启动遮罩",
+        "nextCheck": "launch"
+      },
+      {
+        "id": "current-version",
+        "source": "activity",
+        "lines": [
+          163,
+          178
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "跨系统版本读取失败与回退",
+        "nextCheck": "package"
+      },
+      {
+        "id": "update-channel",
+        "source": "activity",
+        "lines": [
+          180,
+          191
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "引导、偏好及并行包渠道隔离；预览不应直接启用正式自动更新",
+        "nextCheck": "package"
+      },
+      {
+        "id": "update-state",
+        "source": "activity",
+        "lines": [
+          193,
+          265
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "版本提示、说明、进度与失败状态",
+        "nextCheck": "package"
+      },
+      {
+        "id": "install-request",
+        "source": "activity",
+        "lines": [
+          269,
+          309
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "显式用户请求、安装失败与外部链接的边界；未执行安装",
+        "nextCheck": "package"
+      },
+      {
+        "id": "first-route",
+        "source": "activity",
+        "lines": [
+          313,
+          321
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "加载中、引导、主导航和来宾终端分支",
+        "nextCheck": "launch"
+      },
+      {
+        "id": "resume",
+        "source": "activity",
+        "lines": [
+          326,
+          332
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "回前台停止浮窗与状态恢复",
+        "nextCheck": "launch"
+      },
+      {
+        "id": "saved-state",
+        "source": "activity",
+        "lines": [
+          334,
+          337
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "待投递导航身份保存",
+        "nextCheck": "workflow"
+      },
+      {
+        "id": "new-intent",
+        "source": "activity",
+        "lines": [
+          339,
+          344
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "新 Intent 更新、分发和历史恢复区分",
+        "nextCheck": "workflow"
+      },
+      {
+        "id": "oauth-callback",
+        "source": "activity",
+        "lines": [
+          346,
+          362
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "限定 VIEW 与 scheme/host/path，授权后失效缓存及错误不披露",
+        "nextCheck": "launch"
+      },
+      {
+        "id": "log-route",
+        "source": "activity",
+        "lines": [
+          363,
+          369
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "动作与 navigate_to 参数的路由；有枚举不等于界面已接",
+        "nextCheck": "launch"
+      },
+      {
+        "id": "post-resume",
+        "source": "activity",
+        "lines": [
+          371,
+          385
+        ],
+        "previewFacet": "runtime",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "页面恢复前后可用性与窗口销毁防护",
+        "nextCheck": "permission"
+      },
+      {
+        "id": "runtime-service",
+        "source": "activity",
+        "lines": [
+          387,
+          397
+        ],
+        "previewFacet": "runtime",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "系统版本、通知授权、只请求一次和重新授权",
+        "nextCheck": "service"
+      },
+      {
+        "id": "workflow-original",
+        "source": "workflow",
+        "lines": [
+          15,
+          35
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "首次、历史、重复与待投递恢复，普通链接不误开工作流",
+        "nextCheck": "workflow"
+      },
+      {
+        "id": "workflow-redelivery",
+        "source": "workflow",
+        "lines": [
+          37,
+          40
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "相同执行 ID 的新 Intent 独立分发",
+        "nextCheck": "workflow"
+      },
+      {
+        "id": "workflow-save",
+        "source": "workflow",
+        "lines": [
+          42,
+          48
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "原始、最新和待投递三种保存状态",
+        "nextCheck": "workflow"
+      },
+      {
+        "id": "workflow-navigation",
+        "source": "workflow",
+        "lines": [
+          50,
+          58
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "只导航视图，不启动执行",
+        "nextCheck": "workflow"
+      },
+      {
+        "id": "workflow-null",
+        "source": "workflow",
+        "lines": [
+          60,
+          68
+        ],
+        "previewFacet": "launch",
+        "claim": "no-equivalent-host-proof",
+        "missingEvidence": "无 ID 目标与未保存键区分",
+        "nextCheck": "workflow"
+      }
+    ]
+  },
+  "abi": {
+    "release": [
+      {
+        "path": "lib/arm64-v8a/libandroid-shmem.so",
+        "bytes": 14432,
+        "sha256": "84475798e07c8174dbbfaec70a827fdb02f19ffa69a589380c13e7507fd0e731",
+        "source": {
+          "path": "app/src/main/jniLibs/arm64-v8a/libandroid-shmem.so",
+          "member": null,
+          "match": true
+        },
+        "loadAlignmentBytes": [
+          16384,
+          16384,
+          16384
+        ],
+        "exactPathInAnyPreview": false,
+        "exactDigestInAnyPreview": false,
+        "nextCheck": "native"
+      },
+      {
+        "path": "lib/arm64-v8a/libandroidx.graphics.path.so",
+        "bytes": 9952,
+        "sha256": "17ee8d0a8f3c2a7b7b2f0b4e1a93c09e4fbdd1c9bfb335fee238c2767c2c03c1",
+        "source": null,
+        "loadAlignmentBytes": [
+          16384,
+          16384,
+          16384
+        ],
+        "exactPathInAnyPreview": false,
+        "exactDigestInAnyPreview": false,
+        "nextCheck": "native"
+      },
+      {
+        "path": "lib/arm64-v8a/libdatastore_shared_counter.so",
+        "bytes": 10360,
+        "sha256": "deed4546c8dafad0e68ea2c25e4c0a62ca97343614ae386b7ed2af6abb7fa999",
+        "source": null,
+        "loadAlignmentBytes": [
+          16384,
+          16384,
+          16384,
+          16384
+        ],
+        "exactPathInAnyPreview": false,
+        "exactDigestInAnyPreview": false,
+        "nextCheck": "native"
+      },
+      {
+        "path": "lib/arm64-v8a/libproot-loader.so",
+        "bytes": 18136,
+        "sha256": "44ef39c1e1a18c09f6e4c4b5d6f8bba82d30596598bd155ec162d05c5122ff04",
+        "source": {
+          "path": "app/src/main/jniLibs/arm64-v8a/libproot-loader.so",
+          "member": null,
+          "match": true
+        },
+        "loadAlignmentBytes": [
+          16384,
+          16384
+        ],
+        "exactPathInAnyPreview": false,
+        "exactDigestInAnyPreview": false,
+        "nextCheck": "native"
+      },
+      {
+        "path": "lib/arm64-v8a/libproot.so",
+        "bytes": 244088,
+        "sha256": "ea47e17da8e6ff4882c169c6508861e5b4be9227e477c6020f4f14facc85c10d",
+        "source": {
+          "path": "app/src/main/jniLibs/arm64-v8a/libproot.so",
+          "member": null,
+          "match": true
+        },
+        "loadAlignmentBytes": [
+          16384,
+          16384,
+          16384
+        ],
+        "exactPathInAnyPreview": false,
+        "exactDigestInAnyPreview": false,
+        "nextCheck": "native"
+      },
+      {
+        "path": "lib/arm64-v8a/libpty_native.so",
+        "bytes": 10680,
+        "sha256": "5e3f5d7f23285bb38fe99ac0d4887e8300c2bf174ebbce30ad0cfcdd5022ba41",
+        "source": {
+          "path": "app/src/main/jniLibs/arm64-v8a/libpty_native.so",
+          "member": null,
+          "match": true
+        },
+        "loadAlignmentBytes": [
+          16384,
+          16384
+        ],
+        "exactPathInAnyPreview": false,
+        "exactDigestInAnyPreview": false,
+        "nextCheck": "pty"
+      },
+      {
+        "path": "lib/arm64-v8a/libtalloc.so",
+        "bytes": 31440,
+        "sha256": "3c9b207c0a6ea2896b7523e03f55d9ab0d9e88baa115d4c32b84058ff4246fbb",
+        "source": {
+          "path": "app/src/main/jniLibs/arm64-v8a/libtalloc.so",
+          "member": null,
+          "match": true
+        },
+        "loadAlignmentBytes": [
+          16384,
+          16384,
+          16384,
+          16384
+        ],
+        "exactPathInAnyPreview": false,
+        "exactDigestInAnyPreview": false,
+        "nextCheck": "native"
+      },
+      {
+        "path": "lib/arm64-v8a/libtermux.so",
+        "bytes": 9928,
+        "sha256": "8ed70880d8fd4d708d564c0d1dea61379668ac899a88cee0f54ad17a5344e917",
+        "source": {
+          "path": "repo/com/termux/terminal-emulator/0.118.0/terminal-emulator-0.118.0.aar",
+          "member": "jni/arm64-v8a/libtermux.so",
+          "match": true
+        },
+        "loadAlignmentBytes": [
+          4096,
+          4096
+        ],
+        "exactPathInAnyPreview": false,
+        "exactDigestInAnyPreview": false,
+        "nextCheck": "pty"
+      },
+      {
+        "path": "lib/arm64-v8a/libtranslate_jni.so",
+        "bytes": 16361048,
+        "sha256": "35b3d0366291347e3f25e80e809ee398d716aea49cd03278007fedd526a1496f",
+        "source": null,
+        "loadAlignmentBytes": [
+          16384,
+          16384,
+          16384
+        ],
+        "exactPathInAnyPreview": false,
+        "exactDigestInAnyPreview": false,
+        "nextCheck": "native"
+      },
+      {
+        "path": "lib/arm64-v8a/libzstd-jni-1.5.7-15.so",
+        "bytes": 476288,
+        "sha256": "4c700c3ecb64908f61e89c82322e95d80b57a749816dc11fc8c64f8c574677bc",
+        "source": null,
+        "loadAlignmentBytes": [
+          16384,
+          16384,
+          16384
+        ],
+        "exactPathInAnyPreview": false,
+        "exactDigestInAnyPreview": false,
+        "nextCheck": "native"
+      }
+    ],
+    "preview014": {
+      "libapp.so": {
+        "sourceSha256": "0eb816f31f890486afeed2ae0466e380862dad03c2c529ca6162918049266fc0",
+        "sourceBytes": 7173016,
+        "apkSha256": "bede0536ae97c1c75df1528d0093842eb5836f4b03287d21206f93f491f2fe8c",
+        "apkBytes": 4981720,
+        "loadAlignmentBytes": [
+          65536,
+          65536,
+          65536
+        ]
+      },
+      "libflutter.so": {
+        "sourceSha256": "c3f0ca194f8f251a01ee08ed41f54e3091281230cee22104538a33f19f0cf9d8",
+        "sourceBytes": 169836536,
+        "apkSha256": "9370c34473be5c35119881c8ed97487da1023b7db48a6dbf612dd7653ed4f4ed",
+        "apkBytes": 11346624,
+        "loadAlignmentBytes": [
+          65536,
+          65536,
+          65536
+        ]
+      },
+      "libtianxuan_android_bridge.so": {
+        "sourceSha256": "ced2af3492fed3fd004dd385d84c40db7ea26947d5656aacf3800eee44d7b9fe",
+        "sourceBytes": 442424,
+        "apkSha256": "a30e9c5b20d0325916456e504a5866c724e6abc4546875bcccd4c58cd87cf002",
+        "apkBytes": 319136,
+        "loadAlignmentBytes": [
+          16384,
+          16384,
+          16384,
+          16384
+        ],
+        "bridgeExports": [
+          "tianxuan_bridge_abi_version",
+          "tianxuan_task_transition"
+        ]
+      }
+    },
+    "jni": {
+      "reference": "ops/VERIFY_PTY_JNI.md",
+      "referenceCommit": "d3c955f8d470b4be104cf2052dd8bd802eb3d8c3",
+      "classDescriptor": "Ltop/wkbin/tianxuan/runtime/pty/NativePty;",
+      "library": "lib/arm64-v8a/libpty_native.so",
+      "dex": "classes6.dex",
+      "checks": [
+        {
+          "method": "openAndExec",
+          "signature": "([Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;II)[I",
+          "declaredShortName": "Java_top_wkbin_tianxuan_runtime_pty_NativePty_openAndExec",
+          "observedShortName": "Java_top_wkbin_taixu_runtime_pty_NativePty_openAndExec",
+          "match": false
+        },
+        {
+          "method": "readFd",
+          "signature": "(I[B)I",
+          "declaredShortName": "Java_top_wkbin_tianxuan_runtime_pty_NativePty_readFd",
+          "observedShortName": "Java_top_wkbin_taixu_runtime_pty_NativePty_readFd",
+          "match": false
+        },
+        {
+          "method": "writeFd",
+          "signature": "(I[BII)I",
+          "declaredShortName": "Java_top_wkbin_tianxuan_runtime_pty_NativePty_writeFd",
+          "observedShortName": "Java_top_wkbin_taixu_runtime_pty_NativePty_writeFd",
+          "match": false
+        },
+        {
+          "method": "resizeFd",
+          "signature": "(III)I",
+          "declaredShortName": "Java_top_wkbin_tianxuan_runtime_pty_NativePty_resizeFd",
+          "observedShortName": "Java_top_wkbin_taixu_runtime_pty_NativePty_resizeFd",
+          "match": false
+        },
+        {
+          "method": "killPid",
+          "signature": "(II)I",
+          "declaredShortName": "Java_top_wkbin_tianxuan_runtime_pty_NativePty_killPid",
+          "observedShortName": "Java_top_wkbin_taixu_runtime_pty_NativePty_killPid",
+          "match": false
+        },
+        {
+          "method": "waitPid",
+          "signature": "(I)V",
+          "declaredShortName": "Java_top_wkbin_tianxuan_runtime_pty_NativePty_waitPid",
+          "observedShortName": "Java_top_wkbin_taixu_runtime_pty_NativePty_waitPid",
+          "match": false
+        },
+        {
+          "method": "closeFd",
+          "signature": "(I)V",
+          "declaredShortName": "Java_top_wkbin_tianxuan_runtime_pty_NativePty_closeFd",
+          "observedShortName": "Java_top_wkbin_taixu_runtime_pty_NativePty_closeFd",
+          "match": false
+        }
+      ],
+      "conclusion": "named-export-mismatch-only",
+      "nextCheck": "pty"
+    }
+  },
+  "policy": {
+    "oracle": "rust/agent-core/tests/fixtures/task-status.tsv",
+    "extractor": "rust/agent-core/tools/task-status-fixture.mjs",
+    "oldFiles": [
+      "core/database/src/main/java/top/wkbin/tianxuan/core/database/task/AgentTaskEntity.kt",
+      "harness/src/main/java/top/wkbin/tianxuan/harness/task/AgentStateMachine.kt"
+    ],
+    "wire": "rust/android-bridge/src/lib.rs",
+    "client": "tablet_app/lib/task_bridge.dart",
+    "stageTool": "tablet_app/tool/stage-native.mjs",
+    "ffiVersion": 1,
+    "ffiResults": {
+      "0": "denied",
+      "1": "allowed",
+      "-1": "unknown-code"
+    },
+    "states": [
+      {
+        "code": 0,
+        "name": "QUEUED",
+        "sourceFlags": {
+          "ACTIVE": 1,
+          "RECOVERABLE": 0,
+          "TERMINAL": 0
+        },
+        "allows": {
+          "QUEUED": 0,
+          "RUNNING": 1,
+          "WAITING_APPROVAL": 0,
+          "RECOVERING": 0,
+          "SUSPENDED": 1,
+          "FAILED": 0,
+          "COMPLETED": 0,
+          "CANCELLED": 1
+        }
+      },
+      {
+        "code": 1,
+        "name": "RUNNING",
+        "sourceFlags": {
+          "ACTIVE": 1,
+          "RECOVERABLE": 1,
+          "TERMINAL": 0
+        },
+        "allows": {
+          "QUEUED": 0,
+          "RUNNING": 0,
+          "WAITING_APPROVAL": 1,
+          "RECOVERING": 1,
+          "SUSPENDED": 1,
+          "FAILED": 1,
+          "COMPLETED": 1,
+          "CANCELLED": 1
+        }
+      },
+      {
+        "code": 2,
+        "name": "WAITING_APPROVAL",
+        "sourceFlags": {
+          "ACTIVE": 1,
+          "RECOVERABLE": 0,
+          "TERMINAL": 0
+        },
+        "allows": {
+          "QUEUED": 0,
+          "RUNNING": 1,
+          "WAITING_APPROVAL": 0,
+          "RECOVERING": 0,
+          "SUSPENDED": 1,
+          "FAILED": 1,
+          "COMPLETED": 1,
+          "CANCELLED": 1
+        }
+      },
+      {
+        "code": 3,
+        "name": "RECOVERING",
+        "sourceFlags": {
+          "ACTIVE": 1,
+          "RECOVERABLE": 1,
+          "TERMINAL": 0
+        },
+        "allows": {
+          "QUEUED": 0,
+          "RUNNING": 1,
+          "WAITING_APPROVAL": 1,
+          "RECOVERING": 1,
+          "SUSPENDED": 1,
+          "FAILED": 1,
+          "COMPLETED": 1,
+          "CANCELLED": 1
+        }
+      },
+      {
+        "code": 4,
+        "name": "SUSPENDED",
+        "sourceFlags": {
+          "ACTIVE": 0,
+          "RECOVERABLE": 0,
+          "TERMINAL": 0
+        },
+        "allows": {
+          "QUEUED": 0,
+          "RUNNING": 1,
+          "WAITING_APPROVAL": 0,
+          "RECOVERING": 1,
+          "SUSPENDED": 0,
+          "FAILED": 0,
+          "COMPLETED": 0,
+          "CANCELLED": 1
+        }
+      },
+      {
+        "code": 5,
+        "name": "FAILED",
+        "sourceFlags": {
+          "ACTIVE": 0,
+          "RECOVERABLE": 0,
+          "TERMINAL": 1
+        },
+        "allows": {
+          "QUEUED": 0,
+          "RUNNING": 1,
+          "WAITING_APPROVAL": 0,
+          "RECOVERING": 0,
+          "SUSPENDED": 1,
+          "FAILED": 0,
+          "COMPLETED": 0,
+          "CANCELLED": 1
+        }
+      },
+      {
+        "code": 6,
+        "name": "COMPLETED",
+        "sourceFlags": {
+          "ACTIVE": 0,
+          "RECOVERABLE": 0,
+          "TERMINAL": 1
+        },
+        "allows": {
+          "QUEUED": 0,
+          "RUNNING": 0,
+          "WAITING_APPROVAL": 0,
+          "RECOVERING": 0,
+          "SUSPENDED": 0,
+          "FAILED": 0,
+          "COMPLETED": 0,
+          "CANCELLED": 0
+        }
+      },
+      {
+        "code": 7,
+        "name": "CANCELLED",
+        "sourceFlags": {
+          "ACTIVE": 0,
+          "RECOVERABLE": 0,
+          "TERMINAL": 1
+        },
+        "allows": {
+          "QUEUED": 0,
+          "RUNNING": 0,
+          "WAITING_APPROVAL": 0,
+          "RECOVERING": 0,
+          "SUSPENDED": 0,
+          "FAILED": 0,
+          "COMPLETED": 0,
+          "CANCELLED": 0
+        }
+      }
+    ],
+    "startupPredicates": [
+      {
+        "fromCode": 0,
+        "toCode": 1,
+        "expected": 1
+      },
+      {
+        "fromCode": 6,
+        "toCode": 1,
+        "expected": 0
+      }
+    ],
+    "scope": "source oracle, not an execution trace; second startup call conditional on the first",
+    "nextCheck": "policy"
+  },
+  "webchat": {
+    "commit": "878b6f18faa47508ce00f924e97c2c241e724b21",
+    "sources": {
+      "app/src/main/assets/webchat/assets/index-BRYDxUhn.css": {
+        "oid": "04056026e6c5663460a912bacf284d060f79e9b2",
+        "sha256": "5d89d151cafd11e63f79f329a25a7dcf468ec3172726eb3f5e71fc82e394f0ad",
+        "bytes": 34384,
+        "fromBaseline": "added",
+        "role": "separate-android-asset"
+      },
+      "app/src/main/assets/webchat/assets/index-D7ql79a3.js": {
+        "oid": "9315a58ed5edae92abf6250cd1dcda4609df8d45",
+        "sha256": "e98da70cbfdc215f94510873176a4e2df7c87c15b80ba62b315960b4940d3191",
+        "bytes": 241688,
+        "fromBaseline": "added",
+        "role": "separate-android-asset"
+      },
+      "app/src/main/assets/webchat/index.html": {
+        "oid": "68ff9a545e760ef830cdd601244eaf28498ab36d",
+        "sha256": "c625d267b0387f9ae48d93c0e0188b091457e38e4d96061fd406aa44f605cc34",
+        "bytes": 742,
+        "fromBaseline": "modified",
+        "role": "separate-android-asset"
+      },
+      "webchat/index.html": {
+        "oid": "7385286b71193125354bde285e482733bbb8c6ba",
+        "sha256": "131483152ab79946341f4d37b7fe547a9b0ae8ed6aa012b7fcca684b54bc526a",
+        "bytes": 642,
+        "fromBaseline": "identical",
+        "role": "web-source"
+      },
+      "webchat/package.json": {
+        "oid": "1485a8db83fe58cf519cac2b05f04ac95a361b4f",
+        "sha256": "2b2cd2c988dafa3905ec365a29e0c21173500a47b87a521781a83a100a643cbf",
+        "bytes": 726,
+        "fromBaseline": "identical",
+        "role": "web-build-config"
+      },
+      "webchat/pnpm-lock.yaml": {
+        "oid": "f74e2e2b07956c2e3e2f22f005252fbdbb5466d5",
+        "sha256": "da9721ea679286828e3e7cce1cb9c302667a0311fcdaf378c74d92da7ec61e2f",
+        "bytes": 36835,
+        "fromBaseline": "identical",
+        "role": "web-build-config"
+      },
+      "webchat/scripts/verifyAndroidAssets.mjs": {
+        "oid": "f7ad1b81e1ed0fe11ef9c1c4ea941ea4d18f3700",
+        "sha256": "e2b4dccea0c2302021bd8846b4eb173b5a668c1be60e8977cf919c0d83a9aaeb",
+        "bytes": 7435,
+        "fromBaseline": "added",
+        "role": "offline-checker"
+      },
+      "webchat/src/App.tsx": {
+        "oid": "be79207c9d463d50f179ef868a77797efadedbfa",
+        "sha256": "7b6e9ee74f1fe04628dc04332fdc5bf1cb7663a26441e4b7a69963d50ef9ec5d",
+        "bytes": 35780,
+        "fromBaseline": "modified",
+        "role": "web-source"
+      },
+      "webchat/src/api.ts": {
+        "oid": "959cc37c7e0e13b6a37fd2acf4d0f2664ea456a9",
+        "sha256": "3d3e0cbd3bbe8cca5358167098b69cfccf11aa145e6332054a8db4678b01c758",
+        "bytes": 2242,
+        "fromBaseline": "modified",
+        "role": "web-source"
+      },
+      "webchat/src/components/ChatPanel.tsx": {
+        "oid": "ff5dd303475507c778165950ab809c9bc12e0126",
+        "sha256": "3490da823848964ddf2cd1341ef0a518a7f7355ebf01b8f886a7968cefd9491b",
+        "bytes": 21494,
+        "fromBaseline": "modified",
+        "role": "web-source"
+      },
+      "webchat/src/components/ComposerIcons.tsx": {
+        "oid": "af61168487b7a9695ea974f821a43a773faf810c",
+        "sha256": "57f5728760167e6623ee7e8a2579dafe8029b8bc79728ab42c022dd69be0edcf",
+        "bytes": 4292,
+        "fromBaseline": "identical",
+        "role": "web-source"
+      },
+      "webchat/src/components/ContextPane.tsx": {
+        "oid": "0b159e621598e9a4b037838669f3fa33d6a9201a",
+        "sha256": "f1cf8684f29562cc0647ba0496730149104599a461a72ac3c7a00cf6777be564",
+        "bytes": 6471,
+        "fromBaseline": "modified",
+        "role": "web-source"
+      },
+      "webchat/src/components/ConversationSidebar.tsx": {
+        "oid": "856a56c1f183d64d8fe297ca4e50b1f3878de749",
+        "sha256": "e5c9f566803e67a205839519d05abef98663b88d951fb233f0459d00c7f93434",
+        "bytes": 4042,
+        "fromBaseline": "identical",
+        "role": "web-source"
+      },
+      "webchat/src/components/Icon.tsx": {
+        "oid": "a1f3404278e19f055f25af846c9054912821dbc3",
+        "sha256": "d5b88c9c1f90a5b3e98024ef60598965b170f5300a7a76c4349e745f698327a1",
+        "bytes": 2966,
+        "fromBaseline": "identical",
+        "role": "web-source"
+      },
+      "webchat/src/components/LoginView.tsx": {
+        "oid": "16ad48195dcbadc2d2c41491385df9e0a584fe81",
+        "sha256": "eb0143b93a806efdb88e3889e63865a61d80f720b12badffb0454113dc6a7765",
+        "bytes": 1279,
+        "fromBaseline": "identical",
+        "role": "web-source"
+      },
+      "webchat/src/conversationDraft.ts": {
+        "oid": "6cdb2d79c4811e707761342030652970a4964b3b",
+        "sha256": "ea1806846fe4927403622da864989ce4d928931b8bb467ead9ccd7d26e24a9e0",
+        "bytes": 501,
+        "fromBaseline": "identical",
+        "role": "web-source"
+      },
+      "webchat/src/format.ts": {
+        "oid": "f6eba17b75f91306f39e2e91627473261d0c5642",
+        "sha256": "c005ae407ad4883d434d989499ca2db093182bfb00bc3d23cdd1a61e8db52aaa",
+        "bytes": 6346,
+        "fromBaseline": "identical",
+        "role": "web-source"
+      },
+      "webchat/src/hooks/useRealtime.ts": {
+        "oid": "25d8a8847143881882da13f2db26d2cdd71bc653",
+        "sha256": "beae598f7e3d25f827caec1d95fc780a791d46aed88c894c135b90752b8db482",
+        "bytes": 2316,
+        "fromBaseline": "modified",
+        "role": "web-source"
+      },
+      "webchat/src/main.tsx": {
+        "oid": "b6d06cd95164f5d63db8eea7db61e97dbe828190",
+        "sha256": "c3d9cd0ae8322fe4aa23d40d769f839072df6c70ac1b0b4c6d1fa71ecd81eba7",
+        "bytes": 238,
+        "fromBaseline": "identical",
+        "role": "web-source"
+      },
+      "webchat/src/quickPhrases.ts": {
+        "oid": "63237139a337df23796870455460d209e152ebb7",
+        "sha256": "3d6032631488a8d6b45270b2311419c548cf3b9191d4586b41b21ed811cbc6a7",
+        "bytes": 1076,
+        "fromBaseline": "identical",
+        "role": "web-source"
+      },
+      "webchat/src/taskEventGate.ts": {
+        "oid": "2a8297a7953d6d6a3f3d9bb765e9c4c96e5a81d0",
+        "sha256": "02b2b2d8605fc86aceb5db417f5f8b9e431e556d21f92679e4f2f1b44efcdf80",
+        "bytes": 4035,
+        "fromBaseline": "added",
+        "role": "web-source"
+      },
+      "webchat/src/taskUiState.ts": {
+        "oid": "9cb192a6d2eb51487a175d0fcf9bc47ae5635600",
+        "sha256": "306ea56d340aaf010da8d2154740e965ffade3cfb4dd40bf0bc98d64c8b21119",
+        "bytes": 4095,
+        "fromBaseline": "added",
+        "role": "web-source"
+      },
+      "webchat/src/types.ts": {
+        "oid": "c4c611282b36aabf0001bc023c910135068c64fd",
+        "sha256": "d39ed2166155c85b26e450778c878c4c804e6b111e8bef93a7ff0633cd251ef5",
+        "bytes": 2389,
+        "fromBaseline": "modified",
+        "role": "web-source"
+      },
+      "webchat/src/workspaceWrite.ts": {
+        "oid": "5380cb8e6fa473b177a637d525201b1a44e8e99b",
+        "sha256": "b6055ba63f95f71610512503c35f30e6497127280971eba202de730b28b7da41",
+        "bytes": 1197,
+        "fromBaseline": "added",
+        "role": "web-source"
+      },
+      "webchat/styles.css": {
+        "oid": "d828cce4ddd56c6979c1ebf330c25460f495cf25",
+        "sha256": "f49587bf2ce8e6dc1ebb0886e51c296290aa46521c17dee7ab3f202956755e4a",
+        "bytes": 45649,
+        "fromBaseline": "modified",
+        "role": "web-source"
+      },
+      "webchat/tests/androidAssets.test.ts": {
+        "oid": "fc2416f0f9ce41eaf7c68e53817ce40d4a4b79ed",
+        "sha256": "a057abbed0512974df4c2752b7e1f5964450be684275238190059c705e1cf82f",
+        "bytes": 7122,
+        "fromBaseline": "added",
+        "role": "test-or-contract"
+      },
+      "webchat/tests/contracts/taskRecovery.ts": {
+        "oid": "d760aa732ac1c7ba59c7ee4af0be721b28310e32",
+        "sha256": "ba5c68f1df33789551a353a71ad53f85cb7c4f86bc2ee8c828ddab6a1636f6e6",
+        "bytes": 7380,
+        "fromBaseline": "added",
+        "role": "test-or-contract"
+      },
+      "webchat/tests/contracts/workspaceBoundary.ts": {
+        "oid": "11f5b7fc0277c9992f65c51d813eb8fac0439f54",
+        "sha256": "cc278ef6f494a5781deab5373c2e8763c0d73ea62684ebeedeef7fabe3c47c95",
+        "bytes": 5932,
+        "fromBaseline": "added",
+        "role": "test-or-contract"
+      },
+      "webchat/tests/conversationDraft.test.ts": {
+        "oid": "3f52354c76ac40c9d14a3695aac6c1e25bb44f03",
+        "sha256": "f94e264b606b1895521d23ab852d32079c62e58cae1d11e4a1e5ffeab38c591c",
+        "bytes": 792,
+        "fromBaseline": "identical",
+        "role": "test-or-contract"
+      },
+      "webchat/tests/quickPhrases.test.ts": {
+        "oid": "299ee666aa3adc9e14210e0351e90b04ffee1fb4",
+        "sha256": "21bcb9a1bcd639bdec492fe91edfd448b71b4db0bf508f23d6422cbb4378043a",
+        "bytes": 1323,
+        "fromBaseline": "identical",
+        "role": "test-or-contract"
+      },
+      "webchat/tests/taskEntry.test.ts": {
+        "oid": "001880215e31a6e10ef8ae9e37524fb52858ecfb",
+        "sha256": "3f592877edb47d0b62286e1f8a147a5578db616b44d239dff8a07f62a2f0b5f2",
+        "bytes": 57218,
+        "fromBaseline": "added",
+        "role": "test-or-contract"
+      },
+      "webchat/tests/taskEventGate.test.ts": {
+        "oid": "7f3195c5e82b87ec4411003570cd7a568f86a151",
+        "sha256": "de70d972e60c9a58ab0166091afe69fdd357dd796388f1ec02340acbf952acdc",
+        "bytes": 4446,
+        "fromBaseline": "added",
+        "role": "test-or-contract"
+      },
+      "webchat/tests/taskPanel.test.ts": {
+        "oid": "9a3cfa5bf22d1f2daaab6b659b8af0c3b1d4c686",
+        "sha256": "b42e977f29f67096c465c724266bc458fb4eea2af5ed4ae723259d38ed80146b",
+        "bytes": 14258,
+        "fromBaseline": "added",
+        "role": "test-or-contract"
+      },
+      "webchat/tests/taskRecovery.test.ts": {
+        "oid": "8812d0458fc3bd6d93ba66a26458e61bfb2b1ff9",
+        "sha256": "9a6f25cd9ee1ea912a8f24161af3c35537e80972053914a3836757ce24db17d8",
+        "bytes": 14088,
+        "fromBaseline": "added",
+        "role": "test-or-contract"
+      },
+      "webchat/tests/taskUiState.test.ts": {
+        "oid": "81f9d15d37318b11d3bda8ebb1193613214cea36",
+        "sha256": "ae123e29c84558a0925c69ce0960a2e2901e0928fb83c58cebaa3d39fdf497d4",
+        "bytes": 6785,
+        "fromBaseline": "added",
+        "role": "test-or-contract"
+      },
+      "webchat/tests/workspaceBoundary.test.ts": {
+        "oid": "eeb82f093cc3361c791ea8e8b1f3b1ab0d1ed543",
+        "sha256": "8eb4dc80aa64fb6ffbcd8732db9717162637eb5933cbac20fa58d73bc89634eb",
+        "bytes": 10796,
+        "fromBaseline": "added",
+        "role": "test-or-contract"
+      },
+      "webchat/tsconfig.json": {
+        "oid": "d5b5c40566c88878e22a83523770fa1a11936f26",
+        "sha256": "cc32a3c2be133425d30e112e3dc863c9dbe1ecbbdd81123abf6d6a0300a8ae5c",
+        "bytes": 525,
+        "fromBaseline": "identical",
+        "role": "web-build-config"
+      },
+      "webchat/vite.config.ts": {
+        "oid": "d0d98d4992c14b3798ed759d69f826a969fbc1bd",
+        "sha256": "4637012dec61b1396b32f9b19d6737a9d7bb5d9b60d3d9888b6c3f3e0f3869b5",
+        "bytes": 534,
+        "fromBaseline": "identical",
+        "role": "web-build-config"
+      }
+    },
+    "delivery": "not-in-preview-inputs-or-recorded-asset-names",
+    "assets": [
+      {
+        "type": ".html",
+        "legacySource": "app/src/main/assets/webchat/index.html",
+        "legacyApk": {
+          "path": "assets/webchat/index.html",
+          "bytes": 757,
+          "sha256": "685ad5c36b1afa9bd48c71a3f4603e75613e9a2f0b5d164fa3bf0b90728d57c1"
+        },
+        "separateSource": "app/src/main/assets/webchat/index.html",
+        "separateBundle": {
+          "path": "assets/webchat/index.html",
+          "bytes": 742,
+          "sha256": "c625d267b0387f9ae48d93c0e0188b091457e38e4d96061fd406aa44f605cc34"
+        },
+        "previewPaths": [],
+        "previewDigestHits": [],
+        "nextCheck": "web-assets"
+      },
+      {
+        "type": ".js",
+        "legacySource": "app/src/main/assets/webchat/assets/index-BUyJ-AEA.js",
+        "legacyApk": {
+          "path": "assets/webchat/assets/index-BUyJ-AEA.js",
+          "bytes": 230727,
+          "sha256": "bae722ff44d124c4f30d80652375a864d7be3aec298f6cd60e452424e3e4293b"
+        },
+        "separateSource": "app/src/main/assets/webchat/assets/index-D7ql79a3.js",
+        "separateBundle": {
+          "path": "assets/webchat/assets/index-D7ql79a3.js",
+          "bytes": 241688,
+          "sha256": "e98da70cbfdc215f94510873176a4e2df7c87c15b80ba62b315960b4940d3191"
+        },
+        "previewPaths": [],
+        "previewDigestHits": [],
+        "nextCheck": "web-assets"
+      },
+      {
+        "type": ".css",
+        "legacySource": "app/src/main/assets/webchat/assets/index-Y1f61e-E.css",
+        "legacyApk": {
+          "path": "assets/webchat/assets/index-Y1f61e-E.css",
+          "bytes": 33313,
+          "sha256": "9c3d8fc54e1362ab7b7bd476b4b249a4221405368c13788e211269fefb12169d"
+        },
+        "separateSource": "app/src/main/assets/webchat/assets/index-BRYDxUhn.css",
+        "separateBundle": {
+          "path": "assets/webchat/assets/index-BRYDxUhn.css",
+          "bytes": 34384,
+          "sha256": "5d89d151cafd11e63f79f329a25a7dcf468ec3172726eb3f5e71fc82e394f0ad"
+        },
+        "previewPaths": [],
+        "previewDigestHits": [],
+        "nextCheck": "web-assets"
+      }
+    ],
+    "hostReferences": [
+      {
+        "path": "app/src/main/java/top/wkbin/tianxuan/di/app/KoinModule.kt",
+        "lines": [
+          202,
+          224
+        ]
+      },
+      {
+        "path": "runtime/src/main/java/top/wkbin/tianxuan/di/runtime/KoinModule.kt",
+        "lines": [
+          307,
+          315
+        ]
+      },
+      {
+        "path": "app/src/main/java/top/wkbin/tianxuan/webchat/TianXuanWebChatAgentGateway.kt",
+        "lines": [
+          31,
+          95
+        ]
+      },
+      {
+        "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAgentGateway.kt",
+        "lines": [
+          7,
+          16
+        ]
+      },
+      {
+        "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+        "lines": [
+          81,
+          109
+        ]
+      },
+      {
+        "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+        "lines": [
+          180,
+          196
+        ]
+      },
+      {
+        "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+        "lines": [
+          338,
+          365
+        ]
+      },
+      {
+        "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+        "lines": [
+          486,
+          514
+        ]
+      },
+      {
+        "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+        "lines": [
+          520,
+          548
+        ]
+      },
+      {
+        "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatAssets.kt",
+        "lines": [
+          15,
+          35
+        ]
+      },
+      {
+        "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/AndroidHttpServer.kt",
+        "lines": [
+          256,
+          260
+        ]
+      }
+    ],
+    "separateReferences": [
+      {
+        "path": "webchat/src/hooks/useRealtime.ts",
+        "lines": [
+          10,
+          57
+        ]
+      },
+      {
+        "path": "webchat/src/workspaceWrite.ts",
+        "lines": [
+          3,
+          28
+        ]
+      }
+    ],
+    "routing": {
+      "knownMime": {
+        ".html": "text/html; charset=utf-8",
+        ".js": "application/javascript; charset=utf-8",
+        ".mjs": "application/javascript; charset=utf-8",
+        ".css": "text/css; charset=utf-8",
+        ".json": "application/json; charset=utf-8",
+        ".svg": "image/svg+xml",
+        ".png": "image/png"
+      },
+      "fallback": "webchat/index.html",
+      "knownAssetMissing": 404,
+      "preflight": 204,
+      "bodyBytes": 2097152,
+      "downloadBytes": 67108864,
+      "clientPutBounds": {
+        "jsonUtf8Bytes": 2097152,
+        "contentUtf16Units": 4194304
+      },
+      "nextCheck": "web-host"
+    },
+    "dto": {
+      "legacy": {
+        "interfaces": {
+          "ConversationCreateTarget": {
+            "mode": {
+              "optional": false,
+              "type": "ConversationMode"
+            }
+          },
+          "Conversation": {
+            "id": {
+              "optional": false,
+              "type": "string | number"
+            },
+            "mode": {
+              "optional": true,
+              "type": "string"
+            },
+            "title": {
+              "optional": true,
+              "type": "string"
+            },
+            "summary": {
+              "optional": true,
+              "type": "string"
+            },
+            "lastMessage": {
+              "optional": true,
+              "type": "string"
+            },
+            "messageCount": {
+              "optional": true,
+              "type": "number"
+            },
+            "updatedAt": {
+              "optional": true,
+              "type": "number"
+            }
+          },
+          "Attachment": {
+            "fileName": {
+              "optional": false,
+              "type": "string"
+            },
+            "mimeType": {
+              "optional": false,
+              "type": "string"
+            },
+            "size": {
+              "optional": false,
+              "type": "number"
+            },
+            "dataUrl": {
+              "optional": false,
+              "type": "string"
+            },
+            "isImage": {
+              "optional": false,
+              "type": "boolean"
+            }
+          },
+          "ChatMessage": {
+            "id": {
+              "optional": true,
+              "type": "number | string"
+            },
+            "contentId": {
+              "optional": true,
+              "type": "string"
+            },
+            "user": {
+              "optional": true,
+              "type": "number"
+            },
+            "type": {
+              "optional": true,
+              "type": "number"
+            },
+            "content": {
+              "optional": true,
+              "type": "unknown"
+            },
+            "streamMeta": {
+              "optional": true,
+              "type": "Record<string, unknown>"
+            },
+            "reasoning_content": {
+              "optional": true,
+              "type": "string"
+            },
+            "reasoningContent": {
+              "optional": true,
+              "type": "string"
+            },
+            "isError": {
+              "optional": true,
+              "type": "boolean"
+            },
+            "isLoading": {
+              "optional": true,
+              "type": "boolean"
+            },
+            "createAt": {
+              "optional": true,
+              "type": "number | string"
+            }
+          },
+          "WorkspaceInfo": {
+            "rootPath": {
+              "optional": true,
+              "type": "string"
+            },
+            "[key: string]": {
+              "optional": false,
+              "type": "unknown"
+            }
+          },
+          "WorkspaceItem": {
+            "name": {
+              "optional": false,
+              "type": "string"
+            },
+            "path": {
+              "optional": false,
+              "type": "string"
+            },
+            "isDirectory": {
+              "optional": false,
+              "type": "boolean"
+            },
+            "size": {
+              "optional": true,
+              "type": "number"
+            }
+          },
+          "WorkspaceListing": {
+            "path": {
+              "optional": true,
+              "type": "string"
+            },
+            "items": {
+              "optional": true,
+              "type": "WorkspaceItem[]"
+            }
+          },
+          "QuickPhrase": {
+            "id": {
+              "optional": false,
+              "type": "string"
+            },
+            "title": {
+              "optional": false,
+              "type": "string"
+            },
+            "content": {
+              "optional": false,
+              "type": "string"
+            },
+            "description": {
+              "optional": true,
+              "type": "string"
+            }
+          },
+          "BootstrapPayload": {
+            "workspace": {
+              "optional": true,
+              "type": "object | null",
+              "children": {
+                "workspace": {
+                  "optional": true,
+                  "type": "WorkspaceInfo | null"
+                },
+                "root": {
+                  "optional": true,
+                  "type": "{ path?: string } | null"
+                }
+              }
+            },
+            "quickPhrases": {
+              "optional": true,
+              "type": "QuickPhrase[]"
+            }
+          },
+          "ApprovalRequest": {
+            "id": {
+              "optional": false,
+              "type": "string"
+            },
+            "toolName": {
+              "optional": false,
+              "type": "string"
+            },
+            "argumentsJson": {
+              "optional": false,
+              "type": "string"
+            },
+            "workspace": {
+              "optional": false,
+              "type": "string"
+            },
+            "riskLevel": {
+              "optional": false,
+              "type": "string"
+            },
+            "reason": {
+              "optional": false,
+              "type": "string"
+            },
+            "summary": {
+              "optional": false,
+              "type": "string"
+            },
+            "createdAt": {
+              "optional": false,
+              "type": "number"
+            },
+            "expiresAt": {
+              "optional": false,
+              "type": "number"
+            }
+          },
+          "RealtimeEventData": {
+            "conversationId": {
+              "optional": true,
+              "type": "string | number"
+            },
+            "conversationMode": {
+              "optional": true,
+              "type": "string"
+            },
+            "mode": {
+              "optional": true,
+              "type": "string"
+            },
+            "messages": {
+              "optional": true,
+              "type": "ChatMessage[]"
+            },
+            "kind": {
+              "optional": true,
+              "type": "string"
+            },
+            "taskId": {
+              "optional": true,
+              "type": "string"
+            },
+            "toolType": {
+              "optional": true,
+              "type": "string"
+            },
+            "approvals": {
+              "optional": true,
+              "type": "ApprovalRequest[]"
+            },
+            "[key: string]": {
+              "optional": false,
+              "type": "unknown"
+            }
+          },
+          "RunResult": {
+            "taskId": {
+              "optional": true,
+              "type": "string | number"
+            },
+            "turnId": {
+              "optional": true,
+              "type": "string"
+            },
+            "conversationMode": {
+              "optional": true,
+              "type": "ConversationMode"
+            },
+            "conversation": {
+              "optional": true,
+              "type": "Conversation"
+            }
+          },
+          "ApprovalResult": {
+            "accepted": {
+              "optional": false,
+              "type": "boolean"
+            },
+            "taskId": {
+              "optional": true,
+              "type": "string"
+            }
+          },
+          "WorkspaceFilePayload": {
+            "content": {
+              "optional": true,
+              "type": "string"
+            }
+          }
+        },
+        "aliases": {
+          "ConnectionStatus": [
+            "connecting",
+            "online",
+            "offline"
+          ],
+          "MobileSection": [
+            "chat",
+            "workspace"
+          ],
+          "ConversationMode": [
+            "normal"
+          ],
+          "RealtimeEventName": [
+            "conversation_created",
+            "conversation_updated",
+            "conversation_deleted",
+            "messages_replaced",
+            "chat_task_event",
+            "workspace_changed"
+          ]
+        }
+      },
+      "separate": {
+        "interfaces": {
+          "ConversationCreateTarget": {
+            "mode": {
+              "optional": false,
+              "type": "ConversationMode"
+            }
+          },
+          "Conversation": {
+            "id": {
+              "optional": false,
+              "type": "string | number"
+            },
+            "mode": {
+              "optional": true,
+              "type": "string"
+            },
+            "workspace": {
+              "optional": true,
+              "type": "string"
+            },
+            "title": {
+              "optional": true,
+              "type": "string"
+            },
+            "summary": {
+              "optional": true,
+              "type": "string"
+            },
+            "lastMessage": {
+              "optional": true,
+              "type": "string"
+            },
+            "messageCount": {
+              "optional": true,
+              "type": "number"
+            },
+            "updatedAt": {
+              "optional": true,
+              "type": "number"
+            }
+          },
+          "Attachment": {
+            "fileName": {
+              "optional": false,
+              "type": "string"
+            },
+            "mimeType": {
+              "optional": false,
+              "type": "string"
+            },
+            "size": {
+              "optional": false,
+              "type": "number"
+            },
+            "dataUrl": {
+              "optional": false,
+              "type": "string"
+            },
+            "isImage": {
+              "optional": false,
+              "type": "boolean"
+            }
+          },
+          "ChatMessage": {
+            "id": {
+              "optional": true,
+              "type": "number | string"
+            },
+            "contentId": {
+              "optional": true,
+              "type": "string"
+            },
+            "user": {
+              "optional": true,
+              "type": "number"
+            },
+            "type": {
+              "optional": true,
+              "type": "number"
+            },
+            "content": {
+              "optional": true,
+              "type": "unknown"
+            },
+            "streamMeta": {
+              "optional": true,
+              "type": "Record<string, unknown>"
+            },
+            "reasoning_content": {
+              "optional": true,
+              "type": "string"
+            },
+            "reasoningContent": {
+              "optional": true,
+              "type": "string"
+            },
+            "isError": {
+              "optional": true,
+              "type": "boolean"
+            },
+            "isLoading": {
+              "optional": true,
+              "type": "boolean"
+            },
+            "createAt": {
+              "optional": true,
+              "type": "number | string"
+            }
+          },
+          "WorkspaceInfo": {
+            "rootPath": {
+              "optional": true,
+              "type": "string"
+            },
+            "[key: string]": {
+              "optional": false,
+              "type": "unknown"
+            }
+          },
+          "WorkspaceItem": {
+            "name": {
+              "optional": false,
+              "type": "string"
+            },
+            "path": {
+              "optional": false,
+              "type": "string"
+            },
+            "isDirectory": {
+              "optional": false,
+              "type": "boolean"
+            },
+            "size": {
+              "optional": true,
+              "type": "number"
+            }
+          },
+          "WorkspaceListing": {
+            "path": {
+              "optional": true,
+              "type": "string"
+            },
+            "items": {
+              "optional": true,
+              "type": "WorkspaceItem[]"
+            }
+          },
+          "QuickPhrase": {
+            "id": {
+              "optional": false,
+              "type": "string"
+            },
+            "title": {
+              "optional": false,
+              "type": "string"
+            },
+            "content": {
+              "optional": false,
+              "type": "string"
+            },
+            "description": {
+              "optional": true,
+              "type": "string"
+            }
+          },
+          "BootstrapPayload": {
+            "workspace": {
+              "optional": true,
+              "type": "object | null",
+              "children": {
+                "workspace": {
+                  "optional": true,
+                  "type": "WorkspaceInfo | null"
+                },
+                "root": {
+                  "optional": true,
+                  "type": "{ path?: string } | null"
+                }
+              }
+            },
+            "quickPhrases": {
+              "optional": true,
+              "type": "QuickPhrase[]"
+            }
+          },
+          "ApprovalRequest": {
+            "id": {
+              "optional": false,
+              "type": "string"
+            },
+            "toolName": {
+              "optional": false,
+              "type": "string"
+            },
+            "argumentsJson": {
+              "optional": false,
+              "type": "string"
+            },
+            "workspace": {
+              "optional": false,
+              "type": "string"
+            },
+            "riskLevel": {
+              "optional": false,
+              "type": "string"
+            },
+            "reason": {
+              "optional": false,
+              "type": "string"
+            },
+            "summary": {
+              "optional": false,
+              "type": "string"
+            },
+            "createdAt": {
+              "optional": false,
+              "type": "number"
+            },
+            "expiresAt": {
+              "optional": false,
+              "type": "number"
+            }
+          },
+          "RealtimeEventData": {
+            "conversationId": {
+              "optional": true,
+              "type": "string | number"
+            },
+            "conversationMode": {
+              "optional": true,
+              "type": "string"
+            },
+            "mode": {
+              "optional": true,
+              "type": "string"
+            },
+            "messages": {
+              "optional": true,
+              "type": "ChatMessage[]"
+            },
+            "kind": {
+              "optional": true,
+              "type": "string"
+            },
+            "taskId": {
+              "optional": true,
+              "type": "string"
+            },
+            "toolType": {
+              "optional": true,
+              "type": "string"
+            },
+            "approvals": {
+              "optional": true,
+              "type": "ApprovalRequest[]"
+            },
+            "[key: string]": {
+              "optional": false,
+              "type": "unknown"
+            }
+          },
+          "RunResult": {
+            "taskId": {
+              "optional": true,
+              "type": "string | number"
+            },
+            "turnId": {
+              "optional": true,
+              "type": "string"
+            },
+            "conversationMode": {
+              "optional": true,
+              "type": "ConversationMode"
+            },
+            "conversation": {
+              "optional": true,
+              "type": "Conversation"
+            }
+          },
+          "ApprovalResult": {
+            "accepted": {
+              "optional": false,
+              "type": "boolean"
+            },
+            "taskId": {
+              "optional": true,
+              "type": "string"
+            }
+          },
+          "WorkspaceFilePayload": {
+            "content": {
+              "optional": true,
+              "type": "string"
+            }
+          }
+        },
+        "aliases": {
+          "ConnectionStatus": [
+            "connecting",
+            "online",
+            "offline"
+          ],
+          "MobileSection": [
+            "chat",
+            "workspace"
+          ],
+          "ConversationMode": [
+            "normal"
+          ],
+          "RealtimeEventName": [
+            "conversation_created",
+            "conversation_updated",
+            "conversation_deleted",
+            "messages_replaced",
+            "chat_task_event",
+            "workspace_changed"
+          ]
+        }
+      },
+      "legacyGateway": {
+        "WebChatApproval": {
+          "id": {
+            "type": "String",
+            "default": null
+          },
+          "toolName": {
+            "type": "String",
+            "default": null
+          },
+          "argumentsJson": {
+            "type": "String",
+            "default": null
+          },
+          "workspace": {
+            "type": "String",
+            "default": null
+          },
+          "riskLevel": {
+            "type": "String",
+            "default": null
+          },
+          "reason": {
+            "type": "String",
+            "default": null
+          },
+          "summary": {
+            "type": "String",
+            "default": null
+          },
+          "createdAt": {
+            "type": "Long",
+            "default": null
+          },
+          "expiresAt": {
+            "type": "Long",
+            "default": null
+          }
+        },
+        "WebChatMessage": {
+          "id": {
+            "type": "String",
+            "default": null
+          },
+          "user": {
+            "type": "Int",
+            "default": null
+          },
+          "type": {
+            "type": "Int",
+            "default": null
+          },
+          "content": {
+            "type": "JsonObject",
+            "default": null
+          },
+          "createAt": {
+            "type": "Long",
+            "default": null
+          },
+          "reasoningContent": {
+            "type": "String?",
+            "default": "null"
+          },
+          "isError": {
+            "type": "Boolean",
+            "default": "false"
+          },
+          "isLoading": {
+            "type": "Boolean",
+            "default": "false"
+          }
+        },
+        "WebChatSessionSnapshot": {
+          "messages": {
+            "type": "List<WebChatMessage>",
+            "default": null
+          },
+          "running": {
+            "type": "Boolean",
+            "default": null
+          },
+          "waitingApproval": {
+            "type": "Boolean",
+            "default": null
+          },
+          "approvals": {
+            "type": "List<WebChatApproval>",
+            "default": "emptyList()"
+          },
+          "error": {
+            "type": "String?",
+            "default": "null"
+          }
+        }
+      },
+      "legacyConversation": [
+        "id",
+        "title",
+        "mode",
+        "createdAt",
+        "updatedAt",
+        "workspace"
+      ],
+      "legacyTaskEvent": [
+        "taskId",
+        "kind",
+        "conversationId",
+        "approvals?"
+      ]
+    },
+    "routes": [
+      {
+        "clientMethod": "POST",
+        "path": "/webchat/api/session/bootstrap",
+        "legacyHandler": {
+          "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+          "lines": [
+            198,
+            206
+          ]
+        },
+        "separateClient": {
+          "path": "webchat/src/App.tsx",
+          "lines": [
+            330,
+            330
+          ]
+        },
+        "clientFields": [
+          "token"
+        ],
+        "legacyHandlerFields": [
+          "token"
+        ],
+        "successFields": [
+          "authenticated"
+        ],
+        "delta": "配对结果不是系统权限；不保存配对材料。",
+        "previewProof": "not-established",
+        "nextCheck": "web-host"
+      },
+      {
+        "clientMethod": "GET",
+        "path": "/webchat/api/bootstrap",
+        "legacyHandler": {
+          "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+          "lines": [
+            208,
+            250
+          ]
+        },
+        "separateClient": {
+          "path": "webchat/src/App.tsx",
+          "lines": [
+            333,
+            333
+          ]
+        },
+        "clientFields": [],
+        "legacyHandlerFields": [],
+        "successFields": [
+          "authenticated",
+          "appName",
+          "version",
+          "models[].id",
+          "models[].name",
+          "models[].model",
+          "models[].active",
+          "quickPhrases[].id",
+          "quickPhrases[].title",
+          "quickPhrases[].content",
+          "quickPhrases[].description?",
+          "workspace.workspace.rootPath",
+          "workspace.root.path"
+        ],
+        "delta": "分支 BootstrapPayload 只声明 workspace 和 quickPhrases；不能按类型推定全部字段均使用。",
+        "previewProof": "not-established",
+        "nextCheck": "web-host"
+      },
+      {
+        "clientMethod": "GET",
+        "path": "/webchat/api/conversations",
+        "legacyHandler": {
+          "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+          "lines": [
+            260,
+            264
+          ]
+        },
+        "separateClient": {
+          "path": "webchat/src/App.tsx",
+          "lines": [
+            269,
+            269
+          ]
+        },
+        "clientFields": [],
+        "legacyHandlerFields": [],
+        "successFields": [
+          "Conversation[]"
+        ],
+        "delta": "按更新时间排序核对会话归属及刷新次序。",
+        "previewProof": "not-established",
+        "nextCheck": "web-session"
+      },
+      {
+        "clientMethod": "POST",
+        "path": "/webchat/api/conversations",
+        "legacyHandler": {
+          "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+          "lines": [
+            265,
+            275
+          ]
+        },
+        "separateClient": {
+          "path": "webchat/src/App.tsx",
+          "lines": [
+            434,
+            446
+          ]
+        },
+        "clientFields": [
+          "title",
+          "mode",
+          "workspace?"
+        ],
+        "legacyHandlerFields": [
+          "title",
+          "workspace"
+        ],
+        "successFields": [
+          "Conversation"
+        ],
+        "delta": "该处理器未取 mode；返回 normal。须验证有效会话编号及工作区绑定。",
+        "previewProof": "not-established",
+        "nextCheck": "web-session"
+      },
+      {
+        "clientMethod": "DELETE",
+        "path": "/webchat/api/conversations/{id}",
+        "legacyHandler": {
+          "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+          "lines": [
+            276,
+            282
+          ]
+        },
+        "separateClient": {
+          "path": "webchat/src/App.tsx",
+          "lines": [
+            391,
+            391
+          ]
+        },
+        "clientFields": [
+          "path:id"
+        ],
+        "legacyHandlerFields": [
+          "path:id"
+        ],
+        "successFields": [
+          "deleted"
+        ],
+        "delta": "删除回执和事件都与目标会话绑定，不能凭 UI 消失判成。",
+        "previewProof": "not-established",
+        "nextCheck": "web-session"
+      },
+      {
+        "clientMethod": "GET",
+        "path": "/webchat/api/conversations/{id}/messages",
+        "legacyHandler": {
+          "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+          "lines": [
+            283,
+            287
+          ]
+        },
+        "separateClient": {
+          "path": "webchat/src/App.tsx",
+          "lines": [
+            206,
+            210
+          ]
+        },
+        "clientFields": [
+          "path:id",
+          "query:mode"
+        ],
+        "legacyHandlerFields": [
+          "path:id"
+        ],
+        "successFields": [
+          "WebChatMessage[]"
+        ],
+        "delta": "该处理器未取 mode；不能假定分模式隔离。",
+        "previewProof": "not-established",
+        "nextCheck": "web-session"
+      },
+      {
+        "clientMethod": "GET",
+        "path": "/webchat/api/conversations/{id}/approvals",
+        "legacyHandler": {
+          "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+          "lines": [
+            288,
+            292
+          ]
+        },
+        "separateClient": {
+          "path": "webchat/src/App.tsx",
+          "lines": [
+            228,
+            231
+          ]
+        },
+        "clientFields": [
+          "path:id"
+        ],
+        "legacyHandlerFields": [
+          "path:id"
+        ],
+        "successFields": [
+          "WebChatApproval[]"
+        ],
+        "delta": "必须区分迟到列表、空列表和失败。",
+        "previewProof": "not-established",
+        "nextCheck": "web-session"
+      },
+      {
+        "clientMethod": "POST",
+        "path": "/webchat/api/conversations/{id}/approvals/{requestId}",
+        "legacyHandler": {
+          "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+          "lines": [
+            293,
+            306
+          ]
+        },
+        "separateClient": {
+          "path": "webchat/src/App.tsx",
+          "lines": [
+            247,
+            254
+          ]
+        },
+        "clientFields": [
+          "path:id",
+          "path:requestId",
+          "approved"
+        ],
+        "legacyHandlerFields": [
+          "path:id",
+          "path:requestId",
+          "approved"
+        ],
+        "successFields": [
+          "accepted",
+          "taskId?"
+        ],
+        "delta": "批准不能跨会话，重复处理不得被当作新审批。",
+        "previewProof": "not-established",
+        "nextCheck": "web-session"
+      },
+      {
+        "clientMethod": "POST",
+        "path": "/webchat/api/conversations/{id}/runs",
+        "legacyHandler": {
+          "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+          "lines": [
+            307,
+            336
+          ]
+        },
+        "separateClient": {
+          "path": "webchat/src/App.tsx",
+          "lines": [
+            479,
+            498
+          ]
+        },
+        "clientFields": [
+          "path:id",
+          "taskId",
+          "userMessage",
+          "userMessageCreatedAt",
+          "conversationMode",
+          "attachments[]"
+        ],
+        "legacyHandlerFields": [
+          "path:id",
+          "taskId",
+          "userMessage",
+          "attachments[].dataUrl"
+        ],
+        "successFields": [
+          "taskId",
+          "conversationMode",
+          "conversation"
+        ],
+        "delta": "处理器未取时间和模式；图片只取 data:image/ 前缀的 dataUrl。未返回客户端可选 turnId。",
+        "previewProof": "not-established",
+        "nextCheck": "web-session"
+      },
+      {
+        "clientMethod": "POST",
+        "path": "/webchat/api/tasks/{taskId}/cancel",
+        "legacyHandler": {
+          "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+          "lines": [
+            367,
+            381
+          ]
+        },
+        "separateClient": {
+          "path": "webchat/src/App.tsx",
+          "lines": [
+            536,
+            538
+          ]
+        },
+        "clientFields": [
+          "path:taskId"
+        ],
+        "legacyHandlerFields": [
+          "path:taskId"
+        ],
+        "successFields": [
+          "cancelled"
+        ],
+        "delta": "HTTP 成功与 cancelled=true 分开。",
+        "previewProof": "not-established",
+        "nextCheck": "web-session"
+      },
+      {
+        "clientMethod": "GET",
+        "path": "/webchat/api/events",
+        "legacyHandler": {
+          "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+          "lines": [
+            384,
+            400
+          ]
+        },
+        "separateClient": {
+          "path": "webchat/src/api.ts",
+          "lines": [
+            67,
+            69
+          ]
+        },
+        "clientFields": [],
+        "legacyHandlerFields": [],
+        "successFields": [
+          "ping",
+          "SSE events"
+        ],
+        "delta": "EventSource 与普通 JSON 请求分开；重连不能凭 ping 判定任务完成。",
+        "previewProof": "not-established",
+        "nextCheck": "web-session"
+      },
+      {
+        "clientMethod": "GET",
+        "path": "/webchat/api/workspaces",
+        "legacyHandler": {
+          "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+          "lines": [
+            402,
+            455
+          ]
+        },
+        "separateClient": {
+          "path": "webchat/src/App.tsx",
+          "lines": [
+            313,
+            313
+          ]
+        },
+        "clientFields": [
+          "query:path"
+        ],
+        "legacyHandlerFields": [
+          "query:path"
+        ],
+        "successFields": [
+          "path",
+          "items[].name",
+          "items[].path",
+          "items[].isDirectory",
+          "items[].size"
+        ],
+        "delta": "区分根列表和工程子目录，核对注册归属和过期选中项。",
+        "previewProof": "not-established",
+        "nextCheck": "web-files"
+      },
+      {
+        "clientMethod": "GET",
+        "path": "/webchat/api/workspaces/file",
+        "legacyHandler": {
+          "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+          "lines": [
+            457,
+            462
+          ]
+        },
+        "separateClient": {
+          "path": "webchat/src/App.tsx",
+          "lines": [
+            576,
+            581
+          ]
+        },
+        "clientFields": [
+          "query:path",
+          "query:maxChars"
+        ],
+        "legacyHandlerFields": [
+          "query:path"
+        ],
+        "successFields": [
+          "content"
+        ],
+        "delta": "客户端传 64000，处理器未读取 maxChars，不据此承诺截断。",
+        "previewProof": "not-established",
+        "nextCheck": "web-files"
+      },
+      {
+        "clientMethod": "PUT",
+        "path": "/webchat/api/workspaces/file",
+        "legacyHandler": {
+          "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+          "lines": [
+            464,
+            470
+          ]
+        },
+        "separateClient": {
+          "path": "webchat/src/App.tsx",
+          "lines": [
+            611,
+            620
+          ]
+        },
+        "clientFields": [
+          "path",
+          "content",
+          "append=false"
+        ],
+        "legacyHandlerFields": [
+          "path",
+          "content"
+        ],
+        "successFields": [
+          "saved"
+        ],
+        "delta": "处理器未读取 append；仅 saved=true 可确认，待保存时的新草稿不得丢失。",
+        "previewProof": "not-established",
+        "nextCheck": "web-files"
+      },
+      {
+        "clientMethod": "GET",
+        "path": "/webchat/api/workspaces/download",
+        "legacyHandler": {
+          "path": "runtime/src/main/java/top/wkbin/tianxuan/runtime/webchat/WebChatBridgeServer.kt",
+          "lines": [
+            472,
+            484
+          ]
+        },
+        "separateClient": {
+          "path": "webchat/src/api.ts",
+          "lines": [
+            63,
+            65
+          ]
+        },
+        "clientFields": [
+          "query:path"
+        ],
+        "legacyHandlerFields": [
+          "query:path"
+        ],
+        "successFields": [
+          "binary"
+        ],
+        "delta": "独立检查注册根、文件边界、文件名与 64 MiB 限制。",
+        "previewProof": "not-established",
+        "nextCheck": "web-files"
+      }
+    ],
+    "events": {
+      "ping": [],
+      "conversation_created": [
+        "conversationId"
+      ],
+      "conversation_deleted": [
+        "conversationId"
+      ],
+      "messages_replaced": [
+        "conversationId",
+        "conversationMode",
+        "messages"
+      ],
+      "chat_task_event": [
+        "taskId",
+        "kind",
+        "conversationId",
+        "approvals?"
+      ],
+      "workspace_changed": [
+        "path"
+      ]
+    },
+    "eventLimit": "Only literal broadcastEvent calls in WebChatBridgeServer.kt; ping is also written on initial connection. Client also declares conversation_updated."
+  },
+  "nextChecks": {
+    "package": "以独立包名和预览证书核对安装包摘要、版本、同签升级和旧包并存；不得拿预览替换正式包。",
+    "permission": "按功能判断是否需要；默认拒绝。只在明确授权的边界验证拒绝、撤回与降级，不能照抄旧权限。",
+    "process": "逐项验证主进程、隔离进程、冷启动、失败和恢复顺序；FFI 状态探针不计入服务初始化。",
+    "launch": "分别验证冷启动、历史任务、重复 Intent、旋转/折叠/键盘与焦点丢失；同角色不等于同任务栈。",
+    "provider": "核对宿主职责、authority、导出范围及 URI 授权；独立包不可借用正式包身份。",
+    "service": "按组件独立核对绑定、授权、前后台状态、停止与恢复；先判定是否应保留，不用空壳占位。",
+    "receiver": "核对允许来源、action、受限载荷、重复投递和进程重建；仅接收器声明不足。",
+    "activity": "逐一验证显式入口、返回栈和配置变化；没有复现步骤则保持未验收。",
+    "dependency": "检查所属依赖、合并来源及初始化副作用；同名配置不能代替实际执行。",
+    "resources": "按目标包解析资源表；检查明暗模式、首帧、语言、图标及配置引用。跨包数值 ID 不可直接比语义。",
+    "workflow": "以合成通知测试首次/重复/历史 Intent、待投递与恢复，只打开指定视图，不触发执行。",
+    "configure": "按锁定版本对照离线编译及打包记录；未写明的配置保持未知，不按默认值猜测。",
+    "native": "逐个审核是否需替代或裁剪；校验目标架构、加载依赖、段对齐及实际目标设备调用，另验 16 KiB 系统。",
+    "pty": "先区分原版具名 JNI 静态差异和实际绑定；替代实现须独立验证 PTY 打开、读写、尺寸、退出及资源清理。",
+    "policy": "核对 8×8 策略、错误码和 FFI 两端；另验进程杀死后恢复与授权，不以两次查询代替完整链路。",
+    "fixture": "以精确同版 APK 验隔离示例打开、保存、关闭、重开与计数；不得外推真实目录、权限或跨进程持久化。",
+    "web-assets": "在目标源码和整包按入口相对引用、路径和字节逐项核对 HTML、JS、CSS；另验宿主加载、无旧文件。",
+    "web-host": "先核对宿主注入、静态路由、配对状态与拒绝路径；使用合成数据验证请求、响应和异常，不连接外部服务。",
+    "web-session": "按会话和任务身份核对消息、审批归属、一次性处理、取消、断线和迟到回复；不模拟真实审批执行。",
+    "web-files": "在合成注册项目逐项验证路径、边界、错误回执与旧请求；本地示例不代表网页或真实项目已接通。",
+    "device": "候选安装摘要和版本须匹配；熄屏、锁屏、其他前台或焦点不明即停止，不发输入、不抢前台。"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "sourceCommit": "6140ce3309bfcc20ec9027d4497aacad75346d90",
+  "apkSha256": "0b2d6c7799563a13e3c0ba4eae07ff09541dfb6db2bc29456e6602f6927cd6c6",
+  "apkBytes": 17843978,
+  "signerCertificateSha256": "82564fbb047170aed38fc26c491b7fda847cfecb621ca21b4cc8c149c99e7250",
+  "signature": "Android Debug (v2), one signer",
+  "zipalign16KiB": true,
+  "zipEntries": 64,
+  "flutterAssetsExact": 8,
+  "packageBadging": [
+    "package: name='top.wkbin.tianxuan.rewrite' versionCode='3' versionName='0.1.2' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'",
+    "minSdkVersion:'29'",
+    "targetSdkVersion:'37'",
+    "uses-permission: name='top.wkbin.tianxuan.rewrite.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'",
+    "application-label:'天玄 · 重写预览'",
+    "launchable-activity: name='io.flutter.embedding.android.FlutterActivity'  label='' icon=''",
+    "native-code: 'arm64-v8a'"
+  ],
+  "nativeLibraries": {
+    "libapp.so": {
+      "sourceSha256": "a88f36b04767d8520b5489318f72d0921790cdd77c943885607856e9381827f4",
+      "sourceBytes": 7069224,
+      "apkSha256": "efe4ef39bfa8c261de5a4b29168e88db1f34264825489802a70e54d7c07086fa",
+      "apkBytes": 4916184,
+      "loadAlignmentBytes": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    "libflutter.so": {
+      "sourceSha256": "c3f0ca194f8f251a01ee08ed41f54e3091281230cee22104538a33f19f0cf9d8",
+      "sourceBytes": 169836536,
+      "apkSha256": "9370c34473be5c35119881c8ed97487da1023b7db48a6dbf612dd7653ed4f4ed",
+      "apkBytes": 11346624,
+      "loadAlignmentBytes": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    "libtianxuan_android_bridge.so": {
+      "sourceSha256": "5bea7e7f5eb9a6526e6583f63270ca9a10cd015dec53d0966d3c6ecb57170891",
+      "sourceBytes": 442424,
+      "apkSha256": "a30e9c5b20d0325916456e504a5866c724e6abc4546875bcccd4c58cd87cf002",
+      "apkBytes": 319136,
+      "loadAlignmentBytes": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "bridgeExports": [
+        "tianxuan_bridge_abi_version",
+        "tianxuan_task_transition"
+      ]
+    }
+  }
+}
