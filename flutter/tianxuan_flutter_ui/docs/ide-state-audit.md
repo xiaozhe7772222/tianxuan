@@ -559,3 +559,19 @@ flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/wrap_r
 ```
 
 同一测试文件在 UI-26 通过 6 项、失败 14 项（退出码 1），UI-27 通过 20 项（退出码 0）。原已通过的 6 项为不换行、959/960 临时隐藏再显示、重开同一路径、缩短后恢复原文、查找结果优先、旧滚动事件遇到短文。另与原有编辑布局、行号跳转、文件内查找和重新挂载的 38 项逐名核对，专项共 58 项通过，不是整包或设备验收。
+
+## UI-28：切换标签使“跳转到行”失效后，不把焦点交给新稿
+
+对照 UI-27（`a1317748914644e8c0f1c2bfd7d825071b7f9601`）。新增一个独立回归：在 1080×720 的合成窗口内让 A、B 两份内存草稿都处于未保存状态。聚焦 A，按 Ctrl+G，在行号框输入 2，不确认、不按 Esc。测试宿主选中 B，框架移除旧弹窗。此时两版的写入次数均为 0。
+
+- UI-27：没有点击 B，编辑器却重新获得焦点。接着按 Ctrl+S，B 被保存一次，A 的基线不变。**不是切换或移除弹窗本身触发了保存。**
+- UI-28：只有原跳转路由已失效、工作区仍挂载且没有新跳转弹窗时，才取消共用编辑器节点的焦点。随后按 Ctrl+S 不写入。A 原来的光标仍在偏移 3，B 的正文和选区未改动，两份仍是草稿。明确聚焦 B 再按 Ctrl+S 才写入 B 一次。
+
+在已准备依赖的 UI-27 独立副本中只加入 `test/line_focus_test.dart`（SHA-256：`5c1edc8bbffcd20fe71913ec0342d3306e451f8304bf5c4898686904d022bd6e`）。第一条在旧、新包分别执行，第二条仅在新包执行：
+
+```sh
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/line_focus_test.dart
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/line_focus_test.dart test/line_navigation_test.dart test/line_navigation_state_test.dart test/source_lines_test.dart test/lf_coordinates_test.dart
+```
+
+同一用例 UI-27 为 0/1（退出码 1），UI-28 为 1/1（退出码 0）。再与已有行跳转、行索引和 LF 坐标的 24 项逐名复测，共 25 项通过。仅涉及这一类弹窗的 Flutter 合成事件，不是宿主存储、实体键盘或设备验收。
