@@ -1,0 +1,97 @@
+--- a/lib/src/editor_viewport.dart
++++ b/lib/src/editor_viewport.dart
+@@ -1,5 +1,21 @@
+ part of 'ide_shell.dart';
+
++// Restrict the selected document's toolbar to explicit local operations.
++Widget _snapshotMenu(BuildContext context, EditableTextState state) {
++  final items = state.contextMenuButtonItems
++      .where(
++        (item) =>
++            item.kind == ContextMenuButtonKind.copy ||
++            item.kind == ContextMenuButtonKind.selectAll,
++      )
++      .toList();
++  if (items.isEmpty) return const SizedBox.shrink();
++  return AdaptiveTextSelectionToolbar.buttonItems(
++    anchors: state.contextMenuAnchors,
++    buttonItems: items,
++  );
++}
++
+ class _DisplayMenu extends StatefulWidget {
+   const _DisplayMenu({
+     required this.activation,
+@@ -475,6 +491,10 @@
+               child: IntrinsicWidth(
+                 child: TextField(
+                   key: const ValueKey('ide.text'),
++                  readOnly: active.readOnly,
++                  contextMenuBuilder: active.readOnly
++                      ? _snapshotMenu
++                      : const TextField().contextMenuBuilder,
+                   controller: active.text,
+                   scrollController: _vertical,
+                   focusNode: widget.focusNode,
+--- a/lib/src/workspace_views.dart
++++ b/lib/src/workspace_views.dart
+@@ -352,7 +352,9 @@
+       );
+     }
+     final save = activation.guard(() {
+-      if (active.dirty && !active.saving) unawaited(work.save(active));
++      if (!active.readOnly && active.dirty && !active.saving) {
++        unawaited(work.save(active));
++      }
+     });
+     final jump = activation.guard(goToLine);
+
+@@ -453,7 +455,7 @@
+                                   ),
+                                 ),
+                               )
+-                            else
++                            else if (!active.readOnly)
+                               IconButton(
+                                 key: const ValueKey('ide.save'),
+                                 tooltip: '保存（Ctrl+S / ⌘S）',
+@@ -495,16 +497,18 @@
+               flex: short ? 3 : 4,
+               child: active.ready
+                   ? CallbackShortcuts(
+-                      bindings: {
+-                        const SingleActivator(
+-                          LogicalKeyboardKey.keyS,
+-                          control: true,
+-                        ): save,
+-                        const SingleActivator(
+-                          LogicalKeyboardKey.keyS,
+-                          meta: true,
+-                        ): save,
+-                      },
++                      bindings: active.readOnly
++                          ? const {}
++                          : {
++                              const SingleActivator(
++                                LogicalKeyboardKey.keyS,
++                                control: true,
++                              ): save,
++                              const SingleActivator(
++                                LogicalKeyboardKey.keyS,
++                                meta: true,
++                              ): save,
++                            },
+                       child: _EditorViewport(
+                         key: ObjectKey(active),
+                         focusNode: editorFocus,
+@@ -548,7 +552,9 @@
+                       const SizedBox(width: 10),
+                       Flexible(
+                         child: Text(
+-                          active.saving
++                          active.readOnly
++                              ? '只读 · UTF-8'
++                              : active.saving
+                               ? '正在保存'
+                               : active.dirty
+                               ? '未保存'
