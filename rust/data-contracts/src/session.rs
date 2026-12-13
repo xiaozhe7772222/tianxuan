@@ -225,6 +225,45 @@ fn dao_count(total: usize) -> Result<i32, std::num::TryFromIntError> {
     total.try_into()
 }
 
+/// The four fields selected by the legacy findLineage query, including provenance.
+/// No title, session id, mode, clock or workspace. Metadata does not grant authority.
+pub struct Lineage<'batch, 'text> {
+    pub parent_session_id: &'batch Sourced<Option<&'text [u16]>>,
+    pub is_seeded: &'batch Sourced<bool>,
+    pub origin: &'batch Sourced<Option<&'text [u16]>>,
+    pub delegation_depth: &'batch Sourced<Option<i32>>,
+}
+
+/// Exact id match on a batch with the source table's unique primary key.
+/// A matching row with empty lineage is still Some; only absence is None.
+pub fn find_lineage<'batch, 'text>(
+    rows: &'batch [Session<'text>],
+    id: &[u16],
+) -> Option<Lineage<'batch, 'text>> {
+    rows.iter().find(|row| row.id == id).map(|row| Lineage {
+        parent_session_id: &row.parent_session_id,
+        is_seeded: &row.is_seeded,
+        origin: &row.origin,
+        delegation_depth: &row.delegation_depth,
+    })
+}
+
+/// Direct parent equality only, independent of whether a parent row exists.
+/// Stable ties are local to the synthetic input, not an additional database key.
+pub fn find_children<'batch, 'text>(
+    rows: &'batch [Session<'text>],
+    parent_id: &[u16],
+) -> Vec<&'batch Session<'text>> {
+    let mut children: Vec<_> = rows
+        .iter()
+        .filter(|row| match &row.parent_session_id {
+            Sourced::Stored(value) | Sourced::Added(value) => *value == Some(parent_id),
+        })
+        .collect();
+    children.sort_by_key(|row| row.created_at);
+    children
+}
+
 #[cfg(test)]
 mod tests {
     use super::dao_count;

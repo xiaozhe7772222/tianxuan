@@ -51,3 +51,13 @@
 - `count_in_range` 仅比较 createdAt，起点含、终点不含，任一缺失则该侧不限；两界相同或反向时为 0。使用有符号 64 位直接比较，结果超 Kotlin Int 时明确报错；此保护不推断旧版驱动在溢出时的行为。
 
 固定夹具见 `cargo test --locked --offline --test session_queries`，计数宽度边界另见 `cargo test --locked --offline --lib`。这里没有 Flow 更新、跨批次一致性、真实数据读取、用户授权、展示格式化或分区逻辑。
+
+## 谱系：按 ID 查四列，按父 ID 查直接子行
+
+依据同一 `HarnessSessionEntity.kt:93–99,105–111`。这两项是 DAO 查询，不在该版 `HarnessSessionRepository` 的转交列表内。输入是已映射、主键唯一的合成批次，函数不验证全表主键、引用完整性或数据库编码。
+
+- `find_lineage` 按原始 ID 的 UTF-16 单元相等查首个匹配（LIMIT 1）。未找到返回 None，已找到但谱系为空仍是 Some。只借用 parentSessionId、isSeeded、origin、delegationDepth，沿用映射层的 Stored/Added 来源，不把来源标签当成旧表的额外列。
+- `find_children` 只要求 parentSessionId 非 NULL 且与给定 ID 精确相等。空字符串与 NULL 分离，不去空白或折叠大小写。不关联父表、不要求父行存在，不按来源、深度或继承标记过滤。返回完整子行的引用，按 createdAt 有符号升序；并列时本地保留输入顺序，原查询没有次序键。
+- 只读一次直接关系。不会遍历后代、修复循环、写回谱系或据此推断可续跑、委派预算和操作权限。四列也可能暴露私密关系，不打印或导出。
+
+固定合成夹具：`cargo test --locked --offline --test session_lineage`。
