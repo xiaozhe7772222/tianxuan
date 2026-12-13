@@ -1,0 +1,61 @@
+{
+  "repositorySha256": "c1bd66511b4ecf20181810a5a63801265f17c971798c876a3addd45ac32718d5",
+  "packages": {
+    "build-tools/36.0.0/package.xml": {
+      "priorSha256": "073b7312fd615e18e2b3d5bc426dad482ca5fc3f04e901c8494becc5ce5e5092",
+      "recoveredSha256": "073b7312fd615e18e2b3d5bc426dad482ca5fc3f04e901c8494becc5ce5e5092",
+      "sameBytes": true,
+      "coordinate": "build-tools;36.0.0",
+      "fieldHashes": {},
+      "origin": "sdklib-32.3.1-local-scan"
+    },
+    "build-tools/37.0.0/package.xml": {
+      "priorSha256": "7d859b1b5846ec7b31a807ca436e617a7cb9aae4d1955cc536a84f1ca7cf46d5",
+      "recoveredSha256": "1f8ddfe04c392da1fd7c0843a3fe06456d34ebd3a91d8e5b9b8f46e8a1499fae",
+      "sameBytes": false,
+      "coordinate": "build-tools;37.0.0",
+      "fieldHashes": {
+        "type-details": "b431d52cb2ac1e75d1e2f2b834187e4fbc080f06303bf5e9c66e14f3d09cf539",
+        "revision": "04c67a38249bc111c3d49ea880517bb01b20d2773c0a9cee5147e04b9ea4f4aa",
+        "display-name": "f6a8f18d59f614ff9a49e93b703d629fd76ef23cdba481420e1b30cb8cee503b",
+        "uses-license": "e1a674a64d9313d2c3aab3cd888d134e915529507b35f127f5cbb6261e42ca60",
+        "license": "7667f14249f64f37952a971b2e74e7a799188af1238218ca6b6416aa393350bf"
+      },
+      "origin": "repository2-3.xml",
+      "licenseTextSha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16"
+    },
+    "platforms/android-37.1/package.xml": {
+      "priorSha256": "dcf9c925d32bf88f581b22a154e59e93f62a1c1d28ab155f94a9ce10f51442a2",
+      "recoveredSha256": "e5a2e6a5f682baec97fc81050ef43109061be938aa9fd784066593e92d40af1d",
+      "sameBytes": false,
+      "coordinate": "platforms;android-37.1",
+      "fieldHashes": {
+        "type-details": "68c47cbe968d78d44820e3e5385e7ef4ba7a24c564afc8ccb6b961c1a8bb2529",
+        "revision": "4dd6acd84e2e6081f5bf8e97660f6106a0e1308343a71a93222c8b497e834630",
+        "display-name": "2cd8c92a542793851313c542a24cba90384e0f85d3af5be7fdda3a0c40ae029f",
+        "uses-license": "e1a674a64d9313d2c3aab3cd888d134e915529507b35f127f5cbb6261e42ca60",
+        "license": "7667f14249f64f37952a971b2e74e7a799188af1238218ca6b6416aa393350bf"
+      },
+      "origin": "repository2-3.xml",
+      "licenseTextSha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16"
+    },
+    "ndk/30.0.15729638/package.xml": {
+      "priorSha256": "4cf7b3f7cd2052fc32ab9216f1646dc9da93159f53eb4271881cf7d100a7b8e8",
+      "recoveredSha256": "4386e60d588f007ec35e029d75dfd88b87bf06a2db33a0fe0319a62115b6ff31",
+      "sameBytes": false,
+      "coordinate": "ndk;30.0.15729638",
+      "fieldHashes": {
+        "type-details": "b431d52cb2ac1e75d1e2f2b834187e4fbc080f06303bf5e9c66e14f3d09cf539",
+        "revision": "7a75ebb5c49317099240c80d9d85b824032c318956bf9c917cce2c117661e076",
+        "display-name": "261629023ceb44da11fef203b95aca0f0e0faa84b13a70b45f4d76ef593d5215",
+        "uses-license": "3cfa3af9cf6864e2d63245fd33b54ba2e7185a87cbc9942c214d086069ca1bb8",
+        "license": "f6fa0c0466b35b409ff1cd206341d7348c2a1a1ba0466b707a4eb35e9b5e86a5"
+      },
+      "origin": "repository2-3.xml",
+      "licenseTextSha256": "4812a1e9b8aedc1abc00cfbd39a2b7f40a4e60080dd5de8f717eee2fdc3d686b"
+    }
+  },
+  "priorXmlFilesAvailable": false,
+  "fieldComparison": "recovered vs official source, not old XML",
+  "acceptedLicenses": false
+}

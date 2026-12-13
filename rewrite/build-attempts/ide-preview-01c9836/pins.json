@@ -1,0 +1,71 @@
+{
+  "schema": "tianxuan.offline-lane.v1",
+  "receiptCommit": "bea7fea9c573d1be9486e93ac8f37da866e96933",
+  "receiptSha256": {
+    "build-evidence/ide-preview-a2a50c6": "2b3a54034bd9e1d0509847575529a835d573a384f466543a963ab6647cb7450e",
+    "build-evidence/ide-preview-a99442f": "9660fbe2051c0256bde81993ac9384d81533975d69812ae48abec3ab18b6f5c1",
+    "build-attempts/ide-preview-9e0f7c0": "c5403ce54640171a22de9b66032ee4bcb15e8a3628fae0276ab4045da166f4d1"
+  },
+  "archiveSha256": {
+    "android-ndk-r30-beta2-linux.zip": "3827b0acab65a4559d92bc07b05a409d57d1925c835b8e6fd741cda08ca41515",
+    "build-tools_r36_linux.zip": "5d9ac77fb6ff43d9da518a337b4fcf8f9097113df531d99ccefe80ef7ce8250b",
+    "build-tools_r37_linux.zip": "01af179347cbcd9c208b7f8171f7b21f6dd1d2f85bcd15e88caa51d5d7b86060",
+    "cmake-3.22.1-linux.zip": "9196644852a978012caf7a4067ba1898debf6cc204c3341562771e31080d6869",
+    "gradle-9.5.0-bin.zip": "553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746",
+    "platform-37.1_r01.zip": "cadf0a541847820ea3d8ffc5c192562a18376cf9ba510bf9659c772f9a442184",
+    "temurin21.tar.gz": "bb8a93f9ae6e7a693b2b721e85dbeff26ae1a77447985a8d7afcdd9c7cf6222e"
+  },
+  "versions": {
+    "flutter": "3.50.3",
+    "flutterFramework": "493b58a7f990b9f69491a0116208c713946ece77",
+    "flutterEngine": "95122026668d749d712dbdb069255e7385e5029f",
+    "dart": "3.14.3",
+    "node": "24.24.0",
+    "rust": "1.85.1",
+    "rustTarget": "aarch64-linux-android",
+    "jdk": "Temurin 21.0.13.1+2",
+    "gradle": "9.5.0",
+    "agp": "9.3.1",
+    "kotlinAndroid": "2.4.20",
+    "kotlinDsl": "6.5.7",
+    "compileSdk": "37.1 r1",
+    "buildTools": "36.0.0",
+    "verificationTools": "37.0.0",
+    "ndk": "30.0.15729638",
+    "cmake": "3.22.1",
+    "ninja": "1.10.2"
+  },
+  "externalPins": {
+    "mirror": {
+      "file": "mirror.sha256.tsv",
+      "sha256": "7d0ad0bfd4d328f04a1b6cf4dd2515a87a636986e0ab7d33006197f82d508fbf",
+      "entries": 1095,
+      "bytes": 844411872
+    },
+    "sdkMetadata": {
+      "file": "sdk-metadata.sha256",
+      "sha256": "ad18053dff8cd08ada2f5ea1155f24b77db630517544818b43642bc4eebb4c09",
+      "entries": 15
+    },
+    "flutterGradle": {
+      "file": "flutter-gradle-inputs.sha256",
+      "sha256": "12e4073a0585d9f93964c82fb8cf941386f785efe93fbc110fd8f7e2a3282a58",
+      "entries": 40
+    }
+  },
+  "recoveryArchiveSha256": {
+    "flutter_linux_3.50.3-stable.tar.xz": "2e33e549e2dc61593bad95296ca55da2bae072c2d84e9c010d80a982037364ce",
+    "cargo-1.85.1-x86_64-unknown-linux-gnu.tar.xz": "7373132c13e394755d15f01bda4374af59b4daef01b12a83cb3df3f3be38e289",
+    "rustc-1.85.1-x86_64-unknown-linux-gnu.tar.xz": "92a5c532b9e87912190128704e0d65825912e3b08a6ee9203c4068d6d1df62c4",
+    "rust-std-1.85.1-aarch64-linux-android.tar.xz": "3a165858f18b13d5eeed93a57c7c658f4a7ab03ce3e47239e932a59d1b2b454f",
+    "rust-std-1.85.1-x86_64-unknown-linux-gnu.tar.xz": "0aaeffba85359503f874315cd08e0ae8490275d14b41470d36d4fa57fd085916"
+  },
+  "flutterSnapshotSha256": "2a477131fd7796c4857484dab3beb680b2c10b26bdc6e14dc55b45c0695421b3",
+  "reproducedSdkXmlSha256": {
+    "build-tools/36.0.0/package.xml": "073b7312fd615e18e2b3d5bc426dad482ca5fc3f04e901c8494becc5ce5e5092",
+    "build-tools/37.0.0/package.xml": "1f8ddfe04c392da1fd7c0843a3fe06456d34ebd3a91d8e5b9b8f46e8a1499fae",
+    "platforms/android-37.1/package.xml": "e5a2e6a5f682baec97fc81050ef43109061be938aa9fd784066593e92d40af1d",
+    "ndk/30.0.15729638/package.xml": "4386e60d588f007ec35e029d75dfd88b87bf06a2db33a0fe0319a62115b6ff31"
+  },
+  "flutterToolLockSha256": "1f8b43bc1f2bdb2627e2eac3b212b82f2f8776096d0a218945906137f8cd08b9"
+}

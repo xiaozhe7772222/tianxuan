@@ -1,0 +1,75 @@
+{
+  "schema": "tianxuan.preview-aot-only.v1",
+  "commit": "01c9836255dc7016536610d9461b1493531b4196",
+  "version": "0.1.8+9",
+  "status": "aot-only",
+  "exitCode": 0,
+  "tests": {
+    "app": 30,
+    "ui": 310,
+    "diagnostics": 2
+  },
+  "passed": 342,
+  "priorChecksRetained": 319,
+  "sourceFiles": 146,
+  "sourceSha256": "82c7926ceb07f552d7a03c5392a8aafe93e415346d15b26c3f670c8f1f1ed1c3",
+  "inputCheckSha256": "49ff88d5ade1159dfb784bc6bec2aa8826ed084d8e68bf3b11e37ac58ec46da9",
+  "strictAnalysis": [
+    "app",
+    "ui"
+  ],
+  "runNetwork": "loopback-only",
+  "aotDeclaredInputs": 1208,
+  "unpackagedElf64Aarch64": {
+    "aot": {
+      "path": "aot/arm64-v8a/app.so",
+      "sha256": "0ad7183e75a55a59f8752cda35a853a5c329537b63e29a0247beb96de75bc572",
+      "bytes": 7270496,
+      "loadAlignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    "rust": {
+      "path": "tablet_app/android/app/src/main/jniLibs/arm64-v8a/libtianxuan_android_bridge.so",
+      "sha256": "b4433544f84829efae2a43b3107d2ca2cc2e0b571339a5286e5ed8bb6d247832",
+      "bytes": 442424,
+      "loadAlignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ]
+    }
+  },
+  "lockSha256": {
+    "tablet_app/pubspec.lock": "b6ada1fb650f87e2f91dfea465cba4f29ec8fcec4049fd93645561e66e1cf530",
+    "rust/agent-core/Cargo.lock": "07efbcd6ea4e975fbd91a70da4f4830ee7baec5b9dda28fdcba1f87085655910",
+    "rust/android-bridge/Cargo.lock": "f9b5fd4f2df3e6cfcc4c6bcde59ef3f177f5c9985a54a78a9ed406fa984a5ffc",
+    "isolatedUi": "7297de7a38ae38abe14bdfc091c4ada0d0b0e7741aba615c4af4bfebd97f7779"
+  },
+  "maven": {
+    "verified": {
+      "google": 363,
+      "central": 350,
+      "flutter": 4,
+      "plugin": 4
+    },
+    "verifiedCount": 721,
+    "missing": 374,
+    "missingBytes": 196779469,
+    "requiredCountUnknown": true
+  },
+  "rawPrivateTestLogSha256": {
+    "app": "c8e413d62d9de5c4bad29ef5cb36ddb1c9ce035e73a66b8c54773137c4681b53",
+    "ui": "8e0da4956dabe90a68d16583063cdaed4a1847fc678ac88efcd44ce0f5da2502",
+    "diagnostics": "0537690b336d2c7bc63ba0e6cd4acbc872109f435736a27860705c9482674298"
+  },
+  "apk": null,
+  "gradleStarted": false,
+  "signerVerified": false,
+  "zipalignVerified": false,
+  "deviceVerified": false,
+  "fullParity": false
+}
