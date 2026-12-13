@@ -1,11 +1,12 @@
 # TianXuan 工作区归档兼容层
 
-本 crate 只处理原版 [项目标记、ZIP 成员预检与字节流校验](evidence/README.md)，不是完整 ZIP 导入器。无外部依赖、无文件读写和网络调用。原始归档标记绝不等于受信任项目身份。
+本 crate 处理原版 [项目标记、ZIP 成员预检与字节流校验](evidence/README.md)，并串接归档导入与回滚的纯内存状态。它不是完整 ZIP 导入器。无外部依赖、无文件读写和网络调用。原始归档标记绝不等于受信任项目身份。
 
 ## 接口
 
+- `pipeline::begin` 是本地导入流程的组合入口。接收宿主已核实空目标的事务记录，依次核对输入关闭、预检、各文件实际长度与 CRC、归档关闭和目标复核。只有全部通过后才提供只读提升布局；必须按宿主实际顺序登记直接子项、确认暂存清理，再交回事务记录。见 [内存全流程验证](evidence/PIPELINE.md)。
+- `transaction::Import` 和 `ExportPhase` 单独描述成功回执与 [失败清理尝试](evidence/TRANSACTION.md)，不验证字节也不执行清理。不可手工补一条 `TreeValidated` 代替组合流程。
 - `entries::preflight` 接收实际压缩字节计数、ZIP 全局注释和中央目录各项的原始名称、声明大小、CRC，校验路径/预算/包装层，按输入顺序返回可提升的相对路径。**不能据此直接写文件**，详见 [预检边界](evidence/LAYOUT.md)。
-
 - `streams::InputCounter` 逐块累计整包已读字节，`streams::Verifier` 逐个校验已解压成员的实际长度、累计长度和 CRC32。全部文件核完后才能取得完整校验计划。详见 [处理顺序和失败条件](evidence/STREAMS.md)。
 - `MetadataProbe::from_text` 读取有效 Unicode 文本的前 8,192 个 UTF-16 码元，`from_utf16` 可保留宿主探测产生的非成对代理项。四个字段通过 `field` 返回借用切片，区分未找到、空值和未知枚举；`has_type_marker` 对应发现规则，`recognized_type` 对应精确类型识别。两者均不能单独决定注册。原版实际查询 name、type；另两项仅按同一读取规则提供给迁移核对，不解析或信任旧时间戳。
 - `SelectedName::parse` 校验用户选定的标签。它不是路径，不能用于拼接、替换或推断已有工作区目录。参考字符分类来自 JRE 21，详见 [JVM 对照说明](evidence/MARKER.md)。

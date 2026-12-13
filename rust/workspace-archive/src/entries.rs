@@ -157,7 +157,7 @@ pub fn preflight(
 
 // JVM endsWith(".zip", ignoreCase = true) additionally treats the dotted and dotless
 // upper/lower I as equivalent. Tested separately across all 65,536 units per position.
-fn zip_suffix(name: &str) -> bool {
+pub(crate) fn zip_suffix(name: &str) -> bool {
     let mut chars = name.chars().rev();
     matches!(chars.next(), Some('p' | 'P'))
         && matches!(chars.next(), Some('i' | 'I' | 'İ' | 'ı'))
