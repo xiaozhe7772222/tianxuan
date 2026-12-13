@@ -58,7 +58,6 @@ import top.wkbin.tianxuan.ui.workspace.CodeEditorScreen
 import top.wkbin.tianxuan.ui.workspace.WorkspaceExplorerScreen
 import top.wkbin.tianxuan.ui.workspace.WorkspaceScreen
 import kotlinx.serialization.Serializable
-
 @Serializable
 sealed interface AppDestination : NavKey
 
@@ -108,6 +107,7 @@ sealed interface AppDestination : NavKey
 @Serializable data object CustomIterationDestination : AppDestination
 @Serializable data class TerminalDestination(val toolId: String = "", val project: String = "") : AppDestination
 @Serializable data object BrowserDestination : AppDestination
+@Serializable data object GitProjectChooserDestination : AppDestination
 @Serializable data class GitRepositoryDestination(val projectName: String) : AppDestination
 @Serializable data class WorkflowDestination(
     val projectName: String = "",
@@ -116,7 +116,6 @@ sealed interface AppDestination : NavKey
     // 通知栏深链：进入工作流页后直接定位到该执行的运行视图
     val executionId: String? = null,
 ) : AppDestination
-
 /**
  * 天玄核心导航分发系统
  * 采用 Navigation 3，为每个 Tab 独立维护持久回退栈与状态生命周期
@@ -259,10 +258,7 @@ fun TianXuanNavHost(
                     ChatScreen(
                         viewModel = chatViewModel,
                         onNavigate = ::navigateMain,
-                        // 内嵌终端面板非独立导航节点，无返回目标：隐藏顶栏返回箭头，避免点击无反馈
                         terminalPane = { project -> TerminalScreen(onBack = {}, project = project, showBackButton = false) },
-                        // 内嵌浏览器面板：与独立浏览器页共享 Activity 级 BrowserViewModel，
-                        // 手机端左右滑动切换对话/浏览器，宽屏双栏可切"终端/浏览器"
                         browserPane = { onExit ->
                             top.wkbin.tianxuan.ui.browser.BrowserPane(
                                 viewModel = browserViewModel,
@@ -764,6 +760,12 @@ fun TianXuanNavHost(
                     BrowserScreen(onBack = ::popBack, viewModel = browserViewModel)
                 }
             }
+            entry<GitProjectChooserDestination> {
+                GuardedEntry(GitProjectChooserDestination) {
+                    HomeGitProjectChooser(::popBack, { homeStack.push(GitProjectChooserDestination, GitRepositoryDestination(it)) },
+                        { popBack(); navigateMain(MainDestination.Workspace) })
+                }
+            }
             entry<GitRepositoryDestination> { destination ->
                 GuardedEntry(destination) {
                     top.wkbin.tianxuan.ui.git.GitScreen(
@@ -773,10 +775,8 @@ fun TianXuanNavHost(
                 }
             }
     }
-
     val density = LocalDensity.current
     val liquidGlassBackdrop = LocalLiquidGlassBackdrop.current
-    // 宽屏（平板横屏）常驻侧栏，窄屏用底部栏。分支与叠放都在外壳里。
     val widthClass = rememberWidthClass()
     // 键盘弹出的判定只对底部栏有意义——侧栏不受 IME 影响。
     val showLiquidBottomBar = !widthClass.usesPermanentNav &&

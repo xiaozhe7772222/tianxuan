@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigation_yuheng_title">玉衡 · Git 版本管理</string>
+    <string name="navigation_yuheng_choose">选择一个项目，查看它的改动和提交记录。</string>
+    <string name="navigation_yuheng_empty">还没有项目。先去智坊创建或导入一个项目。</string>
+    <string name="navigation_yuheng_open_projects">打开智坊</string>
+</resources>

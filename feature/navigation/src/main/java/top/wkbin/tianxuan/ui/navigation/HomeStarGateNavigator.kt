@@ -9,7 +9,8 @@ internal fun homeStarGateNavigator(
 ): (String) -> Unit = { gate ->
     when (gate) {
         "agent" -> navigateMain(MainDestination.Agent)
-        "workspace", "git" -> navigateMain(MainDestination.Workspace)
+        "workspace" -> navigateMain(MainDestination.Workspace)
+        "git" -> pushFromHome(GitProjectChooserDestination)
         "terminal" -> pushFromHome(TerminalDestination())
         "workflow" -> pushFromHome(WorkflowDestination())
         "browser" -> pushFromHome(BrowserDestination)

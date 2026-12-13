@@ -15,7 +15,7 @@ class HomeStarGateNavigatorTest {
                 MainDestination.Workspace,
                 TerminalDestination(),
                 WorkflowDestination(),
-                MainDestination.Workspace,
+                GitProjectChooserDestination,
                 BrowserDestination,
                 MainDestination.Settings,
             ),
