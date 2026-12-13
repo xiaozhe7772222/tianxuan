@@ -1,6 +1,7 @@
 // Render the actual ChatPanel with React DOM's server renderer. No browser,
 // network, credentials or Android services are involved.
 import assert from "node:assert/strict";
+import { getEventListeners } from "node:events";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
@@ -10,8 +11,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { limits } from "./contracts/workspaceBoundary.ts";
 import { syntheticUtf8File } from "./contracts/workspaceUtf8.ts";
-import { workspacePreviewController } from "./support/workspacePreviewController.ts";
-import { readonlyPreview, type PreviewEntry } from "./contracts/workspacePreview.ts";
+import { workspacePreviewController, type WorkspacePreviewEntry } from "../src/workspacePreview.ts";
+import { mountPreviewHost } from "./support/previewHost.ts";
+import { readonlyPreview } from "./support/workspacePreviewController.ts";
+import type { PreviewEntry } from "./contracts/workspacePreview.ts";
 
 const nodeRequire = createRequire(import.meta.url);
 const modules = new Map<string, any>();
@@ -1009,4 +1012,286 @@ test("preview controller: an abort listener or a retired render cannot silently 
   assert.equal(calls, 1);
   assert.equal(old.opens(), 0);
   assert.equal(controlledPanel(controller).editor.props.value, "chosen");
+});
+
+test("preview host: a checked label or another reader's receipt is not an issued receipt", async () => {
+  const local = previewSource(new TextEncoder().encode("private"));
+  const other = previewSource(new TextEncoder().encode("unrelated"));
+  for (const receipt of [{ kind: "checked" } as const, other.access.reader.open()]) {
+    const controller = workspacePreviewController(previewDirectory, [previewEntry("a", async () => ({
+      kind: "reader", reader: { open: () => receipt, editorText: local.access.reader.editorText },
+    }))]);
+    await controlledPanel(controller).rows[0].props.onClick();
+    const rejected = controlledPanel(controller);
+    assert.equal(rejected.kind, "stale");
+    assert.doesNotMatch(rejected.markup, /private|unrelated/);
+    assert.equal(rejected.editor.props.value, "");
+  }
+});
+
+test("preview host: failed receipt verification is final for that opening, not a transient display gap", async () => {
+  for (const failure of ["missing", "throws", "not-text"]) {
+    const source = previewSource(new TextEncoder().encode("private"));
+    let checks = 0;
+    const controller = workspacePreviewController(previewDirectory, [previewEntry("a", async () => ({
+      kind: "reader", reader: {
+        open: source.access.reader.open,
+        editorText(receipt: unknown) {
+          if (++checks !== 2) return source.access.reader.editorText(receipt);
+          if (failure === "throws") throw new Error("private failure");
+          if (failure === "not-text") return { content: "private" } as any;
+          return null;
+        },
+      },
+    }))]);
+    await controlledPanel(controller).rows[0].props.onClick();
+    assert.equal(controlledPanel(controller).editor.props.value, "private");
+    const stale = controlledPanel(controller);
+    assert.equal(stale.kind, "stale");
+    assert.doesNotMatch(stale.markup, /private/);
+    assert.equal(controlledPanel(controller).kind, "stale");
+    assert.equal(checks, 2);
+    await stale.rows[0].props.onClick();
+    assert.equal(controlledPanel(controller).editor.props.value, "private");
+    assert.equal(source.opens(), 2);
+    assert.equal(source.fixture.stages(), 0);
+  }
+});
+
+test("preview host: dismissal during the opening notification never invokes acquisition", async () => {
+  let acquisitions = 0;
+  const controller = workspacePreviewController(previewDirectory, [
+    previewEntry("a", async () => { acquisitions++; return { kind: "denied" }; }),
+  ], () => { controller.snapshot()?.cancel?.(); });
+  await controlledPanel(controller).rows[0].props.onClick();
+  assert.equal(acquisitions, 0);
+  assert.equal(controlledPanel(controller).kind, "idle");
+});
+
+test("preview host: a render before receipt invalidation cannot reopen the file", async () => {
+  const source = previewSource(new TextEncoder().encode("old"));
+  const controller = workspacePreviewController(previewDirectory, [previewEntry("a", async () => source.access)]);
+  await controlledPanel(controller).rows[0].props.onClick();
+  const previous = controlledPanel(controller);
+  source.fixture.replace(new TextEncoder().encode("new"));
+  const stale = controlledPanel(controller);
+  assert.equal(stale.kind, "stale");
+  await previous.rows[0].props.onClick();
+  assert.equal(source.opens(), 1);
+  await stale.rows[0].props.onClick();
+  assert.equal(controlledPanel(controller).editor.props.value, "new");
+});
+
+test("preview host: closing while a receipt is checked suppresses even a valid return value", async () => {
+  const source = previewSource(new TextEncoder().encode("retired text"));
+  const controller = workspacePreviewController(previewDirectory, [previewEntry("a", async () => ({
+    kind: "reader", reader: {
+      open: source.access.reader.open,
+      editorText(receipt: unknown) {
+        controller.close();
+        return source.access.reader.editorText(receipt);
+      },
+    },
+  }))]);
+  await controlledPanel(controller).rows[0].props.onClick();
+  assert.equal(controller.snapshot(), null);
+});
+
+// A synthetic host owns the most recently painted ContextPane. Unlike a check
+// of controller.snapshot(), reading the screen never asks the controller again.
+function previewSurface(entries: readonly WorkspacePreviewEntry[]) {
+  const page = new EventTarget();
+  const panel = new EventTarget();
+  const inside = new EventTarget();
+  let focused = true;
+  const document = Object.assign(new EventTarget(), { hidden: false, hasFocus: () => focused });
+  let paints = 0;
+  let screen: { markup: string; rows: any[]; editor: any; save: any } | null = null;
+  const host = mountPreviewHost(previewDirectory, entries, {
+    page, document, panel, contains: target => target === inside || target === panel,
+  }, pane => {
+    paints++;
+    if (!pane) { screen = null; return; }
+    const tree = load("./ContextPane").ContextPane(pane);
+    const { rows, editor, save } = workspaceControls(tree);
+    screen = { markup: renderToStaticMarkup(tree), rows, editor, save };
+  });
+  return {
+    ...host, page, panel, document, inside,
+    screen: () => screen, paints: () => paints,
+    focus(value: boolean) {
+      focused = value;
+      page.dispatchEvent(new Event(value ? "focus" : "blur"));
+    },
+    hide(hidden: boolean) {
+      document.hidden = hidden;
+      document.dispatchEvent(new Event("visibilitychange"));
+    },
+    leave(relatedTarget: EventTarget | null) {
+      panel.dispatchEvent(Object.assign(new Event("focusout"), { relatedTarget }));
+    },
+  };
+}
+
+test("preview surface: explicit opening keeps strict UTF-8 text read-only, while invalid input stays blank", async () => {
+  const valid = previewSource(Uint8Array.of(0xEF, 0xBB, 0xBF, 0xEF, 0xBF, 0xBD));
+  const invalid = previewSource(Uint8Array.of(0xED, 0xA0, 0x80));
+  const host = previewSurface([
+    previewEntry("a", async () => valid.access), previewEntry("b", async () => invalid.access),
+  ]);
+  assert.equal(host.screen(), null);
+  assert.equal(host.enter(), true);
+  assert.equal(host.enter(), false);
+  assert.equal(valid.opens(), 0);
+  await host.screen()!.rows[0].props.onClick();
+  const shown = host.screen()!;
+  assert.equal(shown.editor.props.value, "\ufeff\ufffd");
+  assert.equal(shown.editor.props.readOnly, true);
+  assert.equal(shown.editor.props.onChange, undefined);
+  assert.equal(shown.save, undefined);
+  assert.doesNotMatch(shown.markup, /href=|workspace-save-usage/);
+  await shown.rows[1].props.onClick();
+  assert.match(host.screen()!.markup, /原文未通过 UTF-8 严格校验/);
+  assert.equal(host.screen()!.editor.props.value, "");
+  assert.equal(valid.fixture.stages() + invalid.fixture.stages(), 0);
+  host.exit();
+});
+
+test("preview surface: blur withdraws the last paint; focus does not restore it or re-open a file", async () => {
+  const source = previewSource(new TextEncoder().encode("visible body"));
+  const host = previewSurface([previewEntry("a", async () => source.access)]);
+  host.enter();
+  await host.screen()!.rows[0].props.onClick();
+  const row = host.screen()!.rows[0];
+  assert.match(host.screen()!.markup, /visible body/);
+  host.focus(false);
+  assert.ok(!host.screen());
+  assert.equal(host.enter(), false);
+  host.focus(true);
+  assert.ok(!host.screen());
+  assert.equal(host.enter(), true);
+  await row.props.onClick();
+  assert.doesNotMatch(host.screen()!.markup, /visible body/);
+  assert.equal(source.opens(), 1);
+  await host.screen()!.rows[0].props.onClick();
+  assert.equal(source.opens(), 2);
+  host.exit();
+});
+
+test("preview surface: an internal focus transfer keeps the view; unknown or outside targets withdraw it", async () => {
+  for (const outside of [null, new EventTarget()]) {
+    const source = previewSource(new TextEncoder().encode("visible body"));
+    const host = previewSurface([previewEntry("a", async () => source.access)]);
+    host.enter();
+    await host.screen()!.rows[0].props.onClick();
+    const before = host.paints();
+    host.leave(host.inside);
+    host.leave(host.panel);
+    assert.match(host.screen()!.markup, /visible body/);
+    assert.equal(host.paints(), before);
+    host.leave(outside);
+    assert.ok(!host.screen());
+    assert.equal(source.opens(), 1);
+    host.exit();
+  }
+});
+
+test("preview surface: hidden documents reject entry and a delayed previous read cannot replace a new view", async () => {
+  const result = Promise.withResolvers<PreviewAccess>();
+  const old = previewSource(new TextEncoder().encode("retired"));
+  const current = previewSource(new TextEncoder().encode("fresh"));
+  const signals: AbortSignal[] = [];
+  const host = previewSurface([{
+    row: previewRow("same"), acquire(signal) {
+      return signals.push(signal) === 1 ? result.promise : Promise.resolve(current.access);
+    },
+  }]);
+  host.enter();
+  const pending = host.screen()!.rows[0].props.onClick();
+  assert.match(host.screen()!.markup, /正在打开只读预览/);
+  host.hide(true);
+  assert.ok(!host.screen());
+  assert.equal(signals[0].aborted, true);
+  assert.equal(host.enter(), false);
+  host.hide(false);
+  assert.ok(!host.screen());
+  host.enter();
+  await host.screen()!.rows[0].props.onClick();
+  const paints = host.paints();
+  result.resolve(old.access);
+  await pending;
+  assert.equal(host.paints(), paints);
+  assert.match(host.screen()!.markup, /fresh/);
+  assert.equal(old.opens(), 0);
+  assert.equal(current.opens(), 1);
+  host.exit();
+});
+
+test("preview surface: page exit and explicit disposal clear the paint and remove lifecycle listeners", async () => {
+  for (const pageExit of [false, true]) {
+    const source = previewSource(new TextEncoder().encode("body on exit"));
+    const host = previewSurface([previewEntry("a", async () => source.access)]);
+    host.enter();
+    await host.screen()!.rows[0].props.onClick();
+    const row = host.screen()!.rows[0];
+    assert.match(host.screen()!.markup, /body on exit/);
+    if (pageExit) host.page.dispatchEvent(new Event("pagehide"));
+    else host.exit();
+    assert.ok(!host.screen());
+    const paints = host.paints();
+    host.exit();
+    host.focus(true);
+    host.hide(false);
+    await row.props.onClick();
+    assert.equal(host.enter(), false);
+    assert.equal(host.paints(), paints);
+    assert.equal(source.opens(), 1);
+    for (const [target, type] of [[host.page, "focus"], [host.page, "blur"], [host.page, "pagehide"],
+      [host.document, "visibilitychange"], [host.panel, "focusout"]] as const) {
+      assert.equal(getEventListeners(target, type).length, 0);
+    }
+  }
+});
+
+test("preview surface: losing focus inside receipt verification cannot paint its returned text", async () => {
+  const source = previewSource(new TextEncoder().encode("retired during verification"));
+  const host = previewSurface([previewEntry("a", async () => ({
+    kind: "reader", reader: {
+      open: source.access.reader.open,
+      editorText(receipt: unknown) {
+        host.focus(false);
+        return source.access.reader.editorText(receipt);
+      },
+    },
+  }))]);
+  host.enter();
+  await host.screen()!.rows[0].props.onClick();
+  assert.equal(source.opens(), 1);
+  assert.ok(!host.screen());
+  host.focus(true);
+  assert.ok(!host.screen());
+  host.exit();
+});
+
+test("preview surface: exiting during acquisition prevents re-entry and retirement survives a late reply", async () => {
+  const source = previewSource(new TextEncoder().encode("never display"));
+  const delayed = Promise.withResolvers<PreviewAccess>();
+  let reentered: boolean | undefined;
+  const host = previewSurface([{
+    row: previewRow("a"), acquire(signal) {
+      signal.addEventListener("abort", () => { reentered = host.enter(); });
+      return delayed.promise;
+    },
+  }]);
+  host.enter();
+  const pending = host.screen()!.rows[0].props.onClick();
+  host.exit();
+  assert.equal(reentered, false);
+  assert.ok(!host.screen());
+  const paints = host.paints();
+  delayed.resolve(source.access);
+  await pending;
+  assert.equal(source.opens(), 0);
+  assert.equal(host.paints(), paints);
+  assert.ok(!host.screen());
 });
