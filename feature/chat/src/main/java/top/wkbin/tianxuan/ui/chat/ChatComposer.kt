@@ -111,18 +111,6 @@ internal fun ChatComposer(
 ) {
     var showReasoningSlider by rememberSaveable { mutableStateOf(false) }
 
-    // 🌟 任务执行中的主题色流光边框动效（原霓虹三色已收敛为主题色单色呼吸）
-    val infiniteTransition = rememberInfiniteTransition(label = "capsuleGlowTransition")
-    val glowOffset by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2800, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "glowOffset",
-    )
-
     val focusRequester = remember { FocusRequester() }
     var textFieldValue by remember(sessionId) {
         mutableStateOf(TextFieldValue(input, TextRange(input.length)))
@@ -140,21 +128,9 @@ internal fun ChatComposer(
         }
     }
 
-    var imageOwner by rememberSaveable { mutableStateOf<String?>(null) }
-    var fileOwner by rememberSaveable { mutableStateOf<String?>(null) }
-    val imagePickerLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-        contract = androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents(),
-    ) { uris ->
-        imageOwner?.let { onAttachmentsPicked(uris.toList(), true, it) }; imageOwner = null
-    }
-
-    val filePickerLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-        contract = androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents(),
-    ) { uris ->
-        fileOwner?.let { onAttachmentsPicked(uris.toList(), false, it) }; fileOwner = null
-    }
-
-    val canSend = !initializing && !attachmentsProcessing && (input.isNotBlank() || attachments.isNotEmpty())
+    val pickAttachment = rememberComposerAttachmentPicker(sessionId, onAttachmentsPicked)
+    val canSend = sessionId.isNotBlank() && !initializing && !attachmentsProcessing &&
+        (input.isNotBlank() || attachments.isNotEmpty())
     val doSend = { if (canSend) onSend() }
 
     // 斜杠指令快捷提示弹窗
@@ -236,6 +212,17 @@ internal fun ChatComposer(
 
     // 一体化输入胶囊：运行中用主题色单色流光描边（透明度渐变呼吸，替代原霓虹三色）
     val auroraBrush = if (running) {
+        // 🌟 任务执行中的主题色流光边框动效（原霓虹三色已收敛为主题色单色呼吸）
+        val infiniteTransition = rememberInfiniteTransition(label = "capsuleGlowTransition")
+        val glowOffset by infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1000f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(2800, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "glowOffset",
+        )
         androidx.compose.ui.graphics.Brush.linearGradient(
             colors = listOf(
                 MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
@@ -472,23 +459,21 @@ internal fun ChatComposer(
                             onDismissRequest = { showPlusMenu = false },
                         ) {
                             DropdownMenuItem(
-                                enabled = !initializing && imageOwner == null,
+                                enabled = !initializing && pickAttachment != null,
                                 text = { Text(stringResource(R.string.chat_send_image), fontSize = 13.sp) },
                                 leadingIcon = { RuntimeIcon(RuntimeIconName.Image, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary) },
                                 onClick = {
                                     showPlusMenu = false
-                                    imageOwner = sessionId
-                                    imagePickerLauncher.launch("image/*")
+                                    pickAttachment?.invoke(true)
                                 },
                             )
                             DropdownMenuItem(
-                                enabled = !initializing && fileOwner == null,
+                                enabled = !initializing && pickAttachment != null,
                                 text = { Text(stringResource(R.string.chat_send_file), fontSize = 13.sp) },
                                 leadingIcon = { RuntimeIcon(RuntimeIconName.Document, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.secondary) },
                                 onClick = {
                                     showPlusMenu = false
-                                    fileOwner = sessionId
-                                    filePickerLauncher.launch("*/*")
+                                    pickAttachment?.invoke(false)
                                 },
                             )
                             DropdownMenuItem(
