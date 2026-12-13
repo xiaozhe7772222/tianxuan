@@ -29,7 +29,11 @@ class PromptQueueManager(
     private val logger: AppLogger? = null,
 ) {
     private suspend fun decodeOrCancel(item: HarnessQueueItemEntity): PendingMessage? =
-        runCatching { json.decodeFromString(PendingMessage.serializer(), item.payloadJson) }
+        runCatching {
+            // A dynamic default can be omitted by the serializer. Use the durable enqueue
+            // time, not the time the app happened to re-open or promote this row.
+            json.decodeFromString(PendingMessage.serializer(), item.payloadJson).copy(createdAt = item.createdAt)
+        }
             .onFailure { failure ->
                 logger?.w("Removing invalid queued prompt ${item.id}: ${failure.message}")
                 repository.cancelQueued(item.id)

@@ -19,6 +19,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import top.wkbin.tianxuan.core.database.AppDatabase
+import top.wkbin.tianxuan.core.database.HarnessQueueItemEntity
 import top.wkbin.tianxuan.core.database.RoomHarnessRuntimeRepository
 import top.wkbin.tianxuan.core.database.task.AgentTaskEntity
 import top.wkbin.tianxuan.core.database.task.AgentTaskStatus
@@ -286,6 +287,17 @@ class HarnessCompactionAndQueueIntegrationTest {
                 .let { entry -> Json.decodeFromString(top.wkbin.tianxuan.harness.HarnessMessage.serializer(), entry.payloadJson) }
                 .let { (it as UserMessage).text }
         })
+    }
+
+    @Test
+    fun `an omitted dynamic timestamp never changes the identity of a reloaded queue item`() = runBlocking {
+        val session = "queue-time"
+        repository.enqueue(
+            HarnessQueueItemEntity("q", session, "main", null, "next_run", 123L, """{"text":"first"}"""),
+        )
+        val expected = PendingMessage("first", createdAt = 123L)
+        assertEquals(expected, queues.listAll(session).single().message)
+        assertEquals(expected, queues.editById(session, "q", toSteer = false)?.message)
     }
 
     @Test
