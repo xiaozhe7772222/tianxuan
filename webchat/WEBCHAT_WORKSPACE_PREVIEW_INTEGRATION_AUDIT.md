@@ -1,6 +1,64 @@
 # 集成前审查：只读预览必须绑定当前目录和当前读取方
 
-**保持默认关闭。** 这是 [#22H](WEBCHAT_WORKSPACE_PREVIEW_RECHECK.md) 的审查与离线红测，不改变产品。独立组件在目录切换时会撤下旧面板，但调用方若把 A 已审核的条目继续作为 B 的输入，重新进入 B 后的新按钮仍可展示 A 的正文。以下使用合成对象验证，不是对已部署服务或真实权限的结论。
+**当前结论：默认关闭，尚未接入。** [目录错位修正](WEBCHAT_WORKSPACE_PREVIEW_DIRECTORY.md)已在独立组件中阻断下文的旧行反例。[控制器和测试适配](WEBCHAT_WORKSPACE_PREVIEW_PORT.md)补齐后，可在同一份 Git 源码上复跑。本页不改变产品。
+
+## 0.1.10 的实际集成门
+
+对照 [平板 0.1.10+11 源候选](https://github.com/xiaozhe7772222/tianxuan/blob/ac9883508685717e4e490009c24c1fcad10776c1/tablet_app/PREVIEW_0.1.10.zh-CN.md) 与 WebChat 修复提交。以下为 **Git 树**，不是 APK 内文件，也不是本次构建结果。
+
+| 源提交 | `webchat` | 顶层 `app/src/main/assets/webchat` |
+| --- | --- | --- |
+| v0.46.0 `4fd6a50`、平板 `ac98835` | `b7e27fd6605149fee5f73468955545ee13b290d5` | `fd3e5a0f32848a052b38bcee1af90e8e493d4c63` |
+| WebChat `04d40f2` | `1839d0c9508e641bb5d4142dab895dd36092541f` | `079dc03cf4d4ca8e08406fbad4b9fb8f3e55373f` |
+
+- [平板入口](https://github.com/xiaozhe7772222/tianxuan/blob/ac9883508685717e4e490009c24c1fcad10776c1/tablet_app/lib/main.dart#L9-L35)只建立示例工作区。[Android 入口](https://github.com/xiaozhe7772222/tianxuan/blob/ac9883508685717e4e490009c24c1fcad10776c1/tablet_app/android/app/src/main/AndroidManifest.xml#L1-L28)使用 FlutterActivity；[构建模块](https://github.com/xiaozhe7772222/tianxuan/blob/ac9883508685717e4e490009c24c1fcad10776c1/tablet_app/android/app/build.gradle.kts#L1-L51)、[Flutter 声明](https://github.com/xiaozhe7772222/tianxuan/blob/ac9883508685717e4e490009c24c1fcad10776c1/tablet_app/pubspec.yaml#L1-L18)和[原生库暂存](https://github.com/xiaozhe7772222/tianxuan/blob/ac9883508685717e4e490009c24c1fcad10776c1/tablet_app/tool/stage-native.mjs#L6-L19)均未把顶层应用的 WebChat 资源送进平板壳。两个分支中存在旧 `app/` 不等于平板打包了它。
+- WebChat 分支没有 `tablet_app/`。从 [main.tsx](src/main.tsx) 追踪转译后的本地静态导入，22 个 TS/TSX 文件中 19 个可达，包括 ContextPane；另三个是纯类型 types.ts、独立预览和它的控制器。预览局部 CSS 不可达。顶层资源最后同步于 [0b2ee7a](WEBCHAT_WORKSPACE_NOTICE_ASSETS.md)，之后 ContextPane 也变过，不能拿旧校验代表当前源码。
+
+**集成必须逐项通过：**
+
+1. **入口与手势。** 先选定目标壳及独立可信的只读入口。无此能力时不挂载；有能力时用户先点“进入只读预览”，再点当前文件才允许获取一次。启动、进入、复核、恢复焦点均不得读文件。退出、失焦、切换所有者时撤下正文，拒收旧结果，草稿和保存计数不变。
+2. **绑定与撤销。** 由宿主把授权会话、登记项目、完整列表代次、行身份和读取方绑定到同一个当前对象。每次列表或授权更替必须换一组不可变输入或卸载，不能原地改数组。除下文旧行反例，还须拒绝“B 路径正确但读方来自 A”、同路径换对象、过期回执和撤销后迟到结果。浏览器的字符串检查不具备这些能力；现无生产适配器。
+3. **不可借用单文件通道。** 另一套[未注册的 Dart 选择器](https://github.com/xiaozhe7772222/tianxuan/blob/ac9883508685717e4e490009c24c1fcad10776c1/tablet_app/lib/preview_text_action.dart#L17-L26)使用[附件代次和请求编号](https://github.com/xiaozhe7772222/tianxuan/blob/ac9883508685717e4e490009c24c1fcad10776c1/tablet_app/lib/src/selected_text_channel.dart#L3-L38)，不含目录、工作区授权或可撤销的 WebChat 文件回执。两端也不能仅凭严格 UTF-8 就互换：[Dart 明确拒绝 NUL](https://github.com/xiaozhe7772222/tianxuan/blob/ac9883508685717e4e490009c24c1fcad10776c1/tablet_app/lib/src/selected_text_channel.dart#L98-L115)，[已有反例](https://github.com/xiaozhe7772222/tianxuan/blob/ac9883508685717e4e490009c24c1fcad10776c1/tablet_app/test/preview_text_action_test.dart#L864-L896)为 `41 00 42`；[TS 内存夹具](tests/contracts/workspaceUtf8.ts#L25-L53)对相同三字节返回 `checked` 和原字符串。本次只在 TS 合成夹具重放，未运行 Dart。接入前须明确定义并一致执行文本范围，不能静默删改原文。
+4. **编译、暂存、验包分开过门。** 在同一集成提交上从干净副本按锁检查类型和全部测试，再构建 Vite，核对入口、样式及每项原始字节。明确从 `webchat/dist/` 到目标壳的复制步骤和实际加载路径，再从该次云端 APK 独立比对。现有[脚本](scripts/verifyAndroidAssets.mjs#L11-L43)固定比较顶层 `app/` 与包内 `assets/webchat/`，只接受 HTML、单 JS、单 CSS；平板另用路径或分包时须先核准对应校验，不能用旧壳、合成 ZIP 或 AOT 文件代替。包名、版本、签名和设备交互另验。
+
+### 固定输入复核
+
+在含下列提交的本地仓库根目录执行，不下载缺失对象：
+
+```sh
+(
+export GIT_NO_LAZY_FETCH=1 GIT_ALLOW_PROTOCOL=none
+for rev in 4fd6a503b33ec1888824957bfdbbd71735716024 ac9883508685717e4e490009c24c1fcad10776c1 04d40f2f3dc23bdfe886c12bb22b9ca6c5748952; do
+  git rev-parse "$rev:webchat" "$rev:app/src/main/assets/webchat"
+done
+git diff --no-renames --name-status 2b94b99 04d40f2 -- webchat
+git diff --no-renames --name-only 0b2ee7a 04d40f2 -- webchat/src app/src/main/assets/webchat
+)
+```
+
+`2b94b99` 中 103 个 WebChat 文件逐一核对后，面板测试报 `ERR_MODULE_NOT_FOUND`、项目类型检查报 `TS2307`。补齐四个文件后逐一比对 `04d40f2` 的 105 项，未覆盖后来组件或面板测试。平板侧逐一匹配 `ac98835` 的 tablet_app 57 项、Flutter UI 92 项、三个 Rust 子树 124 项。以上是源输入比对，不是编译或运行这些平板模块。
+
+在 `04d40f2` 的 webchat 目录中使用 Bash，项目和补充类型检查通过，以下九个测试文件共 272/272（含面板 77 项）；本次没有 Android 资源原件，未跑 androidAssets.test.ts、Vite、APK、服务或设备。
+
+```sh
+node node_modules/typescript/bin/tsc --noEmit
+node node_modules/typescript/bin/tsc --noEmit --strict --allowImportingTsExtensions --target ES2022 --module ESNext --moduleResolution Bundler --jsx react-jsx --lib ES2022,DOM,DOM.Iterable --skipLibCheck src/App.tsx src/components/SafeWorkspacePreview.tsx tests/contracts/*.ts tests/support/*.ts
+node --experimental-strip-types --test tests/{conversationDraft,quickPhrases,taskEntry,taskEventGate,taskPanel,taskRecovery,taskUiState,workspaceBoundary,workspaceUtf8}.test.ts
+node --experimental-strip-types --input-type=module <<'JS'
+import assert from "node:assert/strict";
+import { syntheticUtf8File } from "./tests/contracts/workspaceUtf8.ts";
+import { limits } from "./tests/contracts/workspaceBoundary.ts";
+const f = syntheticUtf8File(Uint8Array.of(65, 0, 66), limits);
+const receipt = f.boundary.open();
+assert.equal(receipt.kind, "checked");
+assert.equal(f.boundary.editorText(receipt), "A\0B");
+assert.equal(f.fixture.stages(), 0);
+JS
+```
+
+下方保留修正前的接点分析和合成反例，便于同条件对照。
+
+在 #22H 的**验证副本**中，独立组件切换目录时会撤下旧面板，但调用方若把 A 已审核的条目继续作为 B 的输入，重新进入 B 后的新按钮仍可展示 A 的正文。这不是对已部署服务或真实权限的结论。
 
 ## 最小生产接点与准入条件
 
@@ -34,21 +92,29 @@
 
 ## 复跑修正前的红测
 
-固定 #22H 的源文件 SHA-256：
+原 #22H 验证副本含当时未单独提交的控制器，不可直接用旧 Git 检出替代。固定修正前输入 SHA-256：
 
 - src/workspacePreview.ts：`0335538f4edab205c462ef4b49e0b37e3046a49d56b06e54924f249804a7145e`
 - src/components/SafeWorkspacePreview.tsx：`097802257106a4cb783beafa1182728535fb4abf604cc1f36f7464c94c932746`
 - tests/taskPanel.test.ts：`408c2dc993ed17659c220d66d260a0d3cd4c7abf1fc0b09f889b0f82dfb63bd2`
 
-Node 24.24.0、React 19.2.4、TypeScript 5.9.2。在上述 webchat 目录中使用已有依赖。以下命令只追加到新建的临时副本，不把预期失败并入普通测试。修正前预期 2 过 1 失败，进程退出码 1。
+Node 24.24.0、React 19.2.4、TypeScript 5.9.2。在包含下列审查文件及 `04d40f2` 源码与测试的 webchat 目录中使用已有依赖及本地 Git 对象。默认复跑修正后 3/3；要复现原反例，先执行 `export PREVIEW_AUDIT_RED=1` 再运行同一段命令，此时仅在临时副本中换回上述旧组件和面板测试，预期 2 过 1 失败，退出码 1。再次跑修正后对照前先 `unset PREVIEW_AUDIT_RED`。
 
 ```sh
+(
 set -euo pipefail
 audit=$(mktemp -d)
 cp -R src tests package.json styles.css "$audit/"
 ln -s "$PWD/node_modules" "$audit/node_modules"
+if [ "${PREVIEW_AUDIT_RED:-0}" = 1 ]; then
+  old=a3e6d840a9d590f0c90ddb2cc7badd9a4031b9f2
+  for item in src/components/SafeWorkspacePreview.tsx tests/taskPanel.test.ts; do
+    GIT_NO_LAZY_FETCH=1 GIT_ALLOW_PROTOCOL=none git show "$old:webchat/$item" > "$audit/$item"
+  done
+fi
 awk '/^\x60\x60\x60ts$/ {on=1;next} /^\x60\x60\x60$/ {on=0} on' WEBCHAT_WORKSPACE_PREVIEW_INTEGRATION_AUDIT.md >> "$audit/tests/taskPanel.test.ts"
 (cd "$audit" && node --experimental-strip-types --test --test-name-pattern='^audit preview directory:' tests/taskPanel.test.ts)
+)
 ```
 
 ```ts
