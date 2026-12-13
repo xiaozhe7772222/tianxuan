@@ -220,3 +220,16 @@ test("workspace panel: oversized or unmeasurable drafts stay editable with a vis
     assert.match(markup, />retained<\/textarea>/);
   }
 });
+
+test("workspace reads: file errors are visible in the editor without disabling the preserved draft", () => {
+  const { ContextPane } = load("./ContextPane");
+  const markup = renderToStaticMarkup(createElement(ContextPane, {
+    workspacePath: "/workspace/demo", workspaceItems: [], workspaceFilePath: "/workspace/demo/a",
+    workspaceContent: "draft", workspaceDirty: true, workspaceFileIssue: "读取失败，编辑器内容未变。",
+    workspaceWriteUsage: { jsonUtf8Bytes: 60, contentUtf16Units: 5, allowed: true },
+  }));
+  assert.match(markup, /role="alert">读取失败，编辑器内容未变。/);
+  assert.match(markup, />draft<\/textarea>/);
+  assert.doesNotMatch(markup, /<textarea[^>]*disabled|<button[^>]*primary-small-button[^>]*disabled/);
+  assert.doesNotMatch(renderWorkspace(null), /role="alert"/);
+});

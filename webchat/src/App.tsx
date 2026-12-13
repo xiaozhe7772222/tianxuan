@@ -35,6 +35,14 @@ import type {
   WorkspaceListing,
 } from "./types";
 
+interface WorkspaceEditor {
+  // The same path may be opened twice. The file object identifies one opening,
+  // and each immutable editor snapshot identifies one revision of that opening.
+  readonly file: { readonly path: string };
+  readonly content: string;
+  readonly dirty: boolean;
+}
+
 const TOKEN_STORAGE_KEY = "tianxuan_webchat_token";
 const MOBILE_SECTION_ICON = {
   chat: "agent",
@@ -96,9 +104,14 @@ export default function App() {
   const [workspaceInfo, setWorkspaceInfo] = useState<WorkspaceInfo | null>(null);
   const [workspacePath, setWorkspacePath] = useState("");
   const [workspaceItems, setWorkspaceItems] = useState<WorkspaceItem[]>([]);
-  const [workspaceFilePath, setWorkspaceFilePath] = useState<string | null>(null);
-  const [workspaceContent, setWorkspaceContent] = useState("");
-  const [workspaceDirty, setWorkspaceDirty] = useState(false);
+  const [workspaceEditor, setWorkspaceEditor] = useState<WorkspaceEditor | null>(null);
+  const [workspaceFileIssue, setWorkspaceFileIssue] = useState("");
+  const latestEditor = useRef<WorkspaceEditor | null>(null);
+  const pendingFileRead = useRef<object | null>(null);
+  const pendingListing = useRef<{ foreground: boolean } | null>(null);
+  const workspaceFilePath = workspaceEditor?.file.path ?? null;
+  const workspaceContent = workspaceEditor?.content ?? "";
+  const workspaceDirty = workspaceEditor?.dirty ?? false;
   const workspaceWrite = useMemo(
     () => workspaceDirty && workspaceFilePath ? prepareWorkspaceWrite(workspaceFilePath, workspaceContent) : null,
     [workspaceDirty, workspaceFilePath, workspaceContent],
@@ -288,16 +301,23 @@ export default function App() {
     }
   }
 
-  async function loadWorkspace(path = workspacePathRef.current, reportError = true) {
-    if (!path) return;
+  async function loadWorkspace(path = workspacePathRef.current, foreground = true) {
+    // Bootstrap and SSE refreshes must not supersede a user's navigation.
+    if (!path || (!foreground && pendingListing.current?.foreground)) return;
+    if (foreground) pendingFileRead.current = null;
+    const ticket = { foreground };
+    pendingListing.current = ticket;
     try {
       const payload = await request<WorkspaceListing>("/workspaces", { query: { path } });
+      if (pendingListing.current !== ticket) return;
       const nextPath = String(payload?.path ?? path);
       workspacePathRef.current = nextPath;
       setWorkspacePath(nextPath);
       setWorkspaceItems(Array.isArray(payload?.items) ? payload.items : []);
     } catch (error) {
-      if (reportError) showError(error);
+      if (foreground && pendingListing.current === ticket) showError(error);
+    } finally {
+      if (pendingListing.current === ticket) pendingListing.current = null;
     }
   }
 
@@ -523,16 +543,36 @@ export default function App() {
     }
   }
 
+  function replaceWorkspaceEditor(next: WorkspaceEditor) {
+    // Synchronous identity checks also protect callbacks captured before render.
+    pendingFileRead.current = null;
+    latestEditor.current = next;
+    setWorkspaceEditor(next);
+    setWorkspaceFileIssue("");
+  }
+
   async function openWorkspaceFile(path: string) {
+    pendingFileRead.current = null;
+    if (latestEditor.current?.dirty
+        && !window.confirm("当前文件有未保存的修改。成功打开所选文件后将放弃这些修改，继续吗？")) return;
+    pendingListing.current = null;
+    const ticket = {};
+    pendingFileRead.current = ticket;
+    setWorkspaceFileIssue("");
     try {
       const payload = await request<WorkspaceFilePayload>("/workspaces/file", {
         query: { path, maxChars: 64_000 },
       });
-      setWorkspaceFilePath(path);
-      setWorkspaceContent(String(payload?.content ?? ""));
-      setWorkspaceDirty(false);
-    } catch (error) {
-      showError(error);
+      if (pendingFileRead.current !== ticket) return;
+      if (typeof payload?.content !== "string") {
+        setWorkspaceFileIssue("未收到有效的文件内容，编辑器内容未变。");
+        return;
+      }
+      replaceWorkspaceEditor({ file: { path }, content: payload.content, dirty: false });
+    } catch {
+      if (pendingFileRead.current === ticket) setWorkspaceFileIssue("读取文件失败，编辑器内容未变。");
+    } finally {
+      if (pendingFileRead.current === ticket) pendingFileRead.current = null;
     }
   }
 
@@ -546,13 +586,15 @@ export default function App() {
   }
 
   async function saveWorkspaceFile() {
-    if (!workspaceWrite?.usage.allowed) return;
+    if (!workspaceEditor || latestEditor.current !== workspaceEditor || !workspaceWrite?.usage.allowed) return;
+    pendingFileRead.current = null;
     try {
       await request("/workspaces/file", {
         method: "PUT",
         body: workspaceWrite.body,
       });
-      setWorkspaceDirty(false);
+      if (latestEditor.current !== workspaceEditor) return;
+      replaceWorkspaceEditor({ ...workspaceEditor, dirty: false });
       showToast("文件已保存");
     } catch (error) {
       showError(error);
@@ -752,6 +794,7 @@ export default function App() {
           workspaceContent={workspaceContent}
           workspaceDirty={workspaceDirty}
           workspaceWriteUsage={workspaceWrite?.usage ?? null}
+          workspaceFileIssue={workspaceFileIssue}
           onOpenConversations={() => setConversationsOpen(true)}
           onWorkspacePath={() => {
             const parent = workspaceParentPath();
@@ -763,8 +806,8 @@ export default function App() {
           }}
           onWorkspaceRefresh={() => void loadWorkspace()}
           onWorkspaceContent={(content) => {
-            setWorkspaceContent(content);
-            setWorkspaceDirty(true);
+            if (!workspaceEditor || latestEditor.current?.file !== workspaceEditor.file) return;
+            replaceWorkspaceEditor({ ...workspaceEditor, content, dirty: true });
           }}
           onWorkspaceSave={() => void saveWorkspaceFile()}
         />

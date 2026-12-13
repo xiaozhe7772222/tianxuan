@@ -1911,6 +1911,18 @@ button.conversation-section-header:hover {
   padding: 10px 12px 12px;
 }
 
+.workspace-editor-heading {
+  min-width: 0;
+}
+
+.workspace-file-issue {
+  margin-bottom: 8px;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .workspace-editor-wrap p {
   margin: 0 0 8px;
   overflow: hidden;

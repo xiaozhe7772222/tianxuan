@@ -11,6 +11,7 @@ interface ContextPaneProps {
   workspaceContent: string;
   workspaceDirty: boolean;
   workspaceWriteUsage: WorkspaceWriteUsage | null;
+  workspaceFileIssue: string;
   onOpenConversations: () => void;
   onWorkspacePath: () => void;
   onWorkspaceItem: (item: WorkspaceItem) => void;
@@ -48,6 +49,7 @@ export function ContextPane({
   workspaceContent,
   workspaceDirty,
   workspaceWriteUsage,
+  workspaceFileIssue,
   onOpenConversations,
   onWorkspacePath,
   onWorkspaceItem,
@@ -109,7 +111,10 @@ export function ContextPane({
             ))}
           </div>
           <div className="workspace-editor-wrap">
-            <p>{workspaceFilePath || "选择文件以查看或编辑"}</p>
+            <div className="workspace-editor-heading">
+              <p>{workspaceFilePath || "选择文件以查看或编辑"}</p>
+              {workspaceFileIssue && <div className="workspace-file-issue" role="alert">{workspaceFileIssue}</div>}
+            </div>
             <textarea
               id="workspace-editor"
               aria-describedby={workspaceWriteUsage ? "workspace-save-usage" : undefined}

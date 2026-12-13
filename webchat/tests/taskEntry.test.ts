@@ -48,6 +48,9 @@ function fixture(omitEncoder = false) {
     query?: unknown;
     reply: ReturnType<typeof Promise.withResolvers<unknown>>;
   }> = [];
+  const listings: Array<ReturnType<typeof Promise.withResolvers<unknown>>> = [];
+  const confirmations: string[] = [];
+  let discard = false;
   const conversations = [{ id: "A" }, { id: "B" }];
   const calls: string[] = [];
   const methods: string[] = [];
@@ -80,6 +83,11 @@ function fixture(omitEncoder = false) {
       calls.push(path);
       methods.push(options.method ?? "GET");
       cacheModes.push(options.cache);
+      if (path === "/workspaces") {
+        const pending = Promise.withResolvers<unknown>();
+        listings.push(pending);
+        return pending.promise;
+      }
       if (path === "/workspaces/file") {
         const reply = Promise.withResolvers<unknown>();
         files.push({ method: options.method ?? "GET", body: options.body, query: options.query, reply });
@@ -118,7 +126,10 @@ function fixture(omitEncoder = false) {
     const exports = {};
     runInNewContext(js, {
       exports, require: load, URL, URLSearchParams, TextEncoder: omitEncoder ? undefined : TextEncoder,
-      window: { location: { href: "https://fixture.invalid/", search: "" }, addEventListener() {}, setTimeout() {} },
+      window: {
+        location: { href: "https://fixture.invalid/", search: "" }, addEventListener() {}, setTimeout() {},
+        confirm(message: string) { confirmations.push(message); return discard; },
+      },
       localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
       crypto: { randomUUID: () => "task-" + (runs.length + 1) },
       EventSource: class {
@@ -141,7 +152,8 @@ function fixture(omitEncoder = false) {
     return views.get(component);
   }
   return {
-    render, runs, calls, methods, cacheModes, files,
+    render, runs, calls, methods, cacheModes, files, listings, confirmations,
+    allowDiscard(answer: boolean) { discard = answer; },
     setRunHttpStatus(status: number) { runHttpStatus = status; },
     disconnect() { events.onerror(); render(); },
     reconnect() { events.onopen(); render(); },
@@ -1025,4 +1037,160 @@ test("workspace budget: sizing a file does not block a separate chat request or 
   assert.equal(ui.render().activeTaskId, "task-1");
   assert.equal(pane(ui).workspaceDirty, true);
   assert.equal(ui.files.length, 1);
+});
+
+const otherPath = "/workspace/demo/second.txt";
+function selectFile(ui: ReturnType<typeof fixture>, path: string) {
+  pane(ui).onWorkspaceItem({ path, name: "example", isDirectory: false });
+}
+
+test("workspace reads: slow success or failure cannot replace a newer file or raise a stale error", async () => {
+  for (const fail of [false, true]) {
+    const ui = await editor();
+    selectFile(ui, "/workspace/demo/slow");
+    selectFile(ui, otherPath);
+    ui.files[2].reply.resolve({ content: "second" });
+    await flush();
+    if (fail) ui.files[1].reply.reject(new Error("old failure"));
+    else ui.files[1].reply.resolve({ content: "slow" });
+    await flush();
+    assert.equal(pane(ui).workspaceFilePath, otherPath);
+    assert.equal(pane(ui).workspaceContent, "second");
+    assert.equal(pane(ui).workspaceDirty, false);
+    assert.equal(pane(ui).workspaceFileIssue, "");
+    assert.equal(ui.render().globalError, "");
+    assert.deepEqual(ui.files.map(file => file.method), ["GET", "GET", "GET"]);
+  }
+});
+
+test("workspace reads: ask before discarding a dirty file, even on re-open or with an old callback", async () => {
+  const ui = await editor();
+  const old = pane(ui);
+  old.onWorkspaceContent("do not lose");
+  const before = ui.calls.length;
+  for (const path of [syntheticPath, otherPath]) {
+    old.onWorkspaceItem({ path, name: "file", isDirectory: false });
+  }
+  await flush();
+  assert.equal(ui.calls.length, before);
+  assert.equal(ui.confirmations.length, 2);
+  assert.match(ui.confirmations[0], /未保存.*放弃/);
+  assert.doesNotMatch(ui.confirmations[0], /do not lose|workspace|second\.txt/);
+  assert.equal(pane(ui).workspaceFilePath, syntheticPath);
+  assert.equal(pane(ui).workspaceContent, "do not lose");
+  assert.equal(pane(ui).workspaceDirty, true);
+});
+
+test("workspace reads: a confirmed switch applies only a string payload, including an empty file", async () => {
+  const ui = await editor();
+  pane(ui).onWorkspaceContent("preserve");
+  ui.allowDiscard(true);
+  for (const value of [null, {}, { content: null }, { content: 7 }, { content: [] }, new Error("failed")]) {
+    selectFile(ui, otherPath);
+    const pending = ui.files.at(-1)!.reply;
+    if (value instanceof Error) pending.reject(value);
+    else pending.resolve(value);
+    await flush();
+    const panel = pane(ui);
+    assert.equal(panel.workspaceFilePath, syntheticPath);
+    assert.equal(panel.workspaceContent, "preserve");
+    assert.equal(panel.workspaceDirty, true);
+    assert.ok(panel.workspaceWriteUsage.allowed);
+    assert.match(panel.workspaceFileIssue, /编辑器内容未变/);
+    assert.equal(ui.render().globalError, "");
+  }
+  selectFile(ui, otherPath);
+  assert.equal(pane(ui).workspaceContent, "preserve");
+  ui.files.at(-1)!.reply.resolve({ content: "" });
+  await flush();
+  assert.equal(pane(ui).workspaceFilePath, otherPath);
+  assert.equal(pane(ui).workspaceContent, "");
+  assert.equal(pane(ui).workspaceDirty, false);
+  assert.equal(pane(ui).workspaceFileIssue, "");
+  assert.equal(ui.confirmations.length, 7);
+  assert.ok(ui.files.every(file => file.method === "GET"));
+});
+
+test("workspace reads: editing while a read is pending revokes the old discard decision", async () => {
+  for (const wasDirty of [false, true]) {
+    const ui = await editor();
+    if (wasDirty) pane(ui).onWorkspaceContent("old");
+    ui.allowDiscard(true);
+    selectFile(ui, otherPath);
+    pane(ui).onWorkspaceContent("newer draft");
+    ui.files[1].reply.resolve({ content: "other" });
+    await flush();
+    assert.equal(pane(ui).workspaceContent, "newer draft");
+    assert.equal(pane(ui).workspaceFilePath, syntheticPath);
+    assert.equal(pane(ui).workspaceDirty, true);
+    assert.equal(ui.confirmations.length, Number(wasDirty));
+    assert.equal(ui.files.length, 2);
+  }
+});
+
+test("workspace reads: a textarea callback captured before reopening the same path cannot edit its replacement", async () => {
+  const ui = await editor();
+  const old = pane(ui);
+  selectFile(ui, syntheticPath);
+  ui.files[1].reply.resolve({ content: "reloaded" });
+  await flush();
+  old.onWorkspaceContent("obsolete");
+  assert.equal(pane(ui).workspaceContent, "reloaded");
+  assert.equal(pane(ui).workspaceDirty, false);
+  const now = pane(ui);
+  now.onWorkspaceContent("one");
+  now.onWorkspaceContent("two");
+  assert.equal(pane(ui).workspaceContent, "two");
+});
+
+test("workspace reads: explicit folder navigation wins over a pending file and an older directory reply", async () => {
+  const ui = await editor();
+  selectFile(ui, otherPath);
+  for (const path of ["/workspace/first", "/workspace/second"]) {
+    pane(ui).onWorkspaceItem({ path, name: "folder", isDirectory: true });
+  }
+  ui.listings[1].resolve({ path: "/workspace/second", items: [{ name: "new" }] });
+  await flush();
+  ui.files[1].reply.resolve({ content: "obsolete" });
+  ui.listings[0].resolve({ path: "/workspace/first", items: [{ name: "old" }] });
+  await flush();
+  assert.equal(pane(ui).workspacePath, "/workspace/second");
+  assert.equal(pane(ui).workspaceItems[0].name, "new");
+  assert.equal(pane(ui).workspaceFilePath, syntheticPath);
+  assert.equal(pane(ui).workspaceContent, "original");
+});
+
+test("workspace reads: a background change cannot supersede a foreground folder choice", async () => {
+  const ui = await editor();
+  pane(ui).onWorkspaceItem({ path: "/workspace/first", name: "first", isDirectory: true });
+  ui.listings[0].resolve({ path: "/workspace/first", items: [] });
+  await flush();
+  pane(ui).onWorkspaceItem({ path: "/workspace/second", name: "second", isDirectory: true });
+  ui.emit({ path: "/workspace/first" }, "workspace_changed");
+  assert.equal(ui.listings.length, 2);
+  ui.listings[1].resolve({ path: "/workspace/second", items: [] });
+  await flush();
+  assert.equal(pane(ui).workspacePath, "/workspace/second");
+  ui.emit({ path: "/workspace/second" }, "workspace_changed");
+  assert.equal(ui.listings.length, 3);
+  ui.listings[2].resolve({ path: "/workspace/second", items: [{ name: "fresh" }] });
+  await flush();
+  assert.equal(pane(ui).workspaceItems[0].name, "fresh");
+});
+
+test("workspace reads: later background changes replace older refreshes, not user choices", async () => {
+  const ui = await editor();
+  const path = "/workspace/selected";
+  pane(ui).onWorkspaceItem({ path, name: "folder", isDirectory: true });
+  ui.listings[0].resolve({ path, items: [] });
+  await flush();
+  ui.emit({ path }, "workspace_changed");
+  ui.emit({ path }, "workspace_changed");
+  assert.equal(ui.listings.length, 3);
+  ui.listings[2].resolve({ path, items: [{ name: "last" }] });
+  await flush();
+  ui.listings[1].resolve({ path, items: [{ name: "stale" }] });
+  await flush();
+  assert.equal(pane(ui).workspaceItems[0].name, "last");
+  assert.equal(pane(ui).workspaceContent, "original");
 });
