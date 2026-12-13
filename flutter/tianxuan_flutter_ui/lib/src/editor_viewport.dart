@@ -236,6 +236,18 @@ class _EditorViewport extends StatefulWidget {
 /// Weakly keyed by buffer identity, not by path. Closing/reopening the same
 /// file must not recover a former draft's view, or retain its text controller.
 class _ViewOffsets {
+  _ViewOffsets(TextEditingController text) {
+    // Lives with the buffer, not the viewport. Never keep a previous draft
+    // or apply its coordinates after an edit, including on an inactive tab.
+    text.addListener(() {
+      if (reading != null && !identical(reading!.source, text.text)) {
+        reading = null;
+      }
+    });
+  }
+
+  ({String source, TextPosition at, double top})? reading;
+
   final x = _ScrollAnchor();
   final y = _ScrollAnchor();
 }
@@ -256,7 +268,7 @@ class _EditorViewportState extends State<_EditorViewport> {
   @override
   void initState() {
     super.initState();
-    _offsets = _positions[widget.buffer] ??= _ViewOffsets();
+    _offsets = _positions[widget.buffer] ??= _ViewOffsets(widget.buffer.text);
     _horizontal = _controller(_offsets.x);
     _vertical = _controller(_offsets.y);
     widget.search.addListener(_revealHit);
@@ -291,8 +303,88 @@ class _EditorViewportState extends State<_EditorViewport> {
         return;
       // User scrolling and caret movement supersede previous positions.
       anchor.target = position.pixels;
+      if (identical(anchor, _offsets.y)) _offsets.reading = null;
     });
     return controller;
+  }
+
+  // Sample a point in the first readable visual row, not a clipped sliver
+  // or a selection that may be pages away. No per-pixel scroll sampling.
+  void _rememberRow(ScrollMetrics metrics) {
+    if (!mounted ||
+        _applying ||
+        metrics.axis != Axis.vertical ||
+        !widget.buffer.wrap ||
+        !identical(widget.work.current, widget.buffer) ||
+        metrics.outOfRange ||
+        metrics.pixels <= metrics.minScrollExtent ||
+        _offsets.y.target > metrics.maxScrollExtent)
+      return;
+    final render = _editable?.renderEditable;
+    if (render == null || !render.attached || !render.hasSize) return;
+    final source = widget.buffer.text.text;
+    if (render.plainText != source) return; // Edit before the next paint.
+    final inset = (render.preferredLineHeight / 2).clamp(
+      0.0,
+      render.size.height,
+    );
+    final at = render.getPositionForPoint(
+      render.localToGlobal(Offset(0, inset)),
+    );
+    _offsets.reading = (
+      source: source,
+      at: at,
+      top: render.getLocalRectForCaret(at).top,
+    );
+  }
+
+  // Edits and enabling word wrap can change the visible text without a
+  // scroll-end event. Use the *new* layout, never the old draft's position.
+  void _refreshReading() {
+    if (!widget.buffer.wrap) {
+      _offsets.reading = null;
+      return;
+    }
+    if (_offsets.reading != null || _offsets.y.target <= 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _offsets.reading != null || !_vertical.hasClients) return;
+      final position = _vertical.position;
+      if (position.hasContentDimensions &&
+          !position.isScrollingNotifier.value) {
+        _rememberRow(position);
+      }
+    });
+  }
+
+  void _reflow() {
+    final reading = _offsets.reading;
+    if (!widget.buffer.wrap ||
+        reading == null ||
+        !identical(widget.work.current, widget.buffer) ||
+        widget.search.range(widget.buffer) != null ||
+        !_vertical.hasClients)
+      return;
+    final position = _vertical.position;
+    if (!position.hasContentDimensions) return;
+    // Narrow-to-wide reflow can start a passive animation back from beyond
+    // the new range. Replace that clamp, but never interrupt a user drag.
+    if (position.isScrollingNotifier.value &&
+        (position.pixels <= position.maxScrollExtent || _pointers.isNotEmpty))
+      return;
+    final render = _editable?.renderEditable;
+    if (render == null || !render.attached || !render.hasSize) return;
+    final top = render.getLocalRectForCaret(reading.at).top;
+    _offsets.y.target = (position.pixels + top - reading.top).clamp(
+      position.minScrollExtent,
+      double.infinity,
+    );
+    _applyOffset(
+      _vertical,
+      _offsets.y.target.clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      ),
+    );
   }
 
   bool _metricsChanged(ScrollMetricsNotification event) {
@@ -304,7 +396,10 @@ class _EditorViewportState extends State<_EditorViewport> {
     if (!position.hasContentDimensions) return false;
     final oldViewport = anchor.viewport;
     final oldLimit = anchor.limit;
-    if (oldViewport != position.viewportDimension) _revealHit();
+    if (oldViewport != position.viewportDimension) {
+      _revealHit();
+      if (horizontal && oldViewport != null) _reflow();
+    }
     anchor.viewport = position.viewportDimension;
     anchor.limit = position.maxScrollExtent;
 
@@ -323,7 +418,12 @@ class _EditorViewportState extends State<_EditorViewport> {
       // Do not resurrect a removed section when content grows again.
       anchor.target = target;
     }
-    if (position.isScrollingNotifier.value) return false;
+    if (!position.isScrollingNotifier.value) _applyOffset(controller, target);
+    return false;
+  }
+
+  void _applyOffset(ScrollController controller, double target) {
+    final position = controller.position;
     if ((target - position.pixels).abs() > .01) {
       _applying = true;
       try {
@@ -332,7 +432,6 @@ class _EditorViewportState extends State<_EditorViewport> {
         _applying = false;
       }
     }
-    return false;
   }
 
   @override
@@ -403,14 +502,21 @@ class _EditorViewportState extends State<_EditorViewport> {
       listenable: widget.lines,
       // The highlight belongs to the text surface, not the fixed gutter.
       // Give it an independent paint origin and clip after horizontal scroll.
-      child: Builder(
-        builder: (context) => CustomPaint(
-          key: const ValueKey('ide.inFile.mark'),
-          foregroundPainter: _FindMark(this, context),
-          child: _surface(),
+      child: NotificationListener<ScrollEndNotification>(
+        onNotification: (end) {
+          _rememberRow(end.metrics);
+          return false;
+        },
+        child: Builder(
+          builder: (context) => CustomPaint(
+            key: const ValueKey('ide.inFile.mark'),
+            foregroundPainter: _FindMark(this, context),
+            child: _surface(),
+          ),
         ),
       ),
       builder: (context, surface) {
+        _refreshReading();
         final count = widget.lines.index.count;
         final line = widget.lines.current;
         final width = (count.toString().length * 10.0 + 24).clamp(48.0, 96.0);
