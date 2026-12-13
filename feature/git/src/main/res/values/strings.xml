@@ -86,4 +86,5 @@
     <string name="fgit_ai_share_scope">会把当前暂存改动与相关上下文发给你配置的模型。未暂存改动不会发送。请先检查内容有无敏感信息。这里只生成说明，不提交或推送。</string>
     <string name="fgit_ai_share_confirm">发送并拟稿</string>
     <string name="fgit_ai_keep_draft">已有草稿</string>
+    <string name="fgit_ai_resolve_conflicts">请先解决冲突</string>
 </resources>

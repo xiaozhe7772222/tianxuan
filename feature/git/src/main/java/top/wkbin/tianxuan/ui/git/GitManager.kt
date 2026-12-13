@@ -21,7 +21,6 @@ import org.eclipse.jgit.lib.BranchConfig
 import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.lib.Ref
 import org.eclipse.jgit.lib.Repository
-import org.eclipse.jgit.lib.RepositoryBuilder
 import org.eclipse.jgit.revwalk.RevCommit
 import org.eclipse.jgit.revwalk.RevSort
 import org.eclipse.jgit.revwalk.RevWalk
@@ -52,7 +51,7 @@ class GitManager(
 ) {
 
     fun isRepository(hostPath: String): Boolean = runCatching {
-        RepositoryBuilder().findGitDir(File(hostPath)).gitDir != null
+        openExactGitWorktree(hostPath).use { true }
     }.getOrDefault(false)
 
     /** 是否浅克隆（.git/shallow 存在）：浅克隆只有 depth 条提交，提交树/远程分支不完整 */
@@ -348,19 +347,7 @@ class GitManager(
         }.getOrElse { GitOpResult.Failed(friendlyError(it)) }
     }
 
-    private fun openRepository(hostPath: String): Git {
-        val dir = File(hostPath)
-        val gitDir = RepositoryBuilder().findGitDir(dir).gitDir
-            ?: throw GitNotARepoException()
-        // Android 无 /etc/gitconfig 与常规 user.home：JGit 对不存在的系统/用户配置会容忍跳过，
-        // 提交身份在 ensureUserIdent 中写入仓库本地 config 兜底。
-        return Git(
-            RepositoryBuilder()
-                .setGitDir(gitDir)
-                .setMustExist(true)
-                .build(),
-        )
-    }
+    private fun openRepository(hostPath: String): Git = openExactGitWorktree(hostPath)
 
     private inline fun <T> withGit(hostPath: String, block: (Git) -> T): T {
         val git = openRepository(hostPath)

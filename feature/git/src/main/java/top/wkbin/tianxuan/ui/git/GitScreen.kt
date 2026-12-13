@@ -1029,8 +1029,8 @@ private fun ChangesTab(
 ) {
     val message = state.commitMessageDraft
     val stagedCount = state.changes.count { it.staged }
-    val canCommit = !state.busy && stagedCount > 0 && message.isNotBlank()
-
+    val noConflicts = state.changes.none { it.changeType == GitManager.ChangeType.CONFLICT }
+    val canCommit = !state.busy && noConflicts && stagedCount > 0 && message.isNotBlank()
     Column(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
@@ -1124,7 +1124,7 @@ private fun ChangesTab(
                         val aiColor = gitAiColor()
                         Surface(
                             onClick = onGenerateMessage,
-                            enabled = !state.busy && stagedCount > 0 && message.isBlank(),
+                            enabled = !state.busy && noConflicts && stagedCount > 0 && message.isBlank(),
                             color = aiColor.copy(alpha = if (stagedCount > 0) 0.12f else 0.05f),
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.minimumInteractiveComponentSize(),
@@ -1136,7 +1136,7 @@ private fun ChangesTab(
                             ) {
                                 RuntimeIcon(RuntimeIconName.Sparkles, Modifier.size(15.dp), aiColor)
                                 Text(
-                                    stringResource(when { stagedCount == 0 -> R.string.fgit_ai_stage_first; message.isNotBlank() -> R.string.fgit_ai_keep_draft; else -> R.string.fgit_ai_message }),
+                                    stringResource(when { !noConflicts -> R.string.fgit_ai_resolve_conflicts; stagedCount == 0 -> R.string.fgit_ai_stage_first; message.isNotBlank() -> R.string.fgit_ai_keep_draft; else -> R.string.fgit_ai_message }),
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                                     color = aiColor,
                                 )
