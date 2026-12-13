@@ -3,6 +3,7 @@ package top.wkbin.tianxuan.harness
 import top.wkbin.tianxuan.core.common.result.AppResult
 import top.wkbin.tianxuan.core.database.HarnessSessionRepository
 import top.wkbin.tianxuan.harness.session.SessionTreeStore
+import top.wkbin.tianxuan.harness.skill.SkillDefinition
 import top.wkbin.tianxuan.harness.skill.SkillResourceReader
 import top.wkbin.tianxuan.core.security.SecretRedactor
 import top.wkbin.tianxuan.core.datastore.AgentPreferences
@@ -486,8 +487,7 @@ class ToolExecutor(
                         skillRegistry?.get(query, top.wkbin.tianxuan.harness.skill.SkillViewOptions())
                     }.getOrNull()
                     if (registryMatch != null) {
-                        return true to "【技能已加载：${registryMatch.summary.name}】（来源：${registryMatch.summary.provider}）\n" +
-                            registryMatch.content.trim()
+                        return modelSkillToolResult(registryMatch)
                     }
                 }
 
@@ -1892,6 +1892,13 @@ class ToolExecutor(
                 lower.contains("cargo build") || lower.contains("make") || lower.contains("cmake")
         }
     }
+}
+
+/** 目录可能早于设置变更；以提供者本次加载的调用策略为准。拒绝时不回退到同名技能。 */
+internal fun modelSkillToolResult(skill: SkillDefinition): Pair<Boolean, String> {
+    if (!skill.summary.invocation.modelInvocable) return false to "该技能当前不可用于模型调用。"
+    return true to "【技能已加载：${skill.summary.name}】（来源：${skill.summary.provider}）\n" +
+        skill.content.trim()
 }
 
 /**
