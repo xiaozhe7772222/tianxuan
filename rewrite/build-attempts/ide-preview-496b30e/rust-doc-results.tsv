@@ -1,0 +1,6 @@
+crate	source	line	kind	expectedDiagnostic	result
+agent-core	src/session/assembler.rs	212	positive	-	pass
+workspace-archive	src/pipeline.rs	7	compile_fail	E0599	pass
+workspace-archive	src/pipeline.rs	11	compile_fail	E0599	pass
+workspace-archive	src/pipeline.rs	18	compile_fail	E0382	pass
+workspace-archive	src/pipeline.rs	26	compile_fail	E0599	pass

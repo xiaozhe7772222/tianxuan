@@ -1,0 +1,73 @@
+{
+  "commit": "496b30ecc18314b62a14a54d4d3047d599a1382c",
+  "parent": "335d58f06e4d36bdd5e46ca4e580759f05f1b011",
+  "mergeParents": [
+    "882a2860c633a79cd44062bb5304e148bb55f452",
+    "a1317748914644e8c0f1c2bfd7d825071b7f9601"
+  ],
+  "version": "0.1.11+12",
+  "comparedWith": "2a84916606e2f58dca830f483cdc88bcd6ee4636",
+  "trees": {
+    "flutter/tianxuan_flutter_ui": {
+      "tree": "a9aac186e8da7ac577bb94076654498cb9f8271a",
+      "files": 96
+    },
+    "tablet_app": {
+      "tree": "5b2f1041adbd2630804a44b20737df105c205a14",
+      "files": 60
+    },
+    "rust/agent-core": {
+      "tree": "ab9dc405192ac8c961af757b8202e2bc2a01afa2",
+      "files": 237
+    },
+    "rust/android-bridge": {
+      "tree": "7f4a5fda9a087dc260e4c452e32f267c95fc904d",
+      "files": 4
+    },
+    "rust/workspace-archive": {
+      "tree": "5f84728441b8d1254af9c603a002a7e4f170bd63",
+      "files": 112
+    }
+  },
+  "files": 509,
+  "bytes": 7004040,
+  "sourceSha256": "acc40e25a92ff7192ee0fc8730e5f6238b7e0ff0aa4447a43b7bbf929b4eda6b",
+  "gitTreeSha256": "23296f93c64c77ddbe14585ef7337f6abef6491409b82ee1a0e5a8084e758433",
+  "addedPaths": [
+    "flutter/tianxuan_flutter_ui/test/wrap_reading_test.dart",
+    "rust/agent-core/src/session/chat.rs",
+    "rust/agent-core/tests/chat.rs",
+    "rust/agent-core/tests/fixtures/chat.tsv",
+    "rust/agent-core/tools/chat-fixture.mjs",
+    "rust/android-bridge/src/builtin_chat.rs"
+  ],
+  "modifiedPaths": [
+    "flutter/tianxuan_flutter_ui/README.md",
+    "flutter/tianxuan_flutter_ui/docs/ide-state-audit.md",
+    "flutter/tianxuan_flutter_ui/lib/src/editor_viewport.dart",
+    "rust/agent-core/SESSION.md",
+    "rust/agent-core/src/session.rs",
+    "rust/android-bridge/src/lib.rs",
+    "tablet_app/pubspec.yaml"
+  ],
+  "removedPaths": [],
+  "declarations": {
+    "flutter": 528,
+    "rust": 565,
+    "positiveRustdoc": 1,
+    "compileFailRustdocs": 4
+  },
+  "expectedFlutterNamesSha256": "74cdae51ad20e95356b2f031a5621d327091c7551e58b189e22ff5aa099c29df",
+  "expectedRustNamesSha256": "aee2d4b5ed1afe2f800b96e9931b021052c426c063dc811d14e4e0e20037ba6b",
+  "expectedExports": [
+    "tianxuan_bridge_abi_version",
+    "tianxuan_builtin_chat_item_v1",
+    "tianxuan_builtin_workspace_selftest_v1",
+    "tianxuan_session_history_limit_v1",
+    "tianxuan_task_transition"
+  ],
+  "notLookedUpByDart": [
+    "tianxuan_builtin_chat_item_v1"
+  ],
+  "testsExecutedDuringPreflight": false
+}
