@@ -2030,3 +2030,111 @@ test("workspace layout: real narrow long names, literal spaces and save warnings
   assert.equal(rule(workspaceScope + " .workspace-file-issue", "font-size"), ".875rem");
   assert.equal(rule(workspaceScope + " .workspace-save-result", "font-size"), ".875rem");
 });
+
+// React SSR and CSS declarations only. No simulated speech output, browser layout or focus events.
+// node --experimental-strip-types --test --test-name-pattern='^workspace save feedback:' tests/taskPanel.test.ts
+function saveReferences(markup: string) {
+  const save = markup.match(/<button class="primary-small-button"[^>]*>/)![0];
+  const editor = markup.match(/<textarea id="workspace-editor"[^>]*>/)![0];
+  const references = (tag: string) => tag.match(/aria-describedby="([^"]+)"/)?.[1].split(" ") ?? [];
+  const ids = references(editor);
+  assert.deepEqual(references(save), ids);
+  assert.equal(ids.length, new Set(ids).size);
+  for (const id of ids) assert.equal(markup.split('id="' + id + '"').length, 2, id);
+  return { save, editor, ids };
+}
+
+test("workspace save feedback: the ordinary editor is named even without counters; no phantom help or focus stealing", () => {
+  const clean = saveReferences(renderWorkspace(null));
+  assert.match(clean.editor, /aria-label="工作区文件正文"/);
+  assert.deepEqual(clean.ids, []);
+  const { ContextPane } = load("./ContextPane");
+  const onWorkspaceSave = () => assert.fail("rendering must not save");
+  const tree = ContextPane({ workspaceItems: [], workspaceFilePath: "/workspace/demo/a",
+    workspaceContent: "draft", workspaceDirty: true, onWorkspaceSave,
+    workspaceWriteUsage: { allowed: true, jsonUtf8Bytes: 60, contentUtf16Units: 5 } });
+  const { save, editor } = workspaceControls(tree);
+  assert.equal(save.props.onClick, onWorkspaceSave);
+  assert.equal(save.props.disabled, false);
+  assert.equal(editor.props.value, "draft");
+  assert.doesNotMatch(renderToStaticMarkup(tree), /autofocus|tabindex="[1-9]/i);
+});
+
+for (const [state, message, kind, blocked] of [
+  ["saving", "正在保存。", "status", true],
+  ["saved", "文件已保存。", "status", true],
+  ["newer", "上一版已保存，当前修改尚未保存。", "status", false],
+  ["uncertain", "上次保存结果待确认。", "alert", false],
+] as const) {
+  test("workspace save feedback: both controls retain the exact " + state + " receipt, not just counters", () => {
+    const html = savePanel(state);
+    const { ids, save, editor } = saveReferences(html);
+    const result = kind === "status" ? "workspace-save-result" : "workspace-save-uncertain";
+    assert.deepEqual(ids, state === "saved" ? [result] : [result, "workspace-save-usage"]);
+    const node = html.split('id="' + result + '"')[1].split("</div>")[0];
+    assert.ok(node.includes('role="' + kind + '"') && node.includes('aria-atomic="true"'));
+    assert.ok(node.includes(message));
+    assert.equal(save.includes("disabled"), blocked);
+    assert.doesNotMatch(editor, /disabled/);
+  });
+}
+
+test("workspace save feedback: polite receipt target exists before saving and contains no draft or changing counters", () => {
+  for (const html of [renderWorkspace(null), savePanel("idle"), savePanel("uncertain")]) {
+    assert.match(html, /<div id="workspace-save-result"[^>]*aria-atomic="true"[^>]*role="status"><\/div>/);
+    assert.ok(!saveReferences(html).ids.includes("workspace-save-result"));
+  }
+});
+
+test("workspace save feedback: target loss takes priority over a receipt; unrelated list errors are not save errors", () => {
+  const html = targetPanel({ workspaceProjectContext: { current: "other", source: "demo" },
+    workspaceFileIssue: "此前的切换确认已失效。", workspaceListIssue: "列表另有提示。",
+    workspaceSaveStatus: "receipt_only" });
+  const { ids, save, editor } = saveReferences(html);
+  assert.deepEqual(ids, ["workspace-save-target", "workspace-file-issue", "workspace-save-result", "workspace-save-usage"]);
+  assert.match(html, /id="workspace-save-target"[^>]*role="alert">[^<]*已暂停保存和下载/);
+  assert.match(html, /id="workspace-file-issue"[^>]*role="alert">此前的切换确认已失效。/);
+  assert.match(html, /id="workspace-save-result"[^>]*role="status">已收到保存回执/);
+  assert.match(save, /disabled/);
+  assert.doesNotMatch(editor, /disabled/);
+  assert.doesNotMatch(html, /文件已保存|原项目|workspace-save-project/);
+});
+
+test("workspace save feedback: long project context follows unresolved receipt, before capacity; no duplicate live counters", () => {
+  const name = "目录".repeat(54) + "<项目>";
+  const html = targetPanel({ workspaceTargetLost: false, workspaceSaveStatus: "uncertain",
+    workspaceProjectContext: { current: name, source: "demo" },
+    workspaceWriteUsage: { allowed: false, jsonUtf8Bytes: 8_388_700, contentUtf16Units: 4_194_305, unpairedSurrogateAt: 17 } });
+  const { ids, save } = saveReferences(html);
+  assert.deepEqual(ids, ["workspace-save-uncertain", "workspace-save-project", "workspace-save-usage"]);
+  assert.match(html, /id="workspace-save-project"[^>]*role="status">[^<]*&lt;项目&gt;[^<]*原项目「demo」/);
+  assert.match(save, /disabled/);
+  const details = html.split('id="workspace-save-usage"')[1].split("</div>")[0];
+  assert.match(details, /<strong[^>]*role="status">[^<]*不完整的字符[^<]*请求体和正文均超限[^<]*手动保存。<\/strong><span>请求体/);
+  assert.doesNotMatch(details.split("<strong")[0], /aria-live|role="status"/);
+  assert.doesNotMatch(html, /<项目>|文件已保存/);
+});
+
+test("workspace save feedback: long preflight is a keyboard stop with a named group; no stop on clean or preview", () => {
+  const html = renderWorkspace({ allowed: false, jsonUtf8Bytes: null, contentUtf16Units: 8, unpairedSurrogateAt: 1 });
+  const group = html.match(/<div class="workspace-save-usage"[^>]*>/)?.[0] ?? "";
+  for (const attr of ['role="group"', 'tabindex="0"', 'aria-label="保存前检查"', 'aria-describedby="workspace-save-usage"']) {
+    assert.ok(group.includes(attr), attr);
+  }
+  assert.doesNotMatch(group, /aria-live|autofocus/);
+  assert.doesNotMatch(renderWorkspace(null), /保存前检查|workspace-save-usage/);
+  const preview = displayedPreview(readonlyPreview(previewDirectory, [])).markup;
+  assert.doesNotMatch(preview, /保存前检查|workspace-save-|工作区文件正文/);
+});
+
+test("workspace save feedback: wrapped counters keep keyboard scrolling and a visible inset outline across narrow panes", () => {
+  for (const [w, h] of [[320, 740], [640, 360], [641, 360], [1100, 560], [1101, 560]]) {
+    const read = workspaceDeclarations(w, h);
+    assert.equal(read(".workspace-save-usage", "overflow"), "auto");
+    assert.equal(read(".workspace-save-usage", "overflow-wrap"), "anywhere");
+    assert.equal(read(".workspace-save-usage", "max-height"), "min(22vh,9rem)");
+    const focus = workspaceScope + " .workspace-save-usage:focus-visible";
+    assert.equal(read(focus, "outline"), "2pxsolidvar(--text)");
+    assert.equal(read(focus, "outline-offset"), "-2px");
+  }
+});

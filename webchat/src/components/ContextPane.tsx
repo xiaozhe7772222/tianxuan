@@ -48,15 +48,10 @@ function WorkspaceSaveUsage({ usage }: { usage: WorkspaceWriteUsage }) {
     : bodyTooLarge ? "请求体超过 2 MiB"
     : textTooLong ? "正文超过 UTF-16 单元上限" : "";
   return (
-    <div id="workspace-save-usage" className="workspace-save-usage">
-      <span>
-        请求体（UTF-8 JSON，含路径和转义）：{jsonUtf8Bytes?.toLocaleString("zh-CN") ?? "未知"} / {PUT_BODY_BYTES.toLocaleString("zh-CN")} 字节
-        {jsonUtf8Bytes !== null && jsonUtf8Bytes > PUT_BODY_BYTES
-          && `，超出 ${(jsonUtf8Bytes - PUT_BODY_BYTES).toLocaleString("zh-CN")} 字节`}
-      </span>
-      <span>正文：{contentUtf16Units.toLocaleString("zh-CN")} / {FILE_CONTENT_UTF16_UNITS.toLocaleString("zh-CN")} 个 UTF-16 单元</span>
-      {!usage.allowed && (
-        <strong role="status">
+    <div className="workspace-save-usage" role="group" tabIndex={0}
+      aria-label="保存前检查" aria-describedby="workspace-save-usage">
+      <div id="workspace-save-usage">
+        <strong role="status">{!usage.allowed && <>
           {unpairedSurrogateAt != null &&
             `正文有不完整的字符（第 ${(unpairedSurrogateAt + 1).toLocaleString("zh-CN")} 个 UTF-16 单元），保存时可能变成问号。`}
           {sizeProblem && `${sizeProblem}。`}
@@ -64,8 +59,14 @@ function WorkspaceSaveUsage({ usage }: { usage: WorkspaceWriteUsage }) {
           {unpairedSurrogateAt != null && "请重新输入该字符。"}
           {(bodyTooLarge || textTooLong) && "请缩短内容。"}
           {unpairedSurrogateAt != null && "修正后请手动保存。"}
-        </strong>
-      )}
+        </>}</strong>
+        <span>
+          请求体（UTF-8 JSON，含路径和转义）：{jsonUtf8Bytes?.toLocaleString("zh-CN") ?? "未知"} / {PUT_BODY_BYTES.toLocaleString("zh-CN")} 字节
+          {jsonUtf8Bytes !== null && jsonUtf8Bytes > PUT_BODY_BYTES
+            && `，超出 ${(jsonUtf8Bytes - PUT_BODY_BYTES).toLocaleString("zh-CN")} 字节`}
+        </span>
+        <span>正文：{contentUtf16Units.toLocaleString("zh-CN")} / {FILE_CONTENT_UTF16_UNITS.toLocaleString("zh-CN")} 个 UTF-16 单元</span>
+      </div>
     </div>
   );
 }
@@ -96,6 +97,17 @@ export function ContextPane({
   const saving = workspaceSaveStatus === "saving";
   const uncertain = workspaceSaveStatus === "uncertain";
   const saveButton = saving ? "保存中" : uncertain && !workspaceTargetLost ? "再次保存" : "保存";
+  // Keep a polite result target mounted. Alerts stay separate from the changing counters.
+  const saveResult = workspaceSaveStatus === "idle" || uncertain ? null
+    : workspaceTargetLost && saving ? "已提交，正在等待保存回执。" : SAVE_MESSAGES[workspaceSaveStatus];
+  const saveDescription = [
+    workspaceTargetLost && "workspace-save-target",
+    workspaceFileIssue && "workspace-file-issue",
+    uncertain && "workspace-save-uncertain",
+    saveResult && "workspace-save-result",
+    !workspaceTargetLost && workspaceProjectContext && "workspace-save-project",
+    workspaceWriteUsage && "workspace-save-usage",
+  ].filter(Boolean).join(" ") || undefined;
   return (
     <aside className="context-pane">
       <div className="mobile-context-header">
@@ -141,7 +153,7 @@ export function ContextPane({
                 className="primary-small-button"
                 type="button"
                 aria-label={saving ? "正在保存工作区文件" : `${saveButton}工作区文件`}
-                aria-describedby={workspaceWriteUsage ? "workspace-save-usage" : undefined}
+                aria-describedby={saveDescription}
                 disabled={saving || workspaceTargetLost || !workspaceDirty || !workspaceFilePath || !workspaceWriteUsage?.allowed}
                 onClick={onWorkspaceSave}
               ><Icon name="save" size={14} /><span>{saveButton}</span></button>
@@ -192,28 +204,32 @@ export function ContextPane({
             <div className="workspace-editor-heading">
               <p>{workspaceFilePath || "选择文件以查看或编辑"}</p>
               {!workspaceTargetLost && workspaceProjectContext && (
-                <div className="workspace-save-result" role="status">
+                <div id="workspace-save-project" className="workspace-save-result" aria-atomic="true" role="status">
                   {workspaceProjectContext.current ? `正在浏览项目「${workspaceProjectContext.current}」。` : "当前在项目列表。"}
                   保存和下载仍指向原项目「{workspaceProjectContext.source}」的文件。
                 </div>
               )}
               {workspaceTargetLost && (
-                <div className="workspace-file-issue" role="alert">
+                <div id="workspace-save-target" className="workspace-file-issue" aria-atomic="true" role="alert">
                   列表已变化，无法核对原文件。已暂停保存和下载。请先复制要保留的内容，再从列表重新打开文件。
                 </div>
               )}
-              {workspaceFileIssue && <div className="workspace-file-issue" role="alert">{workspaceFileIssue}</div>}
-              {workspaceSaveStatus !== "idle" && (
-                <div className={uncertain ? "workspace-file-issue" : "workspace-save-result"} role={uncertain ? "alert" : "status"}>
-                  {workspaceTargetLost && saving ? "已提交，正在等待保存回执。"
-                    : workspaceTargetLost && uncertain ? "上次保存结果待确认，请在天玄应用中核对。"
-                    : SAVE_MESSAGES[workspaceSaveStatus]}
+              {workspaceFileIssue && (
+                <div id="workspace-file-issue" className="workspace-file-issue" aria-atomic="true" role="alert">{workspaceFileIssue}</div>
+              )}
+              <div id="workspace-save-result" className={saveResult ? "workspace-save-result" : undefined} aria-atomic="true" role="status">
+                {saveResult}
+              </div>
+              {uncertain && (
+                <div id="workspace-save-uncertain" className="workspace-file-issue" aria-atomic="true" role="alert">
+                  {workspaceTargetLost ? "上次保存结果待确认，请在天玄应用中核对。" : SAVE_MESSAGES.uncertain}
                 </div>
               )}
             </div>
             <textarea
               id="workspace-editor"
-              aria-describedby={workspaceWriteUsage ? "workspace-save-usage" : undefined}
+              aria-label="工作区文件正文"
+              aria-describedby={saveDescription}
               spellCheck={false}
               disabled={!workspaceFilePath}
               value={workspaceContent}

@@ -2310,6 +2310,16 @@ button.conversation-section-header:hover {
   font-size: 1rem;
 }
 
+.app-view > .context-pane .workspace-save-usage {
+  padding: 4px;
+}
+
+.app-view > .context-pane .workspace-save-usage span {
+  display: block;
+  margin-top: 3px;
+}
+
+.app-view > .context-pane .workspace-save-usage:focus-visible,
 .app-view > .context-pane button:focus-visible,
 .app-view > .context-pane a:focus-visible,
 .app-view > .context-pane #workspace-editor:focus-visible {
