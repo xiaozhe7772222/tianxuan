@@ -321,6 +321,11 @@ export default function App() {
       // snapshot also revokes Save callbacks captured before this render.
       latestEditor.current = { ...editor, targetLost: true };
       setWorkspaceEditor(latestEditor.current);
+      if (editor.dirty && pendingFileRead.current) {
+        // The earlier discard decision predates the loss of the original target.
+        pendingFileRead.current = null;
+        setWorkspaceFileIssue("此前的切换确认已失效，请保留修改后重新选择文件。");
+      }
       if (latestSave.current === "saved" || latestSave.current === "newer") updateWorkspaceSave("receipt_only");
     }
     if (pendingFileRead.current && excludesEditorTarget(path, rows, pendingFileRead.current.path)) {

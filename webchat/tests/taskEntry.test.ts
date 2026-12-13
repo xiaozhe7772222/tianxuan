@@ -2315,3 +2315,118 @@ test("workspace switch: refreshed lists and failed file opens never switch the e
   ui.files[3].reply.resolve({ saved: true });
   await flush();
 });
+
+const pendingChoice = childEntry("other.txt");
+async function pendingSwitch(dirty = true) {
+  const ui = await childView([note, pendingChoice]);
+  selectListed(pane(ui), note.path);
+  ui.files[0].reply.resolve({ content: "original" });
+  await flush();
+  if (dirty) pane(ui).onWorkspaceContent("retain this unsaved text");
+  ui.allowDiscard(true);
+  selectListed(pane(ui), pendingChoice.path);
+  assert.equal(ui.files.length, 2);
+  assert.equal(ui.confirmations.length, Number(dirty));
+  return ui;
+}
+
+test("workspace discard: losing the original target expires a prior decision to discard its draft", async () => {
+  for (const result of [{ content: "late" }, { content: "" }, {}, new Error("late failure")]) {
+    const ui = await pendingSwitch();
+    ui.emit({ path: note.path }, "workspace_changed");
+    await replyListing(ui, demoFolder, [pendingChoice]);
+    assert.equal(pane(ui).workspaceTargetLost, true);
+    const prior = pane(ui);
+    if (result instanceof Error) ui.files[1].reply.reject(result);
+    else ui.files[1].reply.resolve(result);
+    await flush();
+    const view = pane(ui);
+    assert.equal(view.workspaceFilePath, note.path);
+    assert.equal(view.workspaceContent, "retain this unsaved text");
+    assert.equal(view.workspaceDirty, true);
+    assert.equal(view.workspaceTargetLost, true);
+    assert.match(view.workspaceFileIssue, /切换确认已失效/);
+    assert.doesNotMatch(view.workspaceFileIssue, /retain|notes\.txt|other\.txt|读取文件失败/);
+    noTargetSave(ui, prior);
+    noTargetSave(ui);
+    assert.deepEqual(ui.files.map(file => file.method), ["GET", "GET"]);
+    assert.equal(ui.confirmations.length, 1);
+  }
+});
+
+test("workspace discard: a reappearing path or a cancelled second choice cannot revive old consent", async () => {
+  const ui = await pendingSwitch();
+  ui.emit({ path: note.path }, "workspace_changed");
+  await replyListing(ui, demoFolder, [pendingChoice]);
+  ui.emit({ path: note.path }, "workspace_changed");
+  await replyListing(ui, demoFolder, [note, pendingChoice]);
+  ui.files[1].reply.resolve({ content: "not approved now" });
+  await flush();
+  assert.equal(pane(ui).workspaceContent, "retain this unsaved text");
+  ui.allowDiscard(false);
+  selectListed(pane(ui), pendingChoice.path);
+  assert.equal(ui.confirmations.length, 2);
+  assert.equal(ui.files.length, 2);
+  assert.equal(pane(ui).workspaceTargetLost, true);
+  assert.equal(pane(ui).workspaceDirty, true);
+});
+
+test("workspace discard: a fresh confirmed choice after loss is allowed without an endless refresh loop", async () => {
+  const ui = await pendingSwitch();
+  ui.emit({ path: note.path }, "workspace_changed");
+  await replyListing(ui, demoFolder, [pendingChoice]);
+  assert.match(pane(ui).workspaceFileIssue, /切换确认已失效/);
+  selectListed(pane(ui), pendingChoice.path);
+  assert.equal(ui.confirmations.length, 2);
+  assert.equal(ui.files.length, 3);
+  ui.emit({ path: note.path }, "workspace_changed");
+  await replyListing(ui, demoFolder, [pendingChoice]);
+  ui.files[1].reply.resolve({ content: "earlier" });
+  await flush();
+  assert.equal(pane(ui).workspaceContent, "retain this unsaved text");
+  ui.files[2].reply.resolve({ content: "confirmed replacement" });
+  await flush();
+  assert.equal(pane(ui).workspaceContent, "confirmed replacement");
+  assert.equal(pane(ui).workspaceFilePath, pendingChoice.path);
+  assert.equal(pane(ui).workspaceTargetLost, false);
+  assert.equal(pane(ui).workspaceFileIssue, "");
+  assert.equal(pane(ui).workspaceDirty, false);
+  assert.deepEqual(ui.files.map(file => file.method), ["GET", "GET", "GET"]);
+});
+
+test("workspace discard: a clean original file does not block an otherwise valid switch", async () => {
+  const ui = await pendingSwitch(false);
+  ui.emit({ path: note.path }, "workspace_changed");
+  await replyListing(ui, demoFolder, [pendingChoice]);
+  ui.files[1].reply.resolve({ content: "new file" });
+  await flush();
+  assert.equal(pane(ui).workspaceFilePath, pendingChoice.path);
+  assert.equal(pane(ui).workspaceContent, "new file");
+  assert.equal(pane(ui).workspaceTargetLost, false);
+  assert.equal(ui.confirmations.length, 0);
+  assert.equal(ui.files.length, 2);
+});
+
+test("workspace discard: matching, stale or failed background refreshes do not invalidate a pending decision", async () => {
+  for (const kind of ["match", "stale", "failed"]) {
+    const ui = await pendingSwitch();
+    ui.emit({ path: note.path }, "workspace_changed");
+    if (kind === "failed") {
+      ui.listings[1].reject(new Error("not evidence"));
+      await flush();
+    } else {
+      if (kind === "stale") ui.emit({ path: note.path }, "workspace_changed");
+      await replyListing(ui, demoFolder, [note, pendingChoice]);
+      if (kind === "stale") {
+        ui.listings[1].resolve({ path: demoFolder, items: [pendingChoice] });
+        await flush();
+      }
+    }
+    ui.files[1].reply.resolve({ content: "valid" });
+    await flush();
+    assert.equal(pane(ui).workspaceFilePath, pendingChoice.path);
+    assert.equal(pane(ui).workspaceContent, "valid");
+    assert.equal(ui.confirmations.length, 1);
+    assert.deepEqual(ui.files.map(file => file.method), ["GET", "GET"]);
+  }
+});
