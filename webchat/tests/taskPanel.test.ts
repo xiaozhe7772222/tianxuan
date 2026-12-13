@@ -88,3 +88,14 @@ test("panel: stop receipt wording distinguishes requested, missing and unconfirm
     assert.doesNotMatch(markup, /<textarea[^>]*disabled/);
   }
 });
+
+
+test("panel: uncertain submission keeps the draft editable without inviting a repeat", () => {
+  const markup = render({ unresolvedReason: "send_uncertain", unresolvedSince: 1000 });
+  assert.match(markup, /发送结果待确认/);
+  assert.match(markup, /请勿重复提交/);
+  assert.doesNotMatch(markup, /连接曾中断|发送失败|已完成|aria-label="停止"/);
+  assert.match(markup, /aria-label="发送" disabled/);
+  assert.match(markup, /disabled="">批准并继续/);
+  assert.doesNotMatch(markup, /<textarea[^>]*disabled/);
+});

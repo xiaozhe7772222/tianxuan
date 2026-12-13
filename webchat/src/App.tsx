@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { request, setAuthToken } from "./api";
+import { request, setAuthToken, WebChatHttpError } from "./api";
 import { ChatPanel } from "./components/ChatPanel";
 import { ContextPane } from "./components/ContextPane";
 import { ConversationSidebar } from "./components/ConversationSidebar";
@@ -45,6 +45,18 @@ function normalizeConversationMode(mode: string | undefined): ConversationMode {
   return CONVERSATION_MODES.has(mode as ConversationMode)
     ? (mode as ConversationMode)
     : "normal";
+}
+
+function matchesRunReceipt(result: RunResult | null, run: UiRun, mode: ConversationMode): boolean {
+  // POST acknowledges dispatch, never completion. Never substitute our own ID
+  // for a missing field or coerce numeric identifiers into strings.
+  return result?.taskId === run.taskId
+    && (result.conversation === undefined || result.conversation?.id === run.conversationId)
+    && (result.conversation?.mode === undefined || result.conversation.mode === mode)
+    && (result.conversationMode === undefined || result.conversationMode === mode)
+    && (result.turnId === undefined || (typeof result.turnId === "string"
+      && result.turnId.length > 0 && result.turnId.length <= 256
+      && result.turnId.trim() === result.turnId && !/[\u0000-\u001f\u007f]/u.test(result.turnId)));
 }
 
 function errorMessage(error: unknown): string {
@@ -93,6 +105,7 @@ export default function App() {
   const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState(false);
   const [toast, setToast] = useState("");
   const selectedRef = useRef<Conversation | null>(null);
+  const creatingDrafts = useRef(new Set<Conversation | null>());
   const streamRef = useRef({ offline: false });
   const messageVersion = useRef(0);
   const conversationHistoryRef = useRef<string[]>([]);
@@ -362,13 +375,28 @@ export default function App() {
     const stream = streamRef.current;
     if (stream.offline || tasks.current(selectedId())
         || conversationKey(selectedConversation) !== conversationKey(selectedRef.current)) return false;
-    setGlobalError("");
-    let conversationCreatedForSend: Conversation | null = null;
-    let optimisticUserEntryId: string | null = null;
-    let outgoing: UiRun | null = null;
     const origin = selectedRef.current;
+    // Until a draft has an ID, tasks.current() alone cannot block a second click.
+    const creating = !isPersistedConversation(origin);
+    if (creating && creatingDrafts.current.has(origin)) return false;
+    if (creating) creatingDrafts.current.add(origin);
+    setGlobalError("");
+    let placeholder: ChatMessage | null = null;
+    let outgoing: UiRun | null = null;
     const submission = { origin };
     setPendingSend(submission);
+
+    function markSendUncertain(run: UiRun) {
+      if (stream !== streamRef.current) return;
+      const current = tasks.current(run.conversationId);
+      // A waiting hint may precede the response. It cannot settle a lost
+      // submission. Never replace a stop request, a terminal or the next run.
+      if (current === run || (current?.taskId === run.taskId
+          && current.renderId === null && current.unresolvedSince === undefined)) {
+        tasks.markUnconfirmed(current, Date.now(), "send_uncertain");
+      }
+    }
+
     try {
       let conversation = origin;
       if (!isPersistedConversation(conversation)) {
@@ -384,11 +412,11 @@ export default function App() {
             ...(currentWorkspace ? { workspace: currentWorkspace } : {}),
           },
         });
-        conversation = {
-          ...conversation,
-          mode: draftMode,
-        };
-        conversationCreatedForSend = conversation;
+        if (typeof conversation?.id !== "string" || !/^[A-Za-z0-9_-]{1,256}$/.test(conversation.id)
+            || (conversation.mode !== undefined && conversation.mode !== draftMode)) {
+          throw new Error("无法核对新会话编号，未提交任务。请在天玄应用中查看。");
+        }
+        conversation = { ...conversation, mode: draftMode };
         if (selectedRef.current === origin) {
           selectedRef.current = conversation;
           setSelectedConversation(conversation);
@@ -402,7 +430,7 @@ export default function App() {
       const conversationMode = normalizeConversationMode(conversation.mode);
       const taskId = createTaskId();
       const userMessageCreatedAt = Date.now();
-      optimisticUserEntryId = `${taskId}-user`;
+      const optimisticUserEntryId = `${taskId}-user`;
       const optimisticUserMessage: ChatMessage = {
         id: optimisticUserEntryId,
         type: 1,
@@ -414,6 +442,7 @@ export default function App() {
         },
         createAt: userMessageCreatedAt,
       };
+      placeholder = optimisticUserMessage;
       outgoing = tasks.begin(String(conversation.id), taskId);
       if (selectedId() === outgoing.conversationId) {
         messageVersion.current++;
@@ -430,64 +459,40 @@ export default function App() {
           attachments,
         },
       });
-      if (result?.conversation && String(result.conversation.id) === outgoing.conversationId) {
-        applyConversationSnapshot({
-          ...result.conversation,
-          mode: result.conversationMode ?? conversationMode,
-        });
+      if (stream !== streamRef.current) return false;
+      const current = tasks.current(outgoing.conversationId);
+      if (current && (current.taskId !== taskId || current.unresolvedSince !== undefined)) return false;
+      if (!matchesRunReceipt(result, outgoing, conversationMode)) {
+        markSendUncertain(outgoing);
+        return false;
       }
-      if (tasks.current(outgoing.conversationId) === outgoing
-          && String(result?.taskId ?? taskId) === taskId) {
-        tasks.acknowledge(outgoing, result?.turnId);
+      if (current === outgoing) {
+        if (result.conversation) applyConversationSnapshot({ ...result.conversation, mode: conversationMode });
+        tasks.acknowledge(outgoing, result.turnId);
         if (selectedId() === outgoing.conversationId) void loadConversations(true).catch(showError);
       }
       // ChatPanel clears its draft on true. A late response belongs to its
       // originating conversation, not to the newly selected composer.
       return selectedId() === outgoing.conversationId;
     } catch (error) {
-      if (outgoing && (!tasks.finish(outgoing) || selectedId() !== outgoing.conversationId)) return false;
-      if (!outgoing && selectedRef.current !== origin) return false;
-      showError(error);
-      if (optimisticUserEntryId) {
-        const failedEntryId = optimisticUserEntryId;
-        setMessages((current) => current.filter((message) => (
-          String(message.id ?? message.contentId ?? "") !== failedEntryId
-        )));
-      }
-      if (conversationCreatedForSend) {
-        const createdConversation = conversationCreatedForSend;
-        try {
-          const persistedMessages = await request<ChatMessage[]>(
-            `/conversations/${createdConversation.id}/messages`,
-            { query: { mode: createdConversation.mode ?? "normal" } },
-          );
-          if (!persistedMessages.length) {
-            await request(`/conversations/${createdConversation.id}`, { method: "DELETE" });
-            if (
-              String(selectedRef.current?.id ?? "") ===
-              String(createdConversation.id)
-            ) {
-              const draft = createConversationDraft(
-                normalizeConversationMode(createdConversation.mode),
-                Date.now(),
-              );
-              selectedRef.current = draft;
-              setSelectedConversation(draft);
-              setMessages([]);
-              setApprovals([]);
-            }
-          }
-        } catch {
-          // Keep the conversation when its persisted state cannot be confirmed.
+      if (!outgoing) {
+        // No run was submitted; creation itself may still have reached the host.
+        if (selectedRef.current === origin) showError(error);
+      } else if (error instanceof WebChatHttpError && [401, 413, 431].includes(error.status)) {
+        // v0.46.0 rejects these before startRun. Remove only our own local echo,
+        // never a server replacement that happens to share its message ID.
+        if (tasks.finish(outgoing) && selectedId() === outgoing.conversationId) {
+          setMessages((current) => current.filter((message) => message !== placeholder));
+          showError(error);
         }
-      }
-      const current = selectedRef.current;
-      if (isPersistedConversation(current)) {
-        void loadMessages(current);
-        void loadApprovals(current);
+      } else {
+        // Even 400 may be returned after dispatch. Empty messages are not proof
+        // that a session can be deleted. Do not probe, retry or clear history.
+        markSendUncertain(outgoing);
       }
       return false;
     } finally {
+      if (creating) creatingDrafts.current.delete(origin);
       setPendingSend((current) => current === submission ? null : current);
     }
   }

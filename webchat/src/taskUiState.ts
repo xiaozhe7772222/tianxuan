@@ -1,6 +1,6 @@
 import type { TaskRefreshHint, WebChatTaskScope } from "./taskEventGate";
 
-export type UnresolvedReason = "cancel_uncertain" | "cancel_requested" | "cancel_missing";
+export type UnresolvedReason = "cancel_uncertain" | "cancel_requested" | "cancel_missing" | "send_uncertain";
 
 export interface UiRun extends WebChatTaskScope {
   // A waiting run is still known, but must not show the running/cancel UI.

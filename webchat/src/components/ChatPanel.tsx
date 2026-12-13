@@ -45,6 +45,7 @@ const UNCONFIRMED_COPY: Record<UnresolvedReason, string> = {
   cancel_uncertain: "停止请求的结果待确认。",
   cancel_requested: "宿主已收到停止请求，任务状态待确认。",
   cancel_missing: "宿主未找到对应的任务记录，停止结果待确认。",
+  send_uncertain: "发送结果待确认，请勿重复提交。",
 };
 
 /** 轮播展示智枢与天玄运行时紧密相关的核心能力。 */

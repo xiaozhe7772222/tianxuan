@@ -45,7 +45,21 @@ function fixture() {
   let cancellation = Promise.resolve<unknown>({ cancelled: true });
   let creating = Promise.resolve<unknown>({ id: "new" });
   let decisions = Promise.resolve<unknown>({ accepted: true });
+  let runHttpStatus: number | undefined;
+  // Exercise api.ts's real non-2xx path against an isolated response, never a socket.
+  const transport: any = {};
+  const source = readFileSync(new URL("../src/api.ts", import.meta.url), "utf8");
+  const compiled = ts.transpileModule(source, { compilerOptions: {
+    target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS,
+  } }).outputText;
+  runInNewContext(compiled, {
+    exports: transport, URL, window: { location: { origin: "https://fixture.invalid" } },
+    fetch: async () => ({
+      ok: false, status: runHttpStatus, text: async () => JSON.stringify({ error: "refused-" + runHttpStatus }),
+    }),
+  });
   const api = {
+    ...transport,
     setAuthToken() {},
     eventsUrl: () => "synthetic",
     async request(path: string, options: { method?: string; cache?: string } = {}) {
@@ -59,6 +73,7 @@ function fixture() {
       if (path.endsWith("/approvals")) return approvals;
       if (path.includes("/approvals/")) return decisions;
       if (path.endsWith("/runs")) {
+        if (runHttpStatus !== undefined) return transport.request(path, options);
         const run = Promise.withResolvers<any>();
         runs.push(run);
         return run.promise;
@@ -108,6 +123,7 @@ function fixture() {
   }
   return {
     render, runs, calls, methods, cacheModes,
+    setRunHttpStatus(status: number) { runHttpStatus = status; },
     disconnect() { events.onerror(); render(); },
     reconnect() { events.onopen(); render(); },
     draft() { render("ConversationSidebar").onCreate({ mode: "normal" }); render(); },
@@ -582,4 +598,287 @@ test("stop receipt: changing chats does not move or drop unresolved stop state",
   await ui.select("A");
   assert.equal(ui.render().unresolvedReason, "cancel_missing");
   assert.equal(ui.render().activeTaskId, null);
+});
+
+test("run receipt: lost response without SSE error keeps the transcript, draft and task lock", async () => {
+  const ui = fixture();
+  await ui.login();
+  ui.emit({ conversationId: "A", messages: [{ id: "history" }] }, "messages_replaced");
+  const before = ui.calls.length;
+  const old = ui.render();
+  const sending = old.onSend("retained", []);
+  ui.runs[0].reject(new Error("connection reset"));
+  assert.equal(await sending, false);
+  await flush();
+  const panel = ui.render();
+  assert.deepEqual(ui.calls.slice(before), ["/conversations/A/runs"]);
+  assert.equal(panel.messages[0].id, "history");
+  assert.equal(panel.messages[1].content.text, "retained");
+  assert.equal(panel.unresolvedReason, "send_uncertain");
+  assert.ok(Number.isFinite(panel.unresolvedSince));
+  assert.equal(panel.activeTaskId, null);
+  assert.equal(panel.sending, false);
+  ui.emit({ conversationId: "A", taskId: "task-1", kind: "waiting_approval" });
+  ui.emit({ conversationId: "B", taskId: "task-1", kind: "completed" });
+  assert.equal(ui.render().unresolvedSince, panel.unresolvedSince);
+  assert.equal(await old.onSend("duplicate", []), false);
+  panel.onCancel();
+  assert.deepEqual(ui.methods.slice(before), ["POST"]);
+  ui.emit({ conversationId: "A", taskId: "task-1", kind: "error" });
+  assert.equal(ui.render().unresolvedSince, null);
+  assert.equal(ui.render().messages[0].id, "history");
+});
+
+test("run receipt: never probe or delete a newly created chat after an uncertain POST", async () => {
+  const ui = fixture();
+  await ui.login();
+  ui.draft();
+  const before = ui.calls.length;
+  const send = ui.render().onSend("draft", []);
+  await flush();
+  ui.runs[0].reject(new Error("lost response"));
+  assert.equal(await send, false);
+  await flush();
+  assert.deepEqual(ui.calls.slice(before), ["/conversations", "/conversations/new/runs"]);
+  assert.deepEqual(ui.methods.slice(before), ["POST", "POST"]);
+  const panel = ui.render();
+  assert.equal(panel.conversation.id, "new");
+  assert.equal(panel.messages[0].content.text, "draft");
+  assert.equal(panel.unresolvedReason, "send_uncertain");
+  assert.equal(await panel.onSend("draft", []), false);
+  assert.equal(ui.runs.length, 1);
+});
+
+test("run receipt: missing or inconsistent 2xx identity does not acknowledge the draft", async () => {
+  for (const value of [null, "OK", {}, { taskId: "other" }, { taskId: 1 },
+    { taskId: "task-1", conversation: { id: "B" } },
+    { taskId: "task-1", conversation: null },
+    { taskId: "task-1", conversation: { id: "A", mode: "unexpected" } },
+    { taskId: "task-1", turnId: "" }, { taskId: "task-1", turnId: " leading" },
+    { taskId: "task-1", turnId: "line\nbreak" }, { taskId: "task-1", turnId: "x".repeat(257) },
+    { taskId: "task-1", conversationMode: "unknown" },
+    { taskId: "task-1", turnId: false }]) {
+    const ui = fixture();
+    await ui.login();
+    const before = ui.calls.length;
+    const send = ui.render().onSend("first", []);
+    ui.runs[0].resolve(value);
+    assert.equal(await send, false);
+    assert.equal(ui.render().unresolvedReason, "send_uncertain");
+    assert.equal(ui.render().conversation.id, "A");
+    assert.deepEqual(ui.calls.slice(before), ["/conversations/A/runs"]);
+  }
+});
+
+test("run receipt: a matching acknowledgement retains running state until an exact terminal", async () => {
+  const ui = fixture();
+  await ui.login();
+  const send = ui.render().onSend("first", []);
+  ui.runs[0].resolve({ taskId: "task-1", conversationMode: "normal", conversation: { id: "A" } });
+  assert.equal(await send, true);
+  await flush();
+  assert.equal(ui.render().activeTaskId, "task-1");
+  assert.equal(ui.render().unresolvedSince, null);
+  ui.emit({ conversationId: "A", taskId: "task-1", kind: "completed" });
+  assert.equal(ui.render().activeTaskId, null);
+});
+
+test("run receipt: an explicit transport refusal preserves history without a retry or status probe", async () => {
+  for (const status of [401, 413, 431]) {
+    const ui = fixture();
+    await ui.login();
+    ui.emit({ conversationId: "A", messages: [{ id: "history" }] }, "messages_replaced");
+    ui.setRunHttpStatus(status);
+    const before = ui.calls.length;
+    assert.equal(await ui.render().onSend("draft", []), false);
+    await flush();
+    assert.deepEqual(ui.calls.slice(before), ["/conversations/A/runs"]);
+    const panel = ui.render();
+    assert.equal(panel.messages.length, 1);
+    assert.equal(panel.messages[0].id, "history");
+    assert.equal(panel.activeTaskId, null);
+    assert.equal(panel.unresolvedSince, null);
+    assert.ok(panel.globalError.includes("refused-" + status));
+  }
+});
+
+test("run receipt: 400, other ambiguous HTTP failures and status-shaped exceptions are not proof of refusal", async () => {
+  for (const status of [400, 404, 500, 503, null]) {
+    const ui = fixture();
+    await ui.login();
+    if (status !== null) ui.setRunHttpStatus(status);
+    const before = ui.calls.length;
+    const send = ui.render().onSend("first", []);
+    if (status === null) ui.runs[0].reject({ status: 413, message: "not a response" });
+    assert.equal(await send, false);
+    assert.equal(ui.render().unresolvedReason, "send_uncertain");
+    assert.deepEqual(ui.calls.slice(before), ["/conversations/A/runs"]);
+  }
+});
+
+test("run receipt: an ambiguous response for A stays scoped while B has a different active task", async () => {
+  const ui = fixture();
+  await ui.login();
+  const send = ui.render().onSend("A", []);
+  await ui.select("B");
+  const newer = ui.render().onSend("B", []);
+  ui.runs[0].reject(new Error("old failure"));
+  assert.equal(await send, false);
+  assert.equal(ui.render().conversation.id, "B");
+  assert.equal(ui.render().globalError, "");
+  assert.equal(ui.render().activeTaskId, "task-2");
+  ui.runs[1].resolve({ taskId: "task-2" });
+  await newer;
+  await flush();
+  await ui.select("A");
+  assert.equal(ui.render().unresolvedReason, "send_uncertain");
+  assert.equal(await ui.render().onSend("duplicate", []), false);
+});
+
+test("run receipt: a late failure cannot replace a terminal or a subsequent run", async () => {
+  for (const kind of ["completed", "error"]) {
+    const ui = fixture();
+    await ui.login();
+    const send = ui.render().onSend("first", []);
+    ui.emit({ conversationId: "A", taskId: "task-1", kind });
+    const next = ui.render().onSend("second", []);
+    ui.runs[0].reject(new Error("late"));
+    assert.equal(await send, false);
+    assert.equal(ui.render().activeTaskId, "task-2");
+    assert.equal(ui.render().unresolvedSince, null);
+    ui.runs[1].resolve({ taskId: "task-2" });
+    await next;
+  }
+});
+
+test("run receipt: a double submit while a draft acquires its ID creates one chat and one run", async () => {
+  const ui = fixture();
+  await ui.login();
+  ui.draft();
+  const pending = Promise.withResolvers<unknown>();
+  ui.setCreation(pending.promise);
+  const before = ui.calls.length;
+  const draft = ui.render();
+  const first = draft.onSend("first", []);
+  const duplicate = draft.onSend("duplicate", []);
+  assert.deepEqual(ui.calls.slice(before), ["/conversations"]);
+  assert.equal(await duplicate, false);
+  pending.resolve({ id: "new" });
+  await flush();
+  assert.equal(ui.runs.length, 1);
+  ui.runs[0].resolve({ taskId: "task-1" });
+  assert.equal(await first, true);
+});
+
+test("run receipt: an invalid new-conversation identity never becomes a run URL", async () => {
+  for (const value of [null, {}, { id: 3 }, { id: "" }, { id: " " }, { id: "a/b" },
+    { id: "new", mode: "other" }, { id: ".." }, { id: "a?b" }, { id: "a".repeat(257) }]) {
+    const ui = fixture();
+    await ui.login();
+    ui.draft();
+    ui.setCreation(Promise.resolve(value));
+    const before = ui.calls.length;
+    const sending = ui.render().onSend("draft", []);
+    await flush();
+    assert.deepEqual(ui.calls.slice(before), ["/conversations"]);
+    assert.equal(await sending, false);
+    assert.equal(ui.render().conversation.id, "");
+    assert.equal(ui.runs.length, 0);
+    assert.ok(ui.render().globalError.length > 0);
+  }
+});
+
+test("run receipt: a delayed acknowledgement across a stream gap does not clear the draft", async () => {
+  const ui = fixture();
+  await ui.login();
+  const send = ui.render().onSend("first", []);
+  ui.disconnect();
+  const since = ui.render().unresolvedSince;
+  ui.reconnect();
+  const before = ui.calls.length;
+  ui.runs[0].resolve({ taskId: "task-1", conversation: { id: "A", title: "late" } });
+  assert.equal(await send, false);
+  assert.equal(ui.render().unresolvedSince, since);
+  assert.notEqual(ui.render().conversation.title, "late");
+  assert.equal(ui.calls.length, before);
+});
+
+test("run receipt: waiting before a lost reply cannot authorize approval after the loss", async () => {
+  const ui = fixture();
+  await ui.login();
+  const send = ui.render().onSend("first", []);
+  ui.setApprovals(Promise.resolve([{ id: "card" }]));
+  ui.emit({ conversationId: "A", taskId: "task-1", kind: "waiting_approval" });
+  await flush();
+  const waiting = ui.render();
+  assert.equal(waiting.awaitingApproval, true);
+  const before = ui.calls.length;
+  ui.runs[0].reject(new Error("lost"));
+  assert.equal(await send, false);
+  assert.equal(ui.render().unresolvedReason, "send_uncertain");
+  await waiting.onResolveApproval("card", true);
+  assert.equal(ui.calls.length, before);
+  ui.emit({ conversationId: "A", taskId: "task-1", kind: "completed" });
+  assert.equal(ui.render().unresolvedSince, null);
+});
+
+test("run receipt: a stop in flight takes precedence over delayed submission data", async () => {
+  for (const lost of [true, false]) {
+    const ui = fixture();
+    await ui.login();
+    const send = ui.render().onSend("first", []);
+    ui.render().onCancel();
+    await flush();
+    const since = ui.render().unresolvedSince;
+    const before = ui.calls.length;
+    if (lost) ui.runs[0].reject(new Error("lost"));
+    else ui.runs[0].resolve({ taskId: "task-1", conversation: { id: "A", title: "obsolete" } });
+    assert.equal(await send, false);
+    assert.equal(ui.render().unresolvedReason, "cancel_requested");
+    assert.equal(ui.render().unresolvedSince, since);
+    assert.notEqual(ui.render().conversation.title, "obsolete");
+    assert.equal(ui.calls.length, before);
+  }
+});
+
+test("run receipt: a delayed valid older acknowledgement cannot clear the next draft", async () => {
+  const ui = fixture();
+  await ui.login();
+  const send = ui.render().onSend("first", []);
+  ui.emit({ conversationId: "A", taskId: "task-1", kind: "completed" });
+  const next = ui.render().onSend("second", []);
+  ui.runs[0].resolve({ taskId: "task-1", conversation: { id: "A", title: "obsolete" } });
+  assert.equal(await send, false);
+  assert.equal(ui.render().activeTaskId, "task-2");
+  assert.notEqual(ui.render().conversation.title, "obsolete");
+  ui.runs[1].resolve({ taskId: "task-2" });
+  assert.equal(await next, true);
+});
+
+test("run receipt: refusal cannot remove a host replacement sharing the local placeholder ID", async () => {
+  const ui = fixture();
+  await ui.login();
+  ui.setRunHttpStatus(413);
+  const send = ui.render().onSend("first", []);
+  ui.emit({ conversationId: "A", messages: [{ id: "task-1-user", content: { text: "host" } }] }, "messages_replaced");
+  assert.equal(await send, false);
+  await flush();
+  assert.equal(ui.render().messages[0].content.text, "host");
+});
+
+test("run receipt: a lost creation response does not infer a run, issue a follow-up or clear a draft", async () => {
+  const ui = fixture();
+  await ui.login();
+  ui.draft();
+  const created = Promise.withResolvers<unknown>();
+  ui.setCreation(created.promise);
+  const before = ui.calls.length;
+  const send = ui.render().onSend("first", []);
+  created.reject(new Error("lost creation response"));
+  assert.equal(await send, false);
+  assert.deepEqual(ui.calls.slice(before), ["/conversations"]);
+  assert.equal(ui.render().conversation.id, "");
+  assert.equal(ui.render().unresolvedSince, null);
+  assert.equal(ui.render().activeTaskId, null);
+  assert.equal(ui.runs.length, 0);
 });

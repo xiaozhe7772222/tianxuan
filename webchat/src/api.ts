@@ -5,6 +5,15 @@ export function setAuthToken(token: string): void {
   authToken = token.trim();
 }
 
+export class WebChatHttpError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
 interface RequestOptions {
   cache?: "no-store";
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
@@ -46,7 +55,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   if (!response.ok) {
     const record = isRecord(payload) ? payload : null;
     const message = record?.error ?? record?.message ?? payload;
-    throw new Error(String(message || `请求失败 (${response.status})`));
+    throw new WebChatHttpError(response.status, String(message || `请求失败 (${response.status})`));
   }
   return payload as T;
 }
