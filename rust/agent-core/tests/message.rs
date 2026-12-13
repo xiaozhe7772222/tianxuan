@@ -359,3 +359,6 @@ fn metadata_overwrite_preserves_insertion_order_but_map_equality_is_order_indepe
     second.insert("z".into(), "two".into());
     assert!(first == second);
 }
+
+#[path = "message/projector.rs"]
+mod projector;

@@ -54,3 +54,27 @@ node tools/message-text-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff
 ```
 
 固定 6 个 Kotlin 源码 blob 及 R20 的 8 个本地 jar，运行 ContextWindowPolicyTest 的百万字符图片用例和 ProviderClientThinkTagTest 的 stripThinkTags 测试体，断言由本地函数提供。JVM 夹具为原用例引入 estimateTokens，但本步没有迁移估算器。[差分输入与结果](tests/fixtures/message-text.tsv)另含 46 组文本、9 组编码、10 种片段长度 0 到 4 的全部 11,111 种组合的分长度摘要。Rust 1 项单元和 6 项集成测试，另含 8,192 组连续标记和旧版异常回退。没有图片解码、真实调用、宿主执行或运行路径变更。
+
+## R24 · 多行历史投影
+
+对应 `session/ApiMessageProjector.kt:31–185`。原版主对话 `session/ApiContextAssembler.kt:230–235` 和摘要缓存回放 `compaction/CompactionSummarizer.kt:248–253` 均传入历史列表、调用模式、视觉开关和既存召回后缀。这两处调用点已核对，**本步不运行或替代组装器、压缩器、请求或工具执行器**。
+
+`message::projector::project_v0460` 输出旧 ApiMessage 数据及独立本地来源，按原始输入位置计数，下标从 0 起。每条原始行要么作为投影主体或分组成员被记录，要么有跳过原因。理由、工具名称来源和图片桥可以额外指向同一条输入。来源不含正文、URL、参数、名称或 ID。
+
+| 原路径 | 兼容行为与边界 |
+| --- | --- |
+| 39–57，预处理 | 所有 ToolResult 的 toolCallId 构成有结果集合，不要求在调用之后，也不以 success、等待审批或延期审批为过滤条件。同 ID 的名称表初始取全历史最后一次出现的调用，JSON_TEXT 依次遍历时再按当前调用覆盖。 |
+| 59–67，界面行 | SkillSuggestion、CapabilityEvent、ModelSwitchEvent 不生成任何消息或占位。即使不输出，位于正文和调用之间的此类行仍会中断连续分组。 |
+| 53–57、107–108、163–165，用户 | 只按原用户行的 ID 查既存后缀；非空白时以两个换行追加，后缀本身不裁边。不读取新记忆。关闭视觉时只省去用户图片，不改变原行。 |
+| 68–113，JSON_TEXT | 有结果的调用逐项编码为历史 assistant 文本；无结果则记录省略。正文按 R23 转换，推理字段置空。工具结果投影为含名称、成功或失败标签和原文的 user 行，找不到名称时回落“工具”。本地来源始终是 ToolResult 而非 User。 |
+| 114–149，NATIVE 和 DISABLED | 单独遇到无结果调用时只跳过该行。其余 assistant 正文或有结果调用起始，合并紧接着的所有调用，只输出有结果的调用。无调用则不传推理；有调用时先取正文的非 null 推理，否则取该范围首个非 null 调用推理，空串和范围内未输出调用的推理也可能入选。没有正文的组不合成正文。 |
+| 150–161、176–184，结果与图片 | 非文本模式保留 tool 和对应 ID。所有模式只有在 imageDataUrl 非 null、结果成功且开启视觉时才紧跟一条图片 user 行，空字符串在原版仍属于非 null。来源标为 ToolImage，既不读取图片，也不把它视为用户指令。 |
+
+**不能将历史状态当作运行权限。** DISABLED 下采用与 NATIVE 相同的旧历史形状不代表允许新工具。结果集合的成员资格也不是执行成功、审批有效或允许重放的证明。此投影保持原版输出，包括 R23 的原文回退；未自动串接 R20 / R21，未发送任何消息。
+
+```sh
+cargo test --locked --offline --test message projector::
+node tools/projector-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/projector.tsv -
+```
+
+固定 11 份不同的 Kotlin 源码 blob 和 8 个本地 jar；隔离编译原投影、字段与文本依赖，使用本地断言运行原 ApiMessageProjectorTest 的全部 3 个测试体。[差分记录](tests/fixtures/projector.tsv)包含 22 种输入元素、召回映射及 12 组历史 × 3 模式 × 2 个视觉状态的 72 组完整输出。首 10 种输入元素的长度 0–4 全排列（允许重复）在每种模式与视觉状态下逐一运行，共 66,666 个有界用例；30 个分组的全字段 SHA-256 相同。7 个 Rust 测试同时检查每条输入的来源归属、跳过和多行边界。

@@ -1,6 +1,7 @@
 //! Historical DTOs and the single-row compatibility mapper. Not a Room codec,
 //! dispatch mechanism, source of instructions, or proof of approval. The
 //! history projector must omit the three UI-only rows before model requests.
+pub mod projector;
 pub mod text;
 use crate::provider_response::KnowledgeCitation;
 use crate::tool::Tool;
