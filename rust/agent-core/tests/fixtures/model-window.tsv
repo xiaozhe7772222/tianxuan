@@ -1,0 +1,256 @@
+rule	0	DeepSeek V4	^deepseek-v4	1000000
+rule	1	DeepSeek V3/R1	^deepseek-(v3|r1|chat|reasoner)	128000
+rule	2	DeepSeek	^deepseek	128000
+rule	3	GPT-4.1	^gpt-4\.1	1047576
+rule	4	GPT-4o	^gpt-4o	128000
+rule	5	GPT-5	^gpt-5	400000
+rule	6	o-series	^(o1|o3|o4)	200000
+rule	7	gpt-oss	^gpt-oss	131072
+rule	8	GPT legacy	^gpt-4	128000
+rule	9	GPT	^gpt	128000
+rule	10	Claude	^claude	200000
+rule	11	Gemini	^gemini	1048576
+rule	12	GLM-5/4.6	^glm-(5|4\.6)	200000
+rule	13	GLM	^glm	128000
+rule	14	Doubao 32k	^doubao.*32k	32768
+rule	15	Doubao Seed	^doubao-seed	262144
+rule	16	Doubao	^doubao	128000
+rule	17	Qwen3 Coder	^qwen3-coder	1000000
+rule	18	Qwen3 Max	^qwen3.*max	1000000
+rule	19	Qwen3	^qwen3	262144
+rule	20	Qwen2.5	^qwen2\.5	32768
+rule	21	Qwen	^qwen	131072
+rule	22	Kimi K3	^kimi-k3	262144
+rule	23	Kimi K2	^kimi-k2	262144
+rule	24	Moonshot	^moonshot	128000
+rule	25	MiniMax M3	^minimax-m3	1000000
+rule	26	MiniMax M2	^minimax-m2	204800
+rule	27	MiniMax	^minimax	204800
+rule	28	Grok	^grok	256000
+rule	29	Llama 4	^llama-4	1000000
+rule	30	Llama 3	^llama-3	131072
+rule	31	Mistral Large	^mistral-large	131072
+rule	32	Mistral Medium	^mistral-medium	131072
+rule	33	Mistral/Mixtral	^(mistral|mixtral)	32768
+model	"deepseek-v4"	"deepseek-v4"	0	1000000	1000000
+model	"  router/org/ DEEPSEEK-V4-v:free,claude \t"	"deepseek-v4-v"	0	1000000	1000000
+model	"other-deepseek-v4"	"other-deepseek-v4"	null	null	128000
+model	"deepseek-v3"	"deepseek-v3"	1	128000	128000
+model	"  router/org/ DEEPSEEK-V3-v:free,claude \t"	"deepseek-v3-v"	1	128000	128000
+model	"other-deepseek-v3"	"other-deepseek-v3"	null	null	128000
+model	"deepseek-r1"	"deepseek-r1"	1	128000	128000
+model	"  router/org/ DEEPSEEK-R1-v:free,claude \t"	"deepseek-r1-v"	1	128000	128000
+model	"other-deepseek-r1"	"other-deepseek-r1"	null	null	128000
+model	"deepseek-chat"	"deepseek-chat"	1	128000	128000
+model	"  router/org/ DEEPSEEK-CHAT-v:free,claude \t"	"deepseek-chat-v"	1	128000	128000
+model	"other-deepseek-chat"	"other-deepseek-chat"	null	null	128000
+model	"deepseek-reasoner"	"deepseek-reasoner"	1	128000	128000
+model	"  router/org/ DEEPSEEK-REASONER-v:free,claude \t"	"deepseek-reasoner-v"	1	128000	128000
+model	"other-deepseek-reasoner"	"other-deepseek-reasoner"	null	null	128000
+model	"deepseek"	"deepseek"	2	128000	128000
+model	"  router/org/ DEEPSEEK-v:free,claude \t"	"deepseek-v"	2	128000	128000
+model	"other-deepseek"	"other-deepseek"	null	null	128000
+model	"gpt-4.1"	"gpt-4.1"	3	1047576	1047576
+model	"  router/org/ GPT-4.1-v:free,claude \t"	"gpt-4.1-v"	3	1047576	1047576
+model	"other-gpt-4.1"	"other-gpt-4.1"	null	null	128000
+model	"gpt-4o"	"gpt-4o"	4	128000	128000
+model	"  router/org/ GPT-4O-v:free,claude \t"	"gpt-4o-v"	4	128000	128000
+model	"other-gpt-4o"	"other-gpt-4o"	null	null	128000
+model	"gpt-5"	"gpt-5"	5	400000	400000
+model	"  router/org/ GPT-5-v:free,claude \t"	"gpt-5-v"	5	400000	400000
+model	"other-gpt-5"	"other-gpt-5"	null	null	128000
+model	"o1"	"o1"	6	200000	200000
+model	"  router/org/ O1-v:free,claude \t"	"o1-v"	6	200000	200000
+model	"other-o1"	"other-o1"	null	null	128000
+model	"o3"	"o3"	6	200000	200000
+model	"  router/org/ O3-v:free,claude \t"	"o3-v"	6	200000	200000
+model	"other-o3"	"other-o3"	null	null	128000
+model	"o4"	"o4"	6	200000	200000
+model	"  router/org/ O4-v:free,claude \t"	"o4-v"	6	200000	200000
+model	"other-o4"	"other-o4"	null	null	128000
+model	"gpt-oss"	"gpt-oss"	7	131072	131072
+model	"  router/org/ GPT-OSS-v:free,claude \t"	"gpt-oss-v"	7	131072	131072
+model	"other-gpt-oss"	"other-gpt-oss"	null	null	128000
+model	"gpt-4"	"gpt-4"	8	128000	128000
+model	"  router/org/ GPT-4-v:free,claude \t"	"gpt-4-v"	8	128000	128000
+model	"other-gpt-4"	"other-gpt-4"	null	null	128000
+model	"gpt"	"gpt"	9	128000	128000
+model	"  router/org/ GPT-v:free,claude \t"	"gpt-v"	9	128000	128000
+model	"other-gpt"	"other-gpt"	null	null	128000
+model	"claude"	"claude"	10	200000	200000
+model	"  router/org/ CLAUDE-v:free,claude \t"	"claude-v"	10	200000	200000
+model	"other-claude"	"other-claude"	null	null	128000
+model	"gemini"	"gemini"	11	1048576	1048576
+model	"  router/org/ GEMINI-v:free,claude \t"	"gemini-v"	11	1048576	1048576
+model	"other-gemini"	"other-gemini"	null	null	128000
+model	"glm-5"	"glm-5"	12	200000	200000
+model	"  router/org/ GLM-5-v:free,claude \t"	"glm-5-v"	12	200000	200000
+model	"other-glm-5"	"other-glm-5"	null	null	128000
+model	"glm-4.6"	"glm-4.6"	12	200000	200000
+model	"  router/org/ GLM-4.6-v:free,claude \t"	"glm-4.6-v"	12	200000	200000
+model	"other-glm-4.6"	"other-glm-4.6"	null	null	128000
+model	"glm"	"glm"	13	128000	128000
+model	"  router/org/ GLM-v:free,claude \t"	"glm-v"	13	128000	128000
+model	"other-glm"	"other-glm"	null	null	128000
+model	"doubao-seed-32k"	"doubao-seed-32k"	14	32768	32768
+model	"  router/org/ DOUBAO-SEED-32K-v:free,claude \t"	"doubao-seed-32k-v"	14	32768	32768
+model	"other-doubao-seed-32k"	"other-doubao-seed-32k"	null	null	128000
+model	"doubao-seed"	"doubao-seed"	15	262144	262144
+model	"  router/org/ DOUBAO-SEED-v:free,claude \t"	"doubao-seed-v"	15	262144	262144
+model	"other-doubao-seed"	"other-doubao-seed"	null	null	128000
+model	"doubao"	"doubao"	16	128000	128000
+model	"  router/org/ DOUBAO-v:free,claude \t"	"doubao-v"	16	128000	128000
+model	"other-doubao"	"other-doubao"	null	null	128000
+model	"qwen3-coder-max"	"qwen3-coder-max"	17	1000000	1000000
+model	"  router/org/ QWEN3-CODER-MAX-v:free,claude \t"	"qwen3-coder-max-v"	17	1000000	1000000
+model	"other-qwen3-coder-max"	"other-qwen3-coder-max"	null	null	128000
+model	"qwen3-max"	"qwen3-max"	18	1000000	1000000
+model	"  router/org/ QWEN3-MAX-v:free,claude \t"	"qwen3-max-v"	18	1000000	1000000
+model	"other-qwen3-max"	"other-qwen3-max"	null	null	128000
+model	"qwen3"	"qwen3"	19	262144	262144
+model	"  router/org/ QWEN3-v:free,claude \t"	"qwen3-v"	19	262144	262144
+model	"other-qwen3"	"other-qwen3"	null	null	128000
+model	"qwen2.5"	"qwen2.5"	20	32768	32768
+model	"  router/org/ QWEN2.5-v:free,claude \t"	"qwen2.5-v"	20	32768	32768
+model	"other-qwen2.5"	"other-qwen2.5"	null	null	128000
+model	"qwen"	"qwen"	21	131072	131072
+model	"  router/org/ QWEN-v:free,claude \t"	"qwen-v"	21	131072	131072
+model	"other-qwen"	"other-qwen"	null	null	128000
+model	"kimi-k3"	"kimi-k3"	22	262144	262144
+model	"  router/org/ KIMI-K3-v:free,claude \t"	"kimi-k3-v"	22	262144	262144
+model	"other-kimi-k3"	"other-kimi-k3"	null	null	128000
+model	"kimi-k2"	"kimi-k2"	23	262144	262144
+model	"  router/org/ KIMI-K2-v:free,claude \t"	"kimi-k2-v"	23	262144	262144
+model	"other-kimi-k2"	"other-kimi-k2"	null	null	128000
+model	"moonshot"	"moonshot"	24	128000	128000
+model	"  router/org/ MOONSHOT-v:free,claude \t"	"moonshot-v"	24	128000	128000
+model	"other-moonshot"	"other-moonshot"	null	null	128000
+model	"minimax-m3"	"minimax-m3"	25	1000000	1000000
+model	"  router/org/ MINIMAX-M3-v:free,claude \t"	"minimax-m3-v"	25	1000000	1000000
+model	"other-minimax-m3"	"other-minimax-m3"	null	null	128000
+model	"minimax-m2"	"minimax-m2"	26	204800	204800
+model	"  router/org/ MINIMAX-M2-v:free,claude \t"	"minimax-m2-v"	26	204800	204800
+model	"other-minimax-m2"	"other-minimax-m2"	null	null	128000
+model	"minimax"	"minimax"	27	204800	204800
+model	"  router/org/ MINIMAX-v:free,claude \t"	"minimax-v"	27	204800	204800
+model	"other-minimax"	"other-minimax"	null	null	128000
+model	"grok"	"grok"	28	256000	256000
+model	"  router/org/ GROK-v:free,claude \t"	"grok-v"	28	256000	256000
+model	"other-grok"	"other-grok"	null	null	128000
+model	"llama-4"	"llama-4"	29	1000000	1000000
+model	"  router/org/ LLAMA-4-v:free,claude \t"	"llama-4-v"	29	1000000	1000000
+model	"other-llama-4"	"other-llama-4"	null	null	128000
+model	"llama-3"	"llama-3"	30	131072	131072
+model	"  router/org/ LLAMA-3-v:free,claude \t"	"llama-3-v"	30	131072	131072
+model	"other-llama-3"	"other-llama-3"	null	null	128000
+model	"mistral-large"	"mistral-large"	31	131072	131072
+model	"  router/org/ MISTRAL-LARGE-v:free,claude \t"	"mistral-large-v"	31	131072	131072
+model	"other-mistral-large"	"other-mistral-large"	null	null	128000
+model	"mistral-medium"	"mistral-medium"	32	131072	131072
+model	"  router/org/ MISTRAL-MEDIUM-v:free,claude \t"	"mistral-medium-v"	32	131072	131072
+model	"other-mistral-medium"	"other-mistral-medium"	null	null	128000
+model	"mistral"	"mistral"	33	32768	32768
+model	"  router/org/ MISTRAL-v:free,claude \t"	"mistral-v"	33	32768	32768
+model	"other-mistral"	"other-mistral"	null	null	128000
+model	"mixtral"	"mixtral"	33	32768	32768
+model	"  router/org/ MIXTRAL-v:free,claude \t"	"mixtral-v"	33	32768	32768
+model	"other-mixtral"	"other-mixtral"	null	null	128000
+model	null	null	null	null	128000
+model	""	null	null	null	128000
+model	"   "	null	null	null	128000
+model	"unknown"	"unknown"	null	null	128000
+model	"x/"	null	null	null	128000
+model	"vendor/:free"	null	null	null	128000
+model	",gpt-4"	null	null	null	128000
+model	"one:tag/gemini:two"	"gemini"	11	1048576	1048576
+model	"gpt-4x1"	"gpt-4x1"	8	128000	128000
+model	"glm-4x6"	"glm-4x6"	13	128000	128000
+model	"qwen2x5"	"qwen2x5"	21	131072	131072
+model	"llama-2"	"llama-2"	null	null	128000
+model	"o2"	"o2"	null	null	128000
+model	"gpt-4.10"	"gpt-4.10"	3	1047576	1047576
+model	"doubao32k"	"doubao32k"	14	32768	32768
+model	"qwen3max"	"qwen3max"	18	1000000	1000000
+model	"QWEN3-a🌙max"	"qwen3-a🌙max"	18	1000000	1000000
+model	"\u001cgpt\u001d"	"gpt"	9	128000	128000
+model	"Kimi-k3"	"kimi-k3"	22	262144	262144
+model	"KİMI-k2"	"ki̇mi-k2"	null	null	128000
+model	"x/ / :tag"	null	null	null	128000
+model	"doubao-seed\n32k"	"doubao-seed\n32k"	15	262144	262144
+model	"qwen3\nmax"	"qwen3\nmax"	19	262144	262144
+model	"doubao-seed\r32k"	"doubao-seed\r32k"	15	262144	262144
+model	"qwen3\rmax"	"qwen3\rmax"	19	262144	262144
+model	"doubao-seed32k"	"doubao-seed32k"	15	262144	262144
+model	"qwen3max"	"qwen3max"	19	262144	262144
+model	"doubao-seed 32k"	"doubao-seed 32k"	15	262144	262144
+model	"qwen3 max"	"qwen3 max"	19	262144	262144
+model	"doubao-seed 32k"	"doubao-seed 32k"	15	262144	262144
+model	"qwen3 max"	"qwen3 max"	19	262144	262144
+provider	"anthropic"	0	200000
+provider	"  org_ANTHROPIC_api \t"	0	200000
+provider	"claude"	0	200000
+provider	"  org_CLAUDE_api \t"	0	200000
+provider	"gemini"	1	1048576
+provider	"  org_GEMINI_api \t"	1	1048576
+provider	"google"	1	1048576
+provider	"  org_GOOGLE_api \t"	1	1048576
+provider	"deepseek"	2	128000
+provider	"  org_DEEPSEEK_api \t"	2	128000
+provider	"zhipu"	3	128000
+provider	"  org_ZHIPU_api \t"	3	128000
+provider	"glm"	3	128000
+provider	"  org_GLM_api \t"	3	128000
+provider	"doubao"	4	128000
+provider	"  org_DOUBAO_api \t"	4	128000
+provider	"volc"	4	128000
+provider	"  org_VOLC_api \t"	4	128000
+provider	"qwen"	5	128000
+provider	"  org_QWEN_api \t"	5	128000
+provider	"dashscope"	5	128000
+provider	"  org_DASHSCOPE_api \t"	5	128000
+provider	"aliyun"	5	128000
+provider	"  org_ALIYUN_api \t"	5	128000
+provider	"moonshot"	6	128000
+provider	"  org_MOONSHOT_api \t"	6	128000
+provider	"kimi"	6	128000
+provider	"  org_KIMI_api \t"	6	128000
+provider	"minimax"	7	204800
+provider	"  org_MINIMAX_api \t"	7	204800
+provider	"xai"	8	256000
+provider	"  org_XAI_api \t"	8	256000
+provider	"grok"	8	256000
+provider	"  org_GROK_api \t"	8	256000
+provider	"mistral"	9	32768
+provider	"  org_MISTRAL_api \t"	9	32768
+provider	"groq"	10	131072
+provider	"  org_GROQ_api \t"	10	131072
+provider	"openai"	11	128000
+provider	"  org_OPENAI_api \t"	11	128000
+provider	"openrouter"	12	128000
+provider	"  org_OPENROUTER_api \t"	12	128000
+provider	"together"	12	128000
+provider	"  org_TOGETHER_api \t"	12	128000
+provider	"nvidia"	12	128000
+provider	"  org_NVIDIA_api \t"	12	128000
+provider	"siliconflow"	12	128000
+provider	"  org_SILICONFLOW_api \t"	12	128000
+provider	"modelscope"	12	128000
+provider	"  org_MODELSCOPE_api \t"	12	128000
+provider	null	null	null
+provider	""	null	null
+provider	"unknown"	null	null
+provider	"qwen-anthropic"	0	200000
+provider	"openai-google"	1	1048576
+provider	"mistral-minimax"	7	204800
+provider	"grok-groq-zhipu"	3	128000
+provider	"openrouter-xai"	8	256000
+provider	"KIMI"	6	128000
+matrix	null	250938	9086	d73bbe16ffa36774c7d059eb2a45e42b9ae657e26006d2bfd1196a45c0586258
+matrix	null	-2147483648	9086	b428ca1f1df0ad5a35280e01687eec4e145fa04e6de957c6a482f47d8759ab80
+matrix	null	2147483647	9086	2847a40c24d93808af2ad0c1d2c3eb8f81f73bfa5e38ecc240e054dd4ef492a4
+matrix	0	128000	9086	05127a37792bb57e9a17ad870972199554c6ca09fe3d79eda8372b2701a6fb25
+matrix	-1	128000	9086	eb9c4a86d1a013ee733353951a0a8d9c6f48ad8ebc65ef1eebf01c946bebde51
+matrix	1	0	9086	dc675c54e802ac75dee36cb6b385a048ff83d1f1cc8c40180c301b17f1252f99
+matrix	2000000	-1	9086	0cc349e2bf034fdcec9208e3c685d0e2daddf3e50ad1645a991daff65bea44a3
+matrix	2000001	3	9086	cfde042b38027ba3478c8834e4f19de9c3e2d3db29770374eb7d96e682afd325
+matrix	2147483647	128000	9086	da4c6e3f2fa76d8294e80435aa22e1cf33357598f3fd1c1ebc3ac741784683a5

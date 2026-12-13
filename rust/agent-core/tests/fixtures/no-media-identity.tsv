@@ -1,0 +1,5 @@
+types	user	assistant	tool_call	tool_result	capability_event	skill_suggestion	model_switch
+length	0	1	0
+length	1	7	7
+length	2	49	98
+length	3	343	1029

@@ -1,0 +1,59 @@
+fields	SkillSuggestion	[["id","String",null],["createdAt","Long",null],["action","String",null],["skillName","String",null],["description","String",null],["systemPrompt","String",null],["triggerCommand","String?","null"],["targetSkillId","String?","null"],["reason","String","\"\""],["status","String","\"pending\""]]
+fields	CapabilityEvent	[["id","String",null],["createdAt","Long",null],["kind","Kind",null],["name","String",null],["details","String","\"\""]]
+fields	ModelSwitchEvent	[["id","String",null],["createdAt","Long",null],["fromLabel","String","\"\""],["toLabel","String",null],["fromContextTokens","Int?","null"],["toContextTokens","Int",null],["compacted","Boolean","false"],["foldedMessageCount","Int","0"],["compactionPending","Boolean","false"]]
+fields	UserMessage	[["id","String",null],["createdAt","Long",null],["text","String",null],["imageUrls","List<String>","emptyList()"]]
+fields	AssistantText	[["id","String",null],["createdAt","Long",null],["text","String",null],["reasoning","String?","null"],["totalMs","Long?","null"],["modelId","String?","null"],["providerId","String?","null"],["promptTokens","Int?","null"],["completionTokens","Int?","null"],["cachedTokens","Int?","null"],["reasoningMs","Long?","null"],["knowledgeSources","List<top.wkbin.tianxuan.harness.knowledge.KnowledgeCitation>","emptyList()"]]
+fields	ToolCall	[["id","String",null],["createdAt","Long",null],["tool","HarnessTool",null],["args","JsonObject",null],["reasoning","String?","null"],["rawToolName","String?","null"]]
+fields	ToolResult	[["id","String",null],["createdAt","Long",null],["toolCallId","String",null],["success","Boolean",null],["output","String",null],["durationMs","Long?","null"],["awaitingApproval","Boolean","false"],["approvalRequestId","String?","null"],["approvalDeferred","Boolean","false"],["imageAttachments","List<top.wkbin.tianxuan.core.model.ToolImageRef>","emptyList()"],["metadata","Map<String, String>","emptyMap()"],["imageDataUrl","String?","null"]]
+fields	ToolImageRef	[["id","String",null],["uri","String",null],["mime","String","\"image/png\""],["width","Int","0"],["height","Int","0"],["caption","String","\"\""]]
+fields	KnowledgeCitation	[["docId","String",null],["name","String",null],["source","String",null],["chunkIndex","Int",null],["excerpt","String",null]]
+fields	ApiMessage	[["role","String",null],["content","String?","null"],["reasoning_content","String?","null"],["tool_calls","List<ApiToolCall>?","null"],["tool_call_id","String?","null"],["imageUrls","List<String>","emptyList()"]]
+fields	ApiToolCall	[["id","String",null],["type","String","\"function\""],["function","ApiFunctionCall",null]]
+fields	ApiFunctionCall	[["name","String",null],["arguments","String",null]]
+message	skill_suggestion	["s1",1,"create","id","description","private-system",null,null,"","pending"]	["system",null,null,null,null,[]]
+message	skill_suggestion	["s2",2,"update","other","desc","private-edited","trigger","target","reason","applied"]	["system",null,null,null,null,[]]
+message	capability_event	["c1",3,"SKILL","local",""]	["system",null,null,null,null,[]]
+message	capability_event	["c2",4,"MCP","fixture","private-detail"]	["system",null,null,null,null,[]]
+message	model_switch	["m1",5,"","new",null,12,false,0,false]	["system",null,null,null,null,[]]
+message	model_switch	["m2",6,"old","newer",22,79,true,7,true]	["system",null,null,null,null,[]]
+message	user	["u1",7,"hello",[]]	["user","hello",null,null,null,[]]
+message	user	["u2",-9223372036854775808,"你好🌙",["fixture:A","fixture:B","fixture:A"]]	["user","你好🌙",null,null,null,["fixture:A","fixture:B","fixture:A"]]
+message	assistant	["a1",9,"done",null,null,null,null,null,null,null,null,[]]	["assistant","done",null,null,null,[]]
+message	assistant	["a2",9223372036854775807,"body","reason",9001,"local-model","local-provider",8,13,3,29,[["doc","private-title","local",17,"private-excerpt"]]]	["assistant","body","reason",null,null,[]]
+message	tool_call	["t1",11,"READ","{\"path\":\"x.txt\"}",null,null]	["assistant",null,null,[["t1","function",["read","{\"path\":\"x.txt\"}"]]],null,[]]
+message	tool_call	["t2",12,"MCP","{\"z\":1.20e+04,\"a\":[null,\"\\n\"]}","tool-think","fixture_dynamic"]	["assistant",null,"tool-think",[["t2","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":[null,\"\\n\"]}"]]],null,[]]
+message	tool_call	["t3",13,"BASE","{}",null,""]	["assistant",null,null,[["t3","function",["","{}"]]],null,[]]
+message	tool_result	["r1",14,"t1",false,"boom",null,false,null,false,[],[],null]	["tool","boom",null,null,"t1",[]]
+message	tool_result	["r2",15,"t2",true,"body",51,true,"private-approval",false,[["im","fixture:0","image/png",0,0,""],["im2","fixture:1","image/jpeg",31,47,"private-caption"]],[["z","private-diff"],["a","meta"]],"private-image"]	["tool","body",null,null,"t2",[]]
+message	tool_result	["r3",16,"t3",false,"deferred",null,false,null,true,[],[],null]	["tool","deferred",null,null,"t3",[]]
+tool	READ	read	READ
+tool	WRITE	write	WRITE
+tool	EDIT	edit	EDIT
+tool	BASE	base	BASE
+tool	PROCESS	process	PROCESS
+tool	HOST	host	HOST
+tool	DOWNLOAD	download	DOWNLOAD
+tool	MEMORY	memory	MEMORY
+tool	PLAN	plan	PLAN
+tool	SCRATCHPAD	scratchpad	SCRATCHPAD
+tool	HISTORY_SEARCH	history_search	HISTORY_SEARCH
+tool	HISTORY_READ	history_read	HISTORY_READ
+tool	BUILD_SCRIPT	build_script	BUILD_SCRIPT
+tool	SUBAGENT	invoke_subagent	SUBAGENT
+tool	MCP	mcp	BASE
+tool	LOAD_RULE	load_rule	LOAD_RULE
+tool	LOAD_SKILL	load_skill	LOAD_SKILL
+tool	COMPRESS	compress	COMPRESS
+tool	ASK_USER	ask_user	ASK_USER
+tool	RENDER_SURFACE	render_surface	RENDER_SURFACE
+tool	KNOWLEDGE	kb_search	KNOWLEDGE
+tool	KB_ADD	kb_add	KB_ADD
+tool	KB_LIST	kb_list	KB_LIST
+tool	GOAL_CREATE	goal_create	GOAL_CREATE
+tool	GOAL_PAUSE	goal_pause	GOAL_PAUSE
+tool	GOAL_RESUME	goal_resume	GOAL_RESUME
+tool	GOAL_COMPLETE	goal_complete	GOAL_COMPLETE
+tool	GOAL_BLOCK	goal_block	GOAL_BLOCK
+tool	GOAL_STATUS	goal_status	GOAL_STATUS
+tool	GOAL_CLEAR	goal_clear	GOAL_CLEAR
+tool	BATCH	batch	BATCH

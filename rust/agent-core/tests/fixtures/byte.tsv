@@ -1,0 +1,48 @@
+limit	4194304
+units	4ec610209b95ab6ddf115cd2aec8e68045ad5d6a895b71f3b35dfdbc1335e04e
+scalar		0
+scalar	d83d	1
+scalar	de00	1
+scalar	d83dde00	4
+scalar	de00d83d	2
+scalar	d83dd83dde00de00	6
+scalar	0022005c0000000a000d0009	12
+scalar	4e2dd83dde00	7
+scalar	0061d83d0062	3
+scalar	001f007f	3
+harness	0	user	["u",1,"x\n\"\\\u0001😀",["fixture:中","🌙",""]]	88
+harness	1	assistant	["a",2,"a<think>x</think>![fixture](data:image/x)end","why\n中文",null,null,null,null,null,null,null,[]]	172
+harness	2	tool_call	["c",3,"MCP","{\"x\":1.00e+3,\"line\":\"\\n\"}","r\"","inert-name"]	99
+harness	3	tool_result	["r",4,"c",false,"text\\ok",null,false,null,false,[],[],"fixture:ignored"]	72
+harness	4	skill_suggestion	["s",5,"none","ignored","local","synthetic",null,null,"","pending"]	64
+harness	5	capability_event	["e",6,"SKILL","local",""]	64
+harness	6	model_switch	["m",7,"","local",null,8192,false,0,false]	64
+harness	7	assistant	["a2",8,"{\"b64_json\":\"xyz\"}",null,null,null,null,null,null,null,null,[]]	109
+harness	8	user	["u2",9,"",[]]	64
+harness	9	tool_call	["c2",10,"READ","{}",null,null]	66
+harness	10	tool_result	["r2",11,"missing",true,"文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文",null,false,null,false,[],[],null]	229
+api	0	["user",null,null,null,null,[]]	64
+api	1	["system","s\r\n中😀",null,null,null,[]]	76
+api	2	["assistant","line\n\"","r\\",[["ignored","unused",["工具1","{\"x\":\"quoted\"}"]],["ignored","unused",["工具1","{\"x\":\"quoted\"}"]]],null,["中","🧭",""]]	256
+api	3	["tool",null,null,null,"ignored",[]]	64
+api	4	["unused","same",null,null,null,[]]	68
+api	5	["assistant","same",null,[],null,[]]	68
+api	6	["assistant","data:image/x","a",null,null,[]]	77
+api	7	["user","",null,null,null,["fixture:abc","λ"]]	76
+api	8	["tool","x",null,[["other","other",["工具1","{\"x\":\"quoted\"}"]]],null,[]]	154
+matrix	harness	2048	bd11d920db480c07b7b71ddb86a46fcf31f2893229b9b7b1f58545edc2742ac8
+matrix	api	512	18324649a512d43fe9db1fcbc56ff03c0c37c503595147d4b6aa8045bcc2fd0b
+overlay	false	0	14502
+overlay	false	1	3310
+overlay	false	803	3310
+overlay	false	2403	3224
+overlay	false	2480	3224
+overlay	false	4096	8020
+overlay	false	100000	14502
+overlay	true	0	14622
+overlay	true	1	3430
+overlay	true	803	3430
+overlay	true	2403	3344
+overlay	true	2480	3344
+overlay	true	4096	8108
+overlay	true	100000	14622

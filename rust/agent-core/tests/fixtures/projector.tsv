@@ -1,0 +1,125 @@
+token	0	user	["u",0,"question",["fixture:A","fixture:B"]]
+token	1	assistant	["s",1,"<think>stripped</think>before data:image/x)after","r-main",null,null,null,null,null,null,null,[]]
+token	2	assistant	["s2",2,"<think>fixture only</think>",null,null,null,null,null,null,null,null,[]]
+token	3	tool_call	["a",3,"READ","{}","r-a",null]
+token	4	tool_call	["b",4,"MCP","{\"z\":1.20e+04,\"a\":0}","r-b","fixture_dynamic"]
+token	5	tool_call	["a",5,"BASE","{}","","fixture-later"]
+token	6	tool_result	["r1",6,"a",true,"yes",null,false,null,false,[],[],"fixture:image"]
+token	7	tool_result	["r2",7,"b",false,"no",null,false,null,false,[],[],"fixture:rejected"]
+token	8	skill_suggestion	["ui",8,"create","private-skill","private-desc","private-prompt",null,null,"","pending"]
+token	9	tool_result	["r3",9,"orphan",false,"no owner",null,false,null,false,[],[],null]
+token	10	capability_event	["ui2",10,"MCP","private-capability",""]
+token	11	model_switch	["ui3",11,"","private-profile",null,4000,false,0,false]
+token	12	user	["u2",12,"blank suffix",[]]
+token	13	tool_result	["r4",13,"f",true,"empty image",null,false,null,false,[],[],""]
+token	14	tool_call	["f",14,"READ","{}",null,""]
+token	15	tool_call	["z",15,"READ","{}","unanswered-reason",null]
+token	16	user	["u3",16,"",[]]
+token	17	assistant	["s3",17,"text","",null,null,null,null,null,null,null,[]]
+token	18	tool_result	["r5",18,"a",false,"paused",null,true,"private-id",false,[],[],null]
+token	19	tool_call	["k",19,"MCP","{\"z\":1.20e+04,\"a\":0}",null,"fixture\"\nmarker"]
+token	20	tool_result	["r6",20,"k",true,"no image",null,false,null,false,[],[],null]
+token	21	tool_result	["r7",21,"k",false,"deferred",null,false,null,true,[],[],null]
+suffixes	[["u"," \n召回🌙 "],["u2","\u001c "],["a","private-ignore"]]
+example	NATIVE	false	8,10,11	[]
+example	NATIVE	false	0,8,1,3,4,6,7,12,16	[["user","question\n\n \n召回🌙 ",null,null,null,[]],["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after","r-main",[["a","function",["read","{}"]],["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","yes",null,null,"a",[]],["tool","no",null,null,"b",[]],["user","blank suffix",null,null,null,[]],["user","",null,null,null,[]]]
+example	NATIVE	false	2,15,4,7	[["assistant","<think>fixture only</think>","unanswered-reason",[["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","no",null,null,"b",[]]]
+example	NATIVE	false	15,4,7	[["assistant",null,"r-b",[["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","no",null,null,"b",[]]]
+example	NATIVE	false	6,3,6,5,6	[["tool","yes",null,null,"a",[]],["assistant",null,"r-a",[["a","function",["read","{}"]]],null,[]],["tool","yes",null,null,"a",[]],["assistant",null,"",[["a","function",["fixture-later","{}"]]],null,[]],["tool","yes",null,null,"a",[]]]
+example	NATIVE	false	17,3,4,6,7	[["assistant","text","",[["a","function",["read","{}"]],["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","yes",null,null,"a",[]],["tool","no",null,null,"b",[]]]
+example	NATIVE	false	14,13,19,20	[["assistant",null,null,[["f","function",["","{}"]]],null,[]],["tool","empty image",null,null,"f",[]],["assistant",null,null,[["k","function",["fixture\"\nmarker","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","no image",null,null,"k",[]]]
+example	NATIVE	false	3,18,19,21	[["assistant",null,"r-a",[["a","function",["read","{}"]]],null,[]],["tool","paused",null,null,"a",[]],["assistant",null,null,[["k","function",["fixture\"\nmarker","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","deferred",null,null,"k",[]]]
+example	NATIVE	false	1,8,3,6	[["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after",null,null,null,[]],["assistant",null,"r-a",[["a","function",["read","{}"]]],null,[]],["tool","yes",null,null,"a",[]]]
+example	NATIVE	false	0,10,9,11,12,16	[["user","question\n\n \n召回🌙 ",null,null,null,[]],["tool","no owner",null,null,"orphan",[]],["user","blank suffix",null,null,null,[]],["user","",null,null,null,[]]]
+example	NATIVE	false	2,15,15	[["assistant","<think>fixture only</think>",null,null,null,[]]]
+example	NATIVE	false	1,3,11,4,6,7	[["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after","r-main",[["a","function",["read","{}"]]],null,[]],["assistant",null,"r-b",[["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","yes",null,null,"a",[]],["tool","no",null,null,"b",[]]]
+matrix	NATIVE	false	0	1	37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570
+matrix	NATIVE	false	1	10	fba2f45bdd79476bd0d2e5e3c0874f6a958fae2ef1514637511312f09ce17614
+matrix	NATIVE	false	2	100	1e68739bf296e0d8d031002104c17fd5800d5960acb5aac333c3bf0606b1d9ba
+matrix	NATIVE	false	3	1000	170bb5e222e45c5738ed444453b0f6affe332c76a4ae3a5c5919ad58b3256923
+matrix	NATIVE	false	4	10000	4f3bf58cd0a89a72527a19eb4180edc542114343d010407602c9e9155af51622
+example	NATIVE	true	8,10,11	[]
+example	NATIVE	true	0,8,1,3,4,6,7,12,16	[["user","question\n\n \n召回🌙 ",null,null,null,["fixture:A","fixture:B"]],["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after","r-main",[["a","function",["read","{}"]],["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","yes",null,null,"a",[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]],["tool","no",null,null,"b",[]],["user","blank suffix",null,null,null,[]],["user","",null,null,null,[]]]
+example	NATIVE	true	2,15,4,7	[["assistant","<think>fixture only</think>","unanswered-reason",[["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","no",null,null,"b",[]]]
+example	NATIVE	true	15,4,7	[["assistant",null,"r-b",[["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","no",null,null,"b",[]]]
+example	NATIVE	true	6,3,6,5,6	[["tool","yes",null,null,"a",[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]],["assistant",null,"r-a",[["a","function",["read","{}"]]],null,[]],["tool","yes",null,null,"a",[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]],["assistant",null,"",[["a","function",["fixture-later","{}"]]],null,[]],["tool","yes",null,null,"a",[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]]]
+example	NATIVE	true	17,3,4,6,7	[["assistant","text","",[["a","function",["read","{}"]],["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","yes",null,null,"a",[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]],["tool","no",null,null,"b",[]]]
+example	NATIVE	true	14,13,19,20	[["assistant",null,null,[["f","function",["","{}"]]],null,[]],["tool","empty image",null,null,"f",[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,[""]],["assistant",null,null,[["k","function",["fixture\"\nmarker","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","no image",null,null,"k",[]]]
+example	NATIVE	true	3,18,19,21	[["assistant",null,"r-a",[["a","function",["read","{}"]]],null,[]],["tool","paused",null,null,"a",[]],["assistant",null,null,[["k","function",["fixture\"\nmarker","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","deferred",null,null,"k",[]]]
+example	NATIVE	true	1,8,3,6	[["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after",null,null,null,[]],["assistant",null,"r-a",[["a","function",["read","{}"]]],null,[]],["tool","yes",null,null,"a",[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]]]
+example	NATIVE	true	0,10,9,11,12,16	[["user","question\n\n \n召回🌙 ",null,null,null,["fixture:A","fixture:B"]],["tool","no owner",null,null,"orphan",[]],["user","blank suffix",null,null,null,[]],["user","",null,null,null,[]]]
+example	NATIVE	true	2,15,15	[["assistant","<think>fixture only</think>",null,null,null,[]]]
+example	NATIVE	true	1,3,11,4,6,7	[["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after","r-main",[["a","function",["read","{}"]]],null,[]],["assistant",null,"r-b",[["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","yes",null,null,"a",[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]],["tool","no",null,null,"b",[]]]
+matrix	NATIVE	true	0	1	37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570
+matrix	NATIVE	true	1	10	1c8c59bd39788fd95be19729d946d66eee72000ec3a05a5e28f2a57c8e84e1de
+matrix	NATIVE	true	2	100	da650f288c4a767ee63b8ce36a438b32646d1ebc9d38da04c8a530805f8a849e
+matrix	NATIVE	true	3	1000	54a9931bbab22a96ce5e46256998d73134af498e6befe8c72c08d262ec6d9d1e
+matrix	NATIVE	true	4	10000	c9133129b1b66557eb9c6401b934f2165ee8ebf95e3a403bf26bfb069dcd5b50
+example	JSON_TEXT	false	8,10,11	[]
+example	JSON_TEXT	false	0,8,1,3,4,6,7,12,16	[["user","question\n\n \n召回🌙 ",null,null,null,[]],["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"read\",\"arguments\":{}}[[/tool_call]]",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"fixture_dynamic\",\"arguments\":{\"z\":1.20e+04,\"a\":0}}[[/tool_call]]",null,null,null,[]],["user","【工具 read 执行结果·成功】\nyes",null,null,null,[]],["user","【工具 fixture_dynamic 执行结果·失败】\nno",null,null,null,[]],["user","blank suffix",null,null,null,[]],["user","",null,null,null,[]]]
+example	JSON_TEXT	false	2,15,4,7	[["assistant","<think>fixture only</think>",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"fixture_dynamic\",\"arguments\":{\"z\":1.20e+04,\"a\":0}}[[/tool_call]]",null,null,null,[]],["user","【工具 fixture_dynamic 执行结果·失败】\nno",null,null,null,[]]]
+example	JSON_TEXT	false	15,4,7	[["assistant","[[tool_call]]{\"name\":\"fixture_dynamic\",\"arguments\":{\"z\":1.20e+04,\"a\":0}}[[/tool_call]]",null,null,null,[]],["user","【工具 fixture_dynamic 执行结果·失败】\nno",null,null,null,[]]]
+example	JSON_TEXT	false	6,3,6,5,6	[["user","【工具 fixture-later 执行结果·成功】\nyes",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"read\",\"arguments\":{}}[[/tool_call]]",null,null,null,[]],["user","【工具 read 执行结果·成功】\nyes",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"fixture-later\",\"arguments\":{}}[[/tool_call]]",null,null,null,[]],["user","【工具 fixture-later 执行结果·成功】\nyes",null,null,null,[]]]
+example	JSON_TEXT	false	17,3,4,6,7	[["assistant","text",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"read\",\"arguments\":{}}[[/tool_call]]",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"fixture_dynamic\",\"arguments\":{\"z\":1.20e+04,\"a\":0}}[[/tool_call]]",null,null,null,[]],["user","【工具 read 执行结果·成功】\nyes",null,null,null,[]],["user","【工具 fixture_dynamic 执行结果·失败】\nno",null,null,null,[]]]
+example	JSON_TEXT	false	14,13,19,20	[["assistant","[[tool_call]]{\"name\":\"\",\"arguments\":{}}[[/tool_call]]",null,null,null,[]],["user","【工具  执行结果·成功】\nempty image",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"fixture\\\"\\nmarker\",\"arguments\":{\"z\":1.20e+04,\"a\":0}}[[/tool_call]]",null,null,null,[]],["user","【工具 fixture\"\nmarker 执行结果·成功】\nno image",null,null,null,[]]]
+example	JSON_TEXT	false	3,18,19,21	[["assistant","[[tool_call]]{\"name\":\"read\",\"arguments\":{}}[[/tool_call]]",null,null,null,[]],["user","【工具 read 执行结果·失败】\npaused",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"fixture\\\"\\nmarker\",\"arguments\":{\"z\":1.20e+04,\"a\":0}}[[/tool_call]]",null,null,null,[]],["user","【工具 fixture\"\nmarker 执行结果·失败】\ndeferred",null,null,null,[]]]
+example	JSON_TEXT	false	1,8,3,6	[["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"read\",\"arguments\":{}}[[/tool_call]]",null,null,null,[]],["user","【工具 read 执行结果·成功】\nyes",null,null,null,[]]]
+example	JSON_TEXT	false	0,10,9,11,12,16	[["user","question\n\n \n召回🌙 ",null,null,null,[]],["user","【工具 工具 执行结果·失败】\nno owner",null,null,null,[]],["user","blank suffix",null,null,null,[]],["user","",null,null,null,[]]]
+example	JSON_TEXT	false	2,15,15	[["assistant","<think>fixture only</think>",null,null,null,[]]]
+example	JSON_TEXT	false	1,3,11,4,6,7	[["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"read\",\"arguments\":{}}[[/tool_call]]",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"fixture_dynamic\",\"arguments\":{\"z\":1.20e+04,\"a\":0}}[[/tool_call]]",null,null,null,[]],["user","【工具 read 执行结果·成功】\nyes",null,null,null,[]],["user","【工具 fixture_dynamic 执行结果·失败】\nno",null,null,null,[]]]
+matrix	JSON_TEXT	false	0	1	37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570
+matrix	JSON_TEXT	false	1	10	d014a271d91364d2ccf661e13f83d28b7b0fc7119feafa4a81e98c652d33dcf7
+matrix	JSON_TEXT	false	2	100	a17c7f8864a076c03ea11f8a93949a3965ebe26c860f35aa38fbbef5ca3c1316
+matrix	JSON_TEXT	false	3	1000	386dbf66e76ed6ac56b695ce432d7efe5772fd3c38ad784a1b9b2f774d4d7f33
+matrix	JSON_TEXT	false	4	10000	2ffd1984a1146796f7ccc0d504454083eb3d346294047366d5bcb4f5b090c30b
+example	JSON_TEXT	true	8,10,11	[]
+example	JSON_TEXT	true	0,8,1,3,4,6,7,12,16	[["user","question\n\n \n召回🌙 ",null,null,null,["fixture:A","fixture:B"]],["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"read\",\"arguments\":{}}[[/tool_call]]",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"fixture_dynamic\",\"arguments\":{\"z\":1.20e+04,\"a\":0}}[[/tool_call]]",null,null,null,[]],["user","【工具 read 执行结果·成功】\nyes",null,null,null,[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]],["user","【工具 fixture_dynamic 执行结果·失败】\nno",null,null,null,[]],["user","blank suffix",null,null,null,[]],["user","",null,null,null,[]]]
+example	JSON_TEXT	true	2,15,4,7	[["assistant","<think>fixture only</think>",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"fixture_dynamic\",\"arguments\":{\"z\":1.20e+04,\"a\":0}}[[/tool_call]]",null,null,null,[]],["user","【工具 fixture_dynamic 执行结果·失败】\nno",null,null,null,[]]]
+example	JSON_TEXT	true	15,4,7	[["assistant","[[tool_call]]{\"name\":\"fixture_dynamic\",\"arguments\":{\"z\":1.20e+04,\"a\":0}}[[/tool_call]]",null,null,null,[]],["user","【工具 fixture_dynamic 执行结果·失败】\nno",null,null,null,[]]]
+example	JSON_TEXT	true	6,3,6,5,6	[["user","【工具 fixture-later 执行结果·成功】\nyes",null,null,null,[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]],["assistant","[[tool_call]]{\"name\":\"read\",\"arguments\":{}}[[/tool_call]]",null,null,null,[]],["user","【工具 read 执行结果·成功】\nyes",null,null,null,[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]],["assistant","[[tool_call]]{\"name\":\"fixture-later\",\"arguments\":{}}[[/tool_call]]",null,null,null,[]],["user","【工具 fixture-later 执行结果·成功】\nyes",null,null,null,[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]]]
+example	JSON_TEXT	true	17,3,4,6,7	[["assistant","text",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"read\",\"arguments\":{}}[[/tool_call]]",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"fixture_dynamic\",\"arguments\":{\"z\":1.20e+04,\"a\":0}}[[/tool_call]]",null,null,null,[]],["user","【工具 read 执行结果·成功】\nyes",null,null,null,[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]],["user","【工具 fixture_dynamic 执行结果·失败】\nno",null,null,null,[]]]
+example	JSON_TEXT	true	14,13,19,20	[["assistant","[[tool_call]]{\"name\":\"\",\"arguments\":{}}[[/tool_call]]",null,null,null,[]],["user","【工具  执行结果·成功】\nempty image",null,null,null,[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,[""]],["assistant","[[tool_call]]{\"name\":\"fixture\\\"\\nmarker\",\"arguments\":{\"z\":1.20e+04,\"a\":0}}[[/tool_call]]",null,null,null,[]],["user","【工具 fixture\"\nmarker 执行结果·成功】\nno image",null,null,null,[]]]
+example	JSON_TEXT	true	3,18,19,21	[["assistant","[[tool_call]]{\"name\":\"read\",\"arguments\":{}}[[/tool_call]]",null,null,null,[]],["user","【工具 read 执行结果·失败】\npaused",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"fixture\\\"\\nmarker\",\"arguments\":{\"z\":1.20e+04,\"a\":0}}[[/tool_call]]",null,null,null,[]],["user","【工具 fixture\"\nmarker 执行结果·失败】\ndeferred",null,null,null,[]]]
+example	JSON_TEXT	true	1,8,3,6	[["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"read\",\"arguments\":{}}[[/tool_call]]",null,null,null,[]],["user","【工具 read 执行结果·成功】\nyes",null,null,null,[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]]]
+example	JSON_TEXT	true	0,10,9,11,12,16	[["user","question\n\n \n召回🌙 ",null,null,null,["fixture:A","fixture:B"]],["user","【工具 工具 执行结果·失败】\nno owner",null,null,null,[]],["user","blank suffix",null,null,null,[]],["user","",null,null,null,[]]]
+example	JSON_TEXT	true	2,15,15	[["assistant","<think>fixture only</think>",null,null,null,[]]]
+example	JSON_TEXT	true	1,3,11,4,6,7	[["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"read\",\"arguments\":{}}[[/tool_call]]",null,null,null,[]],["assistant","[[tool_call]]{\"name\":\"fixture_dynamic\",\"arguments\":{\"z\":1.20e+04,\"a\":0}}[[/tool_call]]",null,null,null,[]],["user","【工具 read 执行结果·成功】\nyes",null,null,null,[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]],["user","【工具 fixture_dynamic 执行结果·失败】\nno",null,null,null,[]]]
+matrix	JSON_TEXT	true	0	1	37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570
+matrix	JSON_TEXT	true	1	10	0ccc3cc595f7c2f8b17e2151abff8e6a8f0b2ef3990ee7d056aa71d7bf2268ba
+matrix	JSON_TEXT	true	2	100	496eff625bbe4a839219e9cdef1ea538a329eba1708a4608ee0378f1b709e95c
+matrix	JSON_TEXT	true	3	1000	1447dc5551733e12091444e2fc33acd0ba771c0a7fd7ebfc44fd2a126e8f0e37
+matrix	JSON_TEXT	true	4	10000	01db9fe150e1475b717a1c673a33430e23a491ecca43b9be52791aee07af88b4
+example	DISABLED	false	8,10,11	[]
+example	DISABLED	false	0,8,1,3,4,6,7,12,16	[["user","question\n\n \n召回🌙 ",null,null,null,[]],["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after","r-main",[["a","function",["read","{}"]],["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","yes",null,null,"a",[]],["tool","no",null,null,"b",[]],["user","blank suffix",null,null,null,[]],["user","",null,null,null,[]]]
+example	DISABLED	false	2,15,4,7	[["assistant","<think>fixture only</think>","unanswered-reason",[["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","no",null,null,"b",[]]]
+example	DISABLED	false	15,4,7	[["assistant",null,"r-b",[["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","no",null,null,"b",[]]]
+example	DISABLED	false	6,3,6,5,6	[["tool","yes",null,null,"a",[]],["assistant",null,"r-a",[["a","function",["read","{}"]]],null,[]],["tool","yes",null,null,"a",[]],["assistant",null,"",[["a","function",["fixture-later","{}"]]],null,[]],["tool","yes",null,null,"a",[]]]
+example	DISABLED	false	17,3,4,6,7	[["assistant","text","",[["a","function",["read","{}"]],["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","yes",null,null,"a",[]],["tool","no",null,null,"b",[]]]
+example	DISABLED	false	14,13,19,20	[["assistant",null,null,[["f","function",["","{}"]]],null,[]],["tool","empty image",null,null,"f",[]],["assistant",null,null,[["k","function",["fixture\"\nmarker","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","no image",null,null,"k",[]]]
+example	DISABLED	false	3,18,19,21	[["assistant",null,"r-a",[["a","function",["read","{}"]]],null,[]],["tool","paused",null,null,"a",[]],["assistant",null,null,[["k","function",["fixture\"\nmarker","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","deferred",null,null,"k",[]]]
+example	DISABLED	false	1,8,3,6	[["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after",null,null,null,[]],["assistant",null,"r-a",[["a","function",["read","{}"]]],null,[]],["tool","yes",null,null,"a",[]]]
+example	DISABLED	false	0,10,9,11,12,16	[["user","question\n\n \n召回🌙 ",null,null,null,[]],["tool","no owner",null,null,"orphan",[]],["user","blank suffix",null,null,null,[]],["user","",null,null,null,[]]]
+example	DISABLED	false	2,15,15	[["assistant","<think>fixture only</think>",null,null,null,[]]]
+example	DISABLED	false	1,3,11,4,6,7	[["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after","r-main",[["a","function",["read","{}"]]],null,[]],["assistant",null,"r-b",[["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","yes",null,null,"a",[]],["tool","no",null,null,"b",[]]]
+matrix	DISABLED	false	0	1	37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570
+matrix	DISABLED	false	1	10	fba2f45bdd79476bd0d2e5e3c0874f6a958fae2ef1514637511312f09ce17614
+matrix	DISABLED	false	2	100	1e68739bf296e0d8d031002104c17fd5800d5960acb5aac333c3bf0606b1d9ba
+matrix	DISABLED	false	3	1000	170bb5e222e45c5738ed444453b0f6affe332c76a4ae3a5c5919ad58b3256923
+matrix	DISABLED	false	4	10000	4f3bf58cd0a89a72527a19eb4180edc542114343d010407602c9e9155af51622
+example	DISABLED	true	8,10,11	[]
+example	DISABLED	true	0,8,1,3,4,6,7,12,16	[["user","question\n\n \n召回🌙 ",null,null,null,["fixture:A","fixture:B"]],["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after","r-main",[["a","function",["read","{}"]],["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","yes",null,null,"a",[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]],["tool","no",null,null,"b",[]],["user","blank suffix",null,null,null,[]],["user","",null,null,null,[]]]
+example	DISABLED	true	2,15,4,7	[["assistant","<think>fixture only</think>","unanswered-reason",[["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","no",null,null,"b",[]]]
+example	DISABLED	true	15,4,7	[["assistant",null,"r-b",[["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","no",null,null,"b",[]]]
+example	DISABLED	true	6,3,6,5,6	[["tool","yes",null,null,"a",[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]],["assistant",null,"r-a",[["a","function",["read","{}"]]],null,[]],["tool","yes",null,null,"a",[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]],["assistant",null,"",[["a","function",["fixture-later","{}"]]],null,[]],["tool","yes",null,null,"a",[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]]]
+example	DISABLED	true	17,3,4,6,7	[["assistant","text","",[["a","function",["read","{}"]],["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","yes",null,null,"a",[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]],["tool","no",null,null,"b",[]]]
+example	DISABLED	true	14,13,19,20	[["assistant",null,null,[["f","function",["","{}"]]],null,[]],["tool","empty image",null,null,"f",[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,[""]],["assistant",null,null,[["k","function",["fixture\"\nmarker","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","no image",null,null,"k",[]]]
+example	DISABLED	true	3,18,19,21	[["assistant",null,"r-a",[["a","function",["read","{}"]]],null,[]],["tool","paused",null,null,"a",[]],["assistant",null,null,[["k","function",["fixture\"\nmarker","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","deferred",null,null,"k",[]]]
+example	DISABLED	true	1,8,3,6	[["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after",null,null,null,[]],["assistant",null,"r-a",[["a","function",["read","{}"]]],null,[]],["tool","yes",null,null,"a",[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]]]
+example	DISABLED	true	0,10,9,11,12,16	[["user","question\n\n \n召回🌙 ",null,null,null,["fixture:A","fixture:B"]],["tool","no owner",null,null,"orphan",[]],["user","blank suffix",null,null,null,[]],["user","",null,null,null,[]]]
+example	DISABLED	true	2,15,15	[["assistant","<think>fixture only</think>",null,null,null,[]]]
+example	DISABLED	true	1,3,11,4,6,7	[["assistant","before [助手生成了一张图片；图片二进制已从模型上下文中省略]after","r-main",[["a","function",["read","{}"]]],null,[]],["assistant",null,"r-b",[["b","function",["fixture_dynamic","{\"z\":1.20e+04,\"a\":0}"]]],null,[]],["tool","yes",null,null,"a",[]],["user","[read 工具读取的图片，已作为多模态图像提供]",null,null,null,["fixture:image"]],["tool","no",null,null,"b",[]]]
+matrix	DISABLED	true	0	1	37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570
+matrix	DISABLED	true	1	10	1c8c59bd39788fd95be19729d946d66eee72000ec3a05a5e28f2a57c8e84e1de
+matrix	DISABLED	true	2	100	da650f288c4a767ee63b8ce36a438b32646d1ebc9d38da04c8a530805f8a849e
+matrix	DISABLED	true	3	1000	54a9931bbab22a96ce5e46256998d73134af498e6befe8c72c08d262ec6d9d1e
+matrix	DISABLED	true	4	10000	c9133129b1b66557eb9c6401b934f2165ee8ebf95e3a403bf26bfb069dcd5b50
