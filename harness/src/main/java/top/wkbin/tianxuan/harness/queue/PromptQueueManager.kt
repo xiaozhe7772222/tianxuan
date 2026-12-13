@@ -41,7 +41,10 @@ class PromptQueueManager(
         prompt: PendingMessage,
         laneName: String = SessionTreeStore.MAIN_LANE,
     ): String {
-        val operationId = repository.ensureLane(sessionId, laneName).currentOperationId
+        val lane = repository.ensureLane(sessionId, laneName)
+        // NEXT_RUN survives completion, cancellation of an old run and process restart.
+        // Explicit user cancellation still clears the session queue.
+        val operationId = if (queue == PromptQueue.NEXT_RUN) null else lane.currentOperationId
         val id = UUID.randomUUID().toString()
         repository.enqueue(
             HarnessQueueItemEntity(

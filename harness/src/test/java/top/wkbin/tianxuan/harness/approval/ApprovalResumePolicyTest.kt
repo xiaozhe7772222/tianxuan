@@ -97,6 +97,7 @@ class ApprovalResumePolicyTest {
                 approvalMode = "full_access",
             ),
         )
+        coordinator.waitingApproval(coordinator.beginRun(id), "call-1", "req-1")
     }
 
     // ---------- evaluate ----------
@@ -183,8 +184,33 @@ class ApprovalResumePolicyTest {
         seedSession("s1", "/workspace/proj")
         val opId = coordinator.acceptRun("s1", UserMessage("m1", 1L, "开始"))
         val bound = request(operationId = opId)
+        assertTrue(policy.evaluate(bound, approved = true, nowMs = nowMs).isInvalid)
+        coordinator.waitingApproval(opId, bound.toolCallId, bound.id)
 
         assertNull(policy.evaluate(bound, approved = true, nowMs = nowMs).invalidationReason)
+    }
+
+    @Test
+    fun `mismatched call or request cannot borrow a current wait`() = runBlocking {
+        seedSession("s1", "/workspace/proj")
+        val correct = request(operationId = coordinator.active("s1")!!.id)
+        for (wrong in listOf(
+            correct.copy(toolCallId = "sibling"),
+            correct.copy(id = "old-request"),
+            correct.copy(toolCallId = "", operationId = null),
+            correct.copy(operationId = null, toolCallId = "foreign"),
+        )) {
+            assertTrue(policy.evaluate(wrong, approved = true, nowMs = nowMs).isInvalid)
+        }
+        assertNull(policy.invalidationOf(correct, nowMs))
+    }
+
+    @Test
+    fun `a deleted session with empty workspace is not a valid approval target`() = runBlocking {
+        coordinator.waitingApproval(coordinator.beginRun("gone"), "call-1", "req-1")
+        val verdict = policy.evaluate(request("gone", workspace = ""), approved = true, nowMs = nowMs)
+        assertTrue(verdict.isInvalid)
+        assertEquals(AgentApprovalRequestEntity.STATUS_FAILED, verdict.claimStatus)
     }
 
     // ---------- 状态映射 ----------

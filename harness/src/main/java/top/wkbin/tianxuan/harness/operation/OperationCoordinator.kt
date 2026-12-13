@@ -1,9 +1,8 @@
 package top.wkbin.tianxuan.harness.operation
 
 import java.util.UUID
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity
 import top.wkbin.tianxuan.core.database.HarnessEntryEntity
 import top.wkbin.tianxuan.core.database.HarnessLaneEntity
 import top.wkbin.tianxuan.core.database.HarnessLaneResultEntity
@@ -15,6 +14,7 @@ import top.wkbin.tianxuan.harness.HarnessMessage
 import top.wkbin.tianxuan.harness.ToolResult
 import top.wkbin.tianxuan.harness.events.HarnessEvent
 import top.wkbin.tianxuan.harness.events.HarnessEventBus
+import top.wkbin.tianxuan.harness.session.SessionLaneLocks.withRetainedLaneLock
 import top.wkbin.tianxuan.harness.session.SessionTreeStore
 
 /** Owns all durable operation transitions and their transaction boundaries. */
@@ -23,64 +23,58 @@ class OperationCoordinator(
     private val json: Json,
     private val eventBus: HarnessEventBus,
 ) {
-    /**
-     * 串行化 accept 类入口的 check-then-act：并发 accept 同一 lane 时，
-     * “检查 currentOperationId == null → 写入”之间无保护会产生孤儿 RUNNING 操作。
-     * 用 Mutex 而非 synchronized：临界区内含 suspend 的 repository 调用，不能阻塞线程。
-     */
-    private val acceptMutex = Mutex()
-
-    suspend fun acceptRun(sessionId: String, userMessage: HarnessMessage, laneName: String = SessionTreeStore.MAIN_LANE): String = acceptMutex.withLock {
-        val lane = reclaimInterruptedLane(sessionId, laneName)
-        check(lane.currentOperationId == null) { "Lane ${lane.name} is busy" }
-        val now = System.currentTimeMillis()
-        val operationId = UUID.randomUUID().toString()
-        val operation = newOperation(operationId, sessionId, lane, now)
-        val entry = messageEntry(sessionId, lane.leafId, userMessage)
-        repository.acceptOperation(
-            entry = entry,
-            lane = lane.copy(leafId = entry.id, currentOperationId = operationId, updatedAt = now),
-            operation = operation,
-        )
-        eventBus.emit(HarnessEvent.OperationStarted(sessionId, now, operationId, laneName))
-        return operationId
+    suspend fun acceptRun(
+        sessionId: String,
+        userMessage: HarnessMessage,
+        laneName: String = SessionTreeStore.MAIN_LANE,
+    ): String = withRetainedLaneLock(sessionId, laneName) {
+        acceptInput(sessionId, laneName, userMessage)
     }
 
-    suspend fun acceptQueuedRun(sessionId: String, queueItemId: String, userMessage: HarnessMessage): String = acceptMutex.withLock {
-        val lane = reclaimInterruptedLane(sessionId, SessionTreeStore.MAIN_LANE)
-        check(lane.currentOperationId == null) { "Lane ${lane.name} is busy" }
-        val now = System.currentTimeMillis()
-        val operationId = UUID.randomUUID().toString()
-        val operation = newOperation(operationId, sessionId, lane, now)
-        val entry = messageEntry(sessionId, lane.leafId, userMessage)
-        repository.acceptQueuedOperation(
-            queueItemId = queueItemId,
-            entry = entry,
-            lane = lane.copy(leafId = entry.id, currentOperationId = operationId, updatedAt = now),
-            operation = operation,
-        )
-        eventBus.emit(HarnessEvent.OperationStarted(sessionId, now, operationId, SessionTreeStore.MAIN_LANE))
-        return operationId
+    suspend fun acceptQueuedRun(sessionId: String, queueItemId: String, userMessage: HarnessMessage): String =
+        withRetainedLaneLock(sessionId, SessionTreeStore.MAIN_LANE) {
+            acceptInput(sessionId, SessionTreeStore.MAIN_LANE, userMessage, queueItemId)
+        }
+
+    suspend fun beginRun(
+        sessionId: String,
+        laneName: String = SessionTreeStore.MAIN_LANE,
+    ): String = withRetainedLaneLock(sessionId, laneName) {
+        acceptInput(sessionId, laneName, userMessage = null)
     }
 
-    suspend fun beginRun(sessionId: String, laneName: String = SessionTreeStore.MAIN_LANE): String = acceptMutex.withLock {
-        var lane = repository.ensureLane(sessionId, laneName)
-        lane.currentOperationId?.let { existingId ->
-            val existing = repository.findOperation(existingId)
-            if (existing != null && existing.status != OperationStatus.SUSPENDED.id) return existingId
-            if (existing == null) {
-                repository.clearLaneOperation(sessionId, laneName)
-            } else {
-                finish(sessionId, "aborted", details = "挂起的旧运行已被新请求接管", laneName = laneName)
-            }
-            lane = repository.ensureLane(sessionId, laneName)
+    /** Caller owns the journal lock; beginRun without input can reuse an existing live operation. */
+    private suspend fun acceptInput(
+        sessionId: String,
+        laneName: String,
+        userMessage: HarnessMessage?,
+        queueItemId: String? = null,
+    ): String {
+        val lane = repository.ensureLane(sessionId, laneName)
+        val previous = ownedOperation(lane)
+        if (userMessage == null && previous != null && previous.status != OperationStatus.SUSPENDED.id) {
+            return previous.id
         }
         val now = System.currentTimeMillis()
         val operationId = UUID.randomUUID().toString()
-        repository.beginOperation(
-            lane.copy(currentOperationId = operationId, updatedAt = now),
-            newOperation(operationId, sessionId, lane, now),
+        val entry = userMessage?.let { messageEntry(sessionId, lane.leafId, it) }
+        val operation = newOperation(operationId, sessionId, lane, now)
+        val nextLane = lane.copy(
+            leafId = entry?.id ?: lane.leafId,
+            currentOperationId = operationId,
+            updatedAt = now,
+            faulted = false,
         )
+        val result = previous?.let {
+            HarnessLaneResultEntity(
+                sessionId, laneName, it.id, "aborted", null,
+                "上次运行未完成（进程中断或审批等待失效），已被新请求接管", now,
+            )
+        }
+        repository.takeOverRun(lane, result, nextLane, operation, entry, queueItemId)
+        if (result != null) {
+            eventBus.emit(HarnessEvent.OperationFinished(sessionId, now, result.operationId, laneName, result.outcome, result.detailsJson))
+        }
         eventBus.emit(HarnessEvent.OperationStarted(sessionId, now, operationId, laneName))
         return operationId
     }
@@ -149,7 +143,7 @@ class OperationCoordinator(
             operationId = operationId,
             message = message,
             usage = null,
-            snapshot = if (waiting != null) approvalSnapshot(round, waiting.toolCallId)
+            snapshot = if (waiting != null) approvalSnapshot(round, waiting.toolCallId, waiting.approvalRequestId)
                 else OperationSnapshot(phase = OperationPhase.TOOL_SETTLED.id, round = round),
             replay = if (waiting != null) ReplayPolicy.NEVER else null,
         )
@@ -164,31 +158,65 @@ class OperationCoordinator(
         }
     }
 
+    /** Keep the no-replay checkpoint and terminal notice in a single transaction across restarts. */
+    internal suspend fun recordInterruption(operationId: String, message: ToolResult, round: Int, reason: String) {
+        settle(
+            operationId, message, null,
+            OperationSnapshot(
+                phase = OperationPhase.TOOL_SETTLED.id, round = round, lastError = reason, requiresReview = true,
+            ),
+            ReplayPolicy.NEVER,
+        )
+    }
+
     // 审批参数只在原请求中冻结；不能沿用同轮最后一个并发工具的参数或安全重放标记。
-    private fun approvalSnapshot(round: Int, toolCallId: String?) = OperationSnapshot(
+    private fun approvalSnapshot(round: Int, toolCallId: String?, requestId: String?) = OperationSnapshot(
         phase = OperationPhase.WAITING_APPROVAL.id,
         round = round,
         effectKind = "tool",
         effectId = toolCallId,
+        approvalRequestId = requestId,
         replayPolicy = ReplayPolicy.NEVER.id,
     )
 
     /** Reconciles a pending request written before its result was committed (including older builds). */
-    suspend fun waitingApproval(operationId: String, toolCallId: String? = null) {
-        val current = requireOperation(operationId)
-        val previous = decode(current)
-        val snapshot = approvalSnapshot(previous.round, toolCallId ?: previous.effectId.takeIf { previous.effectKind == "tool" })
-        transition(operationId, OperationStatus.WAITING_APPROVAL, snapshot, ReplayPolicy.NEVER)
+    suspend fun waitingApproval(operationId: String, toolCallId: String? = null, requestId: String? = null) {
+        withCurrentOwner(operationId) { current, _ ->
+            val previous = decode(current)
+            val snapshot = approvalSnapshot(previous.round, toolCallId ?: previous.effectId.takeIf { previous.effectKind == "tool" }, requestId)
+            saveTransition(current, OperationStatus.WAITING_APPROVAL, snapshot, ReplayPolicy.NEVER)
+        }
     }
 
-    suspend fun suspendOperation(operationId: String, reason: String) {
-        val current = requireOperation(operationId)
-        // 状态 JSON 可能已损坏（半截写入）；损坏时保留原 stateJson，只更新 lastError 不可行
-        // （snapshot 序列化字段固定），因此降级为携带 reason 的最小快照，保证挂起事务总能落盘。
-        val snapshot = runCatching { decode(current) }
-            .getOrElse { OperationSnapshot(phase = current.phase, lastError = reason) }
-            .copy(lastError = reason)
-        transition(operationId, OperationStatus.SUSPENDED, snapshot, current.replayPolicy?.let(::replayPolicy))
+    /** Persist a non-replayable execution boundary without adding a duplicate ToolCall to history. */
+    internal suspend fun recordApprovedExecution(operationId: String, callId: String, requestId: String) {
+        withCurrentOwner(operationId) { current, _ ->
+            val waiting = decode(current)
+            check(current.status == OperationStatus.WAITING_APPROVAL.id &&
+                current.phase == OperationPhase.WAITING_APPROVAL.id && current.pendingEffectId == callId &&
+                waiting.phase == current.phase && waiting.effectId == callId &&
+                (waiting.approvalRequestId == null || waiting.approvalRequestId == requestId)) {
+                "Approval no longer belongs to this operation"
+            }
+            saveTransition(
+                current, OperationStatus.RUNNING,
+                OperationSnapshot(
+                    phase = OperationPhase.TOOL_INTENT.id, round = waiting.round,
+                    effectKind = "tool", effectId = callId, replayPolicy = ReplayPolicy.NEVER.id,
+                ),
+                ReplayPolicy.NEVER,
+            )
+        }
+    }
+
+    suspend fun suspendOperation(operationId: String, reason: String, requiresReview: Boolean = false) {
+        withCurrentOwner(operationId) { current, _ ->
+            // 半截 JSON 只能降级保存为最小快照，保留故障原因，不能当作可重放的授权。
+            val snapshot = runCatching { decode(current) }
+                .getOrElse { OperationSnapshot(phase = current.phase) }
+                .let { it.copy(lastError = reason, requiresReview = requiresReview || it.requiresReview) }
+            saveTransition(current, OperationStatus.SUSPENDED, snapshot, current.replayPolicy?.let(::replayPolicy))
+        }
     }
 
     suspend fun finish(
@@ -198,10 +226,10 @@ class OperationCoordinator(
         details: String? = null,
         laneName: String = SessionTreeStore.MAIN_LANE,
         expectedOperationId: String? = null,
-    ) {
-        val lane = repository.ensureLane(sessionId, laneName)
-        val operationId = lane.currentOperationId ?: return
-        if (expectedOperationId != null && operationId != expectedOperationId) return
+    ) = withRetainedLaneLock(sessionId, laneName) {
+        val lane = repository.findLane(sessionId, laneName) ?: return@withRetainedLaneLock
+        val operationId = ownedOperation(lane)?.id ?: return@withRetainedLaneLock
+        if (expectedOperationId != null && operationId != expectedOperationId) return@withRetainedLaneLock
         val now = System.currentTimeMillis()
         // faulted 必须在这里落盘：LaneManager.branches() 用它给子智能体 lane 的圆点着色
         // （红=中断 / 绿=正常），而此前全仓库没有写入点，字段恒为 false，于是"批次汇总判失败、
@@ -215,44 +243,43 @@ class OperationCoordinator(
         eventBus.emit(HarnessEvent.OperationFinished(sessionId, now, operationId, laneName, outcome, details))
     }
 
-    suspend fun active(sessionId: String, laneName: String = SessionTreeStore.MAIN_LANE): HarnessOperationEntity? {
-        // lane 指针是权威来源：优先取 currentOperationId 指向的操作，
-        // 避免历史遗留的活动行（如等待审批期间被接管的旧操作）抢占判定。
-        val lane = repository.findLane(sessionId, laneName) ?: return null
-        lane.currentOperationId?.let { id -> repository.findOperation(id)?.let { return it } }
-        return repository.listActiveOperations(sessionId).firstOrNull { it.laneName == laneName }
-    }
+    /** A historical operation row is never by itself authority to resume a lane. */
+    suspend fun active(sessionId: String, laneName: String = SessionTreeStore.MAIN_LANE): HarnessOperationEntity? =
+        repository.findLane(sessionId, laneName)?.let { ownedOperation(it) }
+
+    private suspend fun ownedOperation(lane: HarnessLaneEntity): HarnessOperationEntity? =
+        lane.currentOperationId?.let { repository.findOperation(it) }
+            ?.takeIf { it.sessionId == lane.sessionId && it.laneName == lane.name }
 
     suspend fun operationExists(operationId: String): Boolean = repository.findOperation(operationId) != null
 
-    /**
-     * A lane whose current operation is no longer attached to a live in-process run is a
-     * leftover: the process died mid-run (recovery suspended it), or its approval wait was
-     * abandoned. Finish it as aborted so the next send can start a new operation instead of
-     * failing with "lane busy" and silently dropping the message.
-     *
-     * In normal operation a waiting-approval lane is never reached here: the run state gate
-     * routes sends to the queue while an approval is pending.
-     */
-    private suspend fun reclaimInterruptedLane(sessionId: String, laneName: String): HarnessLaneEntity {
-        val lane = repository.ensureLane(sessionId, laneName)
-        val staleOperationId = lane.currentOperationId ?: return lane
-        val staleOperation = repository.findOperation(staleOperationId)
-        return when {
-            // Dangling pointer without a live operation row: just clear it.
-            staleOperation == null -> {
-                repository.clearLaneOperation(sessionId, laneName)
-                lane.copy(currentOperationId = null)
-            }
-            else -> {
-                finish(
-                    sessionId,
-                    "aborted",
-                    details = "上次运行未完成（进程中断或审批等待失效），已被新请求接管",
-                    laneName = laneName,
-                )
-                repository.ensureLane(sessionId, laneName)
-            }
+    internal fun matchesApproval(
+        operation: HarnessOperationEntity?,
+        request: AgentApprovalRequestEntity,
+    ): Boolean {
+        operation ?: return false
+        if (operation.status != OperationStatus.WAITING_APPROVAL.id ||
+            operation.phase != OperationPhase.WAITING_APPROVAL.id ||
+            operation.sessionId != request.sessionId || request.toolCallId.isBlank() ||
+            (request.operationId != null && operation.id != request.operationId) ||
+            operation.pendingEffectId != request.toolCallId
+        ) return false
+        val snapshot = runCatching { decode(operation) }.getOrNull() ?: return false
+        return snapshot.phase == operation.phase && snapshot.effectId == request.toolCallId &&
+            (snapshot.approvalRequestId == null || snapshot.approvalRequestId == request.id)
+    }
+
+    /** Resolve routing before locking, then re-read the authoritative row inside the lock. */
+    private suspend fun withCurrentOwner(
+        operationId: String,
+        block: suspend (HarnessOperationEntity, HarnessLaneEntity) -> Unit,
+    ) {
+        val original = requireOperation(operationId)
+        withRetainedLaneLock(original.sessionId, original.laneName) {
+            val lane = repository.findLane(original.sessionId, original.laneName) ?: error("Missing operation lane")
+            val current = ownedOperation(lane)
+            check(current != null && current.id == operationId) { "Operation no longer owns this lane" }
+            block(current, lane)
         }
     }
 
@@ -285,17 +312,20 @@ class OperationCoordinator(
         usage: HarnessUsageEntity?,
         snapshot: OperationSnapshot,
         replay: ReplayPolicy? = null,
-    ) {
-        val current = requireOperation(operationId)
-        val lane = repository.findLane(current.sessionId, current.laneName) ?: error("Missing lane ${current.laneName}")
-        check(lane.currentOperationId == operationId) { "Operation $operationId no longer owns lane ${current.laneName}" }
+    ) = withCurrentOwner(operationId) { current, lane ->
         val entry = message?.let { messageEntry(current.sessionId, lane.leafId, it) }
         val now = System.currentTimeMillis()
-        // 同轮迟到的只读结果照常入树，但不得把待审操作改回 RUNNING。审批后由下一次
-        // providerIntent 显式进入运行态，超时/取消则由 finish 收尾。
-        val keepWaiting = current.status == OperationStatus.WAITING_APPROVAL.id && snapshot.phase == OperationPhase.TOOL_SETTLED.id
+        // Late results for sibling calls never clear the wait; the actual answer closes it
+        // in the same commit so a restart cannot report an already-answered request as expired.
+        val keepWaiting = current.status == OperationStatus.WAITING_APPROVAL.id &&
+            snapshot.phase == OperationPhase.TOOL_SETTLED.id &&
+            (message !is ToolResult || message.toolCallId != current.pendingEffectId)
         val next = if (keepWaiting) current.copy(updatedAt = now) else current.copy(
-            status = if (snapshot.phase == OperationPhase.WAITING_APPROVAL.id) OperationStatus.WAITING_APPROVAL.id else OperationStatus.RUNNING.id,
+            status = when {
+                snapshot.requiresReview -> OperationStatus.SUSPENDED.id
+                snapshot.phase == OperationPhase.WAITING_APPROVAL.id -> OperationStatus.WAITING_APPROVAL.id
+                else -> OperationStatus.RUNNING.id
+            },
             phase = snapshot.phase,
             updatedAt = now,
             stateJson = json.encodeToString(OperationSnapshot.serializer(), snapshot),
@@ -307,8 +337,15 @@ class OperationCoordinator(
         repository.settleEffect(entry, usage, next, lane.copy(leafId = entry?.id ?: lane.leafId, updatedAt = now))
     }
 
-    private suspend fun transition(operationId: String, status: OperationStatus, snapshot: OperationSnapshot, replay: ReplayPolicy?) {
-        val current = requireOperation(operationId)
+    private suspend fun transition(operationId: String, status: OperationStatus, snapshot: OperationSnapshot, replay: ReplayPolicy?) =
+        withCurrentOwner(operationId) { current, _ -> saveTransition(current, status, snapshot, replay) }
+
+    private suspend fun saveTransition(
+        current: HarnessOperationEntity,
+        status: OperationStatus,
+        snapshot: OperationSnapshot,
+        replay: ReplayPolicy?,
+    ) {
         repository.saveOperation(
             current.copy(
                 status = status.id,
@@ -361,7 +398,7 @@ class OperationCoordinator(
     private fun decode(operation: HarnessOperationEntity): OperationSnapshot =
         json.decodeFromString(OperationSnapshot.serializer(), operation.stateJson)
 
-    private fun replayPolicy(id: String): ReplayPolicy = ReplayPolicy.entries.first { it.id == id }
+    private fun replayPolicy(id: String): ReplayPolicy = ReplayPolicy.entries.firstOrNull { it.id == id } ?: ReplayPolicy.NEVER
 }
 
 private fun HarnessMessage.serialType(): String = when (this) {

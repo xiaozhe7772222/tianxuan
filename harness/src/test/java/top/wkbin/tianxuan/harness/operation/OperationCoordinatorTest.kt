@@ -1,6 +1,9 @@
 package top.wkbin.tianxuan.harness.operation
 
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -26,6 +29,7 @@ import top.wkbin.tianxuan.harness.HarnessTool
 import top.wkbin.tianxuan.harness.ToolCall
 import top.wkbin.tianxuan.harness.ToolResult
 import top.wkbin.tianxuan.harness.UserMessage
+import top.wkbin.tianxuan.harness.session.SessionLaneLocks
 
 class OperationCoordinatorTest {
 
@@ -69,9 +73,59 @@ class OperationCoordinatorTest {
 
         // 对应用户回应已落库后，下一轮 provider intent 正常恢复运行态。
         coordinator.toolSettled(id, ToolResult("answer", 6L, question.id, true, "A"), 0)
+        assertEquals(OperationPhase.TOOL_SETTLED.id, repository.operations.getValue(id).phase)
+        assertNull(repository.operations.getValue(id).pendingEffectId)
         coordinator.providerIntent(id, "next-provider", 5, 1, 1)
         assertEquals(OperationStatus.RUNNING.id, repository.operations.getValue(id).status)
         assertEquals("next-provider", repository.operations.getValue(id).pendingEffectId)
+    }
+
+    @Test
+    fun `orphan and foreign operation pointers never authorize a resume or finalization`() = runBlocking {
+        val id = coordinator.acceptRun("a", userMessage("a"))
+        val other = repository.ensureLane("b", "main")
+        repository.upsertLaneForTest(other.copy(currentOperationId = id))
+        assertNull(coordinator.active("b"))
+        coordinator.finish("b", "aborted")
+        assertEquals(id, coordinator.active("a")?.id)
+        repository.clearLaneOperation("a", "main")
+        assertNull(coordinator.active("a"))
+        assertTrue(runCatching { coordinator.providerIntent(id, "p", 1, 1, 1) }.isFailure)
+        assertEquals(OperationPhase.CHECKPOINT.id, repository.operations.getValue(id).phase)
+    }
+
+    @Test
+    fun `settlements share the history lock and retain every parent in publication order`() = runBlocking {
+        val session = "locked"
+        val id = coordinator.acceptRun(session, userMessage("first"))
+        val scope = this
+        val pending = SessionLaneLocks.withRetainedLaneLock(session, "main") {
+            List(12) { index ->
+                scope.async(start = CoroutineStart.UNDISPATCHED) {
+                    coordinator.toolSettled(id, ToolResult("r$index", 2L, "call$index", true, "done"), 0)
+                }
+            }.also { jobs -> assertTrue(jobs.none { it.isCompleted }) }
+        }
+        pending.awaitAll()
+        val entries = repository.entries(session)
+        assertEquals(13, entries.size)
+        assertTrue(entries.zipWithNext().all { (parent, child) -> parent.id == child.parentId })
+        assertEquals(entries.last().id, repository.findLane(session, "main")?.leafId)
+    }
+
+    @Test
+    fun `only the exact approval can cross the non replayable boundary once`() = runBlocking {
+        val id = coordinator.acceptRun("waiting", userMessage("go"))
+        coordinator.waitingApproval(id, "call", "request")
+        assertTrue(runCatching { coordinator.recordApprovedExecution(id, "wrong", "request") }.isFailure)
+        assertTrue(runCatching { coordinator.recordApprovedExecution(id, "call", "wrong") }.isFailure)
+        assertEquals(OperationStatus.WAITING_APPROVAL.id, repository.operations.getValue(id).status)
+        coordinator.recordApprovedExecution(id, "call", "request")
+        val executing = repository.operations.getValue(id)
+        assertEquals(OperationPhase.TOOL_INTENT.id, executing.phase)
+        assertEquals(ReplayPolicy.NEVER.id, executing.replayPolicy)
+        assertEquals(1, repository.entries("waiting").size)
+        assertTrue(runCatching { coordinator.recordApprovedExecution(id, "call", "request") }.isFailure)
     }
 
     @Test
@@ -335,6 +389,23 @@ class OperationCoordinatorTest {
         override suspend fun acceptQueuedOperation(queueItemId: String, entry: HarnessEntryEntity, lane: HarnessLaneEntity, operation: HarnessOperationEntity) {
             queueItems.removeAll { it.id == queueItemId }
             acceptOperation(entry, lane, operation)
+        }
+
+        override suspend fun takeOverRun(
+            expected: HarnessLaneEntity,
+            previousResult: HarnessLaneResultEntity?,
+            lane: HarnessLaneEntity,
+            operation: HarnessOperationEntity,
+            entry: HarnessEntryEntity?,
+            queueItemId: String?,
+        ) {
+            check(findLane(lane.sessionId, lane.name) == expected)
+            if (previousResult != null) finishOperation(previousResult, expected.copy(currentOperationId = null))
+            when {
+                entry == null -> beginOperation(lane, operation)
+                queueItemId == null -> acceptOperation(entry, lane, operation)
+                else -> acceptQueuedOperation(queueItemId, entry, lane, operation)
+            }
         }
 
         override suspend fun beginOperation(lane: HarnessLaneEntity, operation: HarnessOperationEntity) {

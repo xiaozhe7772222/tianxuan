@@ -121,7 +121,16 @@ class HarnessRecoveryIntegrationTest {
             approvals.create(pending)
             if (settled) {
                 // 模拟旧版本落下的 RUNNING / TOOL_SETTLED 快照，已丢失 pendingEffectId。
-                coordinator.toolSettled(id, ToolResult("old-result", 3L, call.id, true, "等待"), 1)
+                coordinator.toolSettled(id, ToolResult("old-result", 3L, call.id, true, "等待", awaitingApproval = true), 1)
+                val waiting = repository.findOperation(id)!!
+                database.harnessRuntimeDao().upsertOperation(
+                    waiting.copy(
+                        status = OperationStatus.RUNNING.id,
+                        phase = OperationPhase.TOOL_SETTLED.id,
+                        stateJson = """{"phase":"tool_settled"}""",
+                        pendingEffectId = null,
+                    ),
+                )
             }
             rebuildRuntime()
             assertEquals(RecoveryOutcome.WaitingApproval, recoveryManager.recoverSession(session))
@@ -129,6 +138,80 @@ class HarnessRecoveryIntegrationTest {
             assertEquals(call.id, repository.findOperation(id)?.pendingEffectId)
             assertEquals(if (settled) 3 else 2, repository.listEntries(session).size)
             assertEquals(pending, approvals.find(pending.id))
+        }
+    }
+
+    @Test
+    fun `expired wait receives exactly one terminal result even with unrelated pending rows`() = runBlocking {
+        val session = "expired-real"
+        val id = coordinator.acceptRun(session, user("request"))
+        val call = ToolCall("ask", 2L, HarnessTool.ASK_USER, kotlinx.serialization.json.buildJsonObject {})
+        coordinator.toolIntent(id, call, "{}", ReplayPolicy.NEVER, 1)
+        val expired = request(session, id, call.id).copy(expiresAt = 2L)
+        approvals.create(expired)
+        approvals.create(request(session, id, "other-call"))
+        approvals.create(request(session, id, call.id, "wrong-request"))
+        coordinator.toolSettled(id, ToolResult("prompt", 3L, call.id, true, "等待", awaitingApproval = true, approvalRequestId = expired.id), 1)
+        rebuildRuntime()
+        val outcome = recoveryManager.recoverSession(session) as RecoveryOutcome.Suspended
+        assertTrue(outcome.historyChanged && outcome.requiresReview)
+        rebuildRuntime()
+        assertEquals(RecoveryOutcome.Clean, recoveryManager.recoverSession(session))
+        val reply = store.load(session).filterIsInstance<ToolResult>().single { !it.awaitingApproval }
+        assertEquals(call.id, reply.toolCallId)
+        assertTrue(!reply.success)
+        assertEquals("APPROVAL_UNAVAILABLE", reply.metadata["errorCode"])
+        assertNull(coordinator.active(session))
+    }
+
+    @Test
+    fun `a committed answer never revives a stale pending row`() = runBlocking {
+        val session = "answered"
+        val id = coordinator.acceptRun(session, user("question"))
+        val call = ToolCall("ask", 2L, HarnessTool.ASK_USER, kotlinx.serialization.json.buildJsonObject {})
+        coordinator.toolIntent(id, call, "{}", ReplayPolicy.NEVER, 1)
+        approvals.create(request(session, id, call.id))
+        coordinator.toolSettled(id, ToolResult("prompt", 3L, call.id, true, "等待", awaitingApproval = true), 1)
+        coordinator.toolSettled(id, ToolResult("answer", 4L, call.id, true, "yes"), 1)
+        rebuildRuntime()
+        assertTrue(recoveryManager.recoverSession(session) is RecoveryOutcome.Suspended)
+        assertEquals("yes", store.load(session).filterIsInstance<ToolResult>().single { !it.awaitingApproval }.output)
+    }
+
+    @Test
+    fun `approved effect interrupted before result never replays or duplicates the original call`() = runBlocking {
+        val session = "approved"
+        val id = coordinator.acceptRun(session, user("request"))
+        val call = ToolCall("write", 2L, HarnessTool.WRITE, kotlinx.serialization.json.buildJsonObject {})
+        coordinator.toolIntent(id, call, "{}", ReplayPolicy.NEVER, 1)
+        val pending = request(session, id, call.id).copy(toolName = "write")
+        approvals.create(pending)
+        coordinator.toolSettled(id, ToolResult("prompt", 3L, call.id, true, "等待", awaitingApproval = true, approvalRequestId = pending.id), 1)
+        assertTrue(approvals.claimPending(pending.id, AgentApprovalRequestEntity.STATUS_APPROVED))
+        coordinator.recordApprovedExecution(id, call.id, pending.id)
+        rebuildRuntime()
+        assertEquals(RecoveryOutcome.ToolInterrupted(id, call.id), recoveryManager.recoverSession(session))
+        rebuildRuntime()
+        assertTrue((recoveryManager.recoverSession(session) as RecoveryOutcome.Suspended).requiresReview)
+        val history = store.load(session)
+        assertEquals(1, history.filterIsInstance<ToolCall>().size)
+        val result = history.filterIsInstance<ToolResult>().single { !it.awaitingApproval }
+        assertEquals("TOOL_OUTCOME_UNKNOWN", result.metadata["errorCode"])
+        assertTrue(result.output.contains("核验"))
+    }
+
+    @Test
+    fun `unknown or inconsistent replay flags do not authorize a replay`() = runBlocking {
+        for ((i, policy) in listOf(null, "future", "safe").withIndex()) {
+            val session = "unsafe-$i"
+            val id = coordinator.acceptRun(session, user(session))
+            val call = ToolCall("write-$i", 2L, HarnessTool.WRITE, kotlinx.serialization.json.buildJsonObject {})
+            coordinator.toolIntent(id, call, "{}", ReplayPolicy.NEVER, 1)
+            database.harnessRuntimeDao().upsertOperation(repository.findOperation(id)!!.copy(replayPolicy = policy))
+            rebuildRuntime()
+            assertEquals(RecoveryOutcome.ToolInterrupted(id, call.id), recoveryManager.recoverSession(session))
+            assertEquals(OperationStatus.SUSPENDED.id, coordinator.active(session)?.status)
+            assertEquals(1, store.load(session).filterIsInstance<ToolResult>().size)
         }
     }
 

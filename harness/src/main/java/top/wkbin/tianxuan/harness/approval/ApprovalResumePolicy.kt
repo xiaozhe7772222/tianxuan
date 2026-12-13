@@ -54,12 +54,14 @@ class ApprovalResumePolicy(
         if (request.argsHash.isNotBlank() && request.argsHash != ApprovalPolicyEngine.argsHash(request.argumentsJson)) {
             return "审批记录的参数摘要校验不一致，审批可能已损坏"
         }
-        val currentWorkspace = sessionDao.findById(request.sessionId)?.workspace.orEmpty()
+        val session = sessionDao.findById(request.sessionId) ?: return "该审批所属的会话已删除"
+        val currentWorkspace = session.workspace.orEmpty()
         if (currentWorkspace != request.workspace) {
             return "会话工作区已变更（审批时：${request.workspace.ifBlank { "无" }}，当前：${currentWorkspace.ifBlank { "无" }}）"
         }
-        val boundOperationId = request.operationId
-        if (boundOperationId != null && !operationCoordinator.operationExists(boundOperationId)) {
+        // Legacy, unbound approvals are only valid for the exact call in the live wait.
+        val active = operationCoordinator.active(request.sessionId)
+        if (!operationCoordinator.matchesApproval(active, request)) {
             return "该审批所属的运行已结束或被新运行接管"
         }
         return null

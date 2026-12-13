@@ -49,6 +49,17 @@ class DanglingToolCallPlannerTest {
     }
 
     @Test
+    fun `unconfirmed side effects get one verification notice and pending reads never replay`() {
+        val write = call("write", HarnessTool.WRITE)
+        val read = call("read", HarnessTool.READ)
+        val pending = ToolResultAnswered.stubOf(read).copy(awaitingApproval = true)
+        val actions = DanglingToolCallPlanner.plan(listOf(write, write, read, pending), interrupted = false)
+        val notice = (actions.single() as DanglingToolCallPlanner.Stubbed).notice
+        assertTrue(notice.output.contains("核验"))
+        assertEquals("TOOL_OUTCOME_UNKNOWN", notice.result("result", 3L, "write").metadata["errorCode"])
+    }
+
+    @Test
     fun `answered calls are ignored`() {
         val answered = ToolResultAnswered.stubOf(call("done", HarnessTool.READ))
         val actions = DanglingToolCallPlanner.plan(listOf(answered), interrupted = false)
