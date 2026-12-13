@@ -5,7 +5,7 @@
 **掌中天玄，七星为枢。**
 把 Android 平板变成一张开发桌：对话里看计划和工具回执，终端里看真实进程，工作区里看改动，再决定是否构建和交付。
 
-[下载最新正式版](https://github.com/xiaozhe7772222/tianxuan/releases/latest) · [0.46.0 更新说明](docs/releases/v0.46.0.md) · [反馈问题](https://github.com/xiaozhe7772222/tianxuan/issues) · [English](README_EN.md)
+[下载最新正式版](https://github.com/xiaozhe7772222/tianxuan/releases/latest) · [0.47.0 更新说明](docs/releases/v0.47.0.md) · [反馈问题](https://github.com/xiaozhe7772222/tianxuan/issues) · [English](README_EN.md)
 
 **Android 10+ · ARM64 · 基础 Linux 工作区无需 Root**
 
@@ -21,7 +21,7 @@
 
 ## 第一次打开
 
-1. **安装。** 从 GitHub 下载 ARM64 正式 APK；发行页同时提供 SHA-256。0.46.0 与 0.45.0 **正式版**同签名，可按正常 Android 升级路径覆盖。更早的旧签名包不一定可覆盖，先备份项目和设置；不是所有预览包都能沿用正式包数据。
+1. **安装。** 从 GitHub 下载 ARM64 正式 APK；发行页同时提供 SHA-256。0.47.0 与 0.46.0 **正式版**同签名，可按正常 Android 升级路径覆盖。更早的旧签名包不一定可覆盖，先备份项目和设置；不是所有预览包都能沿用正式包数据。
 2. **准备 Linux。** 在「启程准备」在线下载，或用「导入本地 RootFS」选择可信的 ARM64 发行版归档。界面分别显示连接、下载与解压；文件大小未知时不报百分比。归档与解包后文件都需要存储空间。
 3. **选一个项目。** 创建或导入工作区，再打开终端，先核对屏幕上的发行版与项目路径。也可先只用终端，不必配置模型。
 4. **按需接 Agent。** 在设置里选择受支持的模型 API 和凭据。先让它只读总结当前项目；确认项目和预期操作后再给工具权限。MCP 按需配置，不用的连接无需启用。
