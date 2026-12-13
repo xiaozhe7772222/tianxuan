@@ -421,12 +421,12 @@ class _WorkbenchState extends State<_Workbench> {
         }
       }
     } else if (event is KeyDownEvent) {
-      unawaited(_findFile());
+      unawaited(_findFile(rendered));
     }
     return KeyEventResult.handled;
   }
 
-  Future<void> _findFile() async {
+  Future<void> _findFile(_EditorActivation rendered) async {
     if (_closing || _finderVisible || _runtimeRoute != null) return;
     _finderVisible = true;
     final owner = work;
@@ -443,7 +443,12 @@ class _WorkbenchState extends State<_Workbench> {
       _finderRoute = null;
       _finderVisible = false;
     }
-    if (!mounted || selection == null) return;
+    if (!mounted) return;
+    // Navigator can restore the shared editor node, even when a nested
+    // search had focus. The painted activation can expire before the picker
+    // opens or while it is visible. An explicit keyboard pick refocuses below.
+    if (!rendered.current) _editorFocus.unfocus();
+    if (selection == null) return;
     final target = selection.entry;
     final existing = target.tab;
     if (existing != null && !work.tabs.contains(existing)) return;
@@ -661,11 +666,12 @@ class _WorkbenchState extends State<_Workbench> {
           icon: const Icon(Icons.view_sidebar_outlined),
         ),
     ];
+    final rendered = _activation;
     final commands = <Widget>[
       IconButton(
         key: const ValueKey('ide.find'),
         tooltip: '快速打开（Ctrl+P / ⌘P）',
-        onPressed: _findFile,
+        onPressed: () => _findFile(rendered),
         icon: const Icon(Icons.search_rounded),
       ),
       _RuntimeButton(
