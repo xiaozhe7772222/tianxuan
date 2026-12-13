@@ -1,0 +1,44 @@
+summary	25	6513	6700	060c462143c953ba220f46f2a5cc1de24edc8d412d084e93fab4aeb4f5b6ae73
+tool	0	kb_search	3	29	73	109	774122c6cfaa735755dfdcffa33b30496c650fa5948f7fd43b83192b7c20c4d9
+tool	1	kb_add	2	26	63	95	c7992fe0a8771e5eea7c2d2e4cd4eaf0c685e0a34e5c92e1b999bf4ce4ba0b1b
+tool	2	kb_list	2	17	12	35	8740d9676216278f8acd8d9cae5466f56f88d5142a198b6c2ef953db12ae6702
+tool	3	batch	2	38	72	116	fa2f2ec48583c3f6da493c126afcf76081e60f98ac1db245a2565a81e92a3cdb
+tool	4	build_script	4	80	202	290	909ac0900eadff01deb98f0d9f235ddbfcaa54cf37d86d64a6257a1f1a7acd0d
+tool	5	history_search	5	46	80	135	46892b252cf5099bc059f344e6a8d510b94bdaa00a0c2730b2deeed050e1ae3b
+tool	6	history_read	4	55	81	144	3487996e25aa1ddb30b58876d5d37adf466b3469a440fb6565643dc80c0fa4f0
+tool	7	read	1	73	84	162	1080035451d4db9917c63f567bbd18eff95e56a7a9a53c1a61afd688b6b825f0
+tool	8	write	2	27	44	77	89cab0655564debe302b271b41eb24d1bafa7873ec5bafcb8bab5e737abc5f3b
+tool	9	edit	1	42	58	105	6369f3a62f5562364af040031acede333c0cf843e65421513397a0391f5e7a9b
+tool	10	base	1	71	117	193	83d4d48c1a7ccd6b5e3e82b0cf5880e53714bd05bb20f73cd57526242967442f
+tool	11	process	2	53	171	230	e3949649f16911908c1eea1243cffcff445a143b14ccd4655cdf11d931c3ce37
+tool	12	host	1	224	1177	1406	855d91ccd332b559bc506d97a50bc3d5c297697bff33d0df3f68c8f1db1129f2
+tool	13	download	3	59	160	226	346323b61c0556398e17a3a625b1d192c5846e97a64ee4293b31291a5996a321
+tool	14	memory	2	60	167	233	7bab350d1b0ea45233da498662be3d738f34951c3e3d5dff0f582b027abe50fd
+tool	15	plan	1	115	250	370	6f945d0557407ca4bcec45cdb506cdc3f5cea881a9e28c844a3e420f050b1445
+tool	16	scratchpad	4	39	98	145	d9b8a5fed31d50f84c0ba452bbdc38506562ce76aafce79efebb81f2611cc947
+tool	17	invoke_subagent	5	199	511	719	3d58bc0a15ea2a3535399d0cb645eed2f780a4de36947b819a8732dc354e14d4
+tool	18	invoke_dual_agent	6	42	172	224	bb2715481c20b8f4501d454d0f37477728aab8e7a90e427d6a66aa2794327442
+tool	19	render_surface	5	169	289	467	de7180ea318822bb2ec92a2b6b09314fe8b963f853f92ddf4d6768e88d4a688f
+tool	20	load_skill	3	110	97	214	f6d4d6d22a540560817c292b32f0b90c64278f995a999f14f5e538c5ed499c28
+tool	21	load_rule	3	69	92	168	9337be715c3f9f20ee2994dc2584247eb9b4ceab72661ca3989c236dadb971a8
+tool	22	ask_user	3	47	257	311	6cf93dbe5d239ffc32be531d979f5d28e93b1411752b9c89b40bcd28347edee1
+tool	23	compress	3	44	119	170	8c5a279ddff73279efd8e3f0d03549d895aedf5e6a3facac29abe956b7cddde3
+tool	24	use_capability	5	40	120	169	c10889209c56d4dd6e6cf9e8af987fcdcd081829fb3fbeea34f6d53b6562d866
+budget	Chat	false	NATIVE	6513
+budget	Responses	false	NATIVE	6513
+budget	Anthropic	false	NATIVE	6513
+budget	Chat	false	JSON_TEXT	0
+budget	Responses	false	JSON_TEXT	0
+budget	Anthropic	false	JSON_TEXT	0
+budget	Chat	false	DISABLED	0
+budget	Responses	false	DISABLED	0
+budget	Anthropic	false	DISABLED	0
+budget	Chat	true	NATIVE	0
+budget	Responses	true	NATIVE	0
+budget	Anthropic	true	NATIVE	0
+budget	Chat	true	JSON_TEXT	0
+budget	Responses	true	JSON_TEXT	0
+budget	Anthropic	true	JSON_TEXT	0
+budget	Chat	true	DISABLED	0
+budget	Responses	true	DISABLED	0
+budget	Anthropic	true	DISABLED	0

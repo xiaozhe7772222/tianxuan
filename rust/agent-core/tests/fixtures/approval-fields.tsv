@@ -1,0 +1,16 @@
+source	kotlinType	default	target	rustType
+id	String	<required>	id	&'a str
+sessionId	String	<required>	session_id	&'a str
+toolCallId	String	<required>	tool_call_id	&'a str
+toolName	String	<required>	tool_name	&'a str
+argumentsJson	String	<required>	arguments_json	&'a str
+workspace	String	<required>	workspace	&'a str
+riskLevel	String	<required>	risk_level	&'a str
+reason	String	<required>	reason	&'a str
+summary	String	<required>	summary	&'a str
+status	String	STATUS_PENDING	status	&'a str
+createdAt	Long	<required>	created_at	i64
+resolvedAt	Long?	null	resolved_at	Option<i64>
+operationId	String?	null	operation_id	Option<&'a str>
+argsHash	String	""	args_hash	&'a str
+expiresAt	Long	Long.MAX_VALUE	expires_at	i64
