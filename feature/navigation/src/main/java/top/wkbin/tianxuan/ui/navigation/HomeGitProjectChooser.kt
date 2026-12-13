@@ -11,7 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,7 +33,6 @@ internal fun HomeGitProjectChooser(
 ) {
     val projects by viewModel.projectNames.collectAsStateWithLifecycle(initialValue = emptyList())
     val loading by viewModel.loadingProjects.collectAsStateWithLifecycle()
-    LaunchedEffect(viewModel) { viewModel.refresh() }
 
     Scaffold(topBar = {
         RuntimeTopBar(title = stringResource(R.string.navigation_yuheng_title), onBack = onBack)

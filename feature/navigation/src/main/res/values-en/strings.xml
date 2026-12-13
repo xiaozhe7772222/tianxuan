@@ -3,5 +3,5 @@
     <string name="navigation_yuheng_title">Yuheng · Git History</string>
     <string name="navigation_yuheng_choose">Choose a project to see its changes and commits.</string>
     <string name="navigation_yuheng_empty">No projects yet. Create or import one in the workbench.</string>
-    <string name="navigation_yuheng_open_projects">Open Workbench</string>
+    <string name="navigation_yuheng_open_projects">Open Projects</string>
 </resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workflow_tianquan_title">天权 · 工作流</string>
+    <string name="workflow_workspace_status">工作区 · %1$s</string>
+</resources>

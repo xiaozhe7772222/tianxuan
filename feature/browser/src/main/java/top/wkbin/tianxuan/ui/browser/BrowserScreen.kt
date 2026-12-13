@@ -1,5 +1,4 @@
 package top.wkbin.tianxuan.ui.browser
-
 import org.koin.compose.viewmodel.koinViewModel
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
@@ -29,6 +28,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,7 +54,7 @@ import top.wkbin.tianxuan.ui.components.RuntimeTopBar
 import top.wkbin.tianxuan.ui.browser.network.NetworkTimelineSheet
 import top.wkbin.tianxuan.ui.browser.snapshot.SnapshotSheet
 import androidx.compose.runtime.collectAsState
-
+import top.wkbin.tianxuan.feature.browser.R
 @Composable
 fun BrowserScreen(
     onBack: () -> Unit,
@@ -65,7 +65,7 @@ fun BrowserScreen(
     BackHandler(enabled = state.canGoBack) { viewModel.onBack(onExhausted = onBack) }
     Column(modifier = Modifier.fillMaxSize()) {
         RuntimeTopBar(
-            title = "内置浏览器",
+            title = stringResource(R.string.fbrowser_kaiyang_title),
             statusText = state.title.takeIf { it.isNotBlank() } ?: state.url.takeIf { it.isNotBlank() } ?: "—",
             onBack = onBack,
         )

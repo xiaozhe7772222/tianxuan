@@ -1,5 +1,4 @@
 package top.wkbin.tianxuan.ui.workflow
-
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -31,6 +30,7 @@ import androidx.compose.material3.SnackbarHostState
 import top.wkbin.tianxuan.ui.components.RuntimeSwitch as Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -61,7 +61,7 @@ import top.wkbin.tianxuan.ui.components.RuntimeIcon
 import top.wkbin.tianxuan.ui.components.RuntimeIconName
 import top.wkbin.tianxuan.ui.components.RuntimeOutlinedButton
 import top.wkbin.tianxuan.ui.components.RuntimeTopBar
-
+import top.wkbin.tianxuan.feature.workflow.R
 @Composable
 fun WorkflowScreen(
     projectName: String = "",
@@ -103,8 +103,8 @@ fun WorkflowScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             RuntimeTopBar(
-                title = activeState?.definition?.name ?: editorState?.definition?.name ?: "天玄工作流",
-                statusText = projectName.takeIf(String::isNotBlank)?.let { "工作区 · $it" },
+                title = activeState?.definition?.name ?: editorState?.definition?.name ?: stringResource(R.string.workflow_tianquan_title),
+                statusText = projectName.takeIf(String::isNotBlank)?.let { stringResource(R.string.workflow_workspace_status, it) },
                 onBack = {
                     when {
                         activeState != null -> viewModel.closeRun()

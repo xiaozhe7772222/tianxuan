@@ -6,8 +6,8 @@
     <string name="terminal_error_close_session">Failed to close session</string>
     <string name="terminal_clipboard_label">Terminal output</string>
     <string name="terminal_copied">Terminal output copied</string>
-    <string name="terminal_project_title">Matrix · %1$s</string>
-    <string name="terminal_console_title">TianXuan · Matrix console</string>
+    <string name="terminal_project_title">Tianji · %1$s</string>
+    <string name="terminal_console_title">Tianji · Linux Terminal</string>
     <string name="terminal_copy">Copy</string>
     <string name="terminal_paste">Paste</string>
     <string name="terminal_starting">Starting the TianXuan Linux environment…</string>
@@ -26,7 +26,7 @@
     <string name="terminal_root_directory">System root directory (/root)</string>
     <string name="terminal_create">Create terminal</string>
     <string name="terminal_cancel">Cancel</string>
-    <string name="terminal_sessions">Matrix terminal sessions</string>
+    <string name="terminal_sessions">Terminal Sessions</string>
     <string name="terminal_active_sessions">%1$d active sessions</string>
     <string name="terminal_only_session_hint">This is the only active terminal. Use the reset icon on the right to restart it.</string>
     <string name="terminal_current">Current</string>
