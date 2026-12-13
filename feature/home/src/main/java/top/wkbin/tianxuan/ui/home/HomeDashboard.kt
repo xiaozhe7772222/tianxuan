@@ -3,8 +3,11 @@ package top.wkbin.tianxuan.ui.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -107,12 +110,19 @@ internal fun HomeDashboard(snapshot: HomeSnapshot, actions: HomeActions) {
         },
         bottomBar = { if (!glass) RuntimeBottomBar(MainDestination.Home, actions.onNavigate) },
     ) { padding ->
+        // Focus and touch scrolling must use the unobscured viewport, not the area behind
+        // the bottom bar. The floating pill is 64dp high with 8dp of space on either side.
+        val bottomInset = if (floatingNav) {
+            80.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        } else {
+            padding.calculateBottomPadding()
+        }
         Column(
             modifier = Modifier.fillMaxSize().liquidGlassContent()
-                .padding(top = padding.calculateTopPadding())
+                .padding(top = padding.calculateTopPadding(), bottom = bottomInset)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
-                .padding(top = 8.dp, bottom = if (floatingNav) 104.dp else padding.calculateBottomPadding() + 24.dp),
+                .padding(top = 8.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {

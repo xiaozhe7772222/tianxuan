@@ -69,7 +69,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -77,6 +76,7 @@ import top.wkbin.tianxuan.ui.components.RuntimeSwitch
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import top.wkbin.tianxuan.feature.home.R
@@ -735,11 +735,6 @@ internal fun RuntimeEngineStatusCard(
     onOpenModeSettings: () -> Unit = {},
 ) {
     val ready = state is RuntimeState.Ready
-    val actionHeight = with(LocalDensity.current) {
-        // Shared glass controls otherwise impose 48dp even when the system requests larger text.
-        val lines = if (fontScale > 1.45f) 2 else 1
-        maxOf(48.dp, 20.dp + 20.sp.toDp() * lines)
-    }
     val error = state is RuntimeState.Error
     val initializing = state as? RuntimeState.Initializing
 
@@ -927,38 +922,41 @@ internal fun RuntimeEngineStatusCard(
                 )
             }
 
-            // 快捷控制操作区
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                if (ready) {
-                    RuntimeButton(
-                        onClick = onOpenTerminal,
-                        enabled = !switchingDistro,
-                        tonal = true,
-                        modifier = Modifier.weight(1f).heightIn(min = actionHeight),
-                        contentPadding = PaddingValues(vertical = 10.dp),
+            // Let the translated label determine height. The fixed-height glass button clips
+            // the second line at 200% font size, even when the surrounding card has ample room.
+            if (initializing == null) {
+                val enabled = !ready || !switchingDistro
+                val colors = if (ready) ButtonDefaults.filledTonalButtonColors() else ButtonDefaults.buttonColors()
+                val shape = RoundedCornerShape(24.dp)
+                TextButton(
+                    onClick = if (ready) onOpenTerminal else onInitialize,
+                    enabled = enabled,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { role = Role.Button },
+                    colors = colors,
+                    shape = shape,
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Surface(
+                        shape = shape,
+                        color = if (enabled) colors.containerColor else colors.disabledContainerColor,
+                        contentColor = if (enabled) colors.contentColor else colors.disabledContentColor,
                     ) {
-                        RuntimeIcon(
-                            name = RuntimeIconName.Terminal,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.home_open_console), fontWeight = FontWeight.SemiBold)
-                    }
-                } else if (initializing == null) {
-                    RuntimeButton(
-                        onClick = onInitialize,
-                        modifier = Modifier.weight(1f).heightIn(min = actionHeight),
-                        contentPadding = PaddingValues(vertical = 10.dp),
-                    ) {
-                        RuntimeIcon(
-                            name = RuntimeIconName.Play,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(if (error) R.string.home_retry_initialization else R.string.home_initialize_now), fontWeight = FontWeight.SemiBold)
+                        Row(
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 10.dp, horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                        ) {
+                            RuntimeIcon(if (ready) RuntimeIconName.Terminal else RuntimeIconName.Play, Modifier.size(18.dp))
+                            Text(
+                                text = stringResource(when {
+                                    ready -> R.string.home_open_console
+                                    error -> R.string.home_retry_initialization
+                                    else -> R.string.home_initialize_now
+                                }),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
                     }
                 }
             }
