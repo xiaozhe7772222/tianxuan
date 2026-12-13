@@ -4,6 +4,7 @@
 
 ## 接口
 
+- `project::project_from_entity` 合成[单条工程的七个显示字段](evidence/PROJECT.md)。旧版返回空、查询异常和可显示记录分开；标记、估算及溢出诊断跟随结果，显示不表示可操作。
 - `size::size_of` 对[有序合成树](evidence/SIZE.md)复现工作区显示大小。保留链接排除、不可列目录、异常和有符号溢出；不是实际占用、归档限额或访问许可。
 - `guest_display` 分开复现[旧版 guest 显示路径与共享存储提示](evidence/GUEST_DISPLAY.md)。只消费虚拟规范键和查询结果；路径不是登记、访问、可共享或需要挂载的证明。回退字符串只供复核，不生成 guest 标签。
 - `package_label::extract_package_name` 只从[有界的合成文本抽取旧版显示标签](evidence/PACKAGE_LABEL.md)。首个匹配可能来自注释或被截断，不是可信应用身份、脚本参数或授权凭据。
@@ -26,8 +27,8 @@
 在 crate 根目录，使用 Rust 1.85.1、Node 24 和已安装的 Android ARM64 Rust 标准库：
 
 ```sh
-node --check evidence/verify-size.mjs
-node evidence/verify-size.mjs /path/to/tianxuan-v0.46.0
+node --check evidence/verify-project.mjs
+node evidence/verify-project.mjs /path/to/tianxuan-v0.46.0
 cargo fmt --all -- --check
 cargo test --locked --offline
 cargo test --locked --offline --release

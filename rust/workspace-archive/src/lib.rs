@@ -11,6 +11,7 @@ mod name_units;
 pub mod package_label;
 pub mod pipeline;
 pub mod progress;
+pub mod project;
 pub mod projection;
 pub mod reconciliation;
 pub mod size;
