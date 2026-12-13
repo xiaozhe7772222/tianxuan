@@ -13,6 +13,7 @@ pub mod prompt;
 pub mod schema;
 pub mod signals;
 pub mod stale;
+pub mod summary;
 pub mod tokens;
 use crate::task::jvm_whitespace;
 

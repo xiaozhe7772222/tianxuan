@@ -92,14 +92,37 @@ fn quoted_units(raw: &str) -> Option<Vec<u16>> {
     Some(out)
 }
 
-pub(super) fn primitive_hint(args: Option<&ToolArguments>, key: &str) -> Option<Vec<u16>> {
-    let object = serde_json::from_str::<HashMap<String, &RawValue>>(args?.as_json()).ok()?;
-    let raw = object.get(key)?.get();
-    match raw.as_bytes().first()? {
-        b'"' => quoted_units(raw),
-        b'{' | b'[' | b'n' => None,              // composite, or null
-        _ => Some(raw.encode_utf16().collect()), // raw boolean/number, not f64
+// Summary lookup propagates a non-primitive error, whereas compactRead
+// and active tool hints catch it. Do not merge these source behaviors.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PrimitiveError {
+    Composite,
+    InvalidEncoding,
+}
+
+pub(super) fn primitive_value(
+    args: &ToolArguments,
+    key: &str,
+) -> Result<Option<Vec<u16>>, PrimitiveError> {
+    let object = serde_json::from_str::<HashMap<String, &RawValue>>(args.as_json())
+        .map_err(|_| PrimitiveError::InvalidEncoding)?;
+    let Some(value) = object.get(key) else {
+        return Ok(None);
+    };
+    let raw = value.get();
+    match raw.as_bytes().first() {
+        Some(b'"') => quoted_units(raw)
+            .map(Some)
+            .ok_or(PrimitiveError::InvalidEncoding),
+        Some(b'{' | b'[') => Err(PrimitiveError::Composite),
+        Some(b'n') => Ok(None),
+        Some(_) => Ok(Some(raw.encode_utf16().collect())),
+        None => Err(PrimitiveError::InvalidEncoding),
     }
+}
+
+pub(super) fn primitive_hint(args: Option<&ToolArguments>, key: &str) -> Option<Vec<u16>> {
+    primitive_value(args?, key).ok().flatten()
 }
 
 fn marker(out: &mut Vec<u16>, kind: Family, omitted: usize, args: Option<&ToolArguments>) {
@@ -134,6 +157,17 @@ pub fn compact_tool_output_v0460(
     output: &str,
     success: bool,
 ) -> Vec<u16> {
+    compact_iter(name, args, output.encode_utf16(), success)
+}
+
+// A prior projection may have split a surrogate. Recompaction must consume
+// those exact units, not a lossy reconstruction of the earlier text.
+pub(super) fn compact_iter(
+    name: Option<&str>,
+    args: Option<&ToolArguments>,
+    output: impl Iterator<Item = u16> + Clone,
+    success: bool,
+) -> Vec<u16> {
     let header = if success {
         "【历史执行结果·状态:成功】\n"
     } else {
@@ -147,28 +181,39 @@ pub fn compact_tool_output_v0460(
         Family::Process => (4, 2, 8, 300),
         Family::Generic => (3, 2, 6, 180),
         Family::Mutation => {
-            out.extend(output.encode_utf16().take(160));
+            out.extend(output.take(160));
             out.extend("…[文件操作结果已压缩]".encode_utf16());
             return out;
         }
     };
-    let count = kotlin_lines(output).count();
+    let normalized = output
+        .clone()
+        .scan(false, |after_cr, unit| {
+            let skip = *after_cr && unit == 10;
+            *after_cr = unit == 13;
+            Some((!skip).then_some(if unit == 13 { 10 } else { unit }))
+        })
+        .flatten();
+    let count = 1 + normalized.clone().filter(|&unit| unit == 10).count();
     if count <= line_limit {
-        out.extend(output.encode_utf16().take(prefix));
+        out.extend(output.take(prefix));
         if matches!(kind, Family::Generic) {
             out.extend("... [已自动压缩]".encode_utf16());
         }
         return out;
     }
-    for (index, line) in kotlin_lines(output).enumerate() {
-        if index < head {
-            out.extend(line.encode_utf16());
-            out.push(10);
-        } else if index == head {
-            marker(&mut out, kind, count - head - tail, args);
-        } else if index >= count - tail {
-            out.push(10);
-            out.extend(line.encode_utf16());
+    let mut line = 0;
+    for unit in normalized {
+        if unit == 10 {
+            line += 1;
+            if line == head {
+                out.push(10);
+                marker(&mut out, kind, count - head - tail, args);
+                continue;
+            }
+        }
+        if line < head || line >= count - tail {
+            out.push(unit);
         }
     }
     out
