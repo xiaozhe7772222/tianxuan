@@ -99,3 +99,86 @@ test("panel: uncertain submission keeps the draft editable without inviting a re
   assert.match(markup, /disabled="">批准并继续/);
   assert.doesNotMatch(markup, /<textarea[^>]*disabled/);
 });
+
+function verificationHelp(markup: string): string {
+  const guide = markup.match(/<details class="task-check-guide">[\s\S]*?<\/details>/g);
+  assert.equal(guide?.length, 1, "expected one initially closed, read-only verification guide");
+  return guide![0];
+}
+
+test("verification: all unresolved reasons offer native instructions, not an action or a host lookup", () => {
+  for (const unresolvedReason of [undefined, "cancel_requested", "cancel_uncertain", "cancel_missing", "send_uncertain"]) {
+    const markup = render({
+      unresolvedReason, unresolvedSince: 1735689600000,
+      conversation: { id: "internal-session", title: "核对一号", workspace: "/workspace/opaque-value" },
+    });
+    const guide = verificationHelp(markup);
+    assert.match(guide, /<summary>在天玄应用中核对<\/summary>/);
+    assert.match(guide, /「对话」.*天枢.*「会话列表」/);
+    assert.match(guide, /「项目」/);
+    assert.doesNotMatch(guide, /「最近」|opaque-value|internal-session|example/);
+    assert.match(guide, /<bdi>核对一号<\/bdi>/);
+    assert.match(guide, /最近消息.*会话状态/);
+    assert.match(guide, /未显示运行状态不代表任务结束/);
+    assert.match(guide, /无法确认.*请勿重发/);
+    assert.doesNotMatch(guide, /<(?:a|button|form|input|script|iframe|img)\b|href=|\/webchat\/api|已停止|已取消|已完成/);
+    assert.match(markup, /本页首次待确认/);
+    assert.match(markup, /浏览器本地时间/);
+    assert.match(markup, /2025-01-01T00:00:00\.000Z/);
+    assert.match(markup, /aria-label="发送" disabled/);
+    assert.match(markup, /disabled="">批准并继续/);
+    assert.doesNotMatch(markup, /aria-label="停止"/);
+  }
+});
+
+test("verification: distinguish Android project sessions, recent sessions and unknown metadata", () => {
+  for (const workspace of ["", "  ", "\n\t", "\u00a0", "\u001c", "\u3000"]) {
+    const guide = verificationHelp(render({
+      unresolvedSince: 1000, conversation: { id: "A", title: "   ", workspace },
+    }));
+    assert.match(guide, /「最近」/);
+    assert.doesNotMatch(guide, /「项目」/);
+    assert.match(guide, /<bdi>新任务<\/bdi>/);
+  }
+  for (const workspace of ["/workspace/opaque-value", "/former/opaque-value/", "opaque-value", "\ufeff"]) {
+    const guide = verificationHelp(render({
+      unresolvedSince: 1000, conversation: { id: "A", title: "项目会话", workspace },
+    }));
+    assert.match(guide, /「项目」/);
+    assert.doesNotMatch(guide, /「最近」|opaque-value/);
+  }
+  for (const conversation of [null, { id: "A" }, { id: "A", workspace: null, title: null },
+    { id: "A", workspace: { path: "opaque-value" }, title: 41 }]) {
+    const guide = verificationHelp(render({ unresolvedSince: 1000, conversation }));
+    assert.match(guide, /「项目」或「最近」/);
+    assert.doesNotMatch(guide, /<bdi>|新任务|opaque-value|undefined|null|object Object/);
+  }
+});
+
+test("verification: title is bounded and isolated as plain text, never a path, ID or control sequence", () => {
+  const help = (title: string) => verificationHelp(render({
+    unresolvedSince: 1000,
+    conversation: { id: "internal-session", title, workspace: "/workspace/opaque-value", lastMessage: "private-message" },
+  }));
+  const escaped = help("<img src=x> & 同名");
+  assert.match(escaped, /<bdi>&lt;img src=x&gt; &amp; 同名<\/bdi>/);
+  assert.doesNotMatch(escaped, /<img|internal-session|opaque-value|private-message/);
+  const long = help("😀".repeat(65) + "hidden-tail");
+  assert.ok(long.includes("<bdi>" + "😀".repeat(64) + "…</bdi>"));
+  assert.doesNotMatch(long, /hidden-tail|�/);
+  for (const title of ["spoof\u202eend", "spoof\u0000end", "spoof\nend", "spoof\u2067end",
+    "spoof\ud800end", "\u200b", "\ufeff"]) {
+    assert.doesNotMatch(help(title), /<bdi>|spoof|新任务/);
+  }
+});
+
+test("verification: network loss and unresolved writes are separate; normal states have no guide", () => {
+  const markup = render({ unresolvedSince: 1000, unresolvedReason: "send_uncertain", offline: true });
+  verificationHelp(markup);
+  assert.match(markup, /实时连接仍中断/);
+  assert.match(markup, /发送结果待确认/);
+  assert.doesNotMatch(render({ unresolvedSince: 1000 }), /实时连接仍中断/);
+  for (const state of [{}, { offline: true }, { activeTaskId: "run" }, { awaitingApproval: true }]) {
+    assert.doesNotMatch(render(state), /task-check-guide|本页首次待确认|在天玄应用中核对/);
+  }
+});

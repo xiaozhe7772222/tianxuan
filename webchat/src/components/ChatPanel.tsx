@@ -48,6 +48,40 @@ const UNCONFIRMED_COPY: Record<UnresolvedReason, string> = {
   send_uncertain: "发送结果待确认，请勿重复提交。",
 };
 
+// Mirror the native session pane's blank/nonblank split, not JS trim()
+// (in particular, separator controls and U+FEFF differ). Never derive a
+// project name or registry key from a workspace path.
+const SESSION_BLANK = /^[\p{Z}\u0009-\u000d\u001c-\u001f]*$/u;
+const TITLE_HINT_LIMIT = 64;
+
+function sessionTitleHint(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  if (SESSION_BLANK.test(value)) return "新任务";
+  // Omit ambiguous labels rather than letting controls reorder the instructions.
+  if (/[\p{Cc}\p{Cs}\p{Bidi_Control}\p{Zl}\p{Zp}]/u.test(value) || !/[^\p{C}\p{Z}]/u.test(value)) return null;
+  // Limit by code point, without copying a potentially long label in full.
+  const prefix = Array.from(value.slice(0, 2 * (TITLE_HINT_LIMIT + 1)));
+  return prefix.length > TITLE_HINT_LIMIT ? prefix.slice(0, TITLE_HINT_LIMIT).join("") + "…" : value;
+}
+
+function NativeTaskGuide({ conversation }: Pick<ChatPanelProps, "conversation">) {
+  const workspace = conversation?.workspace;
+  const section = typeof workspace !== "string"
+    ? "在「项目」或「最近」中"
+    : SESSION_BLANK.test(workspace) ? "在「最近」中" : "展开「项目」下的对应项目，";
+  const title = sessionTitleHint(conversation?.title);
+  return (
+    <details className="task-check-guide">
+      <summary>在天玄应用中核对</summary>
+      <ol>
+        <li>在运行天玄的设备上打开「对话」（天枢），点顶栏的「会话列表」。</li>
+        <li>{section}查找{title ? <>「<bdi>{title}</bdi>」</> : "对应会话"}。</li>
+        <li>对照最近消息和会话状态，注意同名或改名的会话。未显示运行状态不代表任务结束，无法确认时请勿重发。</li>
+      </ol>
+    </details>
+  );
+}
+
 /** 轮播展示智枢与天玄运行时紧密相关的核心能力。 */
 function SlotWordRotator({ words }: { words: string[] }) {
   const [current, setCurrent] = useState(() => Math.floor(Math.random() * words.length));
@@ -387,12 +421,18 @@ export function ChatPanel({
       {globalError && <div className="global-error" role="alert">{globalError}</div>}
 
       {needsConfirmation ? (
-        <div className="task-notice" role="status">
-          <time dateTime={new Date(unresolvedSince).toISOString()}>
-            {new Date(unresolvedSince).toLocaleTimeString("zh-CN", { hour12: false })}
-          </time>{" "}
-          {unresolvedReason ? UNCONFIRMED_COPY[unresolvedReason] : "连接曾中断，上一项任务的状态待确认。"}
-          请在天玄应用中查看。本会话暂不能发送、停止或审批。
+        <div className="task-notice task-check">
+          <div role="status">
+            {unresolvedReason ? UNCONFIRMED_COPY[unresolvedReason] : "连接曾中断，上一项任务的状态待确认。"}
+            {offline && "实时连接仍中断。"}
+            本会话暂不能发送、停止或审批。
+            <span className="task-check-time">
+              本页首次待确认：<time dateTime={new Date(unresolvedSince).toISOString()}>
+                {new Date(unresolvedSince).toLocaleString("zh-CN", { hour12: false })}
+              </time>（浏览器本地时间）
+            </span>
+          </div>
+          <NativeTaskGuide key={`${conversation?.id}:${unresolvedSince}`} conversation={conversation} />
         </div>
       ) : offline ? (
         <div className="task-notice" role="status">实时连接中断，重连前暂停发送和审批。</div>

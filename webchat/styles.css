@@ -801,6 +801,36 @@ button.conversation-section-header:hover {
   line-height: 1.5;
 }
 
+.task-check {
+  max-height: min(45vh, 22rem);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding-bottom: 0;
+}
+
+.task-check-time {
+  display: block;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.task-check-guide summary {
+  min-height: 44px;
+  padding-block: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.task-check-guide ol {
+  margin: 0 0 12px;
+  padding-inline-start: 1.5em;
+}
+
+.task-check-guide li + li {
+  margin-top: 5px;
+}
+
 .global-error {
   flex: 0 0 auto;
   margin: 0 18px;

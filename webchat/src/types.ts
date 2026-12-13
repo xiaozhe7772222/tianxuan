@@ -9,6 +9,7 @@ export interface ConversationCreateTarget {
 export interface Conversation {
   id: string | number;
   mode?: string;
+  workspace?: string;
   title?: string;
   summary?: string;
   lastMessage?: string;
