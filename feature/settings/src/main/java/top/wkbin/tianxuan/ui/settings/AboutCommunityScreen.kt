@@ -72,7 +72,6 @@ fun AboutCommunityScreen(
     val currentVersion = rememberAppVersion()
     val workbenchPreview = context.packageName.endsWith(".workbench")
 
-    // 版本更新弹窗
     when (val state = updateCheckState) {
         is UpdateCheckState.Success -> {
             if (state.info.hasUpdate) {
@@ -166,17 +165,14 @@ fun AboutCommunityScreen(
                     modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
                 )
                 SettingsGroup {
-                    if (workbenchPreview) WorkbenchUpdatesRow(currentVersion) { openBrowser(context, "$REPO_URL/releases") }
-                    else {
+                    if (workbenchPreview) WorkbenchUpdatesRow(currentVersion) { openBrowser(context, "$REPO_URL/releases") } else {
                         SettingsRow(
                             icon = RuntimeIconName.Update,
                             title = "检查新版本",
                             subtitle = "基于 GitHub Releases 自动检测与在线升级",
                             value = if (updateCheckState is UpdateCheckState.Checking) "检查中…" else "v$currentVersion",
                             onClick = {
-                                    if (updateCheckState !is UpdateCheckState.Checking) {
-                                    viewModel.checkForUpdates(currentVersion)
-                                }
+                                    if (updateCheckState !is UpdateCheckState.Checking) viewModel.checkForUpdates(currentVersion)
                             },
                         )
                     }
