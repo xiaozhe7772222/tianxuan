@@ -120,18 +120,22 @@ pub fn estimate_harness_payload_bytes_v0460(messages: &[HarnessMessage]) -> Byte
 /// messages or normalizing split surrogates in either projection.
 pub fn estimate_projected_payload_bytes_v0460(view: &UserProjection<'_>) -> ByteEstimate {
     let mut total = ByteEstimate::default();
-    for (index, row) in view.base().original().iter().enumerate() {
-        let edit = view.change_at(index);
-        let replacement = edit
-            .map(|change| change.text.as_slice())
-            .or_else(|| view.base().replacement_at(index));
-        total.merge(harness_row(
-            row,
-            replacement,
-            edit.is_some_and(|c| c.images_omitted),
-        ));
+    for index in 0..view.base().original().len() {
+        total.merge(projected_row(view, index));
     }
     total
+}
+
+pub(super) fn projected_row(view: &UserProjection<'_>, index: usize) -> ByteEstimate {
+    let edit = view.change_at(index);
+    let replacement = edit
+        .map(|change| change.text.as_slice())
+        .or_else(|| view.base().replacement_at(index));
+    harness_row(
+        &view.base().original()[index],
+        replacement,
+        edit.is_some_and(|c| c.images_omitted),
+    )
 }
 
 pub(super) fn api_row(

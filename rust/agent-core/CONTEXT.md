@@ -228,3 +228,23 @@ node tools/byte-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u test
 ```
 
 固定 13 个 Kotlin blob、8 个本地 jar。1 项内部算术测试、7 项集成测试对照 [JVM 结果](tests/fixtures/byte.tsv)：65,536 个 UTF-16 码元逐个测试单码元、前接高代理、后接低代理、双端接代理四种组合（262,144 项）；另有 10 个显式序列、11 个 Harness 与 9 个 API 合成向量的逐行估算和 2,560 个有序子集，以及 14 个旧结果与巨型用户消息叠加组合。所有计算离线完成。
+
+## R36 · Harness 体积治理的只读覆盖
+
+`ContextWindowPolicy.kt:35–37、707–751、832–855`。原 `session/ApiContextAssembler.kt:218–220` 即使关闭 token 压缩，仍独立走体积预检。这里接收调用方传入的消息或既有 R31/R34 覆盖层，不读取真实图片，不实现前面的降采样。`SizePlan` 仅含本次改动、原行索引和估算诊断；没有记录改写、工具调用或网络行为。
+
+| 步骤 | 旧行为 |
+| --- | --- |
+| 入口 | 空表或非正上限不估算；在上限内不改。默认上限取 R35 的 4 MiB 常量，Rust 入口要求显式传入。默认调用表按全局最后同 ID，另可传显式映射。 |
+| 选中 | 仅 ToolResult 输出长度严格大于 7,500 可选。按当前 UTF-16 长度而非估算字节取最大，同长选最早。Rust 用带次序的堆，缩短后重新入选；同一行可能多次处理。 |
+| 正文 | 不超过 7,580 码元则原样；否则保留前 6,000、后 1,500 和省略数标记。另加原成功状态、工具名、对象线索与回读文字。线索先查 path，缺失、null 或不支持的复合值才查 command；空白 path 仍阻止回落。对象线索取 180 码元，完整提示按 JVM 空白修剪。所有这些文字均不可信，并非授权或可执行内容。 |
+| 停止 | 新长度未缩短就**停止整个正文循环**，不跳到次长者。例如合成行 17 的长 ID 让最大候选无法缩短，另一条本可压缩的结果也保留。缩短时按新旧行估算差更新，是否再次尝试取决于总字节估算。 |
+| 图片 | 仍超限才从旧到新整组省略 UserMessage 的剩余图片引用，给当前用户正文加数量标记，不会省略其他行的字段。原文有 1 字符图片引用的合成例 16 从 130 增至 230 字节，说明这不是硬上界。 |
+
+```sh
+cargo test --locked --offline --lib context::limit
+cargo test --locked --offline --test harness_limit
+node tools/harness-limit-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/harness-limit.tsv -
+```
+
+校验 13 个 Kotlin blob、8 个本地 jar，执行 `ContextWindowPolicyTest.kt:745–784` 的 3 个原测试体。2 项内部测试包含 880 个工具提示组合与有符号增量回绕；7 项集成测试核验 [348 个合成历史/限额组合](tests/fixtures/harness-limit.tsv) 的列表复用、原行索引、精确 UTF-16 摘要与处理前后字节估算。136 个发生改动，126 个正上限组合在结束后估算仍超线。仅是固定夹具结果，不能推断设备、网关或实际请求表现。

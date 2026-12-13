@@ -71,6 +71,16 @@ pub struct UserProjection<'a> {
 }
 
 impl<'a> UserProjection<'a> {
+    pub(super) fn unchanged(base: Projection<'a>) -> Self {
+        Self {
+            base,
+            changed: BTreeMap::new(),
+            original_total: None,
+            nominal_overage: None,
+            arithmetic_wrapped: false,
+        }
+    }
+
     pub fn base(&self) -> &Projection<'a> {
         &self.base
     }
@@ -114,13 +124,7 @@ pub fn truncate_projected_v0460(
     limit: i32,
 ) -> Result<UserProjection<'_>, FitError> {
     let messages = base.original();
-    let mut result = UserProjection {
-        base,
-        changed: BTreeMap::new(),
-        original_total: None,
-        nominal_overage: None,
-        arithmetic_wrapped: false,
-    };
+    let mut result = UserProjection::unchanged(base);
     if limit <= 0 || messages.is_empty() {
         return Ok(result);
     }

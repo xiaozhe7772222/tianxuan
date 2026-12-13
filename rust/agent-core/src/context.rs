@@ -6,6 +6,7 @@ pub mod compact;
 pub mod folding;
 pub mod giant;
 mod jvm_letters;
+pub mod limit;
 pub mod pre_fold;
 pub mod prompt;
 pub mod schema;

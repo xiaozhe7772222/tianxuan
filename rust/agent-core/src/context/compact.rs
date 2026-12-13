@@ -92,9 +92,9 @@ fn quoted_units(raw: &str) -> Option<Vec<u16>> {
     Some(out)
 }
 
-fn path_hint(args: Option<&ToolArguments>) -> Option<Vec<u16>> {
+pub(super) fn primitive_hint(args: Option<&ToolArguments>, key: &str) -> Option<Vec<u16>> {
     let object = serde_json::from_str::<HashMap<String, &RawValue>>(args?.as_json()).ok()?;
-    let raw = object.get("path")?.get();
+    let raw = object.get(key)?.get();
     match raw.as_bytes().first()? {
         b'"' => quoted_units(raw),
         b'{' | b'[' | b'n' => None,              // composite, or null
@@ -106,7 +106,7 @@ fn marker(out: &mut Vec<u16>, kind: Family, omitted: usize, args: Option<&ToolAr
     match kind {
         Family::Read => {
             out.extend(format!("... [历史 read 输出已压缩，省略 {omitted} 行]").encode_utf16());
-            if let Some(path) = path_hint(args) {
+            if let Some(path) = primitive_hint(args, "path") {
                 out.extend("（文件: ".encode_utf16());
                 out.extend(path);
                 out.extend("）".encode_utf16());
