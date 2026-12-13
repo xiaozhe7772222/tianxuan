@@ -8,6 +8,7 @@ import { Icon } from "./Icon";
 const SAVE_MESSAGES = {
   saving: "正在保存。可继续编辑，收到结果后再保存或切换文件。",
   saved: "文件已保存。",
+  receipt_only: "已收到保存回执，请在天玄应用中核对结果。",
   newer: "上一版已保存，当前修改尚未保存。",
   uncertain: "上次保存结果待确认。请先在天玄应用中核对文件，再决定是否覆盖。",
 } as const;
@@ -19,6 +20,7 @@ interface ContextPaneProps {
   workspaceItems: WorkspaceListItem[];
   workspaceListIssue: string;
   workspaceFilePath: string | null;
+  workspaceTargetLost: boolean;
   workspaceContent: string;
   workspaceDirty: boolean;
   workspaceWriteUsage: WorkspaceWriteUsage | null;
@@ -59,6 +61,7 @@ export function ContextPane({
   workspaceItems,
   workspaceListIssue,
   workspaceFilePath,
+  workspaceTargetLost,
   workspaceContent,
   workspaceDirty,
   workspaceWriteUsage,
@@ -73,7 +76,7 @@ export function ContextPane({
 }: ContextPaneProps) {
   const saving = workspaceSaveStatus === "saving";
   const uncertain = workspaceSaveStatus === "uncertain";
-  const saveButton = saving ? "保存中" : uncertain ? "再次保存" : "保存";
+  const saveButton = saving ? "保存中" : uncertain && !workspaceTargetLost ? "再次保存" : "保存";
   return (
     <aside className="context-pane">
       <div className="mobile-context-header">
@@ -93,7 +96,7 @@ export function ContextPane({
             </button>
           </div>
           <div className="header-actions">
-            {workspaceFilePath && (
+            {workspaceFilePath && !workspaceTargetLost && (
               <a className="quiet-link" href={workspaceDownloadUrl(workspaceFilePath)} title="下载文件">
                 <Icon name="download" size={15} /><span>下载</span>
               </a>
@@ -106,7 +109,7 @@ export function ContextPane({
               type="button"
               aria-label={saving ? "正在保存工作区文件" : `${saveButton}工作区文件`}
               aria-describedby={workspaceWriteUsage ? "workspace-save-usage" : undefined}
-              disabled={saving || !workspaceDirty || !workspaceFilePath || !workspaceWriteUsage?.allowed}
+              disabled={saving || workspaceTargetLost || !workspaceDirty || !workspaceFilePath || !workspaceWriteUsage?.allowed}
               onClick={onWorkspaceSave}
             ><Icon name="save" size={14} /><span>{saveButton}</span></button>
           </div>
@@ -137,10 +140,17 @@ export function ContextPane({
           <div className="workspace-editor-wrap">
             <div className="workspace-editor-heading">
               <p>{workspaceFilePath || "选择文件以查看或编辑"}</p>
+              {workspaceTargetLost && (
+                <div className="workspace-file-issue" role="alert">
+                  列表已变化，无法核对原文件。已暂停保存和下载。请先复制要保留的内容，再从列表重新打开文件。
+                </div>
+              )}
               {workspaceFileIssue && <div className="workspace-file-issue" role="alert">{workspaceFileIssue}</div>}
               {workspaceSaveStatus !== "idle" && (
                 <div className={uncertain ? "workspace-file-issue" : "workspace-save-result"} role={uncertain ? "alert" : "status"}>
-                  {SAVE_MESSAGES[workspaceSaveStatus]}
+                  {workspaceTargetLost && saving ? "已提交，正在等待保存回执。"
+                    : workspaceTargetLost && uncertain ? "上次保存结果待确认，请在天玄应用中核对。"
+                    : SAVE_MESSAGES[workspaceSaveStatus]}
                 </div>
               )}
             </div>

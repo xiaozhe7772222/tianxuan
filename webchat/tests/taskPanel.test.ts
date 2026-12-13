@@ -345,3 +345,39 @@ test("workspace children: keep the safe row's leading and repeated spaces in the
     assert.match(rules, /white-space:\s*pre;/);
   }
 });
+
+function targetPanel(extra: object) {
+  const { ContextPane } = load("./ContextPane");
+  return renderToStaticMarkup(createElement(ContextPane, {
+    workspacePath: "/workspace/demo", workspaceFilePath: "/workspace/demo/notes.txt",
+    workspaceItems: [], workspaceListIssue: "", workspaceContent: "editable",
+    workspaceDirty: true, workspaceFileIssue: "", workspaceSaveStatus: "idle",
+    workspaceWriteUsage: { allowed: true, jsonUtf8Bytes: 70, contentUtf16Units: 8 },
+    workspaceTargetLost: true, ...extra,
+  }));
+}
+
+test("workspace target: disable save and withdraw the download link, not the editor or the user's text", () => {
+  const markup = targetPanel({});
+  assert.match(markup, /role="alert">[^<]*无法核对原文件/);
+  assert.match(markup, /保存和下载/);
+  assert.match(markup, /复制.*重新打开/);
+  assert.match(markup, /primary-small-button[^>]*disabled/);
+  assert.match(markup, />editable<\/textarea>/);
+  assert.doesNotMatch(markup, /<textarea[^>]*disabled|href=|文件已删除|申请权限/);
+  const valid = targetPanel({ workspaceTargetLost: false });
+  assert.match(valid, /href="\/webchat\/api\/workspaces\/download/);
+  assert.doesNotMatch(valid, /无法核对原文件|primary-small-button[^>]*disabled/);
+});
+
+test("workspace target: stale in-flight, receipt-only and uncertain states never invite an overwrite", () => {
+  for (const [workspaceSaveStatus, pattern] of [
+    ["saving", /等待保存回执/], ["receipt_only", /收到保存回执/], ["uncertain", /上次保存结果待确认/],
+  ] as const) {
+    const markup = targetPanel({ workspaceSaveStatus });
+    assert.match(markup, pattern);
+    assert.match(markup, /无法核对原文件/);
+    assert.match(markup, /primary-small-button[^>]*disabled/);
+    assert.doesNotMatch(markup, /文件已保存|上一版已保存|再次保存|决定是否覆盖|href=|<textarea[^>]*disabled/);
+  }
+});

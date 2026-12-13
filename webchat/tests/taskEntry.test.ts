@@ -1860,3 +1860,269 @@ test("workspace children: stale malformed or failed replies never retire a newer
     assert.equal(pane(ui).workspaceContent, "still available");
   }
 });
+
+const demoRoot = rootEntry("demo", demoFolder);
+const otherRoot = rootEntry("other", "/workspace/other");
+const note = childEntry("notes.txt");
+async function openNote() {
+  const ui = await childView([note]);
+  selectListed(pane(ui), note.path);
+  ui.files[0].reply.resolve({ content: "on disk" });
+  await flush();
+  pane(ui).onWorkspaceContent("local draft");
+  return ui;
+}
+
+async function replyListing(ui: ReturnType<typeof fixture>, path: string, items: unknown[]) {
+  assert.equal(ui.listedPaths.at(-1), path);
+  ui.listings.at(-1)!.resolve({ path, items });
+  await flush();
+}
+function noTargetSave(ui: ReturnType<typeof fixture>, view = pane(ui)) {
+  const before = [ui.calls.length, ui.confirmations.length];
+  view.onWorkspaceSave();
+  assert.deepEqual([ui.calls.length, ui.confirmations.length], before);
+}
+
+test("workspace target: a removed, rebound or unusable root disables both current and captured saves", async () => {
+  for (const roots of [[], [otherRoot], [rootEntry("demo", "/workspace/renamed")],
+    [rootEntry("demo", "/sdcard/demo")], [rootEntry("demo", "/workspace/container/demo")],
+    [demoRoot, rootEntry("alias", demoFolder)]]) {
+    const ui = await openNote();
+    const old = pane(ui);
+    old.onWorkspacePath();
+    await replyListing(ui, "/workspace", roots);
+    assert.equal(pane(ui).workspaceTargetLost, true);
+    noTargetSave(ui, old);
+    noTargetSave(ui);
+    assert.equal(pane(ui).workspaceFilePath, note.path);
+    assert.equal(pane(ui).workspaceContent, "local draft");
+    assert.equal(pane(ui).workspaceDirty, true);
+    assert.equal(ui.files.length, 1);
+  }
+});
+
+test("workspace target: the file must still be a unique, selectable file in its own directory", async () => {
+  for (const items of [[], [childEntry("Notes.txt")], [childEntry(note.name, true)],
+    [note, note], [{ ...note, name: "new.txt" }], [{ ...note, path: demoFolder + "/other.txt" }]]) {
+    const ui = await openNote();
+    const old = pane(ui);
+    old.onWorkspaceRefresh();
+    await replyListing(ui, demoFolder, items);
+    noTargetSave(ui, old);
+    noTargetSave(ui);
+    assert.equal(pane(ui).workspaceTargetLost, true);
+    assert.equal(pane(ui).workspaceContent, "local draft");
+    assert.equal(pane(ui).workspaceDirty, true);
+    assert.equal(ui.files.length, 1);
+  }
+});
+
+test("workspace target: verify each ancestor, not look-alike directory names", async () => {
+  for (const items of [[], [childEntry("docs2", true)], [childEntry("docs")], [childEntry("docs", true)]]) {
+    const directory = childEntry("docs", true);
+    const nested = childEntry("nested", true, directory.path);
+    const file = childEntry("x.txt", false, nested.path);
+    const ui = await childView([directory]);
+    selectListed(pane(ui), directory.path);
+    await replyListing(ui, directory.path, [nested]);
+    selectListed(pane(ui), nested.path);
+    await replyListing(ui, nested.path, [file]);
+    selectListed(pane(ui), file.path);
+    ui.files[0].reply.resolve({ content: "nested" });
+    await flush();
+    pane(ui).onWorkspaceContent("hold");
+    pane(ui).onWorkspacePath();
+    await replyListing(ui, directory.path, [nested]);
+    assert.equal(pane(ui).workspaceTargetLost, false);
+    pane(ui).onWorkspacePath();
+    await replyListing(ui, demoFolder, items);
+    const missing = items[0]?.name !== "docs" || !items[0].isDirectory;
+    assert.equal(pane(ui).workspaceTargetLost, missing);
+    if (missing) noTargetSave(ui);
+    else {
+      pane(ui).onWorkspaceSave();
+      assert.equal((ui.files[1].body as { path: string }).path, file.path);
+      ui.files[1].reply.resolve({ saved: true });
+      await flush();
+    }
+  }
+});
+
+test("workspace target: matching rows cannot silently restore an old binding, even via a stale editor callback", async () => {
+  const ui = await openNote();
+  const captured = pane(ui);
+  captured.onWorkspaceRefresh();
+  await replyListing(ui, demoFolder, []);
+  const locked = pane(ui);
+  locked.onWorkspaceRefresh();
+  await replyListing(ui, demoFolder, [note]);
+  captured.onWorkspaceContent("continued edits");
+  assert.equal(pane(ui).workspaceContent, "continued edits");
+  assert.equal(pane(ui).workspaceTargetLost, true);
+  for (const view of [captured, locked, pane(ui)]) noTargetSave(ui, view);
+
+  // Cancel, fail and then explicitly succeed at opening the matching row.
+  selectListed(pane(ui), note.path);
+  assert.equal(ui.confirmations.length, 1);
+  assert.equal(ui.files.length, 1);
+  ui.allowDiscard(true);
+  selectListed(pane(ui), note.path);
+  ui.files[1].reply.reject(new Error("synthetic"));
+  await flush();
+  assert.equal(pane(ui).workspaceTargetLost, true);
+  assert.equal(pane(ui).workspaceContent, "continued edits");
+  noTargetSave(ui);
+  selectListed(pane(ui), note.path);
+  ui.files[2].reply.resolve({ content: "fresh" });
+  await flush();
+  assert.equal(pane(ui).workspaceTargetLost, false);
+  assert.equal(pane(ui).workspaceDirty, false);
+  captured.onWorkspaceContent("obsolete");
+  assert.equal(pane(ui).workspaceContent, "fresh");
+  pane(ui).onWorkspaceContent("manual revision");
+  noTargetSave(ui, captured);
+  noTargetSave(ui, locked);
+  assert.deepEqual(ui.files.map(file => file.method), ["GET", "GET", "GET"]);
+  pane(ui).onWorkspaceSave();
+  assert.equal((ui.files[3].body as { content: string }).content, "manual revision");
+  ui.files[3].reply.resolve({ saved: true });
+  await flush();
+  assert.equal(pane(ui).workspaceSaveStatus, "saved");
+});
+
+test("workspace target: a denied pending read cannot reopen a stale row after it reappears", async () => {
+  const ui = await openNote();
+  ui.allowDiscard(true);
+  selectListed(pane(ui), note.path);
+  assert.equal(ui.files.length, 2);
+  ui.emit({ path: note.path }, "workspace_changed");
+  await replyListing(ui, demoFolder, []);
+  ui.emit({ path: note.path }, "workspace_changed");
+  await replyListing(ui, demoFolder, [note]);
+  ui.files[1].reply.resolve({ content: "late" });
+  await flush();
+  assert.equal(pane(ui).workspaceContent, "local draft");
+  assert.equal(pane(ui).workspaceTargetLost, true);
+  assert.equal(pane(ui).workspaceDirty, true);
+  noTargetSave(ui);
+});
+
+test("workspace target: a disproved pending switch keeps the still-valid original file and draft", async () => {
+  const ui = await editor();
+  pane(ui).onWorkspaceContent("original revision");
+  ui.allowDiscard(true);
+  selectListed(pane(ui), otherPath);
+  ui.emit({ path: otherPath }, "workspace_changed");
+  await replyListing(ui, demoFolder, [childEntry(syntheticPath.slice(demoFolder.length + 1))]);
+  ui.files[1].reply.resolve({ content: "obsolete" });
+  await flush();
+  assert.equal(pane(ui).workspaceFilePath, syntheticPath);
+  assert.equal(pane(ui).workspaceContent, "original revision");
+  assert.match(pane(ui).workspaceFileIssue, /列表已变化/);
+  assert.equal(pane(ui).workspaceTargetLost, false);
+  assert.equal(pane(ui).workspaceDirty, true);
+  pane(ui).onWorkspaceSave();
+  assert.equal((ui.files[2].body as { path: string }).path, syntheticPath);
+  ui.files[2].reply.resolve({ saved: true });
+  await flush();
+});
+
+test("workspace target: a PUT already sent stays a receipt, not proof of a current target", async () => {
+  for (const newer of [false, true]) {
+    const ui = await openNote();
+    const old = pane(ui);
+    old.onWorkspaceSave();
+    if (newer) pane(ui).onWorkspaceContent("newer draft");
+    ui.emit({ path: note.path }, "workspace_changed");
+    await replyListing(ui, demoFolder, []);
+    assert.equal(pane(ui).workspaceSaveStatus, "saving");
+    assert.equal(pane(ui).workspaceTargetLost, true);
+    ui.files[1].reply.resolve({ saved: true });
+    await flush();
+    assert.equal(pane(ui).workspaceDirty, true);
+    assert.equal(pane(ui).workspaceSaveStatus, "receipt_only");
+    assert.equal(pane(ui).workspaceContent, newer ? "newer draft" : "local draft");
+    noTargetSave(ui, old);
+    noTargetSave(ui);
+    assert.deepEqual(ui.files.map(file => file.method), ["GET", "PUT"]);
+  }
+});
+
+test("workspace target: a missing write receipt cannot bypass the target lock through retry confirmation", async () => {
+  for (const receiptFirst of [false, true]) {
+    const ui = await openNote();
+    pane(ui).onWorkspaceSave();
+    if (receiptFirst) { ui.files[1].reply.resolve({}); await flush(); }
+    pane(ui).onWorkspaceRefresh();
+    await replyListing(ui, demoFolder, []);
+    if (!receiptFirst) { ui.files[1].reply.reject(new Error("lost")); await flush(); }
+    ui.allowDiscard(true);
+    assert.equal(pane(ui).workspaceSaveStatus, "uncertain");
+    assert.equal(pane(ui).workspaceTargetLost, true);
+    noTargetSave(ui);
+    assert.equal(ui.confirmations.length, 0);
+    assert.equal(pane(ui).workspaceContent, "local draft");
+    assert.deepEqual(ui.files.map(file => file.method), ["GET", "PUT"]);
+  }
+});
+
+test("workspace target: a formerly clean file stays protected when editing starts after its removal", async () => {
+  const ui = await openNote();
+  pane(ui).onWorkspaceSave();
+  ui.files[1].reply.resolve({ saved: true });
+  await flush();
+  assert.equal(pane(ui).workspaceDirty, false);
+  pane(ui).onWorkspaceRefresh();
+  await replyListing(ui, demoFolder, []);
+  assert.equal(pane(ui).workspaceTargetLost, true);
+  assert.equal(pane(ui).workspaceSaveStatus, "receipt_only");
+  pane(ui).onWorkspaceContent("later edit");
+  noTargetSave(ui);
+  assert.equal(pane(ui).workspaceContent, "later edit");
+  assert.equal(pane(ui).workspaceDirty, true);
+  assert.equal(ui.files.length, 2);
+});
+
+test("workspace target: stale, failed, malformed or unrelated listings are not proof of a changed target", async () => {
+  const ui = await openNote();
+  const old = pane(ui);
+  old.onWorkspaceRefresh();
+  old.onWorkspaceRefresh();
+  await replyListing(ui, demoFolder, [note]);
+  ui.listings[1].resolve({ path: demoFolder, items: [] });
+  await flush();
+  for (const payload of [new Error("offline"), null, { path: "/workspace/other", items: [] }, { path: demoFolder, items: "invalid" }]) {
+    pane(ui).onWorkspaceRefresh();
+    const ticket = ui.listings.at(-1)!;
+    if (payload instanceof Error) ticket.reject(payload);
+    else ticket.resolve(payload);
+    await flush();
+    assert.notEqual(pane(ui).workspaceTargetLost, true);
+  }
+  pane(ui).onWorkspaceRefresh();
+  const unrelated = childEntry("notes.txt-backup", true);
+  await replyListing(ui, demoFolder, [note, unrelated]);
+  selectListed(pane(ui), unrelated.path);
+  await replyListing(ui, unrelated.path, []);
+  assert.notEqual(pane(ui).workspaceTargetLost, true);
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 0);
+  assert.equal((ui.files[1].body as { path: string }).path, note.path);
+  ui.files[1].reply.resolve({ saved: true });
+  await flush();
+  assert.equal(pane(ui).workspaceDirty, false);
+});
+
+test("workspace target: a matching update during our own save is not evidence of another writer", async () => {
+  const ui = await openNote();
+  pane(ui).onWorkspaceSave();
+  ui.emit({ path: note.path }, "workspace_changed");
+  await replyListing(ui, demoFolder, [{ ...note, size: 42 }]);
+  ui.files[1].reply.resolve({ saved: true });
+  await flush();
+  assert.notEqual(pane(ui).workspaceTargetLost, true);
+  assert.equal(pane(ui).workspaceSaveStatus, "saved");
+  assert.equal(pane(ui).workspaceDirty, false);
+  assert.deepEqual(ui.files.map(file => file.method), ["GET", "PUT"]);
+});

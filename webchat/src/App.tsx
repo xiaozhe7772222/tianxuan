@@ -17,6 +17,7 @@ import { TaskUiState, type UiRun } from "./taskUiState";
 import { prepareWorkspaceWrite } from "./workspaceWrite";
 import { reviewWorkspaceRoots, ROOT_LIST_ISSUE, WORKSPACE_ROOT } from "./workspaceRoots";
 import { CHILD_LIST_ISSUE, reviewWorkspaceChildren, type WorkspaceListItem } from "./workspaceChildren";
+import { excludesEditorTarget } from "./workspaceSelection";
 import type {
   ApprovalRequest,
   ApprovalResult,
@@ -42,6 +43,8 @@ interface WorkspaceEditor {
   readonly file: { readonly path: string };
   readonly content: string;
   readonly dirty: boolean;
+  // Once contradicted, only a new successful file opening can restore a binding.
+  readonly targetLost?: true;
 }
 
 const TOKEN_STORAGE_KEY = "tianxuan_webchat_token";
@@ -112,7 +115,7 @@ export default function App() {
   const [workspaceSaveStatus, setWorkspaceSaveStatus] = useState<WorkspaceSaveStatus>("idle");
   const latestSave = useRef<WorkspaceSaveStatus>("idle");
   const latestEditor = useRef<WorkspaceEditor | null>(null);
-  const pendingFileRead = useRef<object | null>(null);
+  const pendingFileRead = useRef<{ path: string } | null>(null);
   const pendingListing = useRef<{ foreground: boolean } | null>(null);
   const workspaceFilePath = workspaceEditor?.file.path ?? null;
   const workspaceContent = workspaceEditor?.content ?? "";
@@ -306,7 +309,23 @@ export default function App() {
     }
   }
 
+  function checkWorkspaceTargets(path: string, rows: WorkspaceListItem[]) {
+    const editor = latestEditor.current;
+    if (editor && !editor.targetLost && excludesEditorTarget(path, rows, editor.file.path)) {
+      // Keep this opening, all edits and any pending write. Replacing the
+      // snapshot also revokes Save callbacks captured before this render.
+      latestEditor.current = { ...editor, targetLost: true };
+      setWorkspaceEditor(latestEditor.current);
+      if (latestSave.current === "saved" || latestSave.current === "newer") updateWorkspaceSave("receipt_only");
+    }
+    if (pendingFileRead.current && excludesEditorTarget(path, rows, pendingFileRead.current.path)) {
+      pendingFileRead.current = null;
+      setWorkspaceFileIssue("列表已变化，未打开所选文件。请刷新后重新选择。");
+    }
+  }
+
   function showWorkspaceListing(path: string, rows: WorkspaceListItem[], issue = "") {
+    if (!issue) checkWorkspaceTargets(path, rows);
     latestItems.current = rows;
     workspacePathRef.current = path;
     setWorkspacePath(path);
@@ -589,7 +608,7 @@ export default function App() {
     if (latestEditor.current?.dirty
         && !window.confirm("当前文件有未保存的修改。成功打开所选文件后将放弃这些修改，继续吗？")) return;
     pendingListing.current = null;
-    const ticket = {};
+    const ticket = { path };
     pendingFileRead.current = ticket;
     setWorkspaceFileIssue("");
     try {
@@ -619,7 +638,7 @@ export default function App() {
   }
 
   async function saveWorkspaceFile() {
-    if (!workspaceEditor || latestEditor.current !== workspaceEditor
+    if (!workspaceEditor || workspaceEditor.targetLost || latestEditor.current !== workspaceEditor
         || !workspaceWrite?.usage.allowed || latestSave.current === "saving") return;
     if (latestSave.current === "uncertain"
         && !window.confirm("上次保存结果待确认。请先在天玄应用中核对文件。确定用当前草稿覆盖目标文件吗？")) return;
@@ -634,6 +653,9 @@ export default function App() {
       });
       if (receipt?.saved !== true) {
         updateWorkspaceSave("uncertain");
+      } else if (latestEditor.current?.targetLost) {
+        // The host acknowledged a write, but this may no longer identify the file.
+        updateWorkspaceSave("receipt_only");
       } else if (latestEditor.current !== workspaceEditor) {
         updateWorkspaceSave("newer");
       } else {
@@ -837,6 +859,7 @@ export default function App() {
           workspaceItems={workspaceItems}
           workspaceListIssue={workspaceListIssue}
           workspaceFilePath={workspaceFilePath}
+          workspaceTargetLost={workspaceEditor?.targetLost === true}
           workspaceContent={workspaceContent}
           workspaceDirty={workspaceDirty}
           workspaceWriteUsage={workspaceWrite?.usage ?? null}
@@ -856,8 +879,9 @@ export default function App() {
           }}
           onWorkspaceRefresh={() => void loadWorkspace()}
           onWorkspaceContent={(content) => {
-            if (!workspaceEditor || latestEditor.current?.file !== workspaceEditor.file) return;
-            replaceWorkspaceEditor({ ...workspaceEditor, content, dirty: true });
+            const current = latestEditor.current;
+            if (!workspaceEditor || !current || current.file !== workspaceEditor.file) return;
+            replaceWorkspaceEditor({ ...current, content, dirty: true });
           }}
           onWorkspaceSave={() => void saveWorkspaceFile()}
         />
