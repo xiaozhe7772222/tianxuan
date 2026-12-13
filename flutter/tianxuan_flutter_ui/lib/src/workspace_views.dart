@@ -1,9 +1,25 @@
 part of 'ide_shell.dart';
 
+typedef _OpenFile = void Function(String path, {bool keyboard});
+
+/// Only explicit activation keys hand focus to the editor. In particular,
+/// a tap while a hardware key is held must still behave as a pointer tap.
+Widget _fileKeys(String path, _OpenFile open, Widget child) {
+  void activate() => open(path, keyboard: true);
+  return CallbackShortcuts(
+    bindings: {
+      const SingleActivator(LogicalKeyboardKey.enter): activate,
+      const SingleActivator(LogicalKeyboardKey.numpadEnter): activate,
+      const SingleActivator(LogicalKeyboardKey.space): activate,
+    },
+    child: child,
+  );
+}
+
 class _Files extends StatelessWidget {
   const _Files({required this.work, required this.onOpen});
   final WorkspaceController work;
-  final ValueChanged<String> onOpen;
+  final _OpenFile onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -90,37 +106,37 @@ class _Files extends StatelessWidget {
                       final entry = items[index - 1];
                       final path = work.childPath(entry);
                       final selected = path == work.current?.path;
-                      return Material(
-                        color: selected ? _active : Colors.transparent,
-                        borderRadius: BorderRadius.circular(8),
-                        child: InkWell(
-                          key: ValueKey('ide.file.' + path),
+                      final row = Tooltip(
+                        message: path,
+                        child: Material(
+                          color: selected ? _active : Colors.transparent,
                           borderRadius: BorderRadius.circular(8),
-                          onTap: () {
-                            if (entry.isDirectory) {
-                              unawaited(work.browse(path));
-                            } else {
-                              onOpen(path);
-                            }
-                          },
-                          child: SizedBox(
-                            height: 46,
-                            child: Row(
-                              children: [
-                                const SizedBox(width: 10),
-                                Icon(
-                                  entry.isDirectory
-                                      ? Icons.folder_outlined
-                                      : Icons.description_outlined,
-                                  size: 18,
-                                  color: entry.isDirectory || selected
-                                      ? _accent
-                                      : _muted,
-                                ),
-                                const SizedBox(width: 9),
-                                Expanded(
-                                  child: Tooltip(
-                                    message: entry.name,
+                          child: InkWell(
+                            key: ValueKey('ide.file.' + path),
+                            borderRadius: BorderRadius.circular(8),
+                            onTap: () {
+                              if (entry.isDirectory) {
+                                unawaited(work.browse(path));
+                              } else {
+                                onOpen(path);
+                              }
+                            },
+                            child: SizedBox(
+                              height: 46,
+                              child: Row(
+                                children: [
+                                  const SizedBox(width: 10),
+                                  Icon(
+                                    entry.isDirectory
+                                        ? Icons.folder_outlined
+                                        : Icons.description_outlined,
+                                    size: 18,
+                                    color: entry.isDirectory || selected
+                                        ? _accent
+                                        : _muted,
+                                  ),
+                                  const SizedBox(width: 9),
+                                  Expanded(
                                     child: Text(
                                       entry.name,
                                       maxLines: 1,
@@ -131,18 +147,21 @@ class _Files extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                ),
-                                if (entry.isDirectory)
-                                  const Icon(
-                                    Icons.chevron_right_rounded,
-                                    size: 17,
-                                  ),
-                                const SizedBox(width: 8),
-                              ],
+                                  if (entry.isDirectory)
+                                    const Icon(
+                                      Icons.chevron_right_rounded,
+                                      size: 17,
+                                    ),
+                                  const SizedBox(width: 8),
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       );
+                      return entry.isDirectory
+                          ? row
+                          : _fileKeys(path, onOpen, row);
                     },
                   ),
           ),
@@ -195,7 +214,7 @@ class _Editor extends StatelessWidget {
   final FocusNode editorFocus;
   final VoidCallback onFiles;
   final bool treeVisible;
-  final ValueChanged<String> onOpen;
+  final _OpenFile onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -221,14 +240,18 @@ class _Editor extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               if (treeVisible && first != null)
-                TextButton.icon(
-                  key: const ValueKey('ide.openFirst'),
-                  onPressed: () => onOpen(work.childPath(first)),
-                  icon: const Icon(Icons.description_outlined),
-                  label: Text(
-                    '打开 ' + first.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                _fileKeys(
+                  work.childPath(first),
+                  onOpen,
+                  TextButton.icon(
+                    key: const ValueKey('ide.openFirst'),
+                    onPressed: () => onOpen(work.childPath(first)),
+                    icon: const Icon(Icons.description_outlined),
+                    label: Text(
+                      '打开 ' + first.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 )
               else if (treeVisible)
@@ -297,7 +320,7 @@ class _Editor extends StatelessWidget {
                   else
                     IconButton(
                       key: const ValueKey('ide.save'),
-                      tooltip: '保存 (Ctrl+S)',
+                      tooltip: '保存（Ctrl+S / ⌘S）',
                       onPressed: active.dirty ? save : null,
                       icon: const Icon(Icons.save_outlined),
                     ),

@@ -26,3 +26,36 @@
 - `flutter test --no-pub test/quick_open_test.dart`：冷启动、触控与按键、组合输入、跨目录草稿、匹配与无匹配、迟到回包、重试、同名对象、切换项目、宿主输入隔离及长列表读屏语义。覆盖逻辑宽度 320、599、600、839、840、960、1280，另含大字体与模拟键盘占位。
 - `flutter test --no-pub`：联跑路由、目录、保存、面板与草稿对比。仅为 Flutter 组件和模拟输入验证，不证明 Android 按键映射、TalkBack 朗读顺序、终端进程或云端 APK 的集成。
 - 真机复测时先核对构建是否包含本改动。横竖屏、分屏、接硬键盘和断开硬键盘各做一次：在文件 A 留草稿，搜索目录 B，选中文输入法候选，返回或确认另一个文件，再切回 A。记录系统先后消费的按键、焦点、草稿、目录及错误提示。未接入的功能标记“未接入”，不记为通过。
+
+## UI-9：键盘提示与编辑焦点
+
+此前 UI-5 检查聚焦后的保存、标签草稿和缩放；UI-6 检查选择器的 Enter、取消后的草稿和宿主输入隔离；UI-8 检查报告窗口与项目切换。这些检查没有证明通过 Tab 导航能看见提示、在文件列表按 Enter 后能立即输入，或点击“继续编辑”后无需再次点文本框即可保存。
+
+| 可重现动作 | UI-8 实测失败 | UI-9 实测结果 |
+| --- | --- | --- |
+| Tab 聚焦快速打开 | 找到 0 个可见的快捷键提示 | 有 1 个可见提示；Esc 只收起提示，焦点仍在原按钮。Tab / Shift+Tab 可转移提示。 |
+| 在文件列表用 Enter 打开 a.txt | 文本框 hasPrimaryFocus 为 false | 打开成功后文本框获得焦点，可直接输入和保存；数字键盘 Enter 与空格也可显式激活文件。 |
+| 编辑后系统返回，点“继续编辑”，直接按 Ctrl+S | 对测试文件的写入次数为 0 | 写入 1 次；保留原草稿、光标和输入焦点。 |
+
+提示仅用于 IDE 控件，不更改注入工具的提示主题。文件行的提示覆盖图标和名称，显示项目相对路径。编辑器保存提示同时列出 Ctrl+S 和 ⌘S。硬件按键显式激活和触屏点击分开，即使点击时碰巧按着空格，也不把触屏当作键盘打开。取消关闭对话框沿用原有焦点，不强制聚焦未在输入的编辑器。文件读取迟到时，若用户已移到别的控件、弹窗已打开或同路径缓冲区已换新，则不抢回焦点。
+
+### 同一份回归用例复测
+
+使用 Flutter 3.50.3、Dart 3.14.3、material_ui 1.13.0 及已缓存的依赖；设置 FLUTTER_ROOT 并将其 bin 目录加入 PATH。取 UI-8（0503acf）包目录的可丢弃副本为 UI8，当前包目录为 UI9。两边只使用同一份新增测试，不把新 lib 拷进旧版。在各包目录运行：
+
+```sh
+cp "$UI9/test/ide_input_test.dart" "$UI8/test/ide_input_test.dart"
+for dir in "$UI8" "$UI9"; do
+  status=0
+  (
+    cd "$dir" || exit 1
+    dart pub get --offline || exit 1
+    flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/ide_input_test.dart
+  ) || status=$?
+  echo "$dir exit $status"
+done
+```
+
+两份测试文件的 SHA-256：`1b402e3bc1cd44a2848ab120eda2b6caa5c6dc21bc6e9cdc07650c8a9552d1fd`。UI-8 退出码 1，7 通过、3 失败；UI-9 退出码 0，10 通过。其余 7 项保护长按不激活、未聚焦时不误开模拟键盘、取消返回原输入区、迟到读取、同路径替换、注入控件隔离和弹层遮挡。在 UI-9 目录另执行 `flutter --no-version-check test --no-pub --concurrency=2 -r expanded` 运行全套回归。
+
+以上是云端 Flutter 组件和模拟输入测试，不代表实体键盘、Android 系统输入法或 TalkBack 已通过真机验收。
