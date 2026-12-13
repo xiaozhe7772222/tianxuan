@@ -1,6 +1,7 @@
 //! Offline compatibility projection of historical messages. None of these
 //! fields contain authority: "user" on a wire record need not mean user input.
 //! No model, tool, network, filesystem or persistence boundary is called.
+pub mod review;
 use std::borrow::Cow;
 use std::collections::HashMap;
 
