@@ -4,6 +4,7 @@ pub mod boundary;
 pub mod compact;
 pub mod folding;
 mod jvm_letters;
+pub mod pre_fold;
 pub mod schema;
 pub mod stale;
 pub mod tokens;

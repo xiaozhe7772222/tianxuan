@@ -64,13 +64,17 @@ impl<'a> Projection<'a> {
     /// Cost of a projected row before folding. Not provider-reported usage.
     pub fn tokens_at_v0460(&self, index: usize) -> Option<Estimate> {
         let row = self.source.get(index)?;
-        Some(match self.replacement_at(index) {
+        Some(self.row_charge(index, row))
+    }
+
+    pub(super) fn row_charge(&self, index: usize, row: &HarnessMessage) -> Estimate {
+        match self.replacement_at(index) {
             None => tokens_of_v0460(row),
             Some(units) => Estimate {
                 tokens: estimate_utf16_v0460(units.iter().copied()),
                 arithmetic_wrapped: false,
             },
-        })
+        }
     }
 }
 

@@ -56,18 +56,19 @@ pub struct Boundary {
 
 // Cache only suffixes actually reached by the legacy scans. No cost
 // calculation is required for a non-positive limit or a singleton history.
-struct Suffixes<'a> {
+struct Suffixes<'a, F> {
+    charge_at: F,
     rows: &'a [HarnessMessage],
     newest_first: Vec<i32>,
     sum: Estimate,
 }
 
-impl Suffixes<'_> {
+impl<F: Fn(usize, &HarnessMessage) -> Estimate> Suffixes<'_, F> {
     fn cost(&mut self, from: usize) -> i32 {
         let count = self.rows.len() - from;
         while self.newest_first.len() < count {
-            let row = &self.rows[self.rows.len() - 1 - self.newest_first.len()];
-            let charge = tokens_of_v0460(row);
+            let index = self.rows.len() - 1 - self.newest_first.len();
+            let charge = (self.charge_at)(index, &self.rows[index]);
             self.sum.arithmetic_wrapped |= charge.arithmetic_wrapped;
             self.sum.add(charge.tokens);
             self.newest_first.push(self.sum.tokens);
@@ -152,6 +153,19 @@ pub fn compute_keep_from_v0460(
     line: FoldingLine,
     keep_recent_tokens: i32,
 ) -> Boundary {
+    select_by_cost(messages, line, keep_recent_tokens, |_, row| {
+        tokens_of_v0460(row)
+    })
+}
+
+// Share exactly one alignment, pairing and cap implementation for original
+// rows and the sparse UTF-16 projection used before folding.
+pub(super) fn select_by_cost(
+    messages: &[HarnessMessage],
+    line: FoldingLine,
+    keep_recent_tokens: i32,
+    charge_at: impl Fn(usize, &HarnessMessage) -> Estimate,
+) -> Boundary {
     let n = messages.len();
     let mut report = Boundary {
         keep_from: 0,
@@ -179,6 +193,7 @@ pub fn compute_keep_from_v0460(
         return report;
     }
     let mut sums = Suffixes {
+        charge_at,
         rows: messages,
         newest_first: Vec::new(),
         sum: Estimate::default(),
