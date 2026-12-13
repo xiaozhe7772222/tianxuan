@@ -7,6 +7,7 @@ pub mod detection;
 pub mod discovery;
 pub mod entries;
 mod name_units;
+pub mod package_label;
 pub mod pipeline;
 pub mod progress;
 pub mod projection;
