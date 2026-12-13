@@ -8,6 +8,8 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+pub mod stream;
+
 pub const SCHEMA: i64 = 57;
 /// New summary policy, not a database limit or historical timeout.
 pub const MAX_ROWS: u16 = 256;
@@ -178,16 +180,7 @@ impl Source {
         Ok(())
     }
 
-    /// One complete synthetic trace per source-local turn. A matching turn
-    /// is consumed on every outcome. There is no public partial accumulator,
-    /// fallback, automatic retry, or way to continue after a failed row.
-    pub fn scan(
-        &mut self,
-        start: Moment,
-        decision: Decision,
-        projection: Projection<'_>,
-        trace: &[Observation],
-    ) -> Result<Counts, Reject> {
+    fn authorize(&mut self, start: Moment, decision: Decision) -> Result<i64, Reject> {
         let prior_ms = self.clock_ms;
         self.observe(start)?;
         if self.last.checked_add(1).ok_or(Reject::NoMoreRounds)? != start.round {
@@ -221,54 +214,102 @@ impl Source {
         if start.now_ms >= expires_ms {
             return Err(Reject::Expired);
         }
-        if projection.schema != SCHEMA
-            || projection.columns != [Column::CreatedAt, Column::OwnsDirectory]
-        {
-            return Err(Reject::Projection);
-        }
+        Ok(expires_ms)
+    }
 
-        let mut counts = Counts {
-            rows: 0,
-            marked_owned: 0,
-            adjacent_ties: 0,
-        };
-        let mut previous = None;
+    fn current(&mut self, at: Moment, expires_ms: i64) -> Result<(), Reject> {
+        self.observe(at)?;
+        if at.round != self.last {
+            return Err(Reject::WrongRound);
+        }
+        if matches!(at.state, State::Cancelled) {
+            return Err(Reject::Cancelled);
+        }
+        if at.now_ms >= expires_ms {
+            return Err(Reject::Expired);
+        }
+        Ok(())
+    }
+
+    /// One complete synthetic trace per source-local turn. A matching turn
+    /// is consumed on every outcome. There is no public partial accumulator,
+    /// fallback, automatic retry, or way to continue after a failed row.
+    pub fn scan(
+        &mut self,
+        start: Moment,
+        decision: Decision,
+        projection: Projection<'_>,
+        trace: &[Observation],
+    ) -> Result<Counts, Reject> {
+        let expires_ms = self.authorize(start, decision)?;
+        projection.validate()?;
+        let mut tally = Tally::new();
         let mut exhausted = false;
         let mut events = trace.iter();
         while let Some(event) = events.next() {
-            let at = event.at;
-            self.observe(at)?;
-            if at.round != self.last {
-                return Err(Reject::WrongRound);
-            }
-            if matches!(at.state, State::Cancelled) {
-                return Err(Reject::Cancelled);
-            }
-            if at.now_ms >= expires_ms {
-                return Err(Reject::Expired);
-            }
+            self.current(event.at, expires_ms)?;
             match event.step {
                 Step::Failed => return Err(Reject::Failed),
-                Step::Row(_) | Step::HasMore if !exhausted && counts.rows == MAX_ROWS => {
-                    return Err(Reject::TooManyRows);
-                }
-                Step::Row(cells) if !exhausted => {
-                    let [Cell::Integer(time), Cell::Integer(flag @ 0..=1)] = cells else {
-                        return Err(Reject::InvalidCell);
-                    };
-                    if previous.is_some_and(|p| time < p) {
-                        return Err(Reject::OutOfOrder);
-                    }
-                    counts.rows += 1;
-                    counts.marked_owned += u16::from(flag == 1);
-                    counts.adjacent_ties += u16::from(previous == Some(time));
-                    previous = Some(time);
+                Step::Row(cells) if !exhausted => tally.record(cells)?,
+                Step::HasMore if !exhausted => {
+                    tally.room()?;
+                    return Err(Reject::Sequence);
                 }
                 Step::Exhausted if !exhausted => exhausted = true,
-                Step::Closed if exhausted && events.len() == 0 => return Ok(counts),
+                Step::Closed if exhausted && events.len() == 0 => return Ok(tally.counts),
                 _ => return Err(Reject::Sequence),
             }
         }
         Err(Reject::Incomplete)
+    }
+}
+
+impl Projection<'_> {
+    fn validate(&self) -> Result<(), Reject> {
+        if self.schema != SCHEMA || self.columns != [Column::CreatedAt, Column::OwnsDirectory] {
+            return Err(Reject::Projection);
+        }
+        Ok(())
+    }
+}
+
+// Private to a single call; neither the source nor its caller can resume it.
+struct Tally {
+    counts: Counts,
+    previous: Option<i64>,
+}
+
+impl Tally {
+    fn new() -> Self {
+        Self {
+            counts: Counts {
+                rows: 0,
+                marked_owned: 0,
+                adjacent_ties: 0,
+            },
+            previous: None,
+        }
+    }
+
+    fn room(&self) -> Result<(), Reject> {
+        if self.counts.rows >= MAX_ROWS {
+            return Err(Reject::TooManyRows);
+        }
+        Ok(())
+    }
+
+    fn record(&mut self, cells: [Cell; 2]) -> Result<(), Reject> {
+        self.room()?;
+        let [Cell::Integer(time), Cell::Integer(flag @ 0..=1)] = cells else {
+            return Err(Reject::InvalidCell);
+        };
+        if self.previous.is_some_and(|p| time < p) {
+            return Err(Reject::OutOfOrder);
+        }
+        self.counts.rows += 1;
+        self.counts.marked_owned += u16::from(flag == 1);
+        self.counts.adjacent_ties += u16::from(self.previous == Some(time));
+        self.previous = Some(time);
+        Ok(())
     }
 }

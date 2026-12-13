@@ -52,3 +52,39 @@ cargo build --locked --offline --target aarch64-linux-android --release --lib
 ```
 
 [游标测试](tests/cursor.rs)独立排序和去重对照 299,593 组有限输入；其中 7,937 组非降。另枚举长度 ≤6 的 19,531 条终止序列，以及 33,153 组长度与边界计数，覆盖每个长度的全部单项取值，不声称穷举三项笛卡尔积。覆盖 65,536 个短版本值及高位别名、121 种列布局、每个位置的类型错误和全部未完成前缀。[授权测试](tests/authority.rs)覆盖 1,554 个生命周期变体、各位置时钟倒退、撤销优先、65535 轮耗尽与隔离。两项编译失败测试阻止直接克隆状态和默认调试打印观察。ARM64 只交叉编译 Rust 库，不是 Android 运行、动态库链接或 APK 验收。
+
+## 新增：逐动作核权与清理
+
+[Source::scan_stream](src/stream.rs) 与前一版 `scan` 使用相同的轮次、时间、投影、计数和排序规则。**仍是合成的操作回放**：传入的 `Opening`、`Advance` 和 `Field` 是假想回执，不是句柄，不会执行真正的读取、关闭、回调或申请权限。测试可以截取动作名称；发布库没有事件缓冲区或观察回调。两种入口共享同一实例已占用的轮次，不能换入口重试。
+
+| 动作 | 何时核验与停止 |
+|---|---|
+| 模拟打开 | 先核目的、绑定、轮次、前台和时限。拒绝时没有任何动作。未获取资源的 `Unavailable` 不接管清理；若打开方曾部分获得资源，必须先自行释放，不能谎报未获得。 |
+| 已接管 | 从 `Acquired` 起负有一次清理义务，打开后立即失效或投影错误也一样。 |
+| 模拟推进 | 每次推进前后都核验，包括确认 EOF 的那一次。第 257 个位置即拒绝，不取任何列。EOF 后发现还有动作直接拒绝，不推进或窥读尾部。 |
+| 两次模拟取列 | 两列各自在取值前后核验。第一列读取失败或不是整数，不再取第二列。第一列是整数时，沿用整行检查的优先级：先验两列类型及 0/1，再验有符号时间顺序。任一失败后不再取行。 |
+| 模拟清理 | 无论已有结果、失败、过期或撤销，已接管后一律只尝试一次清理。清理不依赖继续读取的许可。只有成功读完、关闭可证且关闭后的当前状态仍有效，才交出计数。清理失败、无回执或清理回执串轮、换绑，会永久关闭该实例；此前已有错误时返回首次错误，但仍处理清理失效。 |
+
+[动作测试](src/stream_tests.rs)逐个核对 256 行的推进与两列访问前后、EOF 前后、打开后和清理后，共 1,540 处，分别注入 7 种失效，形成 10,780 个**准确动作前缀**检查。同时验证打开前拒绝、第一列失败、已获资源的退场、未经证实的关闭、跨入口重放和新一轮无残留。
+
+### 如何复核两种“等价”
+
+[差分测试](tests/stream_parity.rs)正常运行时比较重构后的原入口与逐动作入口。还可把基线单独编译为旧版库，避免只在重构后的同源实现之间自比。基线为 [c23efee 的独立 lib.rs](https://github.com/xiaozhe7772222/tianxuan/blob/c23efee3d20e25f271555f7bb925f2d43f323de2/rust/workspace-summary-source/src/lib.rs)，Git blob `cd9da1ea0454ac71590c63955821f0d3bc1c22c1`。在有该提交的本地仓库里，从本目录执行；临时目录只放公开源码副本和本机测试文件：
+
+```sh
+set -eu
+tmp=$(mktemp -d)
+GIT_NO_LAZY_FETCH=1 git show c23efee3d20e25f271555f7bb925f2d43f323de2:rust/workspace-summary-source/src/lib.rs > "$tmp/prior.rs"
+test "$(git hash-object "$tmp/prior.rs")" = cd9da1ea0454ac71590c63955821f0d3bc1c22c1
+rustc --edition=2021 --crate-name frozen37 --crate-type rlib -D warnings "$tmp/prior.rs" -o "$tmp/libfrozen37.rlib"
+rustc --edition=2021 --crate-name tianxuan_workspace_summary_source --crate-type rlib -D warnings src/lib.rs -o "$tmp/libcurrent.rlib"
+sed 's/^use tianxuan_workspace_summary_source as baseline;$/extern crate frozen37 as baseline;/' tests/stream_parity.rs > "$tmp/control.rs"
+test "$(grep -c '^extern crate frozen37 as baseline;$' "$tmp/control.rs")" = 1
+rustc --edition=2021 --test -D warnings "$tmp/control.rs" --extern frozen37="$tmp/libfrozen37.rlib" --extern tianxuan_workspace_summary_source="$tmp/libcurrent.rlib" -o "$tmp/compare"
+"$tmp/compare" --test-threads=1
+```
+
+- **计数或错误类型相等**：299,593 组合成时间/标记序列和另 4,099 组位置、类型、故障及上限检查，逐项比较结果。
+- **是否放行与成功计数相等**：再对 58,593 组短序列和清理组合比较，只有 6 组放行。对不完整或相互矛盾的轨迹，错误类型不保证相等。实际有 7 组 `Sequence → Incomplete`、7 组 `Failed → Incomplete`（未见 EOF 即停，不让后续清理改写首错）和 5,850 组 `Failed → Sequence`（EOF 后有尾部即停，不执行尾部故障）。测试固定这三种差异及各自数量；其余结果须完全相同。没有把这些拒绝算成成功读取。
+
+不把模拟动作序列交给真实来源，不把计数、错误或操作名当作权限。真实适配器必须在来源端验证一次性同意、核实实际数据源并执行有保证的资源回收；本检查点不含这部分，也未增加演示入口。
