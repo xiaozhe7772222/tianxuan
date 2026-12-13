@@ -1,0 +1,5 @@
+gav	bytes	sha256	ledgerLine	missingLine	mirrorPath
+org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.20	11929	11c323c2dd8a804e9f58e047c2c01864b2a01dc0d8132b363c0a4312215bc09b	750	40	central/org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.20/kotlin-gradle-plugin-2.3.20.pom
+org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.3.20	4606	dd6b919197e132fe71ddac70f6fc5d8fae7f52777afd837b14de871b8c0a5400	762	52	central/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.20/kotlin-gradle-plugins-bom-2.3.20.pom
+org.jetbrains.kotlin:kotlin-sam-with-receiver:2.3.20	2963	63f1a4e3e4d3de3acf8214f05a0b56ff920ce0bf596154a7904f2056e3f8d511	797	86	central/org/jetbrains/kotlin/kotlin-sam-with-receiver/2.3.20/kotlin-sam-with-receiver-2.3.20.pom
+org.jetbrains.kotlin:kotlin-stdlib:2.3.20	2301	c83c02d9a7e2e954730491c33c2f1dc03c27662e27b566ec2b44d2d018639b98	892	175	central/org/jetbrains/kotlin/kotlin-stdlib/2.3.20/kotlin-stdlib-2.3.20.pom

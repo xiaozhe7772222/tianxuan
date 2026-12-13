@@ -1,0 +1,141 @@
+{
+  "schema": "tianxuan.offline-kotlin-pom-members.v1",
+  "subject": "ac9883508685717e4e490009c24c1fcad10776c1",
+  "classificationCommit": "b98d7bfa25ac5a6f10db7c2f245eda1cfb01b868",
+  "classificationIndexSha256": "aba91dcb3b80daa25b7c1d9c5597639d9bf9e5cec8f57d055f99016c8b8818bf",
+  "ledgerSha256": "7d0ad0bfd4d328f04a1b6cf4dd2515a87a636986e0ab7d33006197f82d508fbf",
+  "missingSha256": "291d07a0e3a25e10e469e04902f7b97a201944a87cdf1207c830245427685af5",
+  "appLockSha256": "b6ada1fb650f87e2f91dfea465cba4f29ec8fcec4049fd93645561e66e1cf530",
+  "flutterToolLockSha256": "1f8b43bc1f2bdb2627e2eac3b212b82f2f8776096d0a218945906137f8cd08b9",
+  "ledgerRows": 1095,
+  "duplicateAddressesForTargetBytes": 0,
+  "initialMissingPathsOpened": 0,
+  "externalRepositoryAccessed": false,
+  "sourcesByName": 838,
+  "uniqueSources": 816,
+  "skippedIdenticalContainers": {
+    "mirror": 3,
+    "gradle": 17,
+    "android": 2
+  },
+  "inventorySha256": "2df3669889b9f9351193e6dcded67adc2fbbe6123e678f338a08d08a87dcf5da",
+  "groups": {
+    "mirror": {
+      "outer": 288,
+      "nested": 63,
+      "members": 288589,
+      "sizeCandidates": {
+        "2301": 30,
+        "2963": 29,
+        "4606": 29,
+        "11929": 1
+      },
+      "sha256Matches": {
+        "2301": 0,
+        "2963": 0,
+        "4606": 0,
+        "11929": 0
+      },
+      "opaqueNested": 0
+    },
+    "gradle": {
+      "outer": 315,
+      "nested": 1,
+      "members": 54282,
+      "sizeCandidates": {
+        "2301": 15,
+        "2963": 4,
+        "4606": 4,
+        "11929": 1
+      },
+      "sha256Matches": {
+        "2301": 0,
+        "2963": 0,
+        "4606": 0,
+        "11929": 0
+      },
+      "opaqueNested": 0
+    },
+    "android": {
+      "outer": 19,
+      "nested": 0,
+      "members": 38616,
+      "sizeCandidates": {
+        "2301": 4,
+        "2963": 3,
+        "4606": 1,
+        "11929": 1
+      },
+      "sha256Matches": {
+        "2301": 0,
+        "2963": 0,
+        "4606": 0,
+        "11929": 0
+      },
+      "opaqueNested": 0
+    },
+    "jdk": {
+      "outer": 71,
+      "nested": 1,
+      "members": 44637,
+      "sizeCandidates": {
+        "2301": 7,
+        "2963": 4,
+        "4606": 1,
+        "11929": 0
+      },
+      "sha256Matches": {
+        "2301": 0,
+        "2963": 0,
+        "4606": 0,
+        "11929": 0
+      },
+      "opaqueNested": 0
+    },
+    "flutter": {
+      "outer": 10,
+      "nested": 0,
+      "members": 4143,
+      "sizeCandidates": {
+        "2301": 0,
+        "2963": 0,
+        "4606": 0,
+        "11929": 0
+      },
+      "sha256Matches": {
+        "2301": 0,
+        "2963": 0,
+        "4606": 0,
+        "11929": 0
+      },
+      "opaqueNested": 0
+    },
+    "pub": {
+      "outer": 113,
+      "nested": 22,
+      "members": 113605,
+      "sizeCandidates": {
+        "2301": 0,
+        "2963": 5,
+        "4606": 1,
+        "11929": 1
+      },
+      "sha256Matches": {
+        "2301": 0,
+        "2963": 0,
+        "4606": 0,
+        "11929": 0
+      },
+      "opaqueNested": 0
+    }
+  },
+  "totals": {
+    "nested": 87,
+    "members": 543872,
+    "sizeCandidates": 141,
+    "sha256Matches": 0
+  },
+  "imported": 0,
+  "requiresAllFourForIntake": true,
+  "fullGraphResolved": false
+}
