@@ -8,7 +8,7 @@ pub enum SavedMode {
 }
 
 impl SavedMode {
-    fn from_id(id: &str) -> Self {
+    fn from_id(id: &str) -> Option<Self> {
         // Kotlin/JVM equals(ignoreCase = true) compares individual characters.
         // For these three ASCII IDs, four non-ASCII characters also match.
         // Do not trim, normalize, or expand characters to multiple letters.
@@ -19,12 +19,13 @@ impl SavedMode {
             other => other.to_ascii_uppercase(),
         });
         if folded.clone().eq("ROOT".chars()) {
-            Self::Root
-        } else if folded.eq("SHIZUKU".chars()) {
-            Self::Shizuku
+            Some(Self::Root)
+        } else if folded.clone().eq("SHIZUKU".chars()) {
+            Some(Self::Shizuku)
+        } else if folded.eq("PROOT".chars()) {
+            Some(Self::Proot)
         } else {
-            // PROOT and every unknown ID, including the retired ADB value.
-            Self::Proot
+            None
         }
     }
 
@@ -45,13 +46,42 @@ pub struct SavedModeIds<'a> {
 }
 
 impl SavedModeIds<'_> {
+    // A missing preference inherits the old ID; an unrecognized one does not.
+    // Preserve unknowns until the caller chooses a display or legacy default.
+    fn recognized(self) -> (Option<SavedMode>, Option<SavedMode>) {
+        let recorded = self.execution_mode.and_then(SavedMode::from_id);
+        let preferred = match self.preferred_execution_mode {
+            Some(id) => SavedMode::from_id(id),
+            None => recorded,
+        };
+        (preferred, recorded)
+    }
+
     pub fn decode(self) -> SavedModes {
-        let old = self.execution_mode.unwrap_or("PROOT");
+        let (preferred, recorded) = self.recognized();
         SavedModes {
-            // Only an absent preference inherits the old ID, not an invalid one.
-            preferred: SavedMode::from_id(self.preferred_execution_mode.unwrap_or(old)),
-            recorded_effective: SavedMode::from_id(old),
+            preferred: preferred.unwrap_or(SavedMode::Proot),
+            recorded_effective: recorded.unwrap_or(SavedMode::Proot),
         }
+    }
+
+    /// Read-only settings text, not the legacy row. Never present an inferred
+    /// default as a historical record or a recorded ID as current activity.
+    pub fn read_only_summary(self) -> String {
+        let (preferred, recorded) = self.recognized();
+        let preference = match preferred {
+            Some(mode) => mode.short_label(),
+            None if self.preferred_execution_mode.is_none() && self.execution_mode.is_none() => {
+                "PRoot（默认）"
+            }
+            None => "PRoot（未知值回退）",
+        };
+        let last = match recorded {
+            Some(mode) => mode.short_label(),
+            None if self.execution_mode.is_none() => "无",
+            None => "无法识别",
+        };
+        format!("首选：{preference}；上次记录：{last}；当前运行状态：未核实")
     }
 }
 

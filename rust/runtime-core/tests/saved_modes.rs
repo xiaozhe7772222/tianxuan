@@ -90,6 +90,15 @@ fn jvm_simple_case_matches_across_all_known_id_variants() {
             let saved = decode(Some(&id), None);
             assert_eq!(saved.recorded_effective, mode, "{id}");
             assert_eq!(saved.preferred, mode, "{id}");
+            let ids = SavedModeIds {
+                execution_mode: Some(&id),
+                preferred_execution_mode: None,
+            };
+            let label = mode.short_label();
+            assert_eq!(
+                ids.read_only_summary(),
+                format!("首选：{label}；上次记录：{label}；当前运行状态：未核实")
+            );
             checked += 1;
         }
     }
@@ -117,5 +126,65 @@ fn tap_closes_with_intent_even_on_the_highlighted_preference_after_fallback() {
             ModeDialogOutcome::ClosedWithIntent(mode)
         );
         assert_eq!(tap.resolve(true), ModeDialogOutcome::RemainOpen);
+    }
+}
+
+#[test]
+fn read_only_summary_separates_all_preferences_and_records_from_live_state() {
+    let modes = [("PROOT", "PRoot"), ("SHIZUKU", "Shizuku"), ("ROOT", "Root")];
+    for (old, last) in modes {
+        for (preference, selected) in modes {
+            let ids = SavedModeIds {
+                execution_mode: Some(old),
+                preferred_execution_mode: Some(preference),
+            };
+            assert_eq!(
+                ids.read_only_summary(),
+                format!("首选：{selected}；上次记录：{last}；当前运行状态：未核实")
+            );
+        }
+    }
+}
+
+#[test]
+fn defaults_unknown_ids_and_untrusted_text_are_not_historical_evidence() {
+    for (old, preference, expected) in [
+        (None, None, "首选：PRoot（默认）；上次记录：无"),
+        (None, Some("ROOT"), "首选：Root；上次记录：无"),
+        (Some("root"), None, "首选：Root；上次记录：Root"),
+        (
+            Some("ADB"),
+            None,
+            "首选：PRoot（未知值回退）；上次记录：无法识别",
+        ),
+        (
+            Some("ROOT"),
+            Some(""),
+            "首选：PRoot（未知值回退）；上次记录：Root",
+        ),
+        (
+            Some("ROOT 正在运行"),
+            Some("PROOT"),
+            "首选：PRoot；上次记录：无法识别",
+        ),
+        (
+            None,
+            Some("ROOT\n已授权"),
+            "首选：PRoot（未知值回退）；上次记录：无",
+        ),
+        (
+            Some(" PROOT"),
+            Some("SHIZUKU "),
+            "首选：PRoot（未知值回退）；上次记录：无法识别",
+        ),
+    ] {
+        let ids = SavedModeIds {
+            execution_mode: old,
+            preferred_execution_mode: preference,
+        };
+        assert_eq!(
+            ids.read_only_summary(),
+            format!("{expected}；当前运行状态：未核实")
+        );
     }
 }
