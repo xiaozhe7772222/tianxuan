@@ -15,8 +15,6 @@ import top.wkbin.tianxuan.core.database.AiModelRepository
 import top.wkbin.tianxuan.core.database.KbChunkEntity
 import top.wkbin.tianxuan.core.database.KbDocumentEntity
 import top.wkbin.tianxuan.core.database.KnowledgeRepository
-import top.wkbin.tianxuan.core.database.toEmbedding
-import top.wkbin.tianxuan.core.database.toEmbeddingBytes
 import top.wkbin.tianxuan.core.datastore.SettingsDataStore
 import top.wkbin.tianxuan.core.tools.ProviderRepository
 
@@ -66,12 +64,17 @@ class KnowledgeManager(
         val chunks = repository.chunksOf(docId)
         require(chunks.isNotEmpty()) { "没有可用片段，请重新导入" }
         val cfg = providerConfig()
-        val updated = chunks.chunked(16).flatMap { batch ->
-            val vectors = embeddingClient.embed(batch.map { it.text }, cfg.baseUrl, cfg.apiKey, cfg.model, cfg.endpointSuffix)
-            check(vectors.size == batch.size) { "嵌入结果不完整，本地索引未改变" }
-            batch.zip(vectors) { chunk, vector -> chunk.copy(embedding = vector.toEmbeddingBytes()) }
+        val key = cfg.readKey()
+        val updated = withContext(Dispatchers.Default) {
+            chunks.chunked(16).flatMap { batch ->
+                check(cfg.cache.sameSpace(providerConfig().cache)) { "嵌入配置已改变，请重新生成" }
+                val vectors = embeddingClient.embed(batch.map { it.text }, cfg.baseUrl, key, cfg.model, cfg.endpointSuffix)
+                check(vectors.size == batch.size) { "嵌入结果不完整，本地索引未改变" }
+                batch.zip(vectors) { chunk, vector -> chunk.copy(embedding = cfg.cache.encode(chunk, vector)) }
+            }
         }
         check(updated.map { it.embedding?.size }.distinct().size == 1) { "向量维度不一致" }
+        check(cfg.cache.sameSpace(providerConfig().cache)) { "嵌入配置已改变，本地索引未改变" }
         repository.upsertChunks(updated)
         repository.updateDocumentStatus(docId, "embedded", chunks.size, null, System.currentTimeMillis())
     }
@@ -107,7 +110,9 @@ class KnowledgeManager(
         if (query.isBlank() || docs.isEmpty()) return@withContext emptyList()
         val input = query.take(4_000)
         val lexical = KnowledgeQuery(input)
-        val vector = if (semantic) queryVector(input) else null
+        val cfg = if (semantic) availableConfig() else null
+        var attempted = false
+        var vector: FloatArray? = null
         val limit = topK.coerceIn(1, 10)
         val best = ArrayList<KnowledgeHit>(limit + 1)
         for (doc in docs) {
@@ -115,8 +120,13 @@ class KnowledgeManager(
                 currentCoroutineContext().ensureActive()
                 if (chunk.docId != doc.id || chunk.text.isBlank()) continue
                 val local = lexical.score(chunk.text)
-                val similarity = if (vector != null && chunk.embedding != null)
-                    cosineSimilarity(vector, requireNotNull(chunk.embedding).toEmbedding()) else 0f
+                // Do not transmit even the query until this exact selection has a compatible cache.
+                val cached = cfg?.cache?.decode(chunk)
+                if (cached != null && !attempted) {
+                    attempted = true
+                    vector = queryVector(input, cfg)
+                }
+                val similarity = if (vector != null && cached != null) cosineSimilarity(vector, cached) else 0f
                 val score = if (similarity > 0.45f) maxOf(local, similarity * 0.8f) else local
                 if (score <= 0 || (best.size == limit && score <= best.last().score)) continue
                 best += KnowledgeHit(doc.id, doc.name, chunk.text, score, chunk.chunkIndex, doc.source)
@@ -124,13 +134,17 @@ class KnowledgeManager(
                 if (best.size > limit) best.removeAt(limit)
             }
         }
-        best
+        // A preference switch while the provider was responding invalidates the entire semantic ranking.
+        if (vector != null && cfg != null && !cfg.cache.sameSpace(availableConfig()?.cache)) {
+            rank(docs, input, topK, semantic = false)
+        } else best
     }
 
-    private suspend fun queryVector(query: String): FloatArray? = try {
+    private suspend fun queryVector(query: String, cfg: EmbeddingConfig): FloatArray? = try {
         withTimeoutOrNull(6_000L) {
-            val cfg = providerConfig()
-            embeddingClient.embed(listOf(query), cfg.baseUrl, cfg.apiKey, cfg.model, cfg.endpointSuffix).singleOrNull()
+            val key = cfg.readKey()
+            if (!cfg.cache.sameSpace(providerConfig().cache)) return@withTimeoutOrNull null
+            embeddingClient.embed(listOf(query), cfg.baseUrl, key, cfg.model, cfg.endpointSuffix).singleOrNull()
         }
     } catch (cancel: CancellationException) {
         throw cancel
@@ -138,20 +152,37 @@ class KnowledgeManager(
         null
     }
 
-    /** Never send a global key to an unrelated active endpoint. No implicit OpenAI fallback. */
+    private suspend fun availableConfig(): EmbeddingConfig? = try {
+        providerConfig()
+    } catch (cancel: CancellationException) {
+        throw cancel
+    } catch (_: Exception) {
+        null
+    }
+
+    /** Cache identity contains only non-secret settings. A cache miss never needs to fetch the key. */
     private suspend fun providerConfig(): EmbeddingConfig {
         val active = aiModelRepository.activeModel()
         val baseUrl = (active?.baseUrl ?: providerRepository.baseUrl.first()).trim()
         require(baseUrl.isNotBlank()) { "未配置嵌入服务" }
-        val key = if (active == null) providerRepository.readApiKey()
-        else active.secretRef.takeIf { it.isNotBlank() }?.let { providerRepository.readModelApiKeys(it).firstOrNull() }
-        return EmbeddingConfig(
-            baseUrl, key, settingsDataStore.embeddingModel.first(), settingsDataStore.embeddingEndpointSuffix.first(),
+        val model = settingsDataStore.embeddingModel.first()
+        val suffix = settingsDataStore.embeddingEndpointSuffix.first()
+        val cache = EmbeddingCache(
+            active?.provider ?: providerRepository.provider.first(), active?.id,
+            EmbeddingClient.endpoint(baseUrl, suffix), model,
         )
+        return EmbeddingConfig(baseUrl, model, suffix, cache) {
+            if (active == null) providerRepository.readApiKey()
+            else active.secretRef.takeIf { it.isNotBlank() }?.let { providerRepository.readModelApiKeys(it).firstOrNull() }
+        }
     }
 
-    private data class EmbeddingConfig(
-        val baseUrl: String, val apiKey: String?, val model: String, val endpointSuffix: String,
+    private class EmbeddingConfig(
+        val baseUrl: String,
+        val model: String,
+        val endpointSuffix: String,
+        val cache: EmbeddingCache,
+        val readKey: suspend () -> String?,
     )
 
     companion object {

@@ -36,8 +36,8 @@ internal fun EmbeddingSettingsCard(
             val changed = model != embeddingModel || suffix != embeddingEndpointSuffix
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "默认仅在本机检索。生成向量会发送所选文档；语义检索会发送上方问题给当前嵌入服务。" +
-                        "服务使用激活模型的地址和密钥，未激活时使用全局配置。向量不可用时仍按关键词检索。",
+                    "默认仅在本机检索。生成向量会发送所选文档；有匹配向量时，语义检索会将问题发给当前嵌入服务。" +
+                        "服务使用激活模型的地址和密钥，未激活时使用全局配置。旧版向量或模型、服务不匹配时仅按关键词检索，可按文档重新生成。",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 OutlinedTextField(model, { model = it }, Modifier.fillMaxWidth(),

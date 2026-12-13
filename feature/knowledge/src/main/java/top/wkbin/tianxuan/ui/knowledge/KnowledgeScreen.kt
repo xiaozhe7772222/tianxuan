@@ -205,7 +205,7 @@ private fun DocumentCard(doc: KbDocumentEntity, onDelete: () -> Unit, onEmbed: (
     val personal = doc.isPersonalDocument()
     val status = when {
         !personal -> "项目记录 · 不参与个人检索"
-        doc.status == "embedded" -> "本地及向量可用"
+        doc.status == "embedded" -> "本地可用 · 向量需匹配当前配置"
         doc.status == "error" -> "需重新导入"
         else -> "本地可用"
     }

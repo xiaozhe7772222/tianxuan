@@ -6,7 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * RAG 知识库文档。内容切块后写入 [KbChunkEntity]，嵌入完成后 [status] 置 EMBEDDED。
+ * RAG 知识库文档。正文和可选向量缓存分离；状态仅记录上次操作，不证明匹配当前模型。
  */
 @Entity(tableName = "kb_documents")
 data class KbDocumentEntity(
@@ -17,7 +17,7 @@ data class KbDocumentEntity(
     val source: String = "text",
     /** 内容 SHA-256，用于去重与变更检测。 */
     val contentHash: String = "",
-    /** pending / embedding / embedded / error */
+    /** local / embedded；旧版也有 pending / embedding / error */
     val status: String = "pending",
     val chunkCount: Int = 0,
     val errorMessage: String? = null,
@@ -26,7 +26,7 @@ data class KbDocumentEntity(
 )
 
 /**
- * 知识库文档分块，[embedding] 为 FloatArray 的序列化字节（LE float32，见 [embeddingBytes]）。
+ * 分块文本始终可本地检索。0.44 起 embedding 使用带来源校验的版本封装，不改 Room 表结构。
  */
 @Entity(
     tableName = "kb_chunks",
@@ -45,12 +45,12 @@ data class KbChunkEntity(
     val docId: String,
     val chunkIndex: Int,
     val text: String,
-    /** FloatArray 序列化的 LE float32 字节；未嵌入时为 null。 */
+    /** 可选缓存，旧版裸向量无模型归属，不用于语义排序。 */
     val embedding: ByteArray? = null,
     val tokenCount: Int = 0,
 )
 
-/** FloatArray → LE float32 字节，用于 [KbChunkEntity.embedding] 持久化。 */
+/** 裸向量 → LE float32 载荷。新缓存需先封装再落库。 */
 fun FloatArray.toEmbeddingBytes(): ByteArray {
     val bytes = ByteArray(size * 4)
     var i = 0
@@ -65,7 +65,7 @@ fun FloatArray.toEmbeddingBytes(): ByteArray {
     return bytes
 }
 
-/** LE float32 字节 → FloatArray，从 [KbChunkEntity.embedding] 还原向量。 */
+/** 只解码已校验并取出的裸 LE float32 载荷；不解析缓存头。 */
 fun ByteArray.toEmbedding(): FloatArray {
     val floats = FloatArray(size / 4)
     var i = 0

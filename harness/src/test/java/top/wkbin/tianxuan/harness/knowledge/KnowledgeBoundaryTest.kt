@@ -23,7 +23,6 @@ import org.robolectric.annotation.Config
 import top.wkbin.tianxuan.core.database.AppDatabase
 import top.wkbin.tianxuan.core.database.RoomAiModelRepository
 import top.wkbin.tianxuan.core.database.RoomKnowledgeRepository
-import top.wkbin.tianxuan.core.database.toEmbedding
 import top.wkbin.tianxuan.core.datastore.ProviderPreferences
 import top.wkbin.tianxuan.core.datastore.SettingsDataStore
 import top.wkbin.tianxuan.core.security.SecretManager
@@ -93,11 +92,13 @@ class KnowledgeBoundaryTest {
         manager.reEmbed(id)
         val dao = db.knowledgeDao()
         val first = dao.chunksOf(id)
-        assertEquals(listOf(1f, 0f), first.first().embedding!!.toEmbedding().toList())
-        assertEquals(listOf(0f, 1f), first.last().embedding!!.toEmbedding().toList())
+        val cache = EmbeddingCache("OpenAI", null, EmbeddingClient.endpoint("https://embedding.invalid/v1", "/embeddings"),
+            SettingsDataStore.DEFAULT_EMBEDDING_MODEL)
+        assertEquals(listOf(1f, 0f), cache.decode(first.first())?.toList())
+        assertEquals(listOf(0f, 1f), cache.decode(first.last())?.toList())
         response = """{"data":[{"index":0,"embedding":[1,1]},{"index":0,"embedding":[1,1]}]}"""
         assertTrue(runCatching { manager.reEmbed(id) }.isFailure)
-        assertEquals(listOf(0f, 1f), dao.chunksOf(id).last().embedding!!.toEmbedding().toList())
+        assertEquals(listOf(0f, 1f), cache.decode(dao.chunksOf(id).last())?.toList())
         assertEquals("embedded", dao.documentById(id)?.status)
         val local = manager.addDocument("现场", "现场记录中的口令是雨燕225")
         assertEquals(local, manager.search("现场记录中的口令是什么？").first().docId)

@@ -11,6 +11,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.int
+import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -51,15 +52,7 @@ class EmbeddingClient(
             put("input", buildJsonArray { texts.forEach { add(JsonPrimitive(it)) } })
         }.toString().toRequestBody(JSON_MEDIA_TYPE)
 
-        // 端点拼接：baseUrl 去尾斜杠 + "/" + 后缀去首斜杠。
-        // 旧写法 `baseUrl.trimEnd('/') + endpointSuffix.trimStart('/')` 缺斜杠分隔符，
-        // baseUrl="https://api.com/v1" + suffix="/embeddings" → "…/v1embeddings"（错误）。
-        val endpoint = baseUrl.trimEnd('/') + "/" + endpointSuffix.trimStart('/')
-        val base = baseUrl.toHttpUrl()
-        val target = endpoint.toHttpUrl()
-        require(target.host == base.host && target.port == base.port && target.scheme == base.scheme &&
-            target.username.isEmpty() && target.password.isEmpty() &&
-            (target.isHttps || target.host == "127.0.0.1" || target.host == "localhost")) { "请使用 HTTPS 或本机嵌入服务" }
+        val endpoint = endpoint(baseUrl, endpointSuffix)
         val request = Request.Builder()
             .url(endpoint)
             .apply { apiKey?.takeIf { it.isNotBlank() }?.let { header("Authorization", "Bearer $it") } }
@@ -95,7 +88,7 @@ class EmbeddingClient(
         } catch (c: CancellationException) {
             throw c
         } catch (e: java.net.SocketException) {
-            val maskedEndpoint = endpoint.substringBefore('/').take(40)
+            val maskedEndpoint = endpoint.scheme
             throw IOException(
                 "嵌入连接被关闭（Socket closed）：请检查激活模型的 Base URL 是否可访问、网络是否受限、以及 API Key 是否有效（端点: $maskedEndpoint）",
                 e,
@@ -120,6 +113,18 @@ class EmbeddingClient(
     }
 
     companion object {
+        /** The cache and transport must agree on the canonical target, including the actual path. */
+        internal fun endpoint(baseUrl: String, suffix: String): HttpUrl {
+            val base = baseUrl.toHttpUrl()
+            val target = (baseUrl.trimEnd('/') + "/" + suffix.trimStart('/')).toHttpUrl()
+            require(target.host == base.host && target.port == base.port && target.scheme == base.scheme &&
+                target.username.isEmpty() && target.password.isEmpty() &&
+                (target.isHttps || target.host == "127.0.0.1" || target.host == "localhost")) {
+                "请使用 HTTPS 或本机嵌入服务"
+            }
+            return target
+        }
+
         private val JSON_MEDIA_TYPE = "application/json".toMediaType()
         const val DEFAULT_MODEL = "text-embedding-3-small"
         const val DEFAULT_ENDPOINT_SUFFIX = "/embeddings"
