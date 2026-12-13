@@ -173,37 +173,18 @@ class GitManager(
         }.getOrElse { GitOpResult.Failed(friendlyError(it)) }
     }
 
-    /**
-     * 生成供 AI 拟写 commit message 的改动摘要：
-     * 文件类型清单 + 真实 unified diff 内容（单文件 1500 字符截断，总量 [maxTotalChars]）。
-     */
+    /** 优先预览实际要提交的暂存区，列表和补丁共用同一个字符预算。 */
     suspend fun buildDiffSummary(hostPath: String, maxTotalChars: Int = 8000): String =
         withContext(Dispatchers.IO) {
-            runCatching {
-                val changes = listChanges(hostPath)
-                if (changes.isEmpty()) return@withContext "（无改动）"
-                val sb = StringBuilder()
-                sb.append("改动文件：\n")
-                changes.forEach { c ->
-                    sb.append("- [").append(
-                        when (c.changeType) {
-                            ChangeType.ADDED -> "新增"
-                            ChangeType.MODIFIED -> "修改"
-                            ChangeType.DELETED -> "删除"
-                            ChangeType.UNTRACKED -> "未跟踪"
-                            ChangeType.CONFLICT -> "冲突"
-                        },
-                    ).append("] ").append(c.path).append('\n')
-                }
-                sb.append("\n工作区 diff（含未暂存改动）：\n")
-                sb.append(formatWorkingDiff(hostPath, maxTotalChars))
-                sb.toString()
-            }.getOrDefault("（无法生成改动摘要）")
+            if (maxTotalChars <= 0) return@withContext ""
+            try {
+                withGit(hostPath) { formatCommitPreview(it.repository, maxTotalChars) }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                "（无法生成改动摘要）".take(maxTotalChars)
+            }
         }
-
-    /** 工作区 unified diff 文本；单文件 1500 字符截断、总量 [maxTotalChars] 截断 */
-    private fun formatWorkingDiff(hostPath: String, maxTotalChars: Int): String =
-        withGit(hostPath) { formatTrackedWorkingDiff(it.repository, maxTotalChars) }
 
     /** 单个提交的完整信息（含 diff：与第一父提交比较；根提交与空树比较） */
     suspend fun getCommitDetail(hostPath: String, hash: String): String = withContext(Dispatchers.IO) {

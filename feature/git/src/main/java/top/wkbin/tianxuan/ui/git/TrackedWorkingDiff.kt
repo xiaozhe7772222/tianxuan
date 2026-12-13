@@ -2,10 +2,14 @@ package top.wkbin.tianxuan.ui.git
 
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import org.eclipse.jgit.diff.DiffEntry
 import org.eclipse.jgit.diff.DiffFormatter
 import org.eclipse.jgit.dircache.DirCacheIterator
+import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.lib.FileMode
 import org.eclipse.jgit.lib.Repository
+import org.eclipse.jgit.treewalk.CanonicalTreeParser
+import org.eclipse.jgit.treewalk.EmptyTreeIterator
 import org.eclipse.jgit.treewalk.FileTreeIterator
 
 private const val FILE_CHARS = 1500
@@ -22,24 +26,49 @@ private class PreviewBuffer : ByteArrayOutputStream(FILE_BYTES) {
     }
 }
 
+private fun String.preview(limit: Int) = take(limit).trimEnd { it.isHighSurrogate() }
+
 /**
- * Scan and format on the same formatter. Worktree blobs need not be Git objects, so passing an
- * entry from git.diff() to a fresh formatter silently lost edits. Do not expand the preview to
- * untracked/ignored files, symlinks or submodules.
+ * Preview HEAD→index if anything is staged, including in an unborn repository. Only when the
+ * index is clean, show index→worktree changes. Use the same formatter for scan and format:
+ * a worktree blob need not be a Git object. Never include untracked paths or follow symlinks.
  */
-internal fun formatTrackedWorkingDiff(repo: Repository, maxTotalChars: Int): String {
+internal fun formatCommitPreview(repo: Repository, maxTotalChars: Int): String {
     if (maxTotalChars <= 0) return ""
+    val index = repo.readDirCache()
+    if (index.hasUnmergedPaths()) return "（存在未解决的冲突）".preview(maxTotalChars)
+    val head = repo.resolve(Constants.HEAD + "^{tree}")?.let { tree ->
+        CanonicalTreeParser().apply { repo.newObjectReader().use { reset(it, tree) } }
+    } ?: EmptyTreeIterator()
     val output = PreviewBuffer()
     val summary = StringBuilder()
-    val regular = setOf(FileMode.REGULAR_FILE, FileMode.EXECUTABLE_FILE)
+    val allowed = setOf(FileMode.REGULAR_FILE, FileMode.EXECUTABLE_FILE, FileMode.MISSING)
     DiffFormatter(output).use { formatter ->
         formatter.setRepository(repo)
         formatter.setDetectRenames(false)
         formatter.setBinaryFileThreshold(1024 * 1024)
-        val entries = formatter.scan(DirCacheIterator(repo.readDirCache()), FileTreeIterator(repo))
+        val staged = formatter.scan(head, DirCacheIterator(index))
+        val entries = staged.ifEmpty { formatter.scan(DirCacheIterator(index), FileTreeIterator(repo)) }
+            .filter { entry ->
+                entry.oldMode in allowed && entry.newMode in allowed &&
+                    (staged.isNotEmpty() || entry.oldMode != FileMode.MISSING)
+            }
+        if (entries.isEmpty()) return "（无可预览的已跟踪改动）".preview(maxTotalChars)
+        summary.append(if (staged.isEmpty()) "未暂存改动：\n" else "已暂存改动：\n")
+        for (entry in entries) {
+            if (summary.length >= minOf(maxTotalChars / 3, 2048)) break
+            val type = when (entry.changeType) {
+                DiffEntry.ChangeType.ADD -> "新增"
+                DiffEntry.ChangeType.DELETE -> "删除"
+                else -> "修改"
+            }
+            val path = if (entry.changeType == DiffEntry.ChangeType.DELETE) entry.oldPath else entry.newPath
+            summary.append("- [").append(type).append("] ")
+                .append(path.preview(256).replace('\n', ' ').replace('\r', ' ')).append('\n')
+        }
+        summary.append("\ndiff：\n")
         for (entry in entries) {
             if (summary.length >= maxTotalChars) break
-            if (entry.oldMode !in regular || (entry.newMode !in regular && entry.newMode != FileMode.MISSING)) continue
             output.reset()
             try {
                 formatter.format(entry)
@@ -49,9 +78,9 @@ internal fun formatTrackedWorkingDiff(repo: Repository, maxTotalChars: Int): Str
                 continue
             }
             val text = output.toString("UTF-8")
-            summary.append(text.take(FILE_CHARS).trimEnd { it.isHighSurrogate() })
+            summary.append(text.preview(FILE_CHARS))
             if (text.length > FILE_CHARS) summary.append("\n…（该文件 diff 已截断）\n")
         }
     }
-    return summary.toString().take(maxTotalChars).trimEnd { it.isHighSurrogate() }
+    return summary.toString().preview(maxTotalChars)
 }
