@@ -50,6 +50,7 @@ import top.wkbin.tianxuan.template.InstalledProjectTemplate
 import top.wkbin.tianxuan.ui.components.EmptyPanel
 import top.wkbin.tianxuan.ui.components.MainDestination
 import top.wkbin.tianxuan.ui.components.NoticeBanner
+import top.wkbin.tianxuan.ui.components.rememberWidthClass
 import top.wkbin.tianxuan.ui.components.RuntimeBottomBar
 import top.wkbin.tianxuan.ui.components.RuntimeCard
 import top.wkbin.tianxuan.ui.components.RuntimeCircularProgressIndicator
@@ -172,7 +173,6 @@ fun WorkspaceScreen(
         }
     }
 
-    // 首次进入引导：高亮右上角「更多」菜单（内含插件中心与智坊设置入口）
     val moreAnchor = rememberSpotlightAnchor()
     val glassBackdrop = LocalLiquidGlassBackdrop.current
     // 引导遮罩与 Scaffold 放在同一 Box 下（同层兄弟节点），保证聚光灯坐标与按钮 boundsInRoot 同一参照系
@@ -198,7 +198,7 @@ fun WorkspaceScreen(
                             DropdownMenuItem(text = { Text(stringResource(R.string.workspace_menu_import)) }, leadingIcon = { RuntimeIcon(RuntimeIconName.FolderDownload, Modifier.size(18.dp)) }, onClick = { actionsExpanded = false; showImport = true })
                             DropdownMenuItem(text = { Text(stringResource(R.string.workspace_menu_templates)) }, leadingIcon = { RuntimeIcon(RuntimeIconName.Package, Modifier.size(18.dp)) }, onClick = { actionsExpanded = false; showTemplateManager = true })
                             DropdownMenuItem(text = { Text(stringResource(R.string.workspace_menu_plugins)) }, leadingIcon = { RuntimeIcon(RuntimeIconName.Package, Modifier.size(18.dp)) }, onClick = { actionsExpanded = false; onOpenToolCenter() })
-                            DropdownMenuItem(text = { Text("工作流") }, leadingIcon = { RuntimeIcon(RuntimeIconName.Hub, Modifier.size(18.dp)) }, onClick = { actionsExpanded = false; onOpenWorkflows("") })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.workspace_tool_workflows)) }, leadingIcon = { RuntimeIcon(RuntimeIconName.Hub, Modifier.size(18.dp)) }, onClick = { actionsExpanded = false; onOpenWorkflows("") })
                             DropdownMenuItem(text = { Text(stringResource(R.string.workspace_menu_settings)) }, leadingIcon = { RuntimeIcon(RuntimeIconName.Settings, Modifier.size(18.dp)) }, onClick = { actionsExpanded = false; onOpenWorkshopSettings() })
                         }
                     }
@@ -215,7 +215,7 @@ fun WorkspaceScreen(
                     .fillMaxSize()
                     .liquidGlassContent()
                     .padding(top = padding.calculateTopPadding()),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 104.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = if (glassBackdrop != null && !rememberWidthClass().usesPermanentNav) 104.dp else padding.calculateBottomPadding() + 16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item {

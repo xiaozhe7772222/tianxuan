@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_identity_title">摇光 · 应用设置</string>
+    <string name="settings_identity_status">语言、外观与运行环境</string>
+    <string name="settings_identity_light">浅色</string>
+    <string name="settings_identity_obsidian">曜石</string>
+    <string name="settings_identity_system">跟随系统</string>
+</resources>

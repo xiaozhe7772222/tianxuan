@@ -29,11 +29,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import top.wkbin.tianxuan.ui.components.IconTile
 import top.wkbin.tianxuan.ui.components.MainDestination
+import top.wkbin.tianxuan.ui.components.rememberWidthClass
 import top.wkbin.tianxuan.ui.components.RuntimeBottomBar
 import top.wkbin.tianxuan.ui.components.RuntimeCard
 import top.wkbin.tianxuan.ui.components.RuntimeIcon
@@ -68,9 +70,9 @@ fun SettingsScreen(
     val terminalFontSize by viewModel.terminalFontSize.collectAsStateWithLifecycle()
 
     val themeLabel = when (themeMode) {
-        "light" -> "浅色"
-        "dark" -> "曜石"
-        else -> "跟随系统"
+        "light" -> stringResource(R.string.settings_identity_light)
+        "dark" -> stringResource(R.string.settings_identity_obsidian)
+        else -> stringResource(R.string.settings_identity_system)
     }
 
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -81,8 +83,8 @@ fun SettingsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             RuntimeTopBar(
-                title = "天玄 · 摇光",
-                statusText = "系统设置与控制中枢",
+                title = stringResource(R.string.settings_identity_title),
+                statusText = stringResource(R.string.settings_identity_status),
             )
         },
         bottomBar = {
@@ -96,7 +98,7 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .liquidGlassContent()
                 .padding(top = padding.calculateTopPadding()),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 104.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = if (glassBackdrop != null && !rememberWidthClass().usesPermanentNav) 104.dp else padding.calculateBottomPadding() + 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             // 全局功能搜索快捷入口卡片
