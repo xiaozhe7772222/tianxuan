@@ -1,0 +1,464 @@
+suite	file	test	result
+app	tablet_app/test/fixture_evidence_widget_test.dart	a committed snapshot still counts when the user already has a newer draft	pass
+app	tablet_app/test/fixture_evidence_widget_test.dart	large text and a narrow keyboard viewport leave the footer scrollable	pass
+app	tablet_app/test/fixture_evidence_widget_test.dart	normal rebuild keeps a session; a different same-named example gets a fresh editor and totals	pass
+app	tablet_app/test/fixture_evidence_widget_test.dart	read rejection and conflicted replacement leave no invented successes	pass
+app	tablet_app/test/fixture_evidence_widget_test.dart	the actual preview counts fresh opens and changed saves, never permissions	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	4 MiB UTF-8 multibyte text round-trips; one extra byte cannot replace it	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	a link alias, an intermediate link and a dangling link are all hidden and denied	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	a missing target maps to a stable write failure without recreating it or losing the draft	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	a previously opened path replaced by a link cannot redirect a save	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	adding or removing just the leading U+FEFF after staging prevents replacement	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	empty, absolute, ambiguous, drive-prefixed and control names fail at the host boundary	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	external edit after staging wins; conflict cleans up and releases the path	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	failed final rename preserves old bytes, clears staging and keeps the draft retryable	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	leading U+FEFF counts as three bytes at the exact UTF-8 size limit	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	leading U+FEFF remains text on disk, through reopen, and on the next save	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	malformed UTF-8 never yields a replacement document or permits stale overwrite	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	non-text revision after staging survives failure, with no staged file or stuck writer	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	open rechecks the bytes when a regular file grows beyond the limit after stat	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	over-limit on disk takes precedence over invalid bytes and resists an old snapshot	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	partial UTF-8 markers and malformed bytes after a marker stay invalid	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	revision: an editor keeps its draft and saved baseline on A-B-A conflict	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	revision: an open spanning A-B-A never adopts a newer save identity	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	revision: restoring A after B rejects all old handles without changing A	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	revision: successful same-byte replacement is a new version of this path only	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	same project and path in independent instances do not share files or write locks	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	simultaneous same-path writer loses without blocking reads or another path	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	the 1,000-entry cap counts only visible items; 1,001 reports truncation	pass
+app	tablet_app/test/fixture_workspace_regression_test.dart	unpaired UTF-16 surrogates fail before writing, and leave the handle reusable	pass
+app	tablet_app/test/preview_text_action_test.dart	a covering Flutter route cancels the pending request without dismissing that route	pass
+app	tablet_app/test/preview_text_action_test.dart	a held result is retired when its owner is cleared before resume	pass
+app	tablet_app/test/preview_text_action_test.dart	a newer observed binding retires the older epoch before even the next read	pass
+app	tablet_app/test/preview_text_action_test.dart	a nonzero frame offset is accepted; no provider buffer survives the handoff	pass
+app	tablet_app/test/preview_text_action_test.dart	a second tap cancels once and an old callback cannot cancel a new gesture	pass
+app	tablet_app/test/preview_text_action_test.dart	a valid body followed by a binding with trailing data never displays	pass
+app	tablet_app/test/preview_text_action_test.dart	an empty workspace needs no fixture open and does not gain a tab	pass
+app	tablet_app/test/preview_text_action_test.dart	an uninjected surface sends nothing	pass
+app	tablet_app/test/preview_text_action_test.dart	backwards search uses the same non-overlapping matches as forwards	pass
+app	tablet_app/test/preview_text_action_test.dart	bad initial binding, missing channel and exception details fail closed	pass
+app	tablet_app/test/preview_text_action_test.dart	canonical 245-byte body reaches binding check only, with no extra read	pass
+app	tablet_app/test/preview_text_action_test.dart	canonical 246-byte body reaches binding check only, with no extra read	pass
+app	tablet_app/test/preview_text_action_test.dart	canonical 4194304-byte body reaches binding check only, with no extra read	pass
+app	tablet_app/test/preview_text_action_test.dart	canonical 65527-byte body reaches binding check only, with no extra read	pass
+app	tablet_app/test/preview_text_action_test.dart	canonical 65528-byte body reaches binding check only, with no extra read	pass
+app	tablet_app/test/preview_text_action_test.dart	changed native binding refuses a valid old body without rereading	pass
+app	tablet_app/test/preview_text_action_test.dart	compact picker return before resume waits for foreground and same binding	pass
+app	tablet_app/test/preview_text_action_test.dart	composing searches cannot select an old query and search back keeps the document	pass
+app	tablet_app/test/preview_text_action_test.dart	detach retires only the owned viewer under a newer covering route	pass
+app	tablet_app/test/preview_text_action_test.dart	detaching an action while awaiting a read releases the lane and preserves serial	pass
+app	tablet_app/test/preview_text_action_test.dart	engine replacement during final check drops the old reply without probing the new port	pass
+app	tablet_app/test/preview_text_action_test.dart	final binding timeout fails closed and does not retry the read	pass
+app	tablet_app/test/preview_text_action_test.dart	foreground loss before first binding rejects the whole gesture permanently	pass
+app	tablet_app/test/preview_text_action_test.dart	host status 2 has only its fixed message and cannot present	pass
+app	tablet_app/test/preview_text_action_test.dart	host status 3 has only its fixed message and cannot present	pass
+app	tablet_app/test/preview_text_action_test.dart	host status 4 has only its fixed message and cannot present	pass
+app	tablet_app/test/preview_text_action_test.dart	host status 5 has only its fixed message and cannot present	pass
+app	tablet_app/test/preview_text_action_test.dart	host status 6 has only its fixed message and cannot present	pass
+app	tablet_app/test/preview_text_action_test.dart	identically named workspace replacement discards old reads, not the new controller	pass
+app	tablet_app/test/preview_text_action_test.dart	inactive owner blocks stale actions, then reactivation requires a new tap	pass
+app	tablet_app/test/preview_text_action_test.dart	invalid UTF-8 never starts a foreground recheck, even in a short split window	pass
+app	tablet_app/test/preview_text_action_test.dart	late higher final binding from a cancelled visit cannot poison the current epoch	pass
+app	tablet_app/test/preview_text_action_test.dart	literal search by keyboard wraps and uses exact UTF-16 offsets in a short window	pass
+app	tablet_app/test/preview_text_action_test.dart	narrow text action and cancel each expose a single named enabled button	pass
+app	tablet_app/test/preview_text_action_test.dart	native detach during read sends one exact cancel; late response never presents	pass
+app	tablet_app/test/preview_text_action_test.dart	new UI retains directory and command retirement around preview action	pass
+app	tablet_app/test/preview_text_action_test.dart	no foreground within five seconds discards held result	pass
+app	tablet_app/test/preview_text_action_test.dart	one gesture, one read, same binding; viewer cannot edit or save, search remains usable	pass
+app	tablet_app/test/preview_text_action_test.dart	only explicit copy writes to a fake clipboard; Cut and paste cannot edit	pass
+app	tablet_app/test/preview_text_action_test.dart	read deadline cancels the exact op; missing ACK never restores it	pass
+app	tablet_app/test/preview_text_action_test.dart	read-only accessible field exposes selection and no editing action	pass
+app	tablet_app/test/preview_text_action_test.dart	rejects cancel with body without publishing or retrying	pass
+app	tablet_app/test/preview_text_action_test.dart	rejects noncanonical short length without publishing or retrying	pass
+app	tablet_app/test/preview_text_action_test.dart	rejects one byte past 4 MiB without publishing or retrying	pass
+app	tablet_app/test/preview_text_action_test.dart	rejects trailing byte without publishing or retrying	pass
+app	tablet_app/test/preview_text_action_test.dart	rejects truncated UTF-8 without publishing or retrying	pass
+app	tablet_app/test/preview_text_action_test.dart	rejects unknown status without publishing or retrying	pass
+app	tablet_app/test/preview_text_action_test.dart	rejects user-visible NUL without publishing or retrying	pass
+app	tablet_app/test/preview_text_action_test.dart	rejects wrong attachment without publishing or retrying	pass
+app	tablet_app/test/preview_text_action_test.dart	rejects wrong serial without publishing or retrying	pass
+app	tablet_app/test/preview_text_action_test.dart	restoring the same dirty text cannot revive the read	pass
+app	tablet_app/test/preview_text_action_test.dart	retired search-close callback cannot pop the document or a later search	pass
+app	tablet_app/test/preview_text_action_test.dart	same-frame owner ABA cancels once and retains serial on this port	pass
+app	tablet_app/test/preview_text_action_test.dart	stale final binding is rejected after owner invalidation without a second read	pass
+app	tablet_app/test/preview_text_action_test.dart	stale positive binding cannot publish after a second focus transition	pass
+app	tablet_app/test/preview_text_action_test.dart	tab ABA retires a pointer-down gesture and the saved callback before the next frame	pass
+app	tablet_app/test/widget_test.dart	fixture exposes actual directories and text without opening existing projects	pass
+app	tablet_app/test/widget_test.dart	save keeps UTF-8 bytes and rejects the stale original snapshot	pass
+app	tablet_app/test/workspace_selftest_test.dart	an absent or throwing lookup never fabricates any check	pass
+app	tablet_app/test/workspace_selftest_test.dart	compact large-text keyboard window keeps all five rows and close accessible	pass
+app	tablet_app/test/workspace_selftest_test.dart	exact id/code pairs only, wrong positives and both sentinels fail	pass
+app	tablet_app/test/workspace_selftest_test.dart	mixed failures remain distinct without leaking exception text	pass
+app	tablet_app/test/workspace_selftest_test.dart	no optional symbol lookup or execution before a valid task ABI	pass
+app	tablet_app/test/workspace_selftest_test.dart	nothing runs before the explicit button; rebuilds do not re-run	pass
+app	tablet_app/test/workspace_selftest_test.dart	one failed call never skips, relabels or approves any other row	pass
+app	tablet_app/test/workspace_selftest_test.dart	the real preview keeps the task label, counters and editor independent	pass
+diagnostics	tablet_app/diagnostics/fixture_behavior_test.dart	leading U+FEFF: compare returned and re-read text, then immediately save again	pass
+diagnostics	tablet_app/diagnostics/fixture_behavior_test.dart	stale snapshot after a same-path change and restoration of the original text	pass
+ui	flutter/tianxuan_flutter_ui/test/back_before_paint_test.dart	a first failed shortcut save still requires review before Back	pass
+ui	flutter/tianxuan_flutter_ui/test/back_before_paint_test.dart	a same-frame Back after Ctrl+F closes search rather than exiting	pass
+ui	flutter/tianxuan_flutter_ui/test/back_before_paint_test.dart	a same-frame Back from the first directory returns to root rather than exiting	pass
+ui	flutter/tianxuan_flutter_ui/test/back_before_paint_test.dart	an immediate Back cannot exit while a first shortcut save is pending	pass
+ui	flutter/tianxuan_flutter_ui/test/back_before_paint_test.dart	home editor must confirm a first edit before a same-frame Back	pass
+ui	flutter/tianxuan_flutter_ui/test/back_before_paint_test.dart	pushed editor must confirm a first edit before a same-frame Back	pass
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	Back leaves a newly selected tool first and delegates the next clean Back	pass
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	a clean editor cannot override another pop entry on the route	pass
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	a pushed page leaves exactly once after explicit 保存并关闭	pass
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	a pushed page leaves exactly once after explicit 放弃修改	pass
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	adding and removing an explicit exit callback updates the current route	pass
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	an old dirty project cannot retain the new same-name page entry	pass
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	clean pushed route still delegates Back once	pass
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	clean root route still delegates Back once	pass
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	returning to the base text synchronously releases the edit veto	pass
+ui	flutter/tianxuan_flutter_ui/test/destinations_test.dart	all eight routes with arguments preserve their values and defaults	pass
+ui	flutter/tianxuan_flutter_ui/test/destinations_test.dart	four independent roots retain their source order	pass
+ui	flutter/tianxuan_flutter_ui/test/destinations_test.dart	workflow launch copies variables and preserves notification identity	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_input_test.dart	a background edit does not retire a valid up action or change the draft	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_input_test.dart	a fresh up may supersede a pending refresh; its late result cannot replace root	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_input_test.dart	a retry held over another identical failure is retired; a fresh retry can recover	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_input_test.dart	fresh retry, refresh and up at 1080.0 list the correct directory once per tap	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_input_test.dart	fresh retry, refresh and up at 320.0 list the correct directory once per tap	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_input_test.dart	fresh retry, refresh and up at 740.0 list the correct directory once per tap	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_input_test.dart	refresh from an old focus cannot redirect; fresh keyboard activation lists once	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_input_test.dart	retry from an old focus cannot redirect; fresh keyboard activation lists once	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_input_test.dart	same project and path on another controller revoke all old callbacks together	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_input_test.dart	up from an old focus cannot redirect; fresh keyboard activation lists once	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_stale_test.dart	a held refresh cannot transfer to the newly painted folder	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_stale_test.dart	a held up cannot transfer to the newly painted folder	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_stale_test.dart	a replaced project cannot invoke a captured directory refresh	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_stale_test.dart	a second failure in the same folder cannot revive an earlier retry	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_stale_test.dart	a stale refresh cannot duplicate a pending listing on another folder	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_stale_test.dart	refresh from the old directory cannot redirect after navigation before paint	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_stale_test.dart	retry from the old directory cannot redirect after navigation before paint	pass
+ui	flutter/tianxuan_flutter_ui/test/directory_controls_stale_test.dart	up from the old directory cannot redirect after navigation before paint	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	Tab, Enter, space and Escape reach, apply or cancel the visible menu	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	a project replaced before the first menu frame cannot leave a live status listener	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	a synchronous tab switch inside Navigator.pop prevents a stale selection	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	cancelled and consumed callbacks cannot be reused against a new menu	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	closing then reopening an identical path never redirects a captured copy	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	draft change then undo revokes every old action, even if input text now agrees	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	normal touch actions, mock copy, line jump and selection stay on A	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	retiring a menu below a newer modal does not pop the top route	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_input_test.dart	selection, same-source refresh and resizing do not invalidate an open action	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	A to B to A invalidates the original choice even before the next frame	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	a visible stale tap before repaint cannot change the old tab either	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	display menu opened on A cannot redirect copy to B after rebuild	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	display menu opened on A cannot redirect larger to B after rebuild	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	display menu opened on A cannot redirect line.menu to B after rebuild	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	display menu opened on A cannot redirect resetSize to B after rebuild	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	display menu opened on A cannot redirect smaller to B after rebuild	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	display menu opened on A cannot redirect wrap to B after rebuild	pass
+ui	flutter/tianxuan_flutter_ui/test/display_menu_stale_test.dart	same-name project replacement leaves no orphaned display menu	pass
+ui	flutter/tianxuan_flutter_ui/test/draft_comparison_test.dart	all 7,225 small line-sequence pairs reconstruct exactly with minimal edits	pass
+ui	flutter/tianxuan_flutter_ui/test/draft_comparison_test.dart	bounds matrix, line count and text before any incomplete preview	pass
+ui	flutter/tianxuan_flutter_ui/test/draft_comparison_test.dart	context folding omits only unchanged lines	pass
+ui	flutter/tianxuan_flutter_ui/test/draft_comparison_test.dart	preserves missing final newline, CRLF and empty file changes	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_layout_test.dart	UI-10 regression: active tab remains reachable across split, fold and rotation	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_layout_test.dart	UI-10 regression: each open file keeps its own two scroll offsets	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_layout_test.dart	UI-10 regression: height changes clamp and restore a near-bottom position	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_layout_test.dart	UI-10 regression: the hidden 959dp editor cannot erase a right-edge position	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_layout_test.dart	closing and reopening the same path never revives a former buffer position	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_layout_test.dart	explicit scrolling after a clamp supersedes the old position	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_layout_test.dart	fold and overlay boundaries preserve content, range and display options	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_layout_test.dart	manual tab-strip scrolling is not undone by unrelated editor updates	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_layout_test.dart	shrinking the document invalidates a now-impossible position	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	Cmd+S saves latest input without waiting for a dirty or layout frame	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	Ctrl+S saves latest input without waiting for a dirty or layout frame	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	a fresh toolbar after A to B to A copies the full current text and saves only A	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	a submitted save continues after replacing the workbench with the same name	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	normal keyboard find, gutter jump, options and restore still resolve on rendered B	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	old buttons cannot bypass an in-flight confirmed save or close the newer draft	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	retry on the still-current failed tab reloads exactly once	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	same active tab: refresh, cursor and width changes keep the ongoing press valid	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	submitted A save conflict after editing A and selecting B keeps both newer drafts	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_input_test.dart	submitted A save success after editing A and selecting B keeps both newer drafts	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	a replaced workbench cannot use a captured save on the old project	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	a stale retry cannot reopen a failed document over the current draft	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	an old options button cannot observe a disposed editor before repaint	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: A to B and back does not revive a save	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: Cmd+G from the old field cannot target A or B	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: Cmd+S from the old field cannot target A or B	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: Ctrl+F from the old field cannot target A or B	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: Ctrl+S from the old field cannot target A or B	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: stale close cannot act on either tab	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: stale copy cannot act on either tab	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: stale find cannot act on either tab	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: stale go to line cannot act on either tab	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: stale options cannot act on either tab	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	before repaint: stale save cannot act on either tab	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	pointer down on A then release over rendered B cannot redirect close	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	pointer down on A then release over rendered B cannot redirect copy	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	pointer down on A then release over rendered B cannot redirect find	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	pointer down on A then release over rendered B cannot redirect options	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	pointer down on A then release over rendered B cannot redirect restore	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	pointer down on A then release over rendered B cannot redirect save	pass
+ui	flutter/tianxuan_flutter_ui/test/editor_toolbar_stale_test.dart	reopening the same path does not copy the closed draft	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_input_test.dart	a directory entry remains valid while another tab is edited in the same listing	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_input_test.dart	a former first action stays retired even after a tab opens and closes in one frame	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_input_test.dart	file.a.txt: a held press cannot transfer to a new listing with the same names	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_input_test.dart	file.a.txt: old Enter reads nothing, fresh Enter opens exactly the shown file	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_input_test.dart	file.a.txt: old numpad Enter reads nothing, fresh numpad Enter opens exactly the shown file	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_input_test.dart	file.a.txt: old space reads nothing, fresh space opens exactly the shown file	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_input_test.dart	file.src: a held press cannot transfer to a new listing with the same names	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_input_test.dart	fresh touch at 1080.0 opens the displayed nested path once without keyboard focus	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_input_test.dart	fresh touch at 320.0 opens the displayed nested path once without keyboard focus	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_input_test.dart	fresh touch at 740.0 opens the displayed nested path once without keyboard focus	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_input_test.dart	openFirst: a held press cannot transfer to a new listing with the same names	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_input_test.dart	openFirst: old Enter reads nothing, fresh Enter opens exactly the shown file	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_input_test.dart	openFirst: old numpad Enter reads nothing, fresh numpad Enter opens exactly the shown file	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_input_test.dart	openFirst: old space reads nothing, fresh space opens exactly the shown file	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_input_test.dart	same-name project replacement revokes captured file, folder and empty-state actions	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_stale_test.dart	a former empty editor cannot open a.txt over a newly active b.txt draft	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_stale_test.dart	a refreshed root that removed a.txt retires its old first-file action	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_stale_test.dart	an old explorer file row cannot open a.txt after src became current	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_stale_test.dart	an old folder row cannot replace the current directory before paint	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_stale_test.dart	leaving then returning to the same root snapshot retires its old first-file action	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_stale_test.dart	pending directory change cannot splice the old name into the loading directory	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_stale_test.dart	press on a.txt and release after new folder paint cannot open main.dart	pass
+ui	flutter/tianxuan_flutter_ui/test/explorer_target_stale_test.dart	the displayed a.txt button cannot synthesize unlisted src/a.txt after directory change	pass
+ui	flutter/tianxuan_flutter_ui/test/file_matches_test.dart	4 MiB adversarial near-prefix and over-one-batch query finish exactly	pass
+ui	flutter/tianxuan_flutter_ui/test/file_matches_test.dart	4 MiB of one repeated unit is counted without truncation	pass
+ui	flutter/tianxuan_flutter_ui/test/file_matches_test.dart	all 116025 short binary and CR/LF pairs match a direct substring oracle	pass
+ui	flutter/tianxuan_flutter_ui/test/file_matches_test.dart	checkpoint jumps work in either direction around long gaps and CRLF	pass
+ui	flutter/tianxuan_flutter_ui/test/file_matches_test.dart	whitespace, metacharacters, CJK and emoji retain UTF-16 coordinates	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_input_test.dart	UI-9 regression: Enter in the explorer hands input to the opened editor	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_input_test.dart	UI-9 regression: Tab shows the shortcut; Escape hides only its hint	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_input_test.dart	UI-9 regression: continue after system back accepts Ctrl+S without retapping	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_input_test.dart	a slow direct open under the inspector does not take its focus	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_input_test.dart	a slow keyboard open must not steal focus after the user tabs away	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_input_test.dart	canceling inspector and finder restores the existing field, not another scope	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_input_test.dart	closing an old pending buffer cannot focus a new buffer with the same path	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_input_test.dart	tooltips added by the IDE do not change the host surface theme	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_input_test.dart	touch: long press shows hints without opening dialogs or reading files	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_input_test.dart	touch: selection and closing overlays never focus an idle editor	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_shell_test.dart	browse, edit, save, close and reopen a real controller buffer	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_shell_test.dart	browser back consumes history, then panel, then host	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_shell_test.dart	changing files while a draft refresh is pending cannot display stale text	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_shell_test.dart	compact, rail and wide layouts retain draft and selection	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_shell_test.dart	dirty close preserves draft on failure and requires explicit discard	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_shell_test.dart	external conflict cannot silently replace the local comparison base	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_shell_test.dart	first launch on phone, rail and tablet does not load any tool or file	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_shell_test.dart	host surfaces mount lazily and retain state across resize and tool swaps	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_shell_test.dart	large text, tiny split window and keyboard keep all diff content scrollable	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_shell_test.dart	local comparison updates live, survives compact switch, and rebases only after save	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_shell_test.dart	save-and-exit waits for commit and refuses to drop a newer draft	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_shell_test.dart	short compact window and IME preserve editing without second navigation	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_shell_test.dart	tabs retain independent edits and Ctrl+S only saves the focused editor	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_shell_test.dart	two-pointer scaling changes only the current file font and not its content	pass
+ui	flutter/tianxuan_flutter_ui/test/ide_shell_test.dart	wrap changes real horizontal scroll extent and preserves per-file font	pass
+ui	flutter/tianxuan_flutter_ui/test/in_file_search_state_test.dart	a superseded multi-batch search cannot publish on a new draft or query	pass
+ui	flutter/tianxuan_flutter_ui/test/in_file_search_state_test.dart	switching buffers cancels pending work before it can move another caret	pass
+ui	flutter/tianxuan_flutter_ui/test/in_file_search_state_test.dart	the visible mark follows the text boxes without rewriting the selection	pass
+ui	flutter/tianxuan_flutter_ui/test/in_file_search_test.dart	a host surface keeps Ctrl+F; Ctrl+P still opens only the file picker	pass
+ui	flutter/tianxuan_flutter_ui/test/in_file_search_test.dart	a remote corner of the document is actually in view before closing	pass
+ui	flutter/tianxuan_flutter_ui/test/in_file_search_test.dart	editor and query composition own their keystrokes; soft search advances	pass
+ui	flutter/tianxuan_flutter_ui/test/in_file_search_test.dart	empty and missing queries keep the previous selection; Back closes only find	pass
+ui	flutter/tianxuan_flutter_ui/test/in_file_search_test.dart	keyboard LogicalKeyboardKey#d0ba2(keyId: "0x200000100", keyLabel: "Control Left", debugName: "Control Left") + F, Enter, Shift+Enter, Escape restore editing	pass
+ui	flutter/tianxuan_flutter_ui/test/in_file_search_test.dart	keyboard LogicalKeyboardKey#e3a44(keyId: "0x200000106", keyLabel: "Meta Left", debugName: "Meta Left") + F, Enter, Shift+Enter, Escape restore editing	pass
+ui	flutter/tianxuan_flutter_ui/test/in_file_search_test.dart	new text invalidates old positions; another tab does not inherit the query	pass
+ui	flutter/tianxuan_flutter_ui/test/in_file_search_test.dart	query survives rail, tree, split-width and 96dp post-inset transitions	pass
+ui	flutter/tianxuan_flutter_ui/test/in_file_search_test.dart	same-name project replacement drops the private search and all old highlights	pass
+ui	flutter/tianxuan_flutter_ui/test/in_file_search_test.dart	touch finds literal text in the live draft, not the file list	pass
+ui	flutter/tianxuan_flutter_ui/test/lf_coordinates_test.dart	UI-15a: CRLF uses the same row for search and the painted editor	pass
+ui	flutter/tianxuan_flutter_ui/test/lf_coordinates_test.dart	UI-15a: LF uses the same row for search and the painted editor	pass
+ui	flutter/tianxuan_flutter_ui/test/lf_coordinates_test.dart	UI-15a: mixed endings and a final LF uses the same row for search and the painted editor	pass
+ui	flutter/tianxuan_flutter_ui/test/lf_coordinates_test.dart	UI-15a: standalone CR uses the same row for search and the painted editor	pass
+ui	flutter/tianxuan_flutter_ui/test/lf_coordinates_test.dart	empty draft and final blank lines retain a real caret row	pass
+ui	flutter/tianxuan_flutter_ui/test/line_navigation_state_test.dart	confirmed line is visible when the initial split folds: false	pass
+ui	flutter/tianxuan_flutter_ui/test/line_navigation_state_test.dart	confirmed line is visible when the initial split folds: true	pass
+ui	flutter/tianxuan_flutter_ui/test/line_navigation_state_test.dart	editor menu opens jump and query composition never commits a line	pass
+ui	flutter/tianxuan_flutter_ui/test/line_navigation_state_test.dart	only the original line dialog is retired when its project changes	pass
+ui	flutter/tianxuan_flutter_ui/test/line_navigation_state_test.dart	scrolled gutter contains just the visible source starts at their caret heights	pass
+ui	flutter/tianxuan_flutter_ui/test/line_navigation_test.dart	Esc and Back cancel without committing, exiting or clearing the selection	pass
+ui	flutter/tianxuan_flutter_ui/test/line_navigation_test.dart	UI-15b: touch navigates first, middle and trailing blank logical lines	pass
+ui	flutter/tianxuan_flutter_ui/test/line_navigation_test.dart	a changing draft updates the valid range and changing buffers retires jump	pass
+ui	flutter/tianxuan_flutter_ui/test/line_navigation_test.dart	empty text still has exactly one row; invalid numbers are never clamped	pass
+ui	flutter/tianxuan_flutter_ui/test/line_navigation_test.dart	horizontal scrolling leaves the gutter pinned and a jump reveals column one	pass
+ui	flutter/tianxuan_flutter_ui/test/line_navigation_test.dart	host input, find query and active composition do not lose Ctrl+G	pass
+ui	flutter/tianxuan_flutter_ui/test/line_navigation_test.dart	line shortcut LogicalKeyboardKey#d0ba2(keyId: "0x200000100", keyLabel: "Control Left", debugName: "Control Left") + G reaches the last row and returns to the editor	pass
+ui	flutter/tianxuan_flutter_ui/test/line_navigation_test.dart	line shortcut LogicalKeyboardKey#e3a44(keyId: "0x200000106", keyLabel: "Meta Left", debugName: "Meta Left") + G reaches the last row and returns to the editor	pass
+ui	flutter/tianxuan_flutter_ui/test/line_navigation_test.dart	painted labels match real caret rows after wrapping, zoom, fold and expansion	pass
+ui	flutter/tianxuan_flutter_ui/test/line_navigation_test.dart	short inset window still offers touch jump and number validation	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	a deliberate arrow and Enter work together without another frame	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	a deliberate filter and Go work together without another frame	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	a folder preview must paint before another Enter can read its first result	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	a fresh tap can read the repainted file after its old tab was closed	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	a held tab survives unrelated host updates and retains the original draft	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	an old accessibility action cannot activate the newly shown file	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	before a repaint a reorder can still confirm the same visible file	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	fresh Enter at 320.0 opens exactly once after ignoring a stale command	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	fresh Go at 1080.0 opens exactly once after ignoring a stale command	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	fresh numpad Enter at 740.0 opens exactly once after ignoring a stale command	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	the discarded picker ignores its old Go and tap handlers	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	the original selected draft survives a directory change and immediate Enter	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	Arrow then Enter cannot pick an unseen neighbor behind a stable tab	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	Enter cannot become a folder navigation when the visible file becomes a folder	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	Enter cannot open an unpainted replacement for the displayed result	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	Go cannot open an unpainted replacement for the displayed result	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	a held tab does not switch to another buffer at its former path	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	a held unselected file cannot survive a listing round trip behind a stable tab	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	a press on an open tab cannot turn into a fresh document read after painting the same path	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	a retained Go callback cannot target a replacement painted after its frame	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	a transient replacement does not restore the previous Enter command without a frame	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	an old Enter cannot reopen a retired tab as an identically named file	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	filter then Go cannot pick an unseen neighbor behind a stable tab	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	numpad Enter cannot open an unpainted replacement for the displayed result	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_test.dart	Ctrl+P works on cold launch; folder preview is transient and Enter focuses the editor	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_test.dart	Meta+P, Alt+Up, empty Backspace and Escape preserve dirty text and folder	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_test.dart	a draft and a new directory at its former path have separate identities	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_test.dart	active input composition owns Enter; explicit mobile Go opens matching result	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_test.dart	arrow selection scrolls through a long listing, wraps and exposes selected semantics	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_test.dart	filename filtering cannot create paths or read file contents	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_test.dart	going up invalidates a pending preview without changing the real tree	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_test.dart	host notification cannot re-order a pending selection onto an unrelated file	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_test.dart	open tabs include other folders and never reload a saved or dirty buffer	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_test.dart	rotation through 599/600 and 839/840 keeps picker query and active file	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_test.dart	short screens, large text, retry and cancellation do not corrupt the explorer	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_test.dart	switching the host project dismisses only the old project picker	pass
+ui	flutter/tianxuan_flutter_ui/test/quick_open_test.dart	terminal keyboard stays with the host; explicit search button remains available	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	a failed save cannot promote the unsaved draft or erase conflict evidence	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	cancel via back preserves the original reversed selection and idle keyboard	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	cancel via escape preserves the original reversed selection and idle keyboard	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	cancel via 继续编辑 preserves the original reversed selection and idle keyboard	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	confirmed restore changes only this control and never re-reads a changed file	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	empty baseline is valid; a later restore uses the last successful save	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	late successful save updates the baseline, not the newer draft until fresh confirmation	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	long path, large text and 96 dp after insets keep both confirmation actions reachable	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_draft_test.dart	restoring while resizing keeps the active editor and can be edited again	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_review_test.dart	a changed body invalidates the painted decision even after undo: false	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_review_test.dart	a changed body invalidates the painted decision even after undo: true	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_review_test.dart	a clean tab has no action and restoring never consumes the next close decision	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_review_test.dart	a pending compact menu choice cannot run against a save in flight	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_review_test.dart	a write that starts during review revokes it; further edits survive the commit	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_review_test.dart	an edit during Navigator.pop still beats the earlier decision	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_review_test.dart	an old narrow menu cannot restore a newer active tab	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_review_test.dart	closing then reopening at the same path cannot affect the replacement	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_review_test.dart	composition disables restore and cancels an open review without committing	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_review_test.dart	even a failed independent save permanently revokes its previous restore dialog	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_review_test.dart	same project name on a different controller retires only its predecessor dialog	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_review_test.dart	selection, layout and directory refresh do not replace the reviewed document	pass
+ui	flutter/tianxuan_flutter_ui/test/restore_review_test.dart	switching to another dirty tab and back revokes the confirmation	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_capabilities_test.dart	active or degraded elevated mode needs its own positive host evidence	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_capabilities_test.dart	an app root grant is not chroot, workspace or terminal readiness	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_capabilities_test.dart	an unwired host makes no claims or permission affordances	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_capabilities_test.dart	evidence takes a snapshot and never turns absence into denial	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_capabilities_test.dart	explicit fallback to app authority does not invent a PRoot installation	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_capabilities_test.dart	layout responds to local width and text scaling without losing rows	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_capabilities_test.dart	metric semantics describe the exact result with no tap action	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_capabilities_test.dart	neither an engine choice nor passing a different probe confirms a backend	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_capabilities_test.dart	replacing host evidence invalidates positive claims even during a refresh	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_status_test.dart	all tools, split widths and enlarged labels keep the inspector reachable	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_status_test.dart	an explicit refresh request is single-flight even across closing and reopening	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_status_test.dart	an update before first dialog frame is scoped to the current project	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_status_test.dart	binding replacement detaches the old listener without popping a newer route	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_status_test.dart	default status is inspectable, has no refresh action and preserves a dirty editor	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_status_test.dart	host failures stay private and do not replace newer evidence	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_status_test.dart	live host evidence separates preference, app authority, engine and denied writes	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_status_test.dart	refresh after scrolling reveals a notice; duplicate notifications are not new reports	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_status_test.dart	rotate while open and scroll under a keyboard without mounting tools	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_status_test.dart	same-name replacement cannot inherit another project report or refresh	pass
+ui	flutter/tianxuan_flutter_ui/test/runtime_status_test.dart	system back dismisses the inspector before browser history or exit	pass
+ui	flutter/tianxuan_flutter_ui/test/save_prompt_test.dart	Back dismisses the decision instead of discarding a draft	pass
+ui	flutter/tianxuan_flutter_ui/test/save_prompt_test.dart	UI-12: continue in 96dp without summoning an idle input at 320	pass
+ui	flutter/tianxuan_flutter_ui/test/save_prompt_test.dart	UI-12: continue in 96dp without summoning an idle input at 840	pass
+ui	flutter/tianxuan_flutter_ui/test/save_prompt_test.dart	UI-12: continue in 96dp without summoning an idle input at 960	pass
+ui	flutter/tianxuan_flutter_ui/test/save_prompt_test.dart	a failed short-window save preserves both the external version and the draft	pass
+ui	flutter/tianxuan_flutter_ui/test/save_prompt_test.dart	continue across a fold and keyboard resize returns to a live selection	pass
+ui	flutter/tianxuan_flutter_ui/test/save_prompt_test.dart	explicit discard closes just this tab and does not write its sibling	pass
+ui	flutter/tianxuan_flutter_ui/test/save_prompt_test.dart	long path and actions scroll as one in a short physical window	pass
+ui	flutter/tianxuan_flutter_ui/test/save_prompt_test.dart	newer input while saving survives system Back in a short window	pass
+ui	flutter/tianxuan_flutter_ui/test/save_prompt_test.dart	system Back handles two drafts separately without implicit discard	pass
+ui	flutter/tianxuan_flutter_ui/test/save_review_test.dart	UI-13: a stale 保存并关闭 tap cannot affect newer input before repaint	pass
+ui	flutter/tianxuan_flutter_ui/test/save_review_test.dart	UI-13: a stale 放弃修改 tap cannot affect newer input before repaint	pass
+ui	flutter/tianxuan_flutter_ui/test/save_review_test.dart	a changed then restored string still revokes the original review	pass
+ui	flutter/tianxuan_flutter_ui/test/save_review_test.dart	a new buffer at the same relative path is not the reviewed buffer	pass
+ui	flutter/tianxuan_flutter_ui/test/save_review_test.dart	a newer draft during write does not alter the accepted snapshot	pass
+ui	flutter/tianxuan_flutter_ui/test/save_review_test.dart	a second revision during write prevents close even after undo	pass
+ui	flutter/tianxuan_flutter_ui/test/save_review_test.dart	caret, style and directory notifications do not invalidate a review	pass
+ui	flutter/tianxuan_flutter_ui/test/save_review_test.dart	changing active tab during write no longer closes or exits	pass
+ui	flutter/tianxuan_flutter_ui/test/save_review_test.dart	host edits stay visible and can be saved after fresh confirmation	pass
+ui	flutter/tianxuan_flutter_ui/test/save_review_test.dart	independent host save invalidates the old saved baseline	pass
+ui	flutter/tianxuan_flutter_ui/test/save_review_test.dart	replacement during write does not redirect or undo a committed save	pass
+ui	flutter/tianxuan_flutter_ui/test/save_review_test.dart	replacement retires only the old review under a newer overlay	pass
+ui	flutter/tianxuan_flutter_ui/test/save_review_test.dart	same-name replacement before first dialog frame retires the old route	pass
+ui	flutter/tianxuan_flutter_ui/test/short_layout_test.dart	UI-11: 96dp after insets still fits a text line at width 1280	pass
+ui	flutter/tianxuan_flutter_ui/test/short_layout_test.dart	UI-11: 96dp after insets still fits a text line at width 320	pass
+ui	flutter/tianxuan_flutter_ui/test/short_layout_test.dart	UI-11: 96dp after insets still fits a text line at width 600	pass
+ui	flutter/tianxuan_flutter_ui/test/short_layout_test.dart	UI-11: 96dp after insets still fits a text line at width 840	pass
+ui	flutter/tianxuan_flutter_ui/test/short_layout_test.dart	UI-11: 96dp after insets still fits a text line at width 960	pass
+ui	flutter/tianxuan_flutter_ui/test/short_layout_test.dart	animated insets retain the editor through zero and back	pass
+ui	flutter/tianxuan_flutter_ui/test/short_layout_test.dart	at 960dp the editor, file tree and host surface stay split	pass
+ui	flutter/tianxuan_flutter_ui/test/short_layout_test.dart	short physical height works without a view inset	pass
+ui	flutter/tianxuan_flutter_ui/test/short_layout_test.dart	short tools still offer search, runtime and scrolling panel actions	pass
+ui	flutter/tianxuan_flutter_ui/test/source_lines_test.dart	4 MiB of LF retains the last empty line without truncating the count	pass
+ui	flutter/tianxuan_flutter_ui/test/source_lines_test.dart	bad line numbers and offsets are rejected rather than clamped	pass
+ui	flutter/tianxuan_flutter_ui/test/source_lines_test.dart	each line and every UTF-16 offset in 21845 drafts agrees with LF splitting	pass
+ui	flutter/tianxuan_flutter_ui/test/source_lines_test.dart	sparse long lines and dense empty lines across index boundaries are exact	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_editor_test.dart	a settled recolor never writes through the text or input connection	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_editor_test.dart	composition retains default underline until explicitly committed	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_editor_test.dart	dense draft is plain and becomes colored again after editing	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_editor_test.dart	file extension selects JSON or Markdown and tabs stay isolated	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_editor_test.dart	gutter, wrapping, search paint and zoom survive asynchronous color	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_editor_test.dart	real light spans leave the original UTF-16 document intact	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	16 newer Unicode letters cannot join JVM 21 reference tokens	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	4 MiB of apparent tokens retains the source and only the base style	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	all nine exact hash extensions, not paths or related languages	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: Hash shebang and slash comments in shell	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: JSON comments are not special	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: JSON incomplete numbers and word boundaries	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: JSON key, number, truth words and value	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: JSON spans may cross LF and end at an escaped tail	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: Kotlin whitespace before JSON colon	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: Markdown entirely blank and final newline	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: Markdown exact prefixes and whitespace	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: Markdown heading, fence, quote, bullets and CRLF	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: Markdown syntax is line based, not fence state	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: NUL and unmatched surrogate units are preserved	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: SQL only dashes	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: Unknown extension including whitespace stays general	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: all general quote kinds	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: comment delimiters, including overlap and truncated tail	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: decimal starts must be Kotlin digits	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: empty draft	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: escaped LF continues a single-line string	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: extensions are not paths or dotted suffixes	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: hash is punctuation on general extensions	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: hash on Python and no SQL comment	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: line comments include CR but exclude LF	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: nesting unsupported, first close wins	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: non-ASCII digit, underscore and surrogate boundaries	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: numeral vocabulary is deliberately not full hexadecimal	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: plain punctuation and unknown words	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: priority: keyword, built-in type, capitalized identifier, call	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: unescaped LF stops single and double quotes	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: uppercase aliases by Unicode case mapping	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	both palettes: uppercase start and unknown long identifiers	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	dense pages preserve all offsets and do not reuse a prior draft	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	each v0.46.0 keyword and type outranks an immediate call	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	json: strict UTF-16 limit, including non-BMP inputs	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	kt: strict UTF-16 limit, including non-BMP inputs	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_lexer_test.dart	md: strict UTF-16 limit, including non-BMP inputs	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_projection_test.dart	actual background isolate applies the overlay and length limits independently	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_projection_test.dart	only a file suffix can reach the worker, including dotfiles	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_projection_test.dart	the small editor menu exposes plain-mode status without changing the draft	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_session_test.dart	1,024 overlays give at most 2,049 children; 1,025 cannot partially color	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_session_test.dart	A to B to A cannot publish the first equal source; queued B is replaced	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_session_test.dart	closing an in-flight buffer before changing focus is safe	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_session_test.dart	composition rejects outstanding syntax and never invokes a worker while active	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_session_test.dart	dispose cancels timers and late replies cannot notify an old editor	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_session_test.dart	each text edit restarts debounce; opening the same controller does not	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_session_test.dart	first nonempty input starts immediately; selection alone does not reset 500 ms	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_session_test.dart	new edit invalidates an already queued pass even before its own deadline	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_session_test.dart	oversized snapshots bypass all workers and clear a stale projection	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_session_test.dart	same path and content but different controller reject stale results and errors	pass
+ui	flutter/tianxuan_flutter_ui/test/syntax_session_test.dart	wrong body, dark result, worker failure and no tokens degrade without exposing text	pass
+ui	flutter/tianxuan_flutter_ui/test/workspace_test.dart	UTF-8 cap is exact for multi-byte and malformed input	pass
+ui	flutter/tianxuan_flutter_ui/test/workspace_test.dart	conflicting host revision cannot be overwritten	pass
+ui	flutter/tianxuan_flutter_ui/test/workspace_test.dart	failed read is not editable and does not expose raw host errors	pass
+ui	flutter/tianxuan_flutter_ui/test/workspace_test.dart	folder A → B → A ignores stale data, banners and errors	pass
+ui	flutter/tianxuan_flutter_ui/test/workspace_test.dart	oversized read and write never commit	pass
+ui	flutter/tianxuan_flutter_ui/test/workspace_test.dart	path escape and injected listing entries cannot open a target	pass
+ui	flutter/tianxuan_flutter_ui/test/workspace_test.dart	rapid tab switching preserves the empty draft after failed save	pass
+ui	flutter/tianxuan_flutter_ui/test/workspace_test.dart	stale read cannot populate a closed and reopened tab	pass
+ui	flutter/tianxuan_flutter_ui/test/workspace_test.dart	typing while saving retains the newer draft and updated base	pass
+ui	flutter/tianxuan_flutter_ui/test/workspace_test.dart	valid filenames preserve spaces and dotfiles without aliases	pass

@@ -1,0 +1,94 @@
+{
+  "scope": "raw, uninstalled ARM64 intermediates only",
+  "capsuleSha256": "a7ff819f69c8ed0e03583b88afff6638de626508e8368dbe178f4f00ef781028",
+  "directories": 16,
+  "metadataFiles": 2,
+  "payloadFiles": 11,
+  "knownPrivateMarkersChecked": 14,
+  "markerEncodings": [
+    "utf-8",
+    "utf-16-le",
+    "utf-16-be"
+  ],
+  "knownPrivateMarkerHits": 0,
+  "elf": {
+    "aot/arm64-v8a/app.so": {
+      "sha256": "ebf5f41c502646964e2d47cc4ba7b49bc46c498badd2753fc3a12f1fd5979a50",
+      "bytes": 7342056,
+      "loads": [
+        {
+          "index": 1,
+          "flags": 4,
+          "offset": 0,
+          "vaddr": 0,
+          "fileBytes": 1859581,
+          "memBytes": 1859581,
+          "align": 65536
+        },
+        {
+          "index": 2,
+          "flags": 5,
+          "offset": 1900544,
+          "vaddr": 1900544,
+          "fileBytes": 3148560,
+          "memBytes": 3148560,
+          "align": 65536
+        },
+        {
+          "index": 3,
+          "flags": 6,
+          "offset": 5111808,
+          "vaddr": 5111808,
+          "fileBytes": 104,
+          "memBytes": 104,
+          "align": 65536
+        }
+      ]
+    },
+    "tablet_app/android/app/src/main/jniLibs/arm64-v8a/libtianxuan_android_bridge.so": {
+      "sha256": "8d73f02dfabb89bfa278be0df963a6d4c8ec91e0820d9c9f4fba2ac25ba2e2e1",
+      "bytes": 588168,
+      "loads": [
+        {
+          "index": 1,
+          "flags": 4,
+          "offset": 0,
+          "vaddr": 0,
+          "fileBytes": 89632,
+          "memBytes": 89632,
+          "align": 16384
+        },
+        {
+          "index": 2,
+          "flags": 5,
+          "offset": 89632,
+          "vaddr": 106016,
+          "fileBytes": 322128,
+          "memBytes": 322128,
+          "align": 16384
+        },
+        {
+          "index": 3,
+          "flags": 6,
+          "offset": 411760,
+          "vaddr": 444528,
+          "fileBytes": 11440,
+          "memBytes": 14224,
+          "align": 16384
+        },
+        {
+          "index": 4,
+          "flags": 6,
+          "offset": 423200,
+          "vaddr": 472352,
+          "fileBytes": 136,
+          "memBytes": 2496,
+          "align": 16384
+        }
+      ]
+    }
+  },
+  "apk": null,
+  "verifiedOnDevice": false,
+  "checkedUncompressedNoticesBytes": 1365764
+}

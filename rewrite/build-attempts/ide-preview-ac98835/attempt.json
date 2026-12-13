@@ -1,0 +1,193 @@
+{
+  "schema": "tianxuan.preview-aot-only.v2",
+  "commit": "ac9883508685717e4e490009c24c1fcad10776c1",
+  "version": "0.1.10+11",
+  "status": "aot-only",
+  "exitCode": 0,
+  "sourceFiles": 273,
+  "sourceSha256": "d31fa241b16c0a6aa58aa6e35fa6c16336fb47fd54c3c02d0e315d4306f344a1",
+  "inputCheckSha256": "0b15be7e55e57a57c7c2326d51e230eda17a7dfbdf354be9508b717ea3c3c735",
+  "recoveryToolSha256": "0d497bfc2a53f8d7c2dbcbc5d41f953b4cb0ab7e4689e3cd93666dca97269c29",
+  "historicalReceipt": "6e48d5d13524f303d34e24cbb57ecfadbd049bef37285a2c0873916a96ebb282",
+  "budgetManifestSha256": "7af8a6ef5337971f4430cef3e90fc77636519f1dc08f6b3e8e0a2282c592dfd7",
+  "strictAnalysis": [
+    "app",
+    "ui"
+  ],
+  "flutter": {
+    "passed": 463,
+    "files": 43,
+    "ui": 367,
+    "app": 94,
+    "diagnostics": 2,
+    "retained": 342,
+    "addedBySource": {
+      "ui22": 18,
+      "ui23": 24,
+      "ui24": 15,
+      "workspaceSelftest": 8,
+      "previewTextAction": 56
+    },
+    "orderedNameSetSha256": "2ae8b5bd6a58d447ae8593d3e9e3724263f683be63e795253a7c297d5e1a89c4",
+    "shuffledRepeatOnly": {
+      "seed": 241129,
+      "ui": 57,
+      "app": 64,
+      "uniqueIncrease": 0,
+      "namesSha256": "30e98ef73a3d7d24cd99fc1dad1507f796219f25d1369a1597da3fdab3e37b5a"
+    }
+  },
+  "rustHost": {
+    "passedUnitAndIntegration": 172,
+    "additionalDocTests": {
+      "crate": "workspace-archive",
+      "source": "src/pipeline.rs",
+      "passed": 4,
+      "mode": "compile_fail",
+      "lineNumbers": [
+        7,
+        11,
+        18,
+        26
+      ]
+    },
+    "profile": "debug",
+    "platform": "x86_64-unknown-linux-gnu",
+    "crates": {
+      "agent-core": 3,
+      "android-bridge": 5,
+      "workspace-archive": 164
+    },
+    "byTarget": {
+      "agent-core": {
+        "test:status": 3
+      },
+      "android-bridge": {
+        "lib": 5
+      },
+      "workspace-archive": {
+        "lib": 11,
+        "test:detection": 7,
+        "test:discovery": 8,
+        "test:entries": 5,
+        "test:first_read": 8,
+        "test:guest_display": 7,
+        "test:marker": 6,
+        "test:observe": 23,
+        "test:order": 8,
+        "test:package_label": 7,
+        "test:pipeline": 10,
+        "test:progress": 8,
+        "test:project": 7,
+        "test:projection": 7,
+        "test:receipts": 8,
+        "test:reconciliation": 7,
+        "test:samples": 3,
+        "test:size": 7,
+        "test:streams": 8,
+        "test:transaction": 9
+      }
+    },
+    "orderedNameSetSha256": "ceb40189405965fe939d4be71e00c6108374be1da908b33be830b7d410219d6f"
+  },
+  "network": "loopback-only",
+  "concurrency": 1,
+  "lockSha256": {
+    "rust/agent-core/Cargo.lock": "07efbcd6ea4e975fbd91a70da4f4830ee7baec5b9dda28fdcba1f87085655910",
+    "rust/android-bridge/Cargo.lock": "268b7828a9bb2a34ab2bf594e853c0fbd1c03fb43135894fdb01b77d0e2c9ffe",
+    "rust/workspace-archive/Cargo.lock": "07865485d3911b9deceece8905ab8cad5ac4246cdf4e14d52c27cbd62051a716",
+    "tablet_app/pubspec.lock": "b6ada1fb650f87e2f91dfea465cba4f29ec8fcec4049fd93645561e66e1cf530",
+    "isolatedUi": "7297de7a38ae38abe14bdfc091c4ada0d0b0e7741aba615c4af4bfebd97f7779"
+  },
+  "aotDeclaredInputs": {
+    "flutter-sdk": 697,
+    "pub-cache": 488,
+    "source": 25
+  },
+  "aotOutputs": 9,
+  "nativeBuild": {
+    "originalIntermediateExcluded": true,
+    "originalPrivatePathMarkers": 9,
+    "pathRemap": "--remap-path-prefix=<fresh-source-root>=.",
+    "replacementPrivatePathMarkers": 0,
+    "replacementRelativeSourcePaths": 9,
+    "linker": "aarch64-linux-android29-clang",
+    "target": "aarch64-linux-android",
+    "profile": "release",
+    "cargoArgs": [
+      "build",
+      "--locked",
+      "--offline",
+      "--release",
+      "--target",
+      "aarch64-linux-android",
+      "--target-dir",
+      "<app>/.dart_tool/tianxuan-native"
+    ]
+  },
+  "bridgeDynamicSymbols": [
+    "tianxuan_bridge_abi_version",
+    "tianxuan_builtin_workspace_selftest_v1",
+    "tianxuan_task_transition"
+  ],
+  "unpackagedElf64Aarch64": {
+    "aot": {
+      "path": "aot/arm64-v8a/app.so",
+      "bytes": 7342056,
+      "sha256": "ebf5f41c502646964e2d47cc4ba7b49bc46c498badd2753fc3a12f1fd5979a50",
+      "loadAlignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    "rust": {
+      "path": "tablet_app/android/app/src/main/jniLibs/arm64-v8a/libtianxuan_android_bridge.so",
+      "bytes": 588168,
+      "sha256": "8d73f02dfabb89bfa278be0df963a6d4c8ec91e0820d9c9f4fba2ac25ba2e2e1",
+      "loadAlignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ]
+    }
+  },
+  "checkpoint": {
+    "name": "tianxuan-0.1.10-arm64-aot-intermediate.tar.gz",
+    "sha256": "a7ff819f69c8ed0e03583b88afff6638de626508e8368dbe178f4f00ef781028",
+    "bytes": 3606132,
+    "stagedFiles": 11,
+    "stagedBytes": 9738808,
+    "stagedManifestSha256": "93c434735544fa6f37aac09c423bf7716c7182f7f108a530abb20a6e1ac54468",
+    "normalizedOwnersAndTimes": true,
+    "ustar": true,
+    "gzipLevel": 9,
+    "doubleGenerationMatched": true,
+    "apk": null
+  },
+  "rawPrivateLogSha256": {
+    "aot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-analysis": "d92c6ca851a7a6456fbb893478a072f019e85fd8e51051e2a4935e702bb1005d",
+    "app-pub": "d4cb7a3c68b4133b4f6e58c67ff5bfd13725d8021e930388cdc98da8a575919d",
+    "app": "5a7b39a152a2b5a45753edf56a17ec816600f6b50b7d02aa2221fb72455b9bd6",
+    "diagnostics": "5669b6a4cf3163fc5c52178667b744ab1e407e753a20b4f27a606c3e4b10b07e",
+    "native-exports": "8fbc02ad7dec861eb81e29bc5826213091fd4ba74a9cbff1bfe13446f5561db4",
+    "native-remap": "5b9692fe974d17fe4b33558fbb873de8b895290fe48bfca334cc71e4b0eac18a",
+    "native": "8b483773581396c5f15c6ab7b89a1949a5f606c910f5565447f3ee4100f4a7a1",
+    "rust-agent-core": "046f8d9434a7df22becf3676a46fd36b9663c796c3e24673421a06d60d576c87",
+    "rust-android-bridge": "2498d522755e8349dd3c6437c96810e913e08cceec9991f4f0ae42c0e95bf301",
+    "rust-workspace-archive": "16171b167572f7eb9d56e4edb48f5a20d03e3f596a4f48cb44455e5bc49249af",
+    "shuffle-app": "607c972c9f67dced61bbcc614b1d796d8df48fc8791dd445eb463284e0e32e8b",
+    "shuffle-ui": "9ec5637e0687983798544a0009cfa0eafc6c5496cb5a6c6d67198ba2bb931fae",
+    "ui-analysis": "2a646156060188c736fdabe5d47d1e0f3924a3ad529b35df51badf9cdd230a65",
+    "ui-pub": "4d795bca80dfe2571888d60d2b8334ac600fddd551c14361efbc45642991f51f",
+    "ui": "41baae666f79cca4d86870a99dd3ae92f86ef94cc941108865f43b3d6914729b"
+  },
+  "gradleStarted": false,
+  "apk": null,
+  "signerVerified": false,
+  "zipalignVerified": false,
+  "deviceVerified": false,
+  "fullParity": false
+}
