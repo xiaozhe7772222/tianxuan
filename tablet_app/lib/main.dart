@@ -4,6 +4,7 @@ import 'package:tianxuan_flutter_ui/tianxuan_flutter_ui.dart';
 import 'fixture_evidence.dart';
 import 'fixture_workspace.dart';
 import 'task_bridge.dart';
+import 'workspace_selftest_button.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -104,26 +105,34 @@ class _FixtureSessionState extends State<_FixtureSession> {
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                ValueListenableBuilder(
-                  valueListenable: _totals,
-                  builder: (context, totals, _) => Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      '本次临时示例 · 打开 ${totals.opens} 次 · 保存修改 ${totals.saves} 次',
-                      key: const ValueKey('preview.fixtureCounts'),
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      ValueListenableBuilder(
+                        valueListenable: _totals,
+                        builder: (context, totals, _) => Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            '本次临时示例 · 打开 ${totals.opens} 次 · 保存修改 ${totals.saves} 次',
+                            key: const ValueKey('preview.fixtureCounts'),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 24),
+                      Text('迁移预览 · 仅操作隔离示例 · ${widget.preview.nativeStatus}'),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 24),
-                Text('迁移预览 · 仅操作隔离示例 · ${widget.preview.nativeStatus}'),
-              ],
-            ),
+              ),
+              const SizedBox(width: 8),
+              const WorkspaceSelftestButton(),
+            ],
           ),
         ),
       ),
