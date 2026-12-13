@@ -1,6 +1,7 @@
 //! Transport-independent Chat, Responses and Anthropic SSE processing. No network, file effects or
 //! execution authority. Even a complete response still needs tool validation.
 mod anthropic;
+pub mod audit;
 mod responses;
 use crate::provider_http::Api;
 use crate::provider_response::{

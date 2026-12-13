@@ -211,3 +211,24 @@ node tools/anthropic-sse-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/
 ```
 
 Rust 1.85.1。3 个固定 Kotlin blob；[5 个合成输入](tests/fixtures/anthropic-sse.tsv)从原测试中的 23 个 data 事件提取，工具例改成 fixture_echo 和无副作用的合成文本，统一为 CRLF。逐字节回放并检查 2,550 个单切分位置。8 个测试还覆盖空中间段、原版两段用量、暂停上限、丢失终止帧、跨段推理计时、索引冲突、取消和回调失败。没有执行上游 JVM 或真实传输。
+
+## R19 · 离线严格帧审计（独立增强）
+
+不是 v0.46.0 的原有行为。针对 R16–R18 的兼容入口可返回无终止帧前缀、忽略某些显式错误及暂停耗尽等情况，另设 `provider_sse::audit::audit`。原有解析入口未改，审计既不替代也不调用它们。只读内存中的完整段切片（不是传输分块），无时钟、回调、网络、重试、API、工具或宿主动作。
+
+| 层级 | 核对字段与边界 |
+| --- | --- |
+| 整体 | 协议是 Chat、Responses 或 Anthropic。空输入独立报告。前两者只允许 1 段，后者最多 9 段。超过上限仍保留每段诊断。 |
+| 段 | 段号从 1 开始。记录首个终止种类、是否 pause_turn、无有效对象、缺终止帧、额外续段、缺续段及耗尽 8 次续段预算。只有上段同时暂停且以 message_stop 终止才接受续段。 |
+| 帧 | 每个 LF / CRLF 物理行一条记录；Chat 首个 data 之前遇到以 { 或 [ 开头的 JSON 候选，将剩余字节合为一条。记录从 1 开始的行号、段内从 0 开始的半开字节区间、分类、问题列表。行尾不计入 SSE 行，整段 JSON 后缀包含其末尾空白。错误后继续核对。 |
+| 问题 | 非 UTF-8、坏 JSON、非对象、不识别的行、Responses / Anthropic 缺事件类型、显式错误、未完成状态、异协议或重复终止、终止后数据分别标记。独立查看外层和 response.status；错误不能被后来的成功覆盖。输出不回显正文、参数、ID、请求头、错误说明或未知事件名。 |
+| 终止 | Chat 接受 [DONE] 或完整 JSON 对象降级；Responses 认 response.completed；Anthropic 认 message_stop。未知对象不自动当作错误。只检查这些封装规则，不验证内容非空、参数合法性、事件字段完整性、工具权限或任务是否成功。 |
+
+`framing_complete()` 不提供执行、授权或重试依据。整段输入的大小限制由调用方负责；该离线函数不调度异步取消，也没有将审计接入运行路径。未执行上游 JVM、真实传输或设备验收。
+
+```sh
+cargo test --locked --offline --test sse_audit
+node tools/sse-audit-fixture.mjs | diff -u tests/fixtures/sse-audit.tsv -
+```
+
+Rust 1.85.1。脚本固定 R16–R18 三份合成输入的 SHA-256，独立重算 7+4+5 个场景的 [258 条逐帧坐标和类别](tests/fixtures/sse-audit.tsv)。7 个测试另含错误后继续诊断、混合协议与冲突状态、跨段上限、非 ASCII 坐标及末行无换行等回归。
