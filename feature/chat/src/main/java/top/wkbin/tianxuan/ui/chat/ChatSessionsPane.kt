@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -81,6 +82,13 @@ internal fun ChatSessionsPane(
     val pinable = shouldPinSessionsPane(widthClass, availableWidthDp)
 
     if (pinable) {
+        // 顶栏的「会话列表」在平板上也要生效。消费请求，避免切回窄屏时意外弹出抽屉。
+        LaunchedEffect(layoutState, drawerVisible) {
+            if (drawerVisible) {
+                layoutState.setCollapsed(false)
+                onDrawerVisibleChange(false)
+            }
+        }
         Row(modifier = modifier.fillMaxSize()) {
             SessionsPersistentPane(
                 sessions = sessions,

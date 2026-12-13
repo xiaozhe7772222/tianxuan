@@ -1,33 +1,34 @@
 package top.wkbin.tianxuan.ui.chat
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import top.wkbin.tianxuan.core.database.HarnessSessionEntity
 import top.wkbin.tianxuan.core.model.SessionRunState
 import top.wkbin.tianxuan.feature.chat.R
@@ -86,8 +87,8 @@ internal fun SessionsPersistentPane(
 
     val density = LocalDensity.current
     // 拖拽过程中的实时宽度：放在本地 state 里，松手才上报，避免每帧写 DataStore
-    var liveWidthDp by remember(resolvedWidth) { mutableStateOf(resolvedWidth) }
-    var dragWidthDp by remember { mutableStateOf<Int?>(null) }
+    var liveWidthDp by remember(resolvedWidth, availableWidthDp) { mutableStateOf(resolvedWidth) }
+    var dragWidthDp by remember(resolvedWidth, availableWidthDp) { mutableStateOf<Int?>(null) }
     val effectiveWidth = dragWidthDp ?: liveWidthDp
 
     Row(modifier = modifier.fillMaxHeight()) {
@@ -141,31 +142,37 @@ private fun CollapsedRail(
     onExpand: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val expand = stringResource(R.string.chat_expand_session_pane)
+    val collapsed = stringResource(R.string.chat_drawer_collapsed_rail).replace('\n', ' ')
     Surface(
+        onClick = onExpand,
         modifier = modifier
-            .width(44.dp)
+            .width(48.dp)
             .fillMaxHeight()
-            .testTag(SESSIONS_PANE_RAIL_TEST_TAG),
+            .testTag(SESSIONS_PANE_RAIL_TEST_TAG)
+            .semantics {
+                role = Role.Button
+                contentDescription = expand
+                stateDescription = collapsed
+            },
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         ) {
+            // 窄栏里不拆分英文单词，操作和状态由外层统一朗读。
             RuntimeIcon(
-                name = RuntimeIconName.ChevronRight,
-                modifier = Modifier.size(18.dp),
+                name = RuntimeIconName.List,
+                modifier = Modifier.size(22.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(
-                text = stringResource(R.string.chat_drawer_collapsed_rail),
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 4,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 8.dp),
+            RuntimeIcon(
+                name = RuntimeIconName.ChevronRight,
+                modifier = Modifier.size(20.dp).rotate(if (LocalLayoutDirection.current == LayoutDirection.Rtl) 180f else 0f),
+                tint = MaterialTheme.colorScheme.primary,
             )
         }
     }
@@ -176,13 +183,14 @@ private fun CollapsedRail(
 private fun CollapseButton(onClick: () -> Unit) {
     RuntimeIconButton(
         onClick = onClick,
+        contentDescription = stringResource(R.string.chat_collapse_session_pane),
         modifier = Modifier
-            .size(28.dp)
+            .size(48.dp)
             .testTag(SESSIONS_PANE_COLLAPSE_TEST_TAG),
     ) {
         RuntimeIcon(
             name = RuntimeIconName.ChevronRight,
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(20.dp).rotate(if (LocalLayoutDirection.current == LayoutDirection.Rtl) 0f else 180f),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
