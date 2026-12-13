@@ -8,6 +8,9 @@ import { runInNewContext } from "node:vm";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
+import { limits } from "./contracts/workspaceBoundary.ts";
+import { syntheticUtf8File } from "./contracts/workspaceUtf8.ts";
+import { readonlyPreview, type PreviewEntry } from "./contracts/workspacePreview.ts";
 
 const nodeRequire = createRequire(import.meta.url);
 const modules = new Map<string, any>();
@@ -438,4 +441,272 @@ test("workspace UTF-16: a second size problem does not obscure the encoding issu
   const repaired = renderWorkspace({ allowed: true, unpairedSurrogateAt: null,
     contentUtf16Units: 2, jsonUtf8Bytes: 64 });
   assert.doesNotMatch(repaired, /不完整的字符|问号|未发送|primary-small-button[^>]*disabled/);
+});
+
+// Inspect the real ContextPane element, including its own row/button callbacks.
+// The only surrounding markup is a status caption for the isolated preview.
+const previewDirectory = "/workspace/demo";
+type Preview = ReturnType<typeof readonlyPreview>;
+type PreviewAccess = Awaited<ReturnType<PreviewEntry["acquire"]>>;
+
+function previewEntry(name: string, acquire: PreviewEntry["acquire"]): PreviewEntry {
+  const { reviewWorkspaceChildren } = load("../workspaceChildren");
+  const [row] = reviewWorkspaceChildren(previewDirectory, [
+    { name, path: previewDirectory + "/" + name, isDirectory: false },
+  ]);
+  return { row, acquire };
+}
+
+function previewSource(bytes: Uint8Array) {
+  const { boundary, fixture } = syntheticUtf8File(bytes, limits);
+  let opens = 0;
+  const access = { kind: "reader" as const, reader: {
+    open() { opens++; return boundary.open(); },
+    editorText: boundary.editorText,
+  } } satisfies PreviewAccess;
+  return { access, fixture, opens: () => opens };
+}
+
+function previewScreen(session: Preview) {
+  const { ContextPane } = load("./ContextPane");
+  const { kind, caption, pane } = session.snapshot();
+  const tree = ContextPane(pane);
+  const markup = renderToStaticMarkup(createElement("section", { "aria-label": "只读预览" },
+    caption && createElement("p", { role: "status" }, caption), tree));
+  const controls: any[] = [];
+  function walk(value: any) {
+    if (Array.isArray(value)) { value.forEach(walk); return; }
+    if (!value?.props) return;
+    if (value.type === "button" || value.type === "textarea") controls.push(value);
+    walk(value.props.children);
+  }
+  walk(tree);
+  const rows = controls.filter(node => node.props.className?.startsWith("workspace-item"));
+  const save = controls.find(node => node.props.className === "primary-small-button");
+  const editor = controls.find(node => node.type === "textarea");
+  assert.equal(save.props.disabled, true);
+  assert.equal(editor.props.disabled, true);
+  assert.equal(pane.workspaceFilePath, null);
+  assert.match(markup, /<button[^>]*aria-label="保存工作区文件"[^>]*disabled/);
+  assert.match(markup, /<textarea[^>]*disabled/);
+  assert.doesNotMatch(markup, /href=|下载文件|workspace-save-usage|无法核对原文件|已保存|再次保存|申请权限/);
+  return { kind, markup, pane, controls, rows, save, editor };
+}
+
+test("workspace preview: only an explicit real file-row click opens a read-only view", async () => {
+  const source = previewSource(new TextEncoder().encode("A\ufffdB🙂"));
+  let requests = 0;
+  const session = readonlyPreview(previewDirectory, [
+    previewEntry("sample.txt", async () => { requests++; return source.access; }),
+  ]);
+  const idle = previewScreen(session);
+  assert.equal(idle.kind, "idle");
+  assert.match(idle.markup, /只读预览：请选择文件/);
+  for (const node of idle.controls) {
+    if (!idle.rows.includes(node) && node.type === "button") node.props.onClick();
+  }
+  previewScreen(session);
+  assert.equal(requests, 0);
+  assert.equal(source.opens(), 0);
+  const opening = idle.rows[0].props.onClick();
+  assert.equal(requests, 1);
+  assert.equal(previewScreen(session).kind, "opening");
+  assert.equal(source.opens(), 0);
+  await opening;
+  const opened = previewScreen(session);
+  assert.equal(opened.kind, "opened");
+  assert.match(opened.markup, /role="status">只读预览：sample\.txt。不可编辑、保存或下载。/);
+  assert.doesNotMatch(opened.markup, /role="alert"/);
+  assert.match(opened.markup, /A�B🙂<\/textarea>/);
+  opened.editor.props.onChange({ target: { value: "discarded edit" } });
+  opened.save.props.onClick();
+  assert.equal(previewScreen(session).editor.props.value, "A\ufffdB🙂");
+  assert.equal(source.fixture.stages(), 0);
+  assert.equal(requests, 1);
+  assert.equal(source.opens(), 1);
+});
+
+test("workspace preview: denied, invalid original and unsupported are visibly distinct from success", async () => {
+  const invalid = previewSource(Uint8Array.of(0xed, 0xa0, 0x80));
+  const cases: Array<[PreviewAccess, string, RegExp]> = [
+    [{ kind: "denied" }, "denied", /没有读取权限/],
+    [invalid.access, "invalid", /原文未通过 UTF-8 严格校验/],
+    [{ kind: "unsupported" }, "unsupported", /暂不支持经过验证的只读预览/],
+  ];
+  for (const [grant, expected, message] of cases) {
+    const session = readonlyPreview(previewDirectory, [previewEntry("item", async () => grant)]);
+    await previewScreen(session).rows[0].props.onClick();
+    const failed = previewScreen(session);
+    assert.equal(failed.kind, expected);
+    assert.match(failed.markup, message);
+    assert.match(failed.markup, /role="alert"/);
+    assert.equal(failed.editor.props.value, "");
+    assert.doesNotMatch(failed.markup, /�|空文件|不可编辑、保存或下载|错误码/);
+    failed.save.props.onClick();
+    assert.equal(previewScreen(session).kind, expected);
+  }
+  assert.equal(invalid.opens(), 1);
+  assert.equal(invalid.fixture.stages(), 0);
+});
+
+test("workspace preview: empty, literal replacement, BOM and markup stay text, not approval signals", async () => {
+  for (const text of ["", "\ufffd", "\ufeff\ufeff🙂", "<b>&</b></textarea><script>"]) {
+    const source = previewSource(new TextEncoder().encode(text));
+    const session = readonlyPreview(previewDirectory, [previewEntry("A&B.txt", async () => source.access)]);
+    await previewScreen(session).rows[0].props.onClick();
+    const view = previewScreen(session);
+    assert.equal(view.kind, "opened");
+    assert.equal(view.editor.props.value, text);
+    assert.equal(view.markup.includes("（空文件）"), text === "");
+    assert.match(view.markup, /只读预览：A&amp;B\.txt/);
+    assert.doesNotMatch(view.markup, /<script>|role="alert"/);
+    assert.equal(source.fixture.stages(), 0);
+  }
+});
+
+test("workspace preview: legacy text, self-declared verification and a forged ticket cannot populate the pane", async () => {
+  const source = previewSource(new TextEncoder().encode("private"));
+  for (const payload of [undefined, null, { content: "private" }, { saved: true },
+    { kind: "checked", verified: true, content: "private" }]) {
+    const session = readonlyPreview(previewDirectory, [
+      previewEntry("item", async () => payload as any),
+    ]);
+    await previewScreen(session).rows[0].props.onClick();
+    const view = previewScreen(session);
+    assert.equal(view.kind, "unsupported");
+    assert.doesNotMatch(view.markup, /private/);
+  }
+  assert.equal(source.access.kind, "reader");
+  const session = readonlyPreview(previewDirectory, [previewEntry("item", async () => ({
+    kind: "reader", reader: { open: () => ({ kind: "checked" }), editorText: source.access.reader.editorText },
+  }))]);
+  await previewScreen(session).rows[0].props.onClick();
+  assert.equal(previewScreen(session).kind, "stale");
+  assert.equal(previewScreen(session).editor.props.value, "");
+  assert.equal(source.opens(), 0);
+});
+
+test("workspace preview: the previous body is cleared on selection, including permission denial and errors", async () => {
+  const source = previewSource(new TextEncoder().encode("hidden-previous"));
+  for (const reject of [true, false]) {
+    const answer = Promise.withResolvers<PreviewAccess>();
+    const session = readonlyPreview(previewDirectory, [
+      previewEntry("a", async () => source.access), previewEntry("b", () => answer.promise),
+    ]);
+    await previewScreen(session).rows[0].props.onClick();
+    const a = previewScreen(session);
+    assert.match(a.markup, /hidden-previous/);
+    const pending = a.rows[1].props.onClick();
+    const waiting = previewScreen(session);
+    assert.equal(waiting.kind, "opening");
+    assert.doesNotMatch(waiting.markup, /hidden-previous/);
+    if (reject) answer.reject(new Error("private failure: /hidden-path"));
+    else answer.resolve({ kind: "denied" });
+    await pending;
+    const b = previewScreen(session);
+    assert.equal(b.kind, reject ? "failed" : "denied");
+    assert.doesNotMatch(b.markup, /hidden-previous|private failure|hidden-path/);
+    assert.equal(b.editor.props.value, "");
+  }
+});
+
+test("workspace preview: an A to B to A race only opens the last explicitly selected source", async () => {
+  const first = Promise.withResolvers<PreviewAccess>();
+  const second = Promise.withResolvers<PreviewAccess>();
+  const retired = previewSource(new TextEncoder().encode("old"));
+  const current = previewSource(new TextEncoder().encode("current"));
+  let visits = 0;
+  const session = readonlyPreview(previewDirectory, [
+    previewEntry("a", async () => ++visits === 1 ? first.promise : current.access),
+    previewEntry("b", () => second.promise),
+  ]);
+  const oldA = previewScreen(session).rows[0].props.onClick();
+  const oldB = previewScreen(session).rows[1].props.onClick();
+  await previewScreen(session).rows[0].props.onClick();
+  first.resolve(retired.access);
+  second.reject(new Error("ignored"));
+  await Promise.all([oldA, oldB]);
+  const result = previewScreen(session);
+  assert.equal(result.kind, "opened");
+  assert.equal(result.editor.props.value, "current");
+  assert.equal(retired.opens(), 0);
+  assert.equal(current.opens(), 1);
+});
+
+test("workspace preview: stale rows, folders, blocked entries and callbacks after close have no access", async () => {
+  let count = 0;
+  const acquire = async (): Promise<PreviewAccess> => { count++; return { kind: "denied" }; };
+  const item = previewEntry("example", acquire);
+  const session = readonlyPreview(previewDirectory, [item, previewEntry("trailing ", acquire),
+    { row: { ...item.row, name: "dir", path: previewDirectory + "/dir", isDirectory: true }, acquire }]);
+  const old = previewScreen(session);
+  await old.pane.onWorkspaceItem({ ...old.pane.workspaceItems[0] });
+  await old.pane.onWorkspaceItem(item.row);
+  await old.rows[1].props.onClick();
+  await old.rows[2].props.onClick();
+  assert.equal(old.rows[1].props.disabled, true);
+  session.close();
+  await old.rows[0].props.onClick();
+  assert.equal(count, 0);
+  assert.equal(previewScreen(session).rows.length, 0);
+});
+
+test("workspace preview: closing during acquisition or replacing checked bytes never reopens automatically", async () => {
+  const source = previewSource(new TextEncoder().encode("previous"));
+  const later = Promise.withResolvers<PreviewAccess>();
+  const session = readonlyPreview(previewDirectory, [previewEntry("a", () => later.promise)]);
+  const pending = previewScreen(session).rows[0].props.onClick();
+  session.close();
+  later.resolve(source.access);
+  await pending;
+  assert.equal(source.opens(), 0);
+  const reopened = readonlyPreview(previewDirectory, [previewEntry("a", async () => source.access)]);
+  await previewScreen(reopened).rows[0].props.onClick();
+  assert.equal(previewScreen(reopened).editor.props.value, "previous");
+  source.fixture.replace(Uint8Array.of(0x80));
+  const stale = previewScreen(reopened);
+  assert.equal(stale.kind, "stale");
+  assert.match(stale.markup, /读取已失效/);
+  assert.doesNotMatch(stale.markup, /previous/);
+  assert.equal(source.opens(), 1);
+  await stale.rows[0].props.onClick();
+  assert.equal(previewScreen(reopened).kind, "invalid");
+  assert.equal(source.opens(), 2);
+  assert.equal(source.fixture.stages(), 0);
+});
+
+test("workspace preview: a read limit is not a permission failure or a corrupt-text verdict", async () => {
+  const source = previewSource(new Uint8Array(limits.fileReadBytes + 1));
+  const session = readonlyPreview(previewDirectory, [previewEntry("large", async () => source.access)]);
+  await previewScreen(session).rows[0].props.onClick();
+  const view = previewScreen(session);
+  assert.equal(view.kind, "tooLarge");
+  assert.match(view.markup, /超过只读预览的大小限制/);
+  assert.doesNotMatch(view.markup, /UTF-8 严格校验|没有读取权限|空文件/);
+  assert.equal(source.opens(), 1);
+  assert.equal(source.fixture.stages(), 0);
+});
+
+test("workspace preview: opening depends on an explicit trusted reader, not a previous successful selection", async () => {
+  const source = previewSource(new TextEncoder().encode("must disappear"));
+  let answer: PreviewAccess = source.access;
+  let decisions = 0;
+  const session = readonlyPreview(previewDirectory, [
+    previewEntry("same.txt", async () => { decisions++; return answer; }),
+  ]);
+  await previewScreen(session).rows[0].props.onClick();
+  assert.equal(previewScreen(session).editor.props.value, "must disappear");
+  assert.equal(source.opens(), 1);
+  for (const kind of ["denied", "unsupported"] as const) {
+    answer = { ...source.access, kind };
+    await previewScreen(session).rows[0].props.onClick();
+    const blocked = previewScreen(session);
+    assert.equal(blocked.kind, kind);
+    assert.equal(blocked.editor.props.value, "");
+    assert.doesNotMatch(blocked.markup, /must disappear/);
+    assert.equal(source.opens(), 1);
+    blocked.save.props.onClick();
+  }
+  assert.equal(decisions, 3);
+  assert.equal(source.fixture.stages(), 0);
 });
