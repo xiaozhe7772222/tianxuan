@@ -52,12 +52,13 @@
     <application
         android:name=".TianXuanApplication"
         android:allowBackup="false"
-        android:icon="@drawable/tianxuan_logo"
+        android:icon="@mipmap/tianxuan_launcher"
         android:label="${appLabel}"
         android:largeHeap="true"
         android:localeConfig="@xml/tianxuan_locales_config"
         android:networkSecurityConfig="@xml/tianxuan_network_security_config"
         android:requestLegacyExternalStorage="true"
+        android:roundIcon="@mipmap/tianxuan_launcher"
         android:supportsRtl="true"
         android:theme="@style/tianxuan_theme">
         <activity
