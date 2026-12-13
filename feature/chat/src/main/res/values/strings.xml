@@ -36,7 +36,7 @@
     <string name="chat_approval_full_access">完全访问</string>
     <string name="chat_run_mode_build">构建</string>
     <string name="chat_run_mode_plan">规划</string>
-    <string name="chat_title">天枢 · 智枢</string>
+    <string name="chat_title">天枢 · 对话</string>
     <string name="chat_default_workspace">默认工作区</string>
     <string name="chat_status">%1$s · %2$s</string>
     <string name="chat_no_model_selected">未选模型档案</string>

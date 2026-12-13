@@ -138,6 +138,7 @@ internal fun CollapsibleChatWorkbenchStrip(
             WorkbenchStatusItem(
                 icon = RuntimeIconName.Brain,
                 label = activeModelName,
+                modifier = if (activeModel == null) Modifier else Modifier.widthIn(max = 220.dp),
                 tint = MaterialTheme.colorScheme.primary,
                 onClick = onOpenModels,
             )
@@ -168,6 +169,7 @@ internal fun CollapsibleChatWorkbenchStrip(
             WorkbenchStatusItem(
                 icon = RuntimeIconName.Hub,
                 label = currentBranch?.name ?: stringResource(R.string.chat_main_line),
+                modifier = Modifier.widthIn(max = 220.dp),
                 tint = MaterialTheme.colorScheme.primary,
                 onClick = onOpenBranches,
             )
@@ -237,7 +239,8 @@ private fun WorkbenchStatusItem(
         onClick = onClick,
         shape = RoundedCornerShape(4.dp),
         color = if (highlight) tint.copy(alpha = 0.14f) else Color.Transparent,
-        modifier = modifier.widthIn(min = 48.dp, max = 220.dp).heightIn(min = 48.dp),
+        // Only user-defined names need a cap. Fixed actions stay legible in the scrollable strip.
+        modifier = modifier.widthIn(min = 48.dp).heightIn(min = 48.dp),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),

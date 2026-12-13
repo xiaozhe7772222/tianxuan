@@ -24,7 +24,7 @@
     <string name="chat_subtask_failed_count">%1$d failed</string>
     <string name="chat_execution_summary">Summary &amp; output</string>
     <string name="chat_subagent_running">A subagent is using sandbox tools and analyzing results. Its summary will appear here when complete…</string>
-    <string name="chat_approval_request">Request approval</string>
+    <string name="chat_approval_request">Ask first</string>
     <string name="chat_approval_assisted">Assisted</string>
     <string name="chat_approval_full_access">Full access</string>
     <string name="chat_run_mode_build">Build</string>

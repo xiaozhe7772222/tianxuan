@@ -5,9 +5,12 @@ import android.provider.Settings
 import top.wkbin.tianxuan.ui.chat.floating.FloatingChatService
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -20,11 +23,14 @@ import top.wkbin.tianxuan.ui.components.RuntimeIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import top.wkbin.tianxuan.feature.chat.R
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -35,6 +41,7 @@ import top.wkbin.tianxuan.core.database.AiModelEntity
 import top.wkbin.tianxuan.core.model.ApprovalMode
 import top.wkbin.tianxuan.core.model.RunMode
 import top.wkbin.tianxuan.harness.session.ConversationBranch
+import top.wkbin.tianxuan.ui.components.MainDestination
 import top.wkbin.tianxuan.ui.components.RuntimeIcon
 import top.wkbin.tianxuan.ui.components.RuntimeIconName
 import top.wkbin.tianxuan.harness.events.HarnessEvent
@@ -64,7 +71,6 @@ internal fun ChatTopBar(
     onOpenRepository: (() -> Unit)? = null,
     repositoryHighlight: Boolean = false,
 ) {
-    val context = LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -72,7 +78,54 @@ internal fun ChatTopBar(
             .statusBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        // 第 1 行：品牌 Badge + 标题/工作区 + 右侧模型胶囊与操作按钮
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            // Use the pane, not the screen: in split view the app bar can be phone-sized.
+            // Insets, brand, title padding and two 48dp controls take 168dp before text.
+            val textBudget = (maxWidth - 168.dp) / LocalDensity.current.fontScale.coerceAtLeast(1f)
+            ChatSessionHeader(
+                title = stringResource(if (textBudget < 144.dp) MainDestination.Agent.labelRes else R.string.chat_title),
+                status = stringResource(
+                    R.string.chat_status,
+                    workspace.ifBlank { stringResource(R.string.chat_default_workspace) },
+                    distroDisplayName,
+                ),
+                separateStatus = textBudget < 184.dp,
+                onOpenSessions = onOpenSessions,
+                onShowFloatingPermissionDialog = onShowFloatingPermissionDialog,
+            )
+        }
+
+        // 第 2 行：全屏极薄无边框矩形 Dev Toolbar (模型 · 审批 · 分支 · 运行)
+        CollapsibleChatWorkbenchStrip(
+            activeModel = activeModel,
+            approvalMode = approvalMode,
+            runMode = runMode,
+            currentBranch = currentBranch,
+            runtimeEvents = runtimeEvents,
+            running = running,
+            onOpenModels = onOpenModels,
+            onOpenApprovalModes = onOpenApprovalModes,
+            onOpenRunModes = onOpenRunModes,
+            onOpenBranches = onOpenBranches,
+            onOpenRuntime = onOpenRuntime,
+            onOpenBrowser = onOpenBrowser,
+            browserHighlight = browserHighlight,
+            onOpenRepository = onOpenRepository,
+            repositoryHighlight = repositoryHighlight,
+        )
+    }
+}
+
+@Composable
+private fun ChatSessionHeader(
+    title: String,
+    status: String,
+    separateStatus: Boolean,
+    onOpenSessions: () -> Unit,
+    onShowFloatingPermissionDialog: () -> Unit,
+) {
+    val context = LocalContext.current
+    Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -87,6 +140,7 @@ internal fun ChatTopBar(
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .clip(RoundedCornerShape(8.dp))
+                    .semantics { heading() }
                     .clickable(
                         role = Role.Button,
                         onClickLabel = stringResource(R.string.chat_open_session_list),
@@ -98,7 +152,7 @@ internal fun ChatTopBar(
                 TianXuanBrandBadge(28.dp)
                 Column {
                     Text(
-                        text = stringResource(R.string.chat_title),
+                        text = title,
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 16.sp,
@@ -106,17 +160,7 @@ internal fun ChatTopBar(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
-                        text = stringResource(
-                            R.string.chat_status,
-                            if (workspace.isNotBlank()) workspace else stringResource(R.string.chat_default_workspace),
-                            distroDisplayName,
-                        ),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    if (!separateStatus) ChatWorkspaceStatus(status)
                 }
             }
 
@@ -151,24 +195,24 @@ internal fun ChatTopBar(
                 }
             }
         }
-
-        // 第 2 行：全屏极薄无边框矩形 Dev Toolbar (模型 · 审批 · 分支 · 运行)
-        CollapsibleChatWorkbenchStrip(
-            activeModel = activeModel,
-            approvalMode = approvalMode,
-            runMode = runMode,
-            currentBranch = currentBranch,
-            runtimeEvents = runtimeEvents,
-            running = running,
-            onOpenModels = onOpenModels,
-            onOpenApprovalModes = onOpenApprovalModes,
-            onOpenRunModes = onOpenRunModes,
-            onOpenBranches = onOpenBranches,
-            onOpenRuntime = onOpenRuntime,
-            onOpenBrowser = onOpenBrowser,
-            browserHighlight = browserHighlight,
-            onOpenRepository = onOpenRepository,
-            repositoryHighlight = repositoryHighlight,
-        )
+        if (separateStatus) {
+            // Keep the working directory readable without taking space from either action.
+            // A new project should never inherit the previous path's horizontal offset.
+            key(status) {
+                ChatWorkspaceStatus(status, Modifier.padding(horizontal = 18.dp).horizontalScroll(rememberScrollState()))
+            }
+        }
     }
+}
+
+@Composable
+private fun ChatWorkspaceStatus(status: String, modifier: Modifier = Modifier) {
+    Text(
+        text = status,
+        modifier = modifier,
+        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.MiddleEllipsis,
+    )
 }

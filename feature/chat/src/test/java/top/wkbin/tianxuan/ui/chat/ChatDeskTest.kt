@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -24,13 +25,18 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import java.io.File
@@ -65,6 +71,9 @@ class ChatDeskTest {
     private var active by mutableStateOf<AiModelEntity?>(profile)
     private var draft by mutableStateOf("")
     private var tools by mutableStateOf(false)
+    private var workspace by mutableStateOf("/workspace/Lyra")
+    private var sessions = 0
+    private var approvals = 0
     private var pick = 0
     private var send = 0
     private var settings = 0
@@ -81,10 +90,10 @@ class ChatDeskTest {
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         Column(Modifier.fillMaxSize()) {
                             ChatTopBar(
-                                "/workspace/Lyra", "Debian", active, ApprovalMode.REQUEST, RunMode.BUILD,
+                                workspace, "Debian", active, ApprovalMode.REQUEST, RunMode.BUILD,
                                 currentBranch = null, runtimeEvents = emptyList(), running = false,
-                                onShowFloatingPermissionDialog = {}, onOpenSessions = {}, onOpenModels = { pick++ },
-                                onOpenApprovalModes = {}, onOpenRunModes = {}, onOpenBranches = {}, onOpenRuntime = {},
+                                onShowFloatingPermissionDialog = {}, onOpenSessions = { sessions++ }, onOpenModels = { pick++ },
+                                onOpenApprovalModes = { approvals++ }, onOpenRunModes = {}, onOpenBranches = {}, onOpenRuntime = {},
                                 onOpenBrowser = {}, onOpenRepository = {},
                             )
                             ChatPaneContent(
@@ -132,6 +141,27 @@ class ChatDeskTest {
         }
     }
 
+    private fun assertSingleLine(label: String) {
+        val node = compose.onNodeWithText(label, useUnmergedTree = true).assertIsDisplayed()
+        val layouts = mutableListOf<TextLayoutResult>()
+        node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val layout = layouts.single()
+        assertEquals(label, 1, layout.lineCount)
+        assertEquals(label, label.length, layout.getLineEnd(0))
+        assertTrue(label, !layout.didOverflowHeight && !layout.isLineEllipsized(0))
+        val visibleWidth = node.fetchSemanticsNode().boundsInRoot.width
+        assertTrue("$label clipped at $visibleWidth", layout.getLineRight(0) - layout.getLineLeft(0) <= visibleWidth + 1f)
+    }
+
+    private fun touchHeading(label: String) {
+        assertSingleLine(label)
+        val header = compose.onNodeWithText(label).assertHasClickAction()
+            .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        assertTrue(header.fetchSemanticsNode().config.contains(SemanticsProperties.Heading))
+        header.performTouchInput { click() }
+        compose.runOnIdle { assertEquals(1, sessions) }
+    }
+
     /** Opt in only; all fixture values above are synthetic, never device or account data. */
     private fun snapshot(name: String) {
         val path = System.getenv("TX_CHAT_SCREENSHOTS")?.takeIf { it.isNotBlank() } ?: return
@@ -151,6 +181,7 @@ class ChatDeskTest {
         compose.onNodeWithContentDescription("技能与 MCP").assertHasClickAction().assertIsDisplayed()
         compose.onNodeWithContentDescription("确认发送").assertIsNotEnabled()
         snapshot("chat-zh-dark")
+        touchHeading("天枢 · 对话")
         compose.onNodeWithText("构建 Android 安装包").performScrollTo().performClick()
         compose.onNodeWithContentDescription("确认发送").assertIsEnabled()
         compose.runOnIdle { assertTrue(draft.isNotBlank()); assertEquals(0, send) }
@@ -164,6 +195,7 @@ class ChatDeskTest {
         val starter = compose.onNodeWithText("Check and fix Android project").assertIsDisplayed()
         assertTrue(title.fetchSemanticsNode().boundsInRoot.right < starter.fetchSemanticsNode().boundsInRoot.left)
         snapshot("chat-en-wide")
+        touchHeading("Tiānshū · Agent")
         compose.onNodeWithText("Choose or add a model").performClick()
         compose.runOnIdle { assertEquals(1, pick); assertEquals(0, send) }
     }
@@ -173,6 +205,15 @@ class ChatDeskTest {
         active = profile.copy(toolCallMode = "DISABLED")
         render(scale = 2f)
         snapshot("chat-en-large-type")
+        touchHeading("Tiānshū")
+        assertSingleLine("/workspace/Lyra · Debian")
+        compose.onNodeWithContentDescription("Session list").assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp).performTouchInput { click() }
+        val request = compose.onNodeWithText("Ask first").assertIsDisplayed()
+            .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        assertSingleLine("Ask first")
+        request.performTouchInput { click() }
+        compose.runOnIdle { assertEquals(2, sessions); assertEquals(1, approvals) }
         val names = listOf("Add attachment", "Skills & MCP", "Reasoning effort", "Context usage", "Send")
         val targets = names.map { name ->
             compose.onNodeWithContentDescription(name).assertIsDisplayed()
@@ -183,6 +224,23 @@ class ChatDeskTest {
         compose.onNode(hasSetTextAction()).performTextInput("hello")
         compose.onNodeWithContentDescription("Send").assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(1, send); assertEquals("hello", draft) }
+    }
+
+    @Test @Config(qualifiers = "en-rUS-w320dp-h620dp-xhdpi")
+    fun narrowGlassLetsYouInspectLongPathsAndResetsOnWorkspaceChange() {
+        workspace = "/workspace/planets/constellations/Andromeda"
+        render(dark = true, scale = 2f, style = ThemeStyle.LIQUID_GLASS)
+        touchHeading("Tiānshū")
+        fun path() = compose.onNodeWithText("$workspace · Debian")
+        fun offset() = path().fetchSemanticsNode().config[SemanticsProperties.HorizontalScrollAxisRange].value()
+        path().performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        assertTrue(offset() > 0f)
+        compose.runOnIdle { workspace = "/workspace/planets/constellations/Cassiopeia" }
+        assertEquals(0f, offset(), 0.1f)
+        compose.onNodeWithText("Build").performScrollTo().assertIsDisplayed()
+        assertSingleLine("Build")
+        compose.runOnIdle { assertEquals(1, sessions); assertEquals(0, approvals); assertEquals(0, send) }
     }
 
     @Test fun openingToolsKeepsDraftAndSeparatesProtocolConnectionAndActualAccess() {
@@ -221,6 +279,7 @@ class ChatDeskTest {
     @Test @Config(qualifiers = "zh-rCN-w360dp-h740dp-xhdpi")
     fun glassThemeMaintainsProfileAndToolAccess() {
         render(style = ThemeStyle.LIQUID_GLASS)
+        touchHeading("天枢 · 对话")
         compose.onNodeWithText("当前项目：Lyra").assertIsDisplayed()
         compose.onNodeWithContentDescription("技能与 MCP").assertIsDisplayed()
         // Software Bitmap canvases cannot draw the hardware RuntimeShader used by glass.
