@@ -11,4 +11,9 @@ name = "tianxuan-android-bridge"
 version = "0.1.0"
 dependencies = [
  "tianxuan-agent-core",
+ "tianxuan-workspace-archive",
 ]
+
+[[package]]
+name = "tianxuan-workspace-archive"
+version = "0.1.0"

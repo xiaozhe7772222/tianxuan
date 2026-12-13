@@ -10,3 +10,4 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 tianxuan-agent-core = { path = "../agent-core" }
+tianxuan-workspace-archive = { path = "../workspace-archive" }
