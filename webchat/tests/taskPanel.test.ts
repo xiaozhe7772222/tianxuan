@@ -1665,3 +1665,126 @@ test("preview recheck: normal directory refresh is unchanged and never a preview
     onWorkspacePreviewRecheck: undefined }).onClick, undefined);
   assert.deepEqual([refreshes, rechecks], [1, 0]);
 });
+
+const secondPreviewDirectory = "/workspace/other";
+function reviewedFile(parent: string, name: string): PreviewEntry["row"] {
+  return load("../workspaceChildren").reviewWorkspaceChildren(parent, [
+    { name, path: parent + "/" + name, isDirectory: false },
+  ])[0];
+}
+
+function assertGroupWithdrawn(instance: ReturnType<typeof mountedPreview>) {
+  const display = instance.render();
+  assert.equal(display.controls.rows.length, 0);
+  assert.equal(display.controls.editor.props.value, "");
+  assert.equal(display.controls.editor.props.disabled, true);
+  assert.equal(display.controls.save, undefined);
+  assert.equal(recheckButton(display).onClick, undefined);
+  assert.match(display.markup, /role="alert">[^<]*无法核对当前目录的文件列表/);
+  assert.doesNotMatch(display.markup, /当前工作区为空|请选择文件|href=/);
+}
+
+test("preview rows: a carried-over group cannot be reopened under another directory, even in a new array", async () => {
+  for (const copy of [false, true]) {
+    const source = previewSource(new TextEncoder().encode("retired body"));
+    let calls = 0;
+    const old = ["private-one", "private-two"].map(name =>
+      previewEntry(name, async () => { calls++; return source.access; }));
+    const instance = mountedPreview(old);
+    instance.render().toggle.props.onClick();
+    const prior = instance.render();
+    await prior.controls.rows[0].props.onClick();
+    assert.match(instance.render().markup, /retired body/);
+    instance.replace(secondPreviewDirectory, copy ? old.slice() : old);
+    instance.render().toggle.props.onClick();
+    const rows = instance.render().controls.rows;
+    for (const row of rows) if (!row.props.disabled) await row.props.onClick();
+    for (const row of prior.controls.rows) await row.props.onClick();
+    assert.deepEqual([calls, source.opens(), source.fixture.stages()], [1, 1, 0]);
+    assertGroupWithdrawn(instance);
+    assert.doesNotMatch(instance.render().markup, /private-one|private-two|retired body/);
+    instance.unmount();
+  }
+});
+
+test("preview rows: mixed or duplicate ready entries block the batch; a coherent B list still needs a click", async () => {
+  const source = previewSource(new TextEncoder().encode("B body"));
+  let calls = 0;
+  const name = " A  B+%2F🙂";
+  const valid = {
+    row: reviewedFile(secondPreviewDirectory, name),
+    acquire: async () => { calls++; return source.access; },
+  };
+  const old = previewEntry("other", async () => { calls++; return source.access; });
+  const instance = mountedPreview([old]);
+  for (const entries of [[valid, old], [valid, { ...valid }]]) {
+    instance.replace(secondPreviewDirectory, entries);
+    instance.render().toggle.props.onClick();
+    assertGroupWithdrawn(instance);
+  }
+  instance.replace(secondPreviewDirectory, [valid]);
+  assert.ok(!instance.render().controls);
+  instance.render().toggle.props.onClick();
+  assert.equal(calls, 0);
+  const current = instance.render();
+  assert.ok(current.markup.includes("<span>" + name + "</span>"));
+  await current.controls.rows[0].props.onClick();
+  assert.match(instance.render().markup, /B body/);
+  assert.deepEqual([calls, source.opens(), source.fixture.stages()], [1, 1, 0]);
+  instance.unmount();
+});
+
+test("preview rows: an old waiting result stays retired when B supplies its own same-name reader", async () => {
+  const late = Promise.withResolvers<PreviewAccess>();
+  const a = previewSource(new TextEncoder().encode("A-old"));
+  const b = previewSource(new TextEncoder().encode("B-new"));
+  const entries = [previewEntry("same.txt", () => late.promise)];
+  const instance = mountedPreview(entries);
+  instance.render().toggle.props.onClick();
+  const first = instance.render().controls.rows[0].props.onClick();
+  instance.replace(secondPreviewDirectory, entries);
+  instance.render().toggle.props.onClick();
+  assertGroupWithdrawn(instance);
+  instance.replace(secondPreviewDirectory, [{
+    row: reviewedFile(secondPreviewDirectory, "same.txt"), acquire: async () => b.access,
+  }]);
+  instance.render().toggle.props.onClick();
+  assert.deepEqual([a.opens(), b.opens()], [0, 0]);
+  await instance.render().controls.rows[0].props.onClick();
+  late.resolve(a.access);
+  await first;
+  assert.match(instance.render().markup, /B-new/);
+  assert.doesNotMatch(instance.render().markup, /A-old/);
+  assert.deepEqual([a.opens(), b.opens()], [0, 1]);
+  instance.unmount();
+});
+
+test("preview rows: checking current correspondence must never promote a previously rejected row", async () => {
+  const rejected = load("../workspaceChildren").reviewWorkspaceChildren(secondPreviewDirectory, [previewRow("a")])[0];
+  assert.equal(rejected.childStatus, "mismatch");
+  const source = previewSource(new TextEncoder().encode("valid sibling"));
+  let rejectedCalls = 0;
+  const instance = mountedPreview([
+    { row: rejected, acquire: async () => { rejectedCalls++; return source.access; } },
+    previewEntry("b", async () => source.access),
+  ]);
+  instance.render().toggle.props.onClick();
+  const rows = instance.render().controls.rows;
+  assert.equal(rows[0].props.disabled, true);
+  await rows[0].props.onClick();
+  assert.equal(rejectedCalls, 0);
+  await rows[1].props.onClick();
+  assert.match(instance.render().markup, /valid sibling/);
+  assert.equal(source.opens(), 1);
+  instance.unmount();
+});
+
+test("preview rows: a missing directory or project root is not a child file source", () => {
+  const instance = mountedPreview([]);
+  for (const parent of ["", "/workspace"]) {
+    instance.replace(parent, [{ row: reviewedFile(parent, "a"), acquire: assert.fail }]);
+    instance.render().toggle.props.onClick();
+    assertGroupWithdrawn(instance);
+  }
+  instance.unmount();
+});

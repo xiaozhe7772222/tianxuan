@@ -1,6 +1,8 @@
 import { Component, createRef, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import "./SafeWorkspacePreview.css";
 import { ContextPane } from "./ContextPane";
+import { reviewWorkspaceChildren } from "../workspaceChildren";
+import { WORKSPACE_ROOT } from "../workspaceRoots";
 import { workspacePreviewController, type WorkspacePreviewEntry } from "../workspacePreview";
 
 export interface SafeWorkspacePreviewProps {
@@ -16,6 +18,17 @@ type Surface = {
   panel: EventTarget;
   contains: (target: EventTarget) => boolean;
 };
+
+// Check only the supplied metadata. A ready status from another listing
+// cannot authorize selection here; never promote a previously rejected row.
+function entriesForDirectory(directory: string, entries: readonly WorkspacePreviewEntry[]) {
+  if (!directory || directory === WORKSPACE_ROOT) return null;
+  const supplied = entries.map(({ row, acquire }) => ({ row: Object.freeze({ ...row }), acquire }));
+  const checked = reviewWorkspaceChildren(directory, supplied.map(entry => entry.row));
+  const mismatch = supplied.some(({ row }, index) =>
+    row.childStatus === "ready" && checked[index].childStatus !== "ready");
+  return mismatch ? null : supplied;
+}
 
 export function mountPreviewHost(
   directory: string, entries: readonly WorkspacePreviewEntry[], surface: Surface,
@@ -46,7 +59,8 @@ export function mountPreviewHost(
   function enter() {
     if (current || !foreground()) return false;
     let revision = Symbol();
-    const owner = workspacePreviewController(directory, entries, update);
+    const bound = entriesForDirectory(directory, entries);
+    const owner = workspacePreviewController(directory, bound ?? [], update);
     function update(rechecked = false) {
       if (owner !== current) return;
       if (!foreground()) return withdraw();
@@ -56,6 +70,11 @@ export function mountPreviewHost(
       const frame = owner.snapshot();
       if (owner !== current || shown !== revision) return;
       if (!frame || !foreground()) return withdraw();
+      if (!bound) return paint({
+        ...frame.pane,
+        workspaceListIssue: "无法核对当前目录的文件列表。请退出预览后重新选择目录。",
+        workspacePreview: { caption: "只读预览已暂停。", text: null },
+      });
       const preview = frame.pane.workspacePreview;
       if (frame.kind !== "opened" || typeof preview.text !== "string") return paint(frame.pane);
       paint({
