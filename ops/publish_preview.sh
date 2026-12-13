@@ -16,17 +16,24 @@ fi
 actual=$(gh api "repos/$repo/git/ref/tags/$tag" --jq '.object | select(.type=="commit") | .sha')
 [[ "$actual" == "$commit" ]] || { echo "Existing preview tag points to another commit; nothing overwritten." >&2; exit 1; }
 
+title="TianXuanDev Preview $tag"
+notes="Android ARM64 development preview built from commit $commit. Not an upgrade for the stable app."
 rid=$(gh api --paginate "repos/$repo/releases?per_page=100" --jq ".[] | select(.tag_name==\"$tag\") | .id")
 if [[ -z "$rid" ]]; then
     gh release create "$tag" --repo "$repo" --verify-tag --target "$commit" --draft --prerelease --latest=false \
-        --title "TianXuanDev Preview $tag" \
-        --notes "Android ARM64 development preview built from commit $commit. Not an upgrade for the stable app."
+        --title "$title" --notes "$notes"
     rid=$(gh api --paginate "repos/$repo/releases?per_page=100" --jq ".[] | select(.tag_name==\"$tag\") | .id")
 fi
 [[ "$rid" =~ ^[0-9]+$ ]]
 release="repos/$repo/releases/$rid"
 [[ "$(gh api "$release" --jq '[.tag_name,.target_commitish,.prerelease] | join(":")')" == "$tag:$commit:true" ]]
 draft=$(gh api "$release" --jq .draft)
+if [[ "$draft" == true ]]; then
+    [[ "$(gh api "$release" --jq .name)" == "$title" && "$(gh api "$release" --jq .body)" == "$notes" ]] || {
+        echo "Existing draft has different release notes; nothing was published." >&2
+        exit 1
+    }
+fi
 
 # Preflight the entire release before changing it. A draft with a foreign or
 # different asset is left untouched rather than silently making it public.

@@ -50,6 +50,10 @@ elif a[0] == "api":
         save("publish")
     elif query == '[.tag_name,.target_commitish,.prerelease] | join(":")':
         print(os.environ["REQUESTED_TAG"] + ":" + s.get("target", sha) + ":true")
+    elif query == ".name":
+        print(s.get("name", "TianXuanDev Preview " + os.environ["REQUESTED_TAG"]))
+    elif query == ".body":
+        print(s.get("body", f"Android ARM64 development preview built from commit {sha}. Not an upgrade for the stable app."))
     elif query == ".draft":
         print(str(s["draft"]).lower())
     elif query == ".draft == false and .prerelease == true":
@@ -144,6 +148,12 @@ class PreviewPublisherTest(unittest.TestCase):
     def test_mismatched_draft_target_stops_before_any_upload(self):
         run, state = self.run_flow(ref=self.COMMIT, release=True, draft=True,
                                    target="cafe" * 10)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertEqual(state["writes"], [])
+
+    def test_custom_draft_notes_are_not_published(self):
+        run, state = self.run_flow(ref=self.COMMIT, release=True, draft=True,
+                                   body="Maintainer notes not intended for this workflow")
         self.assertNotEqual(run.returncode, 0)
         self.assertEqual(state["writes"], [])
 
