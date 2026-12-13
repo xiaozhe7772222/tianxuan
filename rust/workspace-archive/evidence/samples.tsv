@@ -1,0 +1,6 @@
+id	first	receipt	replay	mutation	expect	code
+1	77	77	3690	none	three-displays	101
+2	77	1944	1984	none	empty-read	102
+3	77	3607	3647	none	second-threw	103
+4	77	3607	3647	after-empty	rejected	104
+5	77	2494	2534	none	third-upsert-threw	105

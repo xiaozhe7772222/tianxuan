@@ -21,6 +21,7 @@ pub mod projection;
 pub mod receipts;
 pub mod reconciliation;
 pub mod replay;
+pub mod samples;
 pub mod size;
 pub mod streams;
 pub mod transaction;
