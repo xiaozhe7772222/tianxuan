@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/src/main/res/drawable/tianxuan_logo.webp" width="96" alt="天玄 Logo" />
+  <img src="assets/logo/tianxuan-launcher.png" width="96" alt="天玄 Logo" />
 </p>
 
 <h1 align="center">天玄 · TianXuan</h1>
