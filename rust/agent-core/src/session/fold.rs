@@ -11,7 +11,8 @@ use crate::{
     context::{
         boundary::Boundary,
         pre_fold::plan_v0460,
-        prompt::{fit_system_prompt_v0460, FitError, FitPath},
+        prompt::{fit_system_prompt_v0460, FitError, FitPath, PromptFit},
+        stale::Projection,
         tokens::Estimate,
     },
     task::jvm_whitespace,
@@ -97,6 +98,21 @@ fn check_values(disposition: Disposition, values: &[&str]) -> Result<(), FoldSto
 /// a second history after gating or silently assume a zero-cost layer.
 /// Additional checks concern the supplied trace, not real persistence.
 pub fn preview_fold(input: OrdinaryInput<'_>, layers: Layers<'_>) -> Result<FoldPreview, FoldStop> {
+    fold_parts(input, layers).map(|parts| parts.report)
+}
+
+// Private to the session pipeline. The numeric public preview never yields
+// these borrowed rows, fitted units or sparse overlays.
+pub(super) struct FoldParts<'m, 'l> {
+    pub report: FoldPreview,
+    pub projected: Projection<'m>,
+    pub fitted: PromptFit<'l>,
+    pub initial_summary: &'l [u16],
+}
+pub(super) fn fold_parts<'m, 'l>(
+    input: OrdinaryInput<'m>,
+    layers: Layers<'l>,
+) -> Result<FoldParts<'m, 'l>, FoldStop> {
     let messages = input.messages;
     let ordinary = preview_ordinary(input).map_err(FoldStop::Earlier)?;
     let raw = require(layers.raw_system, Layer::RawSystem)?;
@@ -110,7 +126,7 @@ pub fn preview_fold(input: OrdinaryInput<'_>, layers: Layers<'_>) -> Result<Fold
     let fitted = fit_system_prompt_v0460(raw, inputs.budget_tokens).map_err(FoldStop::Fit)?;
     let plan = plan_v0460(messages, inputs, fitted.units(), summary, recall);
     let replacement_count = plan.projection.replacements().len();
-    Ok(FoldPreview {
+    let report = FoldPreview {
         ordinary,
         fit: fitted.path,
         fitted_units: fitted.units().len(),
@@ -118,5 +134,11 @@ pub fn preview_fold(input: OrdinaryInput<'_>, layers: Layers<'_>) -> Result<Fold
         system_tokens: plan.system_tokens,
         replacement_count,
         boundary: plan.boundary,
+    };
+    Ok(FoldParts {
+        report,
+        projected: plan.projection,
+        fitted,
+        initial_summary: summary,
     })
 }

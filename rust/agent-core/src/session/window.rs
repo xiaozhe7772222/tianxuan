@@ -3,7 +3,7 @@
 //! evidence of a new summary, a particular fallback, or a durable write.
 use super::{
     assembler::Observation,
-    fold::{preview_fold, FoldPreview, FoldStop, Layers},
+    fold::{fold_parts, FoldParts, FoldPreview, FoldStop, Layers},
     ordinary::OrdinaryInput,
 };
 use crate::{context::stale::project_for_usage_v0460, message::HarnessMessage};
@@ -46,20 +46,30 @@ pub fn preview_window(
     layers: Layers<'_>,
     returned: Observation<&[HarnessMessage]>,
 ) -> Result<WindowPreview, WindowStop> {
+    window_parts(input, layers, returned).map(|(report, _)| report)
+}
+
+pub(super) fn window_parts<'m, 'l>(
+    input: OrdinaryInput<'m>,
+    layers: Layers<'l>,
+    returned: Observation<&'m [HarnessMessage]>,
+) -> Result<(WindowPreview, FoldParts<'m, 'l>), WindowStop> {
     let original_count = input.messages.len();
-    let before = preview_fold(input, layers).map_err(WindowStop::Prior)?;
+    let mut parts = fold_parts(input, layers).map_err(WindowStop::Prior)?;
+    let before = parts.report;
     let keep = before.keep_from();
     if keep == 0 {
         if !matches!(returned, Observation::Unread) {
             return Err(WindowStop::UnexpectedObservation);
         }
-        return Ok(WindowPreview {
+        let report = WindowPreview {
             before,
             origin: WindowOrigin::Initial,
             replay_prefix_rows: None,
             window_rows: original_count,
             window_replacements: before.replacement_count,
-        });
+        };
+        return Ok((report, parts));
     }
     let rows = match returned {
         Observation::Value(rows) => rows,
@@ -68,13 +78,14 @@ pub fn preview_window(
         Observation::Cancelled => return Err(WindowStop::Cancelled),
     };
     let enabled = before.ordinary.prepared().pre_fold.compaction_enabled;
-    let projection = project_for_usage_v0460(rows, enabled);
-    let window_replacements = projection.replacements().len();
-    Ok(WindowPreview {
+    parts.projected = project_for_usage_v0460(rows, enabled);
+    let window_replacements = parts.projected.replacements().len();
+    let report = WindowPreview {
         before,
         origin: WindowOrigin::ObservedReturn,
         replay_prefix_rows: Some(keep.min(original_count)),
         window_rows: rows.len(),
         window_replacements,
-    })
+    };
+    Ok((report, parts))
 }

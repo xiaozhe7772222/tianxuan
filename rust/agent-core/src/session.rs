@@ -3,5 +3,6 @@ pub mod assembler;
 pub mod fold;
 pub mod ordinary;
 pub mod recall;
+pub mod retained;
 pub mod route;
 pub mod window;
