@@ -1,0 +1,103 @@
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	Enter cannot open an unpainted replacement for the displayed result
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	numpad Enter cannot open an unpainted replacement for the displayed result
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	Go cannot open an unpainted replacement for the displayed result
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	an old Enter cannot reopen a retired tab as an identically named file
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	a press on an open tab cannot turn into a fresh document read after painting the same path
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	Enter cannot become a folder navigation when the visible file becomes a folder
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	a transient replacement does not restore the previous Enter command without a frame
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	a retained Go callback cannot target a replacement painted after its frame
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	a held unselected file cannot survive a listing round trip behind a stable tab
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	a held tab does not switch to another buffer at its former path
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	Arrow then Enter cannot pick an unseen neighbor behind a stable tab
+ui	flutter/tianxuan_flutter_ui/test/quick_open_stale_test.dart	filter then Go cannot pick an unseen neighbor behind a stable tab
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	fresh Enter at 320.0 opens exactly once after ignoring a stale command
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	fresh numpad Enter at 740.0 opens exactly once after ignoring a stale command
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	fresh Go at 1080.0 opens exactly once after ignoring a stale command
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	a deliberate arrow and Enter work together without another frame
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	a deliberate filter and Go work together without another frame
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	before a repaint a reorder can still confirm the same visible file
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	the original selected draft survives a directory change and immediate Enter
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	a held tab survives unrelated host updates and retains the original draft
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	a fresh tap can read the repainted file after its old tab was closed
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	the discarded picker ignores its old Go and tap handlers
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	an old accessibility action cannot activate the newly shown file
+ui	flutter/tianxuan_flutter_ui/test/quick_open_input_test.dart	a folder preview must paint before another Enter can read its first result
+app	tablet_app/test/workspace_selftest_test.dart	an absent or throwing lookup never fabricates any check
+app	tablet_app/test/workspace_selftest_test.dart	compact large-text keyboard window keeps all five rows and close accessible
+app	tablet_app/test/workspace_selftest_test.dart	exact id/code pairs only, wrong positives and both sentinels fail
+app	tablet_app/test/workspace_selftest_test.dart	mixed failures remain distinct without leaking exception text
+app	tablet_app/test/workspace_selftest_test.dart	no optional symbol lookup or execution before a valid task ABI
+app	tablet_app/test/workspace_selftest_test.dart	nothing runs before the explicit button; rebuilds do not re-run
+app	tablet_app/test/workspace_selftest_test.dart	one failed call never skips, relabels or approves any other row
+app	tablet_app/test/workspace_selftest_test.dart	the real preview keeps the task label, counters and editor independent
+ui	flutter/tianxuan_flutter_ui/test/back_before_paint_test.dart	home editor must confirm a first edit before a same-frame Back
+ui	flutter/tianxuan_flutter_ui/test/back_before_paint_test.dart	pushed editor must confirm a first edit before a same-frame Back
+ui	flutter/tianxuan_flutter_ui/test/back_before_paint_test.dart	an immediate Back cannot exit while a first shortcut save is pending
+ui	flutter/tianxuan_flutter_ui/test/back_before_paint_test.dart	a first failed shortcut save still requires review before Back
+ui	flutter/tianxuan_flutter_ui/test/back_before_paint_test.dart	a same-frame Back from the first directory returns to root rather than exiting
+ui	flutter/tianxuan_flutter_ui/test/back_before_paint_test.dart	a same-frame Back after Ctrl+F closes search rather than exiting
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	clean root route still delegates Back once
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	clean pushed route still delegates Back once
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	a pushed page leaves exactly once after explicit 放弃修改
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	a pushed page leaves exactly once after explicit 保存并关闭
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	a clean editor cannot override another pop entry on the route
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	adding and removing an explicit exit callback updates the current route
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	an old dirty project cannot retain the new same-name page entry
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	Back leaves a newly selected tool first and delegates the next clean Back
+ui	flutter/tianxuan_flutter_ui/test/back_entry_test.dart	returning to the base text synchronously releases the edit veto
+app	tablet_app/test/preview_text_action_test.dart	an uninjected surface sends nothing
+app	tablet_app/test/preview_text_action_test.dart	one gesture, one read, same binding; viewer cannot edit or save, search remains usable
+app	tablet_app/test/preview_text_action_test.dart	compact picker return before resume waits for foreground and same binding
+app	tablet_app/test/preview_text_action_test.dart	foreground loss before first binding rejects the whole gesture permanently
+app	tablet_app/test/preview_text_action_test.dart	native detach during read sends one exact cancel; late response never presents
+app	tablet_app/test/preview_text_action_test.dart	changed native binding refuses a valid old body without rereading
+app	tablet_app/test/preview_text_action_test.dart	no foreground within five seconds discards held result
+app	tablet_app/test/preview_text_action_test.dart	stale positive binding cannot publish after a second focus transition
+app	tablet_app/test/preview_text_action_test.dart	final binding timeout fails closed and does not retry the read
+app	tablet_app/test/preview_text_action_test.dart	restoring the same dirty text cannot revive the read
+app	tablet_app/test/preview_text_action_test.dart	a second tap cancels once and an old callback cannot cancel a new gesture
+app	tablet_app/test/preview_text_action_test.dart	tab ABA retires a pointer-down gesture and the saved callback before the next frame
+app	tablet_app/test/preview_text_action_test.dart	identically named workspace replacement discards old reads, not the new controller
+app	tablet_app/test/preview_text_action_test.dart	engine replacement during final check drops the old reply without probing the new port
+app	tablet_app/test/preview_text_action_test.dart	a covering Flutter route cancels the pending request without dismissing that route
+app	tablet_app/test/preview_text_action_test.dart	detach retires only the owned viewer under a newer covering route
+app	tablet_app/test/preview_text_action_test.dart	invalid UTF-8 never starts a foreground recheck, even in a short split window
+app	tablet_app/test/preview_text_action_test.dart	new UI retains directory and command retirement around preview action
+app	tablet_app/test/preview_text_action_test.dart	a newer observed binding retires the older epoch before even the next read
+app	tablet_app/test/preview_text_action_test.dart	late higher final binding from a cancelled visit cannot poison the current epoch
+app	tablet_app/test/preview_text_action_test.dart	inactive owner blocks stale actions, then reactivation requires a new tap
+app	tablet_app/test/preview_text_action_test.dart	same-frame owner ABA cancels once and retains serial on this port
+app	tablet_app/test/preview_text_action_test.dart	an empty workspace needs no fixture open and does not gain a tab
+app	tablet_app/test/preview_text_action_test.dart	bad initial binding, missing channel and exception details fail closed
+app	tablet_app/test/preview_text_action_test.dart	read deadline cancels the exact op; missing ACK never restores it
+app	tablet_app/test/preview_text_action_test.dart	host status 2 has only its fixed message and cannot present
+app	tablet_app/test/preview_text_action_test.dart	host status 3 has only its fixed message and cannot present
+app	tablet_app/test/preview_text_action_test.dart	host status 4 has only its fixed message and cannot present
+app	tablet_app/test/preview_text_action_test.dart	host status 5 has only its fixed message and cannot present
+app	tablet_app/test/preview_text_action_test.dart	host status 6 has only its fixed message and cannot present
+app	tablet_app/test/preview_text_action_test.dart	rejects unknown status without publishing or retrying
+app	tablet_app/test/preview_text_action_test.dart	rejects cancel with body without publishing or retrying
+app	tablet_app/test/preview_text_action_test.dart	rejects wrong attachment without publishing or retrying
+app	tablet_app/test/preview_text_action_test.dart	rejects wrong serial without publishing or retrying
+app	tablet_app/test/preview_text_action_test.dart	rejects user-visible NUL without publishing or retrying
+app	tablet_app/test/preview_text_action_test.dart	rejects truncated UTF-8 without publishing or retrying
+app	tablet_app/test/preview_text_action_test.dart	rejects noncanonical short length without publishing or retrying
+app	tablet_app/test/preview_text_action_test.dart	rejects trailing byte without publishing or retrying
+app	tablet_app/test/preview_text_action_test.dart	rejects one byte past 4 MiB without publishing or retrying
+app	tablet_app/test/preview_text_action_test.dart	canonical 245-byte body reaches binding check only, with no extra read
+app	tablet_app/test/preview_text_action_test.dart	canonical 246-byte body reaches binding check only, with no extra read
+app	tablet_app/test/preview_text_action_test.dart	canonical 65527-byte body reaches binding check only, with no extra read
+app	tablet_app/test/preview_text_action_test.dart	canonical 65528-byte body reaches binding check only, with no extra read
+app	tablet_app/test/preview_text_action_test.dart	canonical 4194304-byte body reaches binding check only, with no extra read
+app	tablet_app/test/preview_text_action_test.dart	read-only accessible field exposes selection and no editing action
+app	tablet_app/test/preview_text_action_test.dart	only explicit copy writes to a fake clipboard; Cut and paste cannot edit
+app	tablet_app/test/preview_text_action_test.dart	literal search by keyboard wraps and uses exact UTF-16 offsets in a short window
+app	tablet_app/test/preview_text_action_test.dart	backwards search uses the same non-overlapping matches as forwards
+app	tablet_app/test/preview_text_action_test.dart	retired search-close callback cannot pop the document or a later search
+app	tablet_app/test/preview_text_action_test.dart	narrow text action and cancel each expose a single named enabled button
+app	tablet_app/test/preview_text_action_test.dart	detaching an action while awaiting a read releases the lane and preserves serial
+app	tablet_app/test/preview_text_action_test.dart	stale final binding is rejected after owner invalidation without a second read
+app	tablet_app/test/preview_text_action_test.dart	a nonzero frame offset is accepted; no provider buffer survives the handoff
+app	tablet_app/test/preview_text_action_test.dart	composing searches cannot select an old query and search back keeps the document
+app	tablet_app/test/preview_text_action_test.dart	a held result is retired when its owner is cleared before resume
+app	tablet_app/test/preview_text_action_test.dart	a valid body followed by a binding with trailing data never displays
