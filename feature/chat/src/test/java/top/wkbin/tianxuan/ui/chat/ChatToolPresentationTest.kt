@@ -57,8 +57,7 @@ class ChatToolPresentationTest {
     @Test fun disablingSuppressesOnlyTheAutomaticAdditionAndReenablingUsesTheOriginalPin() {
         val skill = AgentSkill("ProjectReview", "Map Review", "", "guide", "/review", isEnabled = false)
         val pins = linkedSetOf("projectreview", "未知", "Docs")
-        val manual = "  @ProjectReview  keep my draft
-"
+        val manual = "  @ProjectReview  keep my draft\n"
         assertEquals(manual, appendPinnedMentions(manual, setOf("review"), listOf(skill), emptyList()))
         assertEquals("read", appendPinnedMentions("read", setOf("ＭＡＰ Review"), listOf(skill), emptyList()))
         assertEquals("read @未知 @Docs", appendPinnedMentions("read", pins, listOf(skill), emptyList()))
