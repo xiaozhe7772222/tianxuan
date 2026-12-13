@@ -306,6 +306,54 @@ qemu_doctor() {
     echo "[TianXuan Build] OK: QEMU x86_64 隔离构建环境已就绪"
 }
 
+# This guard checks ABI in the requested output tree only. The Android host additionally
+# binds the exported file to the successful attempt by content and AGP metadata.
+verify_output_file() {
+    test -f "$1" && test "$(readlink -f "$1" 2>/dev/null)" = "$1" || return 0
+    case "${1##*/}" in
+        *unaligned*|*unsigned*|*androidTest*) return 0 ;;
+        *-"$output_mode".apk) ;;
+        *-debug.apk|*-release.apk|*-profile.apk) return 0 ;;
+        *) test "$output_kind" = android && test -f "${1%/*}/output-metadata.json" || return 0 ;;
+    esac
+    verify_artifact "$1"
+    output_count=$((output_count + 1))
+}
+
+verify_build_outputs() {
+    output_root=$(readlink -f "$1" 2>/dev/null) || fail "无法读取构建目录"
+    output_kind="$2"
+    case "$3" in
+        *Release|*" --release"*) output_modes=release ;;
+        *Debug|*" --debug"*) output_modes=debug ;;
+        *Profile|*" --profile"*) output_modes=profile ;;
+        *) output_modes="debug release profile" ;;
+    esac
+    output_count=0
+    for output_mode in $output_modes; do
+        if test "$output_kind" = flutter; then
+            output_dir="$output_root/build/app/outputs/flutter-apk"
+            for output_file in "$output_dir/app-$output_mode.apk" "$output_dir"/app-*-"$output_mode".apk; do
+                verify_output_file "$output_file"
+            done
+        else
+            for output_dir in "$output_root/build/outputs/apk" "$output_root"/*/build/outputs/apk; do
+                test -d "$output_dir" || continue
+                output_module=${output_dir%/build/outputs/apk}
+                test "$output_module" = "$output_root" || test "$output_module" = "$output_root/app" ||
+                    test -f "$output_module/build.gradle" || test -f "$output_module/build.gradle.kts" || continue
+                for output_variant in "$output_dir/$output_mode" "$output_dir"/*/"$output_mode"; do
+                    case "${output_variant#"$output_dir"/}" in androidTest/*|test/*|debug/*|release/*|profile/*) continue ;; esac
+                    for output_file in "$output_variant"/*.apk; do
+                        verify_output_file "$output_file"
+                    done
+                done
+            done
+        fi
+    done
+    test "$output_count" -gt 0 || fail "构建完成但未找到与目标变体匹配的 APK：$3"
+}
+
 run_android() {
     project="$1"
     shift
@@ -322,9 +370,7 @@ run_android() {
         if test "$offline" = 1; then export TIANXUAN_OFFLINE=1; fi
         /bin/sh /opt/tianxuan/scripts/build_android_qemu.sh "$project" "$task"; status=$?
         test "$status" -eq 0 || return "$status"
-        apk=$(find "$project" -type f -name '*.apk' ! -name '*unaligned*' -exec ls -t {} + 2>/dev/null | head -n 1)
-        test -n "$apk" || fail "QEMU 构建完成但未找到 APK"
-        verify_artifact "$apk"
+        verify_build_outputs "$project" android "$task"
         return 0
     fi
     doctor "$project" || return $?
@@ -333,9 +379,7 @@ run_android() {
     if test "$offline" = 1; then export TIANXUAN_OFFLINE=1; fi
     /bin/sh /opt/tianxuan/scripts/build_android.sh "$project" "$task"; status=$?
     test "$status" -eq 0 || return "$status"
-    apk=$(find "$project" -type f -name '*.apk' ! -name '*unaligned*' -exec ls -t {} + 2>/dev/null | head -n 1)
-    test -n "$apk" || fail "构建完成但未找到 APK"
-    verify_artifact "$apk"
+    verify_build_outputs "$project" android "$task"
 }
 
 run_flutter() {
@@ -356,9 +400,7 @@ run_flutter() {
         if test "$offline" = 1; then export TIANXUAN_OFFLINE=1; fi
         /bin/sh /opt/tianxuan/scripts/build_flutter_qemu.sh "$project" "$target"; status=$?
         test "$status" -eq 0 || return "$status"
-        apk=$(find "$project" -type f -name '*.apk' ! -name '*unaligned*' -exec ls -t {} + 2>/dev/null | head -n 1)
-        test -n "$apk" || fail "QEMU Flutter 构建完成但未找到 APK"
-        verify_artifact "$apk"
+        verify_build_outputs "$project" flutter "$target"
         return 0
     fi
     doctor "$project" || return $?
@@ -366,9 +408,7 @@ run_flutter() {
     if test "$offline" = 1; then export TIANXUAN_OFFLINE=1; fi
     /bin/sh /opt/tianxuan/scripts/build_flutter.sh "$project" "$target"; status=$?
     test "$status" -eq 0 || return "$status"
-    apk=$(find "$project" -type f -name '*.apk' ! -name '*unaligned*' -exec ls -t {} + 2>/dev/null | head -n 1)
-    test -n "$apk" || fail "Flutter 构建完成但未找到 APK"
-    verify_artifact "$apk"
+    verify_build_outputs "$project" flutter "$target"
 }
 
 command="${1:-}"

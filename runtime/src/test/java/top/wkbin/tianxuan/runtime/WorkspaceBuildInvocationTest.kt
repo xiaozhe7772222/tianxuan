@@ -35,6 +35,8 @@ class WorkspaceBuildInvocationTest {
         val scripts = File("../app/src/main/assets/scripts")
         val engine = scripts.resolve("tianxuan-build.sh").readText()
         val qemu = scripts.resolve("build_flutter_qemu.sh").readText()
+        assertEquals(4, engine.lineSequence().count { it.trim().startsWith("verify_build_outputs ") })
+        assertFalse(engine.contains("-exec ls -t"))
         assertTrue(engine.contains("build_flutter_qemu.sh \"\$project\" \"\$target\""))
         assertTrue(qemu.contains("mode=--release"))
         assertTrue(qemu.contains("mode=--debug"))

@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 data class StepDuration(
@@ -316,6 +317,53 @@ class WorkspaceBuildRunner(
             }
         }
 
+        val checkActive = { progressChannel.ensureActive() }
+
+        suspend fun publishApk(
+            products: WorkspaceBuildProducts,
+            before: Map<File, String>,
+        ): Pair<File, WorkspaceInstallOutcome>? {
+            suspend fun fail(message: String) {
+                log("[TianXuan Build] ❌ $message")
+                send(BuildRunProgress(
+                    step = "APK 产物校验失败", isRunning = false, isSuccess = false,
+                    message = message, logOutput = snapshotLogs(),
+                ))
+            }
+            val product = products.select(before)
+            if (product == null) {
+                fail("找不到唯一、本次内容已更新的目标 APK。请清理历史产物后重建，并确认只构建一个模块和变体。")
+                return null
+            }
+            log("[TianXuan Build] 检查本次 APK：${product.file.absolutePath}")
+            return product.withPrivateCopy(context.cacheDir, checkActive) { staged ->
+                val verification = ApkArtifactVerifier.verify(staged.file)
+                log("[TianXuan Build] APK 产物校验: ${verification.message}")
+                if (!verification.isValid) {
+                    fail(verification.message)
+                    return@withPrivateCopy null
+                }
+                send(BuildRunProgress(step = "正在导出 APK 到手机下载目录...", progress = 0.93f, logOutput = snapshotLogs()))
+                val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                var lastUpdate = 0L
+                val exported = staged.publish(downloads, project.name, checkActive) { copied, total ->
+                    val now = System.nanoTime()
+                    if (copied == total || lastUpdate == 0L || now - lastUpdate >= 100_000_000L) {
+                        lastUpdate = now
+                        progressChannel.trySend(BuildRunProgress(
+                            step = "正在导出 APK 到手机下载目录... ${copied / 1024 / 1024} MB / ${total / 1024 / 1024} MB",
+                            progress = 0.93f + 0.04f * (copied.toFloat() / total),
+                            logOutput = snapshotLogs(),
+                        ))
+                    }
+                }
+                log("[TianXuan Build] APK 已导出至: ${exported.absolutePath}")
+                send(BuildRunProgress(step = "正在安装到手机...", progress = 0.97f, logOutput = snapshotLogs()))
+                // Only the application-private bytes just verified above can reach either installer.
+                exported to installWorkspaceApk(staged.file, embeddedAdbManager::installApk, ::launchPackageInstaller)
+            }
+        }
+
         // 心跳：Gradle/JVM/Flutter 在管道(非TTY)下可能长时间无输出（全缓冲或依赖静默下载），
         // 周期性向 UI 推送“仍在构建中”进度，避免用户误以为卡死直到超时。
         var heartbeatStep = "正在构建，请稍候..."
@@ -428,6 +476,8 @@ class WorkspaceBuildRunner(
                 var currentStep = "正在执行 Gradle 构建任务..."
                 var currentProgress = 0.35f
 
+                val products = WorkspaceBuildProducts(File(project.path), flutter = false, release = isRelease, checkActive = checkActive)
+                var before = products.snapshot()
                 var outcome = linuxRuntime.execute(
                     ShellCommand(
                         commandLine = buildCmd,
@@ -494,6 +544,7 @@ class WorkspaceBuildRunner(
                 if (!useQemuBuild && !outcome.isSuccess && shouldRetryWithQemu(outcome) && qemuEnabled) {
                     log("[TianXuan Build] ARM64 工具链无法执行，检测到兼容开关已开启，切换隔离 x86_64 QEMU 构建环境...")
                     send(BuildRunProgress(step = "正在切换 QEMU x86_64 兼容环境...", progress = 0.25f, logOutput = snapshotLogs()))
+                    before = products.snapshot() // A failed native attempt may already have emitted an APK.
                     outcome = runCatching {
                         linuxRuntime.execute(ShellCommand(
                             commandLine = androidBuild.command(androidScriptPath, project.linuxPath, qemu = true),
@@ -558,72 +609,11 @@ class WorkspaceBuildRunner(
                 log("[TianXuan Build] 检索 APK 产物...")
                 send(BuildRunProgress(step = "编译成功，正在检索 APK 产物...", progress = 0.9f, logOutput = snapshotLogs()))
 
-                // 取最新 mtime 的 APK：目录里可能残留历史构建的旧 APK（目录序
-                // firstOrNull 会任意挑），产物校验必须对准本次构建刚写出的文件。
-                val apkDir = File(project.path, "app/build/outputs/apk/${if (isRelease) "release" else "debug"}")
-                val candidateApk = if (apkDir.isDirectory) {
-                    apkDir.listFiles()
-                        ?.filter { it.isFile && it.extension.equals("apk", ignoreCase = true) }
-                        ?.maxByOrNull { it.lastModified() }
-                } else null
-                val apkFile = candidateApk ?: File(project.path).walkTopDown()
-                    .filter { it.isFile && it.extension.equals("apk", ignoreCase = true) && !it.name.contains("unaligned") }
-                    .maxByOrNull { it.lastModified() }
-
-                if (apkFile == null || !apkFile.exists()) {
-                    log("[TianXuan Build] ❌ 未在 outputs 目录找到 APK 产物")
-                    send(
-                        BuildRunProgress(
-                            step = "未找到生成的 APK 产物",
-                            isRunning = false,
-                            isSuccess = false,
-                            message = "构建完成但未在 outputs 目录找到 APK",
-                            logOutput = snapshotLogs(),
-                        )
-                    )
-                    return@channelFlow
-                }
-
-                log("[TianXuan Build] 校验 APK 产物: ${apkFile.absolutePath} (${apkFile.length() / 1024} KB)")
-                val artifactVerification = ApkArtifactVerifier.verify(apkFile)
-                log("[TianXuan Build] APK 产物校验: ${artifactVerification.message}")
-                if (!artifactVerification.isValid) {
-                    send(
-                        BuildRunProgress(
-                            step = "APK 产物校验失败",
-                            isRunning = false,
-                            isSuccess = false,
-                            message = artifactVerification.message,
-                            logOutput = snapshotLogs(),
-                        )
-                    )
-                    return@channelFlow
-                }
-
-                log("[TianXuan Build] 找到 APK: ${apkFile.absolutePath} (${apkFile.length() / 1024} KB)")
-
-                // 导出到手机公共存储 Download 目录
-                send(BuildRunProgress(step = "正在导出 APK 到手机下载目录...", progress = 0.93f, logOutput = snapshotLogs()))
-                val downloadDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-                val totalApkBytes = apkFile.length()
-                val targetApk = copyApkAtomically(apkFile, File(downloadDir, "${project.name}.apk")) { copied, _ ->
-                    val fraction = if (totalApkBytes > 0) copied.toFloat() / totalApkBytes else 0f
-                    progressChannel.trySend(
-                        BuildRunProgress(
-                            step = "正在导出 APK 到手机下载目录... ${copied / 1024 / 1024} MB / ${totalApkBytes / 1024 / 1024} MB",
-                            progress = 0.93f + 0.04f * fraction.coerceIn(0f, 1f),
-                            logOutput = snapshotLogs(),
-                        ),
-                    )
-                }
-                log("[TianXuan Build] APK 已成功导出至: ${targetApk.absolutePath}")
-
-                // 多通道安装调度：1. 无线 ADB 直装；2. 调起系统原生 PackageInstaller
-                send(BuildRunProgress(step = "正在安装到手机...", progress = 0.97f, logOutput = snapshotLogs()))
-                val install = installWorkspaceApk(targetApk, embeddedAdbManager::installApk, ::launchPackageInstaller)
+                val (targetApk, install) = publishApk(products, before) ?: return@channelFlow
                 val installNotice = install.notice(targetApk.name)
                 log("[TianXuan Build] $installNotice")
-                if (install == WorkspaceInstallOutcome.INSTALLED && project.packageName.isNotBlank()) {
+                if (install == WorkspaceInstallOutcome.INSTALLED &&
+                    Regex("[A-Za-z][A-Za-z0-9_]*(?:[.][A-Za-z][A-Za-z0-9_]*)+").matches(project.packageName)) {
                     log("[TianXuan Build] 启动应用: ${project.packageName} ...")
                     embeddedAdbManager.executeShell("monkey -p ${project.packageName} -c android.intent.category.LAUNCHER 1")
                 }
@@ -698,6 +688,8 @@ class WorkspaceBuildRunner(
                 val buildCmd = flutterBuild.command(flutterScriptPath, project.linuxPath, useQemuBuild)
                 var lastEmitTime = System.currentTimeMillis()
 
+                val products = WorkspaceBuildProducts(File(project.path), flutter = true, release = isRelease, checkActive = checkActive)
+                var before = products.snapshot()
                 var outcome = linuxRuntime.execute(
                     ShellCommand(
                         commandLine = buildCmd,
@@ -723,6 +715,7 @@ class WorkspaceBuildRunner(
                 if (!useQemuBuild && !outcome.isSuccess && shouldRetryWithQemu(outcome) && qemuEnabled) {
                     log("[TianXuan Build] Flutter ARM64 工具链无法执行，切换隔离 x86_64 QEMU 构建环境...")
                     send(BuildRunProgress(step = "正在切换 QEMU x86_64 Flutter 环境...", progress = 0.25f, logOutput = snapshotLogs()))
+                    before = products.snapshot() // A failed native attempt may already have emitted an APK.
                     outcome = runCatching {
                         linuxRuntime.execute(ShellCommand(
                             commandLine = flutterBuild.command(flutterScriptPath, project.linuxPath, qemu = true),
@@ -782,65 +775,7 @@ class WorkspaceBuildRunner(
                 log("[TianXuan Build] ✅ Flutter 编译完成，耗时: ${outcome.durationMs}ms")
                 send(BuildRunProgress(step = "编译成功，正在导出 APK...", progress = 0.8f, logOutput = snapshotLogs()))
 
-                // 取最新 mtime 的 APK（理由同 Android 路径）：flutter-apk 目录可能
-                // 残留旧构建的胖 APK，目录序 firstOrNull 会任意挑导致误判。
-                val apkDir = File(project.path, "build/app/outputs/flutter-apk")
-                val candidateApk = if (apkDir.isDirectory) {
-                    apkDir.listFiles()
-                        ?.filter { it.isFile && it.extension.equals("apk", ignoreCase = true) }
-                        ?.maxByOrNull { it.lastModified() }
-                } else null
-                val apkFile = candidateApk ?: File(project.path).walkTopDown()
-                    .filter { it.isFile && it.extension.equals("apk", ignoreCase = true) }
-                    .maxByOrNull { it.lastModified() }
-
-                if (apkFile == null || !apkFile.exists()) {
-                    log("[TianXuan Build] ❌ 未在 outputs 目录找到 Flutter APK 产物")
-                    send(
-                        BuildRunProgress(
-                            step = "未找到生成的 Flutter APK 产物",
-                            isRunning = false,
-                            isSuccess = false,
-                            message = "构建完成但未在 outputs 目录找到 APK",
-                            logOutput = snapshotLogs(),
-                        )
-                    )
-                    return@channelFlow
-                }
-
-                log("[TianXuan Build] 校验 Flutter APK 产物: ${apkFile.absolutePath} (${apkFile.length() / 1024} KB)")
-                val artifactVerification = ApkArtifactVerifier.verify(apkFile)
-                log("[TianXuan Build] Flutter APK 产物校验: ${artifactVerification.message}")
-                if (!artifactVerification.isValid) {
-                    send(
-                        BuildRunProgress(
-                            step = "Flutter APK 产物校验失败",
-                            isRunning = false,
-                            isSuccess = false,
-                            message = artifactVerification.message,
-                            logOutput = snapshotLogs(),
-                        )
-                    )
-                    return@channelFlow
-                }
-
-                log("[TianXuan Build] 找到 Flutter APK: ${apkFile.absolutePath}")
-                val downloadDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-                val totalApkBytes = apkFile.length()
-                val targetApk = copyApkAtomically(apkFile, File(downloadDir, "${project.name}.apk")) { copied, _ ->
-                    val fraction = if (totalApkBytes > 0) copied.toFloat() / totalApkBytes else 0f
-                    progressChannel.trySend(
-                        BuildRunProgress(
-                            step = "正在导出 APK 到手机下载目录... ${copied / 1024 / 1024} MB / ${totalApkBytes / 1024 / 1024} MB",
-                            progress = 0.93f + 0.04f * fraction.coerceIn(0f, 1f),
-                            logOutput = snapshotLogs(),
-                        ),
-                    )
-                }
-                log("[TianXuan Build] Flutter APK 已导出至: ${targetApk.absolutePath}")
-
-                send(BuildRunProgress(step = "正在安装到手机...", progress = 0.95f, logOutput = snapshotLogs()))
-                val install = installWorkspaceApk(targetApk, embeddedAdbManager::installApk, ::launchPackageInstaller)
+                val (targetApk, install) = publishApk(products, before) ?: return@channelFlow
                 val installNotice = install.notice(targetApk.name)
                 log("[TianXuan Build] $installNotice")
 
@@ -921,64 +856,4 @@ class WorkspaceBuildRunner(
             text.contains("主机工具不是可执行")
     }
 
-    /** Write a complete APK into the public Download directory; returns the file actually written. */
-    private fun copyApkAtomically(
-        source: File,
-        target: File,
-        onProgress: (copiedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> },
-    ): File {
-        check(source.isFile && source.length() > 0L) { "APK 源文件不存在或为空：${source.absolutePath}" }
-        target.parentFile?.mkdirs()
-        val temporary = File(target.parentFile, ".${target.name}.${System.nanoTime()}.part")
-        try {
-            val totalBytes = source.length()
-            var copiedBytes = 0L
-            source.inputStream().use { input ->
-                temporary.outputStream().use { output ->
-                    val buffer = ByteArray(64 * 1024)
-                    while (true) {
-                        val read = input.read(buffer)
-                        if (read < 0) break
-                        if (read == 0) continue
-                        output.write(buffer, 0, read)
-                        copiedBytes += read
-                        onProgress(copiedBytes, totalBytes)
-                    }
-                    output.flush()
-                }
-            }
-            check(temporary.length() == source.length()) {
-                "APK 导出不完整：${temporary.length()} / ${source.length()} 字节"
-            }
-            // 优先覆盖固定名；若旧文件受 scoped storage 保护无法覆盖，则回退到带时间戳的唯一文件名。
-            val exported = if (replaceTarget(temporary, target)) target else {
-                val unique = uniqueTarget(target)
-                check(replaceTarget(temporary, unique)) { "APK 导出失败：无法写入手机 Download 目录" }
-                unique
-            }
-            check(exported.isFile && exported.length() == source.length()) { "APK 导出目标无效" }
-            return exported
-        } finally {
-            temporary.delete()
-        }
-    }
-
-    /** 用临时文件替换目标；覆盖失败（例如旧文件不可删除）返回 false。 */
-    private fun replaceTarget(source: File, target: File): Boolean = try {
-        java.nio.file.Files.move(
-            source.toPath(),
-            target.toPath(),
-            java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-        )
-        true
-    } catch (_: Throwable) {
-        false
-    }
-
-    private fun uniqueTarget(target: File): File {
-        val dot = target.name.lastIndexOf('.')
-        val base = if (dot > 0) target.name.substring(0, dot) else target.name
-        val ext = if (dot > 0) target.name.substring(dot) else ""
-        return File(target.parentFile, "$base-${System.currentTimeMillis()}$ext")
-    }
 }
