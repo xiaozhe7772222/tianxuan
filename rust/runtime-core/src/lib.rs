@@ -1,0 +1,4 @@
+//! Runtime boundaries that can be tested independently of Android and the PTY transport.
+#![forbid(unsafe_code)]
+
+pub mod pty;
