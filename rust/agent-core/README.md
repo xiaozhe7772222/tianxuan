@@ -62,3 +62,16 @@ node tools/operation-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/oper
 ```
 
 使用 7 个固定 Git blob 复验。8 个测试含 10 处身份条件的 1,024 个组合、旧版无绑定记录、重复待审批、过期边界、损坏快照、旁路回执和运行更替。仅验证 Rust 策略，不替代上游 Room 并发集成测试。
+
+## R6 · 工具身份、超时表和悬空调用修复计划
+
+- [工具表](tests/fixtures/tool-policy.tsv)核对 `HarnessMessage.kt` 的 31 个枚举及序列化名、`HarnessApiMapper.kt` 的输出名与 `guard/ToolTimeoutPolicy.kt` 的毫秒数和强制开关。BASE、PROCESS、ASK_USER 不走外层工具超时。这里只复现配置，不实现超时执行器或其错误文本。
+- `Tool::from_persisted` 精确匹配，未知值不猜测。`Tool::legacy_lookup` 单独保留上游历史分派逻辑：裸 mcp 和未知输入回落 BASE，use_capability 和带小写 mcp__ 前缀的工具按 MCP 分类。这不是执行许可；须保留原始工具名，不能将未知名称直接用于执行。
+- `effects/ToolReplayPolicy.kt` 只把 READ、HISTORY_SEARCH、HISTORY_READ 列为可重放类型；原始名以 mcp__ 开头则一律不可重放。`effects/DanglingToolCallPlanner.kt` 排除所有已有回执的调用（含等待审批的占位回执），保留其余调用中各 ID 第一次出现的顺序。用户停止时全部生成中断说明，进程异常时也只产出只读候选，不执行任何动作。
+- [4 条恢复说明](tests/fixtures/recovery-notices.tsv)逐字核对 `effects/ToolRecoveryNotice.kt` 的标识、错误码与文案。实际写入失败回执仍由持久层负责。此逻辑不同于 `RecoveryManager` 针对尚未完成的活动操作所做的分支核验。
+
+```sh
+cargo test --locked --offline --test replay
+node tools/replay-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/tool-policy.tsv -
+node tools/replay-fixture.mjs "$TIANXUAN_V0460" --notices | diff -u tests/fixtures/recovery-notices.tsv -
+```
