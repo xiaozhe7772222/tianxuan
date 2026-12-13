@@ -52,4 +52,44 @@ class MarkdownCacheTest {
         assertEquals("P:Hi", first)
         assertEquals("P:Hi there", second)
     }
+
+    @Test
+    fun `long replies with the same id length and hash must not share stale headings`() {
+        val key = "assistant:heading"
+        val common = "\n\n```text\n" + "x".repeat(128_000) + "\n```"
+        val first = "# Aa$common"
+        val second = "# BB$common"
+        assertEquals(first.length, second.length)
+        assertEquals(first.hashCode(), second.hashCode())
+
+        fun heading(body: String) = markdownBlocksPreview(body, key).substringBefore('\n')
+        assertEquals("H1:Aa", heading(first))
+        assertEquals("H1:BB", heading(second))
+        assertEquals("H1:Aa", heading(first))
+    }
+
+    @Test
+    fun `an equal hash edit in the middle of a long code block refreshes its content`() {
+        val key = "assistant:code"
+        val pad = "x".repeat(64_000)
+        fun body(marker: String) = "```text\n$pad$marker$pad\n```"
+        val first = body("Aa")
+        val second = body("BB")
+        assertEquals(first.length, second.length)
+        assertEquals(first.hashCode(), second.hashCode())
+
+        fun marker(body: String) = markdownBlocksPreview(body, key).removePrefix("C:text:").substring(64_000, 64_002)
+        assertEquals("Aa", marker(first))
+        assertEquals("BB", marker(second))
+    }
+
+    @Test
+    fun `a fresh copy of the same long response stays consistent across cache keys`() {
+        val first = "# 同文\n\n```text\n" + "x".repeat(128_000) + "\n```"
+        val copy = first.toCharArray().concatToString()
+        val initial = markdownBlocksPreview(first, "assistant:one")
+        assertEquals("H1:同文", initial.substringBefore('\n'))
+        assertEquals(initial, markdownBlocksPreview(copy, "assistant:one"))
+        assertEquals(initial, markdownBlocksPreview(copy, "assistant:two"))
+    }
 }
