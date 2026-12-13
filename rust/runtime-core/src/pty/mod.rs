@@ -2,3 +2,11 @@
 mod incremental_utf8;
 
 pub use incremental_utf8::{DecodeError, IncrementalUtf8Decoder};
+
+mod prompt_marker;
+mod terminal_sanitizer;
+
+pub use prompt_marker::{
+    controlled_shell_env, BASH_PROMPT_COMMAND, BASH_PS1, CONTROLLED_PROMPT, PROMPT_MARKER_PREFIX,
+};
+pub use terminal_sanitizer::{normalize_terminal_text, SanitizedChunk, TerminalSanitizer};

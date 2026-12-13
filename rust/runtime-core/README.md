@@ -1,6 +1,6 @@
 # TianXuan runtime-core
 
-本次只实现原生 PTY 读取链的**增量 UTF-8 解码器**，不是 Linux 进程或终端的完整迁移。无第三方 Rust 依赖。
+本目录已包含原生 PTY 的增量 UTF-8 解码、受控提示语约定和终端文本净化，不是 Linux 进程或终端的完整迁移。无第三方 Rust 依赖。
 
 ## 版本与逐项对应
 
@@ -19,7 +19,7 @@
 | `decoder` 的 UTF-8 / REPLACE | 完整字符立即发出，非法单元替换为 U+FFFD。特别处理 UTF-8 编码的代理项：按 OpenJDK NIO 一次替换，不能直接使用 Rust 的整块有损转换。 |
 | `decode(input, length)` / `chars` | 返回 Rust `String`。保留 NUL、换行及终端控制序列；不把 8,192 字节复用缓冲区未读的后半段当输入。 |
 | `finish()` / flush / clear | 空尾返回空串；残缺尾部只发出一个替换字符。重复结束或结束后输入返回 `AlreadyFinished`。原 JVM 非法调用对应状态异常，Rust 改用显式错误。 |
-| `NativePtySession` 的读取循环 | 原版每条流各自创建一个 8,192 字节解码器，收到实际读取长度后解码，结束时刷新；本提交不替换 JNI、会话、终端净化、就绪判断或输出通道。 |
+| `NativePtySession` 的读取循环 | 原版每条流各自创建一个 8,192 字节解码器，收到实际读取长度后解码，结束时刷新；解码器不替换 JNI、会话、终端净化、就绪判断或输出通道。 |
 
 ## 验证
 
@@ -40,3 +40,21 @@ cargo build --release --offline
 - 每个合法的四字节 UTF-8 三字节前缀，后接 0x00 至 0xFF：4,194,304 个序列，20,971,520 次输出对照。
 
 上述两组对照均未发现差异。该对照使用单独的主机验证程序，不是所有四字节组合或任意长度分块的穷举，也不等同于 Android 系统解码器或实体平板验证。未将 Java 加入本 crate 的构建或运行依赖。
+
+## 提示语和终端文本净化
+
+同一版本 `runtime/src/main/java/top/wkbin/tianxuan/runtime/pty/` 下，`PromptMarker.kt` 的 Git blob 为 `404df348d8174d7856b35404e58f9c62a074b24b`，`TerminalSanitizer.kt` 为 `48ff8110d30f7b992c882cc54d7cc72839d2685e`。已核对文件内容与 Git 对象；本版 `runtime/src/test/.../pty/` 只有解码器测试，净化测试是本次新写的。
+
+| 原字段或操作 | Rust 行为 |
+| --- | --- |
+| `PROMPT_MARKER_PREFIX`、`CONTROLLED_PROMPT`、`BASH_PS1`、`BASH_PROMPT_COMMAND` | 保留 OSC 前缀、带末尾空格的受控提示语、PS1 和命令字面值。 |
+| `controlledShellEnv(sessionId)` | 按原顺序提供 TERM、PAGER、GIT_PAGER、TIANXUAN_SHELL、TIANXUAN_SESSION_ID、PS1、PROMPT_COMMAND、BASH_SILENCE_DEPRECATION_WARNING 八项覆盖。会话 ID 仅是环境值。 |
+| `pending`、`maxPendingBytes` | 仅保留未完成的转义序列，按 UTF-8 字节数计，默认 8192。完整控制序列不计入跨块预算。 |
+| `discardMode`、`discardOscEscape` | 超限后跳过 OSC 到 BEL 或 ST，或跳过 CSI 到 0x40–0x7E 的终止字节。 |
+| `trailingCarriageReturn`、`normalizeTerminalText` | CRLF 和单 CR 变为 LF，删除 BEL。块末 CR 留待下块或 flush。 |
+| `trackingPromptTail`、`SanitizedChunk(text, prompt, promptTail)` | 文本去除 CSI、OSC、短转义；当前块若见提示标记则 prompt 为真。最后一个标记后的原始可打印尾部单独返回，区分空串与尚未跟踪。 |
+| `push`、`flush` | 逐块消费，刷新时丢弃未完成转义、补齐末尾 CR，并清除追踪及丢弃状态。 |
+
+两处边界处理明确不同于原版：若缓冲区恰在 ST 的 ESC 处超限，Rust 保留这一位状态，跨空块后仍能识别下一块开头的反斜杠，避免丢失后续正常输出。若短转义后是补充平面字符，原逻辑只吞掉一个 UTF-16 单元，Rust 将剩下的孤立低代理项转成 U+FFFD，不生成非法字符串。两处都有回归测试。
+
+`tests/pty_sanitizer.rs` 检查上述字段以及从 UTF-8 字节流到提示语的全部切分点。该链路面向旧版内部 PTY 的行文本，不是面向用户的完整 VT 模拟器，也不授权命令执行。协议标记可以出现在任意普通输出中，不能用作信任凭据。
