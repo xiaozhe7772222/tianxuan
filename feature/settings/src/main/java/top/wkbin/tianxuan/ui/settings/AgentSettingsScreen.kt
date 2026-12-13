@@ -1923,7 +1923,7 @@ private fun SubagentEditorDialog(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SystemPromptCustomCard(
+internal fun SystemPromptCustomCard(
     enabled: Boolean,
     onEnabledChange: (Boolean) -> Unit,
     prompt: String,
@@ -1933,13 +1933,16 @@ private fun SystemPromptCustomCard(
     userName: String,
     onUserNameChange: (String) -> Unit,
 ) {
-    // 仅在首次进入时以持久化值初始化缓冲，避免 remember(prompt) 键在每次 Datastore 回写时重置输入；
-    // 输入经 400ms 防抖后再写入 Datastore，避免每次按键都落盘
-    var textBuffer by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(prompt) }
-    androidx.compose.runtime.LaunchedEffect(textBuffer) {
-        if (textBuffer != prompt) {
+    // DataStore 异步返回旧值。没有本地草稿时直接展示已存提示，不把首次空值或切换语言当成编辑。
+    var textDraft by rememberSaveable { mutableStateOf<String?>(null) }
+    val textBuffer = textDraft ?: prompt
+    androidx.compose.runtime.LaunchedEffect(textDraft, prompt) {
+        val draft = textDraft ?: return@LaunchedEffect
+        if (draft == prompt) {
+            textDraft = null
+        } else {
             kotlinx.coroutines.delay(400)
-            onPromptChange(textBuffer)
+            onPromptChange(draft)
         }
     }
 
@@ -1987,26 +1990,6 @@ private fun SystemPromptCustomCard(
             },
         )
     }
-
-    val defaultPromptTemplate = """
-You are a helpful and expert AI assistant called {{char}}, based on model {{model_name}}.
-
-## Persona
-- You refer to yourself as {{char}} in conversations.
-- You address the user as {{user}}.
-
-## System & Device Context
-- Time: {{cur_datetime}}
-- Locale: {{locale}}
-- Timezone: {{timezone}}
-- Device: {{device_info}}
-- System: {{system_version}}
-- Battery: {{battery_level}}
-
-## Instructions
-- Always think carefully before answering.
-- Follow user instructions precisely and write clean code.
-    """.trimIndent()
 
     val availableVariables = listOf(
         "{{cur_date}}" to "日期",
@@ -2110,24 +2093,21 @@ You are a helpful and expert AI assistant called {{char}}, based on model {{mode
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("提示词模板内容：", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                    TextButton(
-                        onClick = {
-                            textBuffer = defaultPromptTemplate
-                            onPromptChange(defaultPromptTemplate)
-                        },
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            RuntimeIcon(RuntimeIconName.Refresh, Modifier.size(12.dp))
-                            Text("重置模板", style = MaterialTheme.typography.labelSmall)
-                        }
+                    Text(
+                        "提示词模板内容：",
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    TianXuanPromptExample { template ->
+                        textDraft = null
+                        onPromptChange(template)
                     }
                 }
 
                 OutlinedTextField(
                     value = textBuffer,
-                    onValueChange = { textBuffer = it },
+                    onValueChange = { textDraft = it },
                     placeholder = { Text("在此输入自定义系统提示词，支持 {{cur_datetime}} 等宏变量...") },
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 5,
@@ -2146,7 +2126,7 @@ You are a helpful and expert AI assistant called {{char}}, based on model {{mode
                         SuggestionChip(
                             onClick = {
                                 val updated = if (textBuffer.isBlank()) variable else "$textBuffer $variable"
-                                textBuffer = updated
+                                textDraft = updated
                                 onPromptChange(updated)
                             },
                             label = {

@@ -24,5 +24,11 @@ dependencies {
     implementation(libs.backdrop)
     implementation(libs.bundles.coil)
 
-    testImplementation(libs.junit)
+    testImplementation(libs.bundles.test.robolectric)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    // Align Compose UI tests with androidx.test:core 1.7 (as in :feature:chat), not its older runner.
+    constraints {
+        testImplementation("androidx.test.espresso:espresso-core:3.7.0")
+    }
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

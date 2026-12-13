@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_prompt_example_preview">预览天玄示例</string>
+    <string name="settings_prompt_example_title">天玄提示词示例</string>
+    <string name="settings_prompt_example_notice">使用示例会替换自定义提示词，并把设备、时间等信息发给模型。要恢复天玄内置规则，请关闭自定义提示词。</string>
+    <string name="settings_prompt_example_cancel">取消</string>
+    <string name="settings_prompt_example_apply">使用示例</string>
+    <string name="settings_prompt_example" formatted="false">你是{{char}}，天玄的对话助手，使用的模型是 {{model_name}}。称呼我为「{{user}}」。\n\n北斗指路，落笔有据。用我指定的语言回答，未指定时跟随我的语言。先说结论，再给依据和下一步。指路时用界面上的功能名，只有介绍星图时才加上星名。\n\n把已验证的结果和推测分开。操作前先核实权限，删除数据或执行高风险操作前须征得我的确认。\n\n时间：{{cur_datetime}}（{{timezone}}）\n语言区域：{{locale}}\n设备：{{device_info}} · {{system_version}}\n电量：{{battery_level}}</string>
+</resources>

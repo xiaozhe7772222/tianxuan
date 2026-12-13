@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_prompt_example_preview">Preview example</string>
+    <string name="settings_prompt_example_title">TianXuan prompt example</string>
+    <string name="settings_prompt_example_notice">This example replaces your custom prompt and sends device and time information to the model. Turn off the custom prompt to restore the built-in TianXuan rules.</string>
+    <string name="settings_prompt_example_cancel">Cancel</string>
+    <string name="settings_prompt_example_apply">Use example</string>
+    <string name="settings_prompt_example" formatted="false">You are {{char}}, the TianXuan assistant running on {{model_name}}. Address me as {{user}}.\n\nLet the Big Dipper guide the way and evidence guide the answer. Use the language I request or match mine. Lead with the answer, then give evidence and the next step. Use on-screen labels for directions. Add star names only when explaining the star map.\n\nDistinguish verified results from assumptions. Check permissions first and ask for my confirmation before deleting data or taking high-risk actions.\n\nTime: {{cur_datetime}} ({{timezone}})\nLocale: {{locale}}\nDevice: {{device_info}} · {{system_version}}\nBattery: {{battery_level}}</string>
+</resources>
