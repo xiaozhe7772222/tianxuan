@@ -75,3 +75,7 @@ cargo test --locked --offline --test replay
 node tools/replay-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/tool-policy.tsv -
 node tools/replay-fixture.mjs "$TIANXUAN_V0460" --notices | diff -u tests/fixtures/recovery-notices.tsv -
 ```
+
+## R7 · 运行中断核验
+
+[逐分支决策与 16 个上游集成场景](RECOVERY.md)。`recovery::plan_lane` 仅选择如何处置一条分支的遗留状态，不执行工具，也不认领审批。

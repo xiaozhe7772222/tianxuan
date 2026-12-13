@@ -4,6 +4,7 @@
 pub mod event;
 pub mod event_bus;
 pub mod operation;
+pub mod recovery;
 pub mod replay;
 pub mod status;
 pub mod task;
