@@ -115,3 +115,29 @@ node tools/recall-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u te
 - 2 种纯聊天状态 × 3 套普通历史 × 8 种键映射 × 10 种选择器情况 × 4 种追加结果 = 1,920 组。每组记录实际经过的阶段数与结果。深度 0/1/2/3 各 960/480/288/192 次，未经过的项绝不伪造读取。结果 P/E/S/B/C/N/T/F/X 依次为纯聊天、已有键、选择器普通异常、空白、选择器取消、追加 false、追加 true、追加抛错、追加取消，分别 960/480/48/192/48/48/48/48/48 次。
 - [7 项 Rust 测试](tests/recall.rs)逐组核对，并另枚举 2 × 5 × 5 × 5 = 250 种观察组合，仅 6 种能给出成功诊断。成功诊断不等于成功写入。另测错误优先、未读与矛盾记录、全体非普通路线、下一次不推定冻结，以及 R43 → R44 → R45 → R32 空块分支。
 - `ApiContextAssemblerTest.kt:353、373、406、421、432、444` 的应用级召回与计划测试仍为 `not-run`。未改变 APK 接入范围。
+
+## R46 · 一次普通路线预计算
+
+[`session::ordinary::preview_ordinary`](src/session/ordinary.rs) 把 R43 的 `model + preferences`、R44 的 `messages`、R45 的 `recall` 接入**同一个纯函数**，只在三段都通过后检查 `intent`。所有输入必须是调用方同一份未变快照；本接口无法验证快照来源。结果不借用历史或保留原始 ID、文本、路径、模型标识或任何存储句柄。
+
+| 顺序 | 停止条件 | 通过后意味着什么 |
+| --- | --- | --- |
+| `prepare_assembly` | `Stop::Earlier(Preparation(...))`：设置未读或取消，保留首个出错的设置名 | 普通读失败按旧规则给缺省值和来源。 |
+| `route_prepared` | `Earlier(NotOrdinary(...))`：空历史、无用户行、无图空白、显式知识引用、知识引用与图片冲突 | 仅普通输入进入下一门。知识专路不是普通路的降级选项。 |
+| `check_recall` | `Earlier(...)`：R45 的取消、未读、抛错、矛盾观察 | 仅保留六种可接受观察结果之一；没有执行或确认写入。 |
+| A118–122 | 应读而未读 → `GlobalUnread`；实际到达的全局读取取消 → `GlobalCancelled`；不应读却带结果 → `UnexpectedGlobal` | 保留 `IntentTag` 来源和旧标签。上述错误不会覆盖更早的停止原因。 |
+
+**成功也只得到 `OrdinaryPreview`**：`prepared()` 是数值和协议元数据，`recall()` 是召回诊断，`intent()` 是旧运行意图的标签来源。`prepared().pre_fold` 是 R32 的输入，不是已算完的保留起点。适配后的系统文本、摘要层、有序召回块仍须独立提供；没有默认将缺失层按零开销计算。
+
+A118 纯聊天不读取意图，旧标签为空。否则会话参数只要不是 null 就具有优先级，空字符串、大小写差异和额外空白都不触发全局回落。只有 null 才检查全局。`RunMode.kt:12–20`（`22b5a7da1ee6b3498cd928c2967cc5853727868e`）严格匹配 `plan` 和 `build`；`AgentApprovalEntity.kt:51、100、143`（`124eb89f64f425d7cb023fb44e5eb1faba059ee7`）在缺少设置行时向 `fromId` 传 null。未知会话、未知全局、全局缺行、全局普通错误在历史标签中均为 BUILD，但 `IntentTag` 分开保留原因。旧 `runCatching` 会把全局读取取消也视为 BUILD，严格入口明确停止。**历史标签不改变审批、规划约束、执行权限或工作区边界。** 没有运行 A116 用户文本汇总、A123 的真实提示构建、知识检索、模型、工具、数据库、JNI 或 APK。
+
+### 离线核验
+
+```sh
+cargo test --locked --offline --test ordinary
+node tools/ordinary-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/ordinary.tsv -
+```
+
+- [组合测试](tests/ordinary.rs)将单入口逐项与原三个 Rust 阶段直连结果比较。64 种设置状态 × 2 种纯聊天状态 × 6 种输入类别 × 125 种召回状态 = 96,000 组，固定会话标签为 `plan`。在设置、路线、召回门分别停止 84,000、10,000、1,952 组；其余 48 组仅产出预计算。不是 96,000 次 JVM 或 APK 运行。
+- [合成 JVM 夹具](tests/fixtures/ordinary.tsv)只编译固定 `RunMode`、原 `currentRunMode` 单行与 A118–122、133–135；A123–132 被 `runMode.name` 替代，数据源仅返回本地合成值或抛错。2 × 16 个会话值 × 18 个全局情况，共 576 组，实际到达模拟读取 18 次。按纯聊天条件接到 6 种成功召回轨迹及 3 套普通历史，得到 5,184 次 Rust 比较：5,169 次有预计算、15 次旧取消回退改为停止。另核验错误优先、全局观测矛盾、合成输入离开作用域以及显式传递不同开销给 R32。
+- `ApiContextAssemblerTest.kt:461、475` 的实际提示与数据库测试仍为 `not-run`。不据此声称已在真实应用中验证。
