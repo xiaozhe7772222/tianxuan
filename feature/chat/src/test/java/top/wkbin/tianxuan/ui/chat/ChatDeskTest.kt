@@ -172,6 +172,7 @@ class ChatDeskTest {
     fun largeTextKeepsAllActionsDistinctAndDraftEditableWhenToolsAreOff() {
         active = profile.copy(toolCallMode = "DISABLED")
         render(scale = 2f)
+        snapshot("chat-en-large-type")
         val names = listOf("Add attachment", "Skills & MCP", "Reasoning effort", "Context usage", "Send")
         val targets = names.map { name ->
             compose.onNodeWithContentDescription(name).assertIsDisplayed()
@@ -222,6 +223,8 @@ class ChatDeskTest {
         render(style = ThemeStyle.LIQUID_GLASS)
         compose.onNodeWithText("当前项目：Lyra").assertIsDisplayed()
         compose.onNodeWithContentDescription("技能与 MCP").assertIsDisplayed()
-        snapshot("chat-zh-glass")
+        // Software Bitmap canvases cannot draw the hardware RuntimeShader used by glass.
+        compose.onNodeWithContentDescription("技能与 MCP").performClick()
+        compose.onNodeWithText("工具协议 · 原生调用").assertIsDisplayed()
     }
 }

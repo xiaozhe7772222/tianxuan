@@ -101,7 +101,7 @@ internal fun ChatReasoningSheet(
                             stringResource(choice.label),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                            color = if (active) colors.primary else colors.onSurface,
+                            color = colors.onSurface,
                         )
                         Text(
                             stringResource(choice.description),
