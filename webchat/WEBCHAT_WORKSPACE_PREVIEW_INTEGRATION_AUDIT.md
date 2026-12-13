@@ -56,6 +56,18 @@ assert.equal(f.fixture.stages(), 0);
 JS
 ```
 
+## c641983 可读性与抽屉改动后的离线复核
+
+[本次源](https://github.com/xiaozhe7772222/tianxuan/tree/c641983344b87f73e44335d81b42203f25bb4d66/webchat)的 Git 树为 `ede77b8a71d36a9acbf4fdab1682cf78c3f1cdfe`。沿用下节工具链和锁文件，两份干净副本各核对 106 项、通过类型检查并用 Vite 转换 46 个模块。两份 dist 与内存构建逐字节一致，HTML 引用、JS 语法通过；App、会话列表、聊天及普通工作区已进入脚本，独立只读预览仍未接入。共 **289,895 字节**，在 webchat 下执行 `wc -c dist/index.html dist/assets/*` 和 `sha256sum dist/index.html dist/assets/*` 可核对：
+
+| dist 路径 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| `index.html` | 742 | `262e9e9be4c3af544a1f2afadc5004204d9658da7cad46713cf4ed5ca54f7cc3` |
+| `assets/index-Bzsx0jLP.css` | 37587 | `f68cc8c0e75d5e5bf82c1690f79559f43dd0c0bb86b8826eb8d7f02dc6a2e166` |
+| `assets/index-Ye-lhpKZ.js` | 251566 | `6e7db2a098d88d267dc1bfebbd76b3455ef55d34476f8c06b69d5f9ba92d8e9e` |
+
+全量 323/323。仅在测试副本用产物 CSS 替代源码 CSS，工作区布局、保存反馈、会话筛选和抽屉 35/35；组件仍为源码，非浏览器或平板实测。对原 Android 三项资源运行 `node scripts/verifyAndroidAssets.mjs --dist dist` 仍报 `Vite bytes or path differ: index.html`。旧脚本及样式引用仅能核对 1,948 条路径中的 173 条，未删除、替换或打包资源。
+
 ## 9f77870 的离线构建准入：产物可复现，现有静态树不匹配
 
 本节补验上次缺失的旧资源和生产构建；**没有同步 Android 源资产，也没有构建或验证平板 APK**。固定输入为 `9f778700f0c267593a91a7017049e7926276cd02` 的 `webchat` 树 `563b25cada43c8106707c7f14c006466beeea3cf`。使用 Node 24.24.0、TypeScript 5.9.2、Vite 7.1.7 和已有离线依赖；pnpm 锁文件 SHA-256 为 `da9721ea679286828e3e7cce1cb9c302667a0311fcdaf378c74d92da7ec61e2f`。
