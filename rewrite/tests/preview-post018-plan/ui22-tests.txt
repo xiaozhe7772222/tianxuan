@@ -1,0 +1,18 @@
+test/directory_controls_stale_test.dart: up from the old directory cannot redirect after navigation before paint
+test/directory_controls_stale_test.dart: refresh from the old directory cannot redirect after navigation before paint
+test/directory_controls_stale_test.dart: retry from the old directory cannot redirect after navigation before paint
+test/directory_controls_stale_test.dart: a held up cannot transfer to the newly painted folder
+test/directory_controls_stale_test.dart: a held refresh cannot transfer to the newly painted folder
+test/directory_controls_stale_test.dart: a stale refresh cannot duplicate a pending listing on another folder
+test/directory_controls_stale_test.dart: a second failure in the same folder cannot revive an earlier retry
+test/directory_controls_stale_test.dart: a replaced project cannot invoke a captured directory refresh
+test/directory_controls_input_test.dart: fresh retry, refresh and up at 320.0 list the correct directory once per tap
+test/directory_controls_input_test.dart: fresh retry, refresh and up at 740.0 list the correct directory once per tap
+test/directory_controls_input_test.dart: fresh retry, refresh and up at 1080.0 list the correct directory once per tap
+test/directory_controls_input_test.dart: up from an old focus cannot redirect; fresh keyboard activation lists once
+test/directory_controls_input_test.dart: refresh from an old focus cannot redirect; fresh keyboard activation lists once
+test/directory_controls_input_test.dart: retry from an old focus cannot redirect; fresh keyboard activation lists once
+test/directory_controls_input_test.dart: a retry held over another identical failure is retired; a fresh retry can recover
+test/directory_controls_input_test.dart: a fresh up may supersede a pending refresh; its late result cannot replace root
+test/directory_controls_input_test.dart: a background edit does not retire a valid up action or change the draft
+test/directory_controls_input_test.dart: same project and path on another controller revoke all old callbacks together
