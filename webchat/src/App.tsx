@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { request, setAuthToken } from "./api";
 import { ChatPanel } from "./components/ChatPanel";
 import { ContextPane } from "./components/ContextPane";
@@ -12,6 +12,8 @@ import {
 import { conversationKey } from "./format";
 import { useRealtime } from "./hooks/useRealtime";
 import { normalizeQuickPhrases } from "./quickPhrases";
+import { routeTaskEvent } from "./taskEventGate";
+import { TaskUiState, type UiRun } from "./taskUiState";
 import type {
   ApprovalRequest,
   ApprovalResult,
@@ -68,9 +70,16 @@ export default function App() {
   const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [approvals, setApprovals] = useState<ApprovalRequest[]>([]);
-  const [sending, setSending] = useState(false);
-  const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
-  const [activeRenderTaskId, setActiveRenderTaskId] = useState<string | null>(null);
+  const [pendingSend, setPendingSend] = useState<{ origin: Conversation | null } | null>(null);
+  const sending = pendingSend !== null && (
+    pendingSend.origin === selectedConversation
+    || (isPersistedConversation(pendingSend.origin)
+      && conversationKey(pendingSend.origin) === conversationKey(selectedConversation))
+  );
+  const [tasks] = useState(() => new TaskUiState());
+  const visibleRun = useSyncExternalStore(
+    tasks.subscribe, () => tasks.current(String(selectedConversation?.id ?? "")),
+  );
   const [workspaceInfo, setWorkspaceInfo] = useState<WorkspaceInfo | null>(null);
   const [workspacePath, setWorkspacePath] = useState("");
   const [workspaceItems, setWorkspaceItems] = useState<WorkspaceItem[]>([]);
@@ -86,7 +95,6 @@ export default function App() {
   const selectedRef = useRef<Conversation | null>(null);
   const conversationHistoryRef = useRef<string[]>([]);
   const conversationHistoryIndexRef = useRef(-1);
-  const completedTaskIdsRef = useRef(new Set<string>());
   const workspacePathRef = useRef("");
   const toastTimerRef = useRef<number | null>(null);
   const autoLoginToken = useRef(initialToken());
@@ -168,24 +176,31 @@ export default function App() {
     }
   }
 
+  function selectedId() {
+    return String(selectedRef.current?.id ?? "");
+  }
+
   async function loadApprovals(conversation = selectedRef.current) {
     if (!conversation || !isPersistedConversation(conversation)) {
       setApprovals([]);
       return;
     }
+    if (conversationKey(conversation) !== conversationKey(selectedRef.current)) return;
+    const canApply = tasks.beginApprovalRead(String(conversation.id));
     try {
       const payload = await request<ApprovalRequest[]>(`/conversations/${conversation.id}/approvals`);
-      if (conversationKey(conversation) === conversationKey(selectedRef.current)) {
-        setApprovals(Array.isArray(payload) ? payload : []);
-      }
+      if (canApply(selectedId())) setApprovals(Array.isArray(payload) ? payload : []);
     } catch {
-      setApprovals([]);
+      if (canApply(selectedId())) setApprovals([]);
     }
   }
 
   async function resolveApproval(requestId: string, approved: boolean) {
     const conversation = selectedRef.current;
-    if (!conversation || !isPersistedConversation(conversation)) return;
+    if (!conversation || !isPersistedConversation(conversation)
+        || conversationKey(conversation) !== conversationKey(selectedConversation)) return;
+    const id = String(conversation.id);
+    const previous = tasks.current(id);
     try {
       const result = await request<ApprovalResult>(
         `/conversations/${conversation.id}/approvals/${encodeURIComponent(requestId)}`,
@@ -194,15 +209,17 @@ export default function App() {
           body: { approved },
         },
       );
-      setApprovals((current) => current.filter((item) => item.id !== requestId));
-      if (result?.taskId) {
-        setActiveTaskId(result.taskId);
-        setActiveRenderTaskId(result.taskId);
+      if (result?.accepted !== true || tasks.current(id) !== previous) return;
+      if (result.taskId && (!previous || result.taskId === previous.taskId)) {
+        tasks.begin(id, result.taskId);
       }
+      tasks.invalidateApprovals(id);
+      if (selectedId() !== id) return;
+      setApprovals((current) => current.filter((item) => item.id !== requestId));
       showToast(approved ? "已批准并继续执行" : "已拒绝执行");
       await loadMessages(conversation);
     } catch (error) {
-      showError(error);
+      if (selectedId() === id && tasks.current(id) === previous) showError(error);
     }
   }
 
@@ -302,8 +319,6 @@ export default function App() {
     setSelectedConversation(draftConversation);
     setMessages([]);
     setApprovals([]);
-    setActiveTaskId(null);
-    setActiveRenderTaskId(null);
     setConversationsOpen(false);
   }
 
@@ -325,6 +340,8 @@ export default function App() {
     if (!window.confirm(`删除“${conversation.title || "当前对话"}”？此操作无法撤销。`)) return;
     try {
       await request(`/conversations/${conversation.id}`, { method: "DELETE" });
+      const deletedRun = tasks.current(String(conversation.id));
+      if (deletedRun) tasks.finish(deletedRun);
       await loadConversations(true);
       showToast("会话已删除");
     } catch (error) {
@@ -334,11 +351,14 @@ export default function App() {
 
   async function sendMessage(text: string, attachments: Attachment[]): Promise<boolean> {
     setGlobalError("");
-    setSending(true);
     let conversationCreatedForSend: Conversation | null = null;
     let optimisticUserEntryId: string | null = null;
+    let outgoing: UiRun | null = null;
+    const origin = selectedRef.current;
+    const submission = { origin };
+    setPendingSend(submission);
     try {
-      let conversation = selectedRef.current;
+      let conversation = origin;
       if (!isPersistedConversation(conversation)) {
         const draftMode = normalizeConversationMode(conversation?.mode);
         const currentWorkspace = workspacePathRef.current.startsWith("/workspace/")
@@ -357,10 +377,12 @@ export default function App() {
           mode: draftMode,
         };
         conversationCreatedForSend = conversation;
-        selectedRef.current = conversation;
-        setSelectedConversation(conversation);
+        if (selectedRef.current === origin) {
+          selectedRef.current = conversation;
+          setSelectedConversation(conversation);
+          recordConversationNavigation(conversation);
+        }
         applyConversationSnapshot(conversation);
-        recordConversationNavigation(conversation);
       }
       if (!conversation) throw new Error("无法创建新对话");
       const conversationMode = normalizeConversationMode(conversation.mode);
@@ -378,10 +400,11 @@ export default function App() {
         },
         createAt: userMessageCreatedAt,
       };
-      completedTaskIdsRef.current.delete(taskId);
-      setActiveTaskId(taskId);
-      setActiveRenderTaskId(taskId);
-      setMessages((current) => [...current, optimisticUserMessage]);
+      outgoing = tasks.begin(String(conversation.id), taskId);
+      if (selectedId() === outgoing.conversationId) {
+        setApprovals([]);
+        setMessages((current) => [...current, optimisticUserMessage]);
+      }
       const result = await request<RunResult>(`/conversations/${conversation.id}/runs`, {
         method: "POST",
         body: {
@@ -392,30 +415,24 @@ export default function App() {
           attachments,
         },
       });
-      if (result?.conversation) {
-        const updatedConversation = {
+      if (result?.conversation && String(result.conversation.id) === outgoing.conversationId) {
+        applyConversationSnapshot({
           ...result.conversation,
           mode: result.conversationMode ?? conversationMode,
-        };
-        selectedRef.current = updatedConversation;
-        setSelectedConversation(updatedConversation);
-        applyConversationSnapshot(updatedConversation);
+        });
       }
-      const acceptedTaskId = String(result?.taskId ?? taskId);
-      const completedBeforeAcceptance = completedTaskIdsRef.current.has(acceptedTaskId);
-      setActiveTaskId(completedBeforeAcceptance ? null : acceptedTaskId);
-      setActiveRenderTaskId(
-        completedBeforeAcceptance
-          ? null
-          : String(result?.turnId ?? acceptedTaskId),
-      );
-      completedTaskIdsRef.current.delete(acceptedTaskId);
-      void loadConversations(true).catch(showError);
-      return true;
+      if (tasks.current(outgoing.conversationId) === outgoing
+          && String(result?.taskId ?? taskId) === taskId) {
+        tasks.acknowledge(outgoing, result?.turnId);
+        if (selectedId() === outgoing.conversationId) void loadConversations(true).catch(showError);
+      }
+      // ChatPanel clears its draft on true. A late response belongs to its
+      // originating conversation, not to the newly selected composer.
+      return selectedId() === outgoing.conversationId;
     } catch (error) {
+      if (outgoing && (!tasks.finish(outgoing) || selectedId() !== outgoing.conversationId)) return false;
+      if (!outgoing && selectedRef.current !== origin) return false;
       showError(error);
-      setActiveTaskId(null);
-      setActiveRenderTaskId(null);
       if (optimisticUserEntryId) {
         const failedEntryId = optimisticUserEntryId;
         setMessages((current) => current.filter((message) => (
@@ -456,18 +473,20 @@ export default function App() {
       }
       return false;
     } finally {
-      setSending(false);
+      setPendingSend((current) => current === submission ? null : current);
     }
   }
 
   async function cancelRun() {
-    if (!activeTaskId) return;
+    if (!visibleRun?.renderId || visibleRun.conversationId !== selectedId()
+        || tasks.current(visibleRun.conversationId) !== visibleRun) return;
     try {
-      await request(`/tasks/${encodeURIComponent(activeTaskId)}/cancel`, { method: "POST" });
-      setActiveTaskId(null);
-      setActiveRenderTaskId(null);
+      await request(`/tasks/${encodeURIComponent(visibleRun.taskId)}/cancel`, { method: "POST" });
+      tasks.finish(visibleRun);
     } catch (error) {
-      showError(error);
+      if (selectedId() === visibleRun.conversationId && tasks.current(selectedId()) === visibleRun) {
+        showError(error);
+      }
     }
   }
 
@@ -516,7 +535,10 @@ export default function App() {
     );
   }
 
-  function handleRealtimeEvent(eventName: RealtimeEventName, data: RealtimeEventData) {
+  function handleRealtimeEvent(
+    eventName: Exclude<RealtimeEventName, "chat_task_event">,
+    data: RealtimeEventData,
+  ) {
     if (["conversation_created", "conversation_updated", "conversation_deleted"].includes(eventName)) {
       void loadConversations(true).catch(showError);
       return;
@@ -530,28 +552,18 @@ export default function App() {
       void loadWorkspace(workspacePathRef.current, false);
       return;
     }
-    if (eventName === "chat_task_event") {
-      const kind = String(data.kind ?? "");
-      const taskId = String(data.taskId ?? "");
-      if (["completed", "error"].includes(kind)) {
-        if (taskId) completedTaskIdsRef.current.add(taskId);
-        setActiveTaskId(null);
-        setActiveRenderTaskId(null);
-        setApprovals([]);
-      } else if (kind === "waiting_approval") {
-        setActiveTaskId(null);
-        setActiveRenderTaskId(null);
-        if (Array.isArray(data.approvals)) {
-          setApprovals(data.approvals as ApprovalRequest[]);
-        } else if (selectedRef.current && isPersistedConversation(selectedRef.current)) {
-          void loadApprovals(selectedRef.current);
-        }
-      }
-      return;
-    }
   }
 
-  const connectionStatus = useRealtime(authenticated, handleRealtimeEvent);
+  function handleTaskEvent(raw: string) {
+    const hint = routeTaskEvent("chat_task_event", raw, tasks.current);
+    if (!hint || !tasks.receive(hint) || hint.conversationId !== selectedId()) return;
+    // Both terminal kinds clear this run's controls; neither implies tool success.
+    // Waiting retains the run identity and obtains approvals from the host.
+    setApprovals([]);
+    if (hint.action === "refresh_approvals") void loadApprovals();
+  }
+
+  const connectionStatus = useRealtime(authenticated, handleRealtimeEvent, handleTaskEvent);
 
   function selectMobileSection(section: MobileSection) {
     setMobileSectionState(section);
@@ -669,7 +681,7 @@ export default function App() {
           approvals={approvals}
           globalError={globalError}
           sending={sending}
-          activeTaskId={activeRenderTaskId ?? activeTaskId}
+          activeTaskId={visibleRun?.renderId ?? null}
           onOpenConversations={() => setConversationsOpen(true)}
           onDelete={() => void deleteConversation()}
           onSend={sendMessage}

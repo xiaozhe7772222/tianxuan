@@ -17,14 +17,15 @@ const EVENT_NAMES: RealtimeEventName[] = [
 
 export function useRealtime(
   enabled: boolean,
-  onEvent: (name: RealtimeEventName, data: RealtimeEventData) => void,
+  onEvent: (name: Exclude<RealtimeEventName, "chat_task_event">, data: RealtimeEventData) => void,
+  onTaskEvent: (raw: string) => void,
 ): ConnectionStatus {
-  const handlerRef = useRef(onEvent);
+  const handlerRef = useRef({ onEvent, onTaskEvent });
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
 
   useEffect(() => {
-    handlerRef.current = onEvent;
-  }, [onEvent]);
+    handlerRef.current = { onEvent, onTaskEvent };
+  }, [onEvent, onTaskEvent]);
 
   useEffect(() => {
     if (!enabled) {
@@ -39,7 +40,9 @@ export function useRealtime(
     const listeners = EVENT_NAMES.map((name) => {
       const listener = (event: MessageEvent<string>) => {
         try {
-          handlerRef.current(name, JSON.parse(event.data) as RealtimeEventData);
+          // Retain the raw envelope so the gate can reject duplicate keys.
+          if (name === "chat_task_event") handlerRef.current.onTaskEvent(event.data);
+          else handlerRef.current.onEvent(name, JSON.parse(event.data) as RealtimeEventData);
         } catch {
           // Ignore malformed server events and keep the realtime channel alive.
         }

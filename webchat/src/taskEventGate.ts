@@ -65,7 +65,7 @@ function rootMemberCount(raw: string): number {
 export function routeTaskEvent(
   eventName: string,
   raw: unknown,
-  current: WebChatTaskScope | null,
+  current: WebChatTaskScope | null | ((conversationId: string) => WebChatTaskScope | null),
 ): TaskRefreshHint | null {
   if (eventName !== "chat_task_event" || !current || typeof raw !== "string"
       || raw.length > MAX_TASK_EVENT_BYTES
@@ -90,7 +90,10 @@ export function routeTaskEvent(
   const { conversationId, taskId, kind } = event;
   if (!isId(conversationId) || !isId(taskId)) return null;
   const scope = { conversationId, taskId };
-  if (!matchesCurrentTask(current, scope)) return null;
+  // A background event can retire its own known run, never the visible run
+  // of a different conversation. Do not create a scope from the wire.
+  const expected = typeof current === "function" ? current(conversationId) : current;
+  if (!matchesCurrentTask(expected, scope)) return null;
 
   const hasApprovals = Object.hasOwn(event, "approvals");
   if (keys.length !== (hasApprovals ? 4 : 3)) return null;
