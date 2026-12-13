@@ -75,7 +75,9 @@ fun GitScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-
+    val requestAiDraft = rememberGitAiDraftConsent(projectName) {
+        viewModel.generateCommitMessage(context.getString(R.string.fgit_ai_staged_prompt), context.getString(R.string.fgit_ai_no_staged_text))
+    }
     LaunchedEffect(projectName) { viewModel.bind(projectName) }
 
     LaunchedEffect(state.notice) {
@@ -277,7 +279,7 @@ fun GitScreen(
                         onDiscard = { discardTarget = it },
                         onCommit = viewModel::commit,
                         onCommitAndPush = viewModel::commitAndPush,
-                        onGenerateMessage = { viewModel.generateCommitMessage(context.getString(R.string.fgit_ai_staged_prompt), context.getString(R.string.fgit_ai_no_staged_text)) },
+                        onGenerateMessage = requestAiDraft,
                         onMessageChange = viewModel::updateCommitMessageDraft,
                     )
                     else -> TagsTab(
@@ -1025,7 +1027,6 @@ private fun ChangesTab(
     onGenerateMessage: () -> Unit,
     onMessageChange: (String) -> Unit,
 ) {
-    // message 草稿来自 ViewModel：返回聊天页后 AI 生成的结果不丢
     val message = state.commitMessageDraft
     val stagedCount = state.changes.count { it.staged }
     val canCommit = !state.busy && stagedCount > 0 && message.isNotBlank()
@@ -1098,7 +1099,6 @@ private fun ChangesTab(
             }
         }
 
-        // 底部提交栏：message 输入 + AI 生成 + 提交按钮
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
@@ -1124,7 +1124,7 @@ private fun ChangesTab(
                         val aiColor = gitAiColor()
                         Surface(
                             onClick = onGenerateMessage,
-                            enabled = !state.busy && stagedCount > 0,
+                            enabled = !state.busy && stagedCount > 0 && message.isBlank(),
                             color = aiColor.copy(alpha = if (stagedCount > 0) 0.12f else 0.05f),
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.minimumInteractiveComponentSize(),
@@ -1136,7 +1136,7 @@ private fun ChangesTab(
                             ) {
                                 RuntimeIcon(RuntimeIconName.Sparkles, Modifier.size(15.dp), aiColor)
                                 Text(
-                                    stringResource(if (stagedCount > 0) R.string.fgit_ai_message else R.string.fgit_ai_stage_first),
+                                    stringResource(when { stagedCount == 0 -> R.string.fgit_ai_stage_first; message.isNotBlank() -> R.string.fgit_ai_keep_draft; else -> R.string.fgit_ai_message }),
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                                     color = aiColor,
                                 )

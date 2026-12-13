@@ -361,13 +361,14 @@ class GitViewModel(
      *  生成结果也不丢失，回到改动页签时输入框仍在。 */
     fun generateCommitMessage(instructions: String, noStagedChanges: String) {
         val path = _uiState.value.projectPath
-        if (path.isBlank() || _uiState.value.busy) return
+        if (path.isBlank() || _uiState.value.busy || _uiState.value.commitMessageDraft.isNotBlank()) return
         viewModelScope.launch {
             _uiState.update { it.copy(operation = GitOperation.AI_MESSAGE, error = null) }
             runCatching {
                 val summary = gitManager.buildStagedDiffSummary(path)
                 check(summary.isNotBlank()) { noStagedChanges }
                 val model = providerClient.resolveModel()
+                check(_uiState.value.projectPath == path) { noStagedChanges }
                 val result = providerClient.chat(
                     model,
                     listOf(
@@ -381,10 +382,10 @@ class GitViewModel(
                 check(text.isNotBlank()) { "模型返回了空内容" }
                 text
             }.onSuccess { message ->
-                _uiState.update { it.copy(operation = null, commitMessageDraft = message) }
+                _uiState.update { it.finishAiProposal(path, message) }
             }.onFailure { failure ->
                 _uiState.update {
-                    it.copy(operation = null, error = "AI 生成失败：${failure.message ?: "请检查模型配置"}")
+                    it.finishAiProposal(path, proposal = null, failure = failure.message ?: noStagedChanges)
                 }
             }
         }
