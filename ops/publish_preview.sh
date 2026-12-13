@@ -44,7 +44,8 @@ verify_assets() {
     found=()
     while IFS=$'\t' read -r name state digest; do
         [[ -z "$name" ]] && continue
-        if [[ ! "$name" =~ ^[A-Za-z0-9_.-]+$ || "${expected[$name]-}" != "$digest" ||
+        if [[ ! "$name" =~ ^[A-Za-z0-9_.-]+$ || -z "${expected[$name]+yes}" || -z "$digest" ||
+              "${expected[$name]-}" != "$digest" ||
               "$state" != uploaded || -n "${found[$name]+yes}" ]]; then
             echo "Unexpected or mismatched preview asset; nothing was overwritten." >&2
             return 1

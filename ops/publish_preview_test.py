@@ -56,7 +56,8 @@ elif a[0] == "api":
         print(str(not s["draft"]).lower())
     else:
         assert "@tsv" in query
-        print("\n".join(f"{name}\tuploaded\tsha256:{digest}" for name,digest in s["assets"].items()))
+        print("\n".join(f"{name}\tuploaded\t" + ("sha256:" + digest if digest else "")
+                        for name,digest in s["assets"].items()))
 elif a[:2] == ["release", "create"]:
     assert not s["release"] and "--verify-tag" in a and "--draft" in a and "--latest=false" in a
     s.update(release=True, draft=True)
@@ -126,6 +127,19 @@ class PreviewPublisherTest(unittest.TestCase):
                                        assets={name: "f" * 64})
             self.assertNotEqual(run.returncode, 0)
             self.assertEqual(state["writes"], [])
+
+    def test_unknown_asset_without_digest_stops_before_any_upload(self):
+        run, state = self.run_flow(ref=self.COMMIT, release=True, draft=True,
+                                   assets={"unexpected.apk": None})
+        self.assertNotEqual(run.returncode, 0)
+        self.assertEqual(state["writes"], [])
+
+    def test_existing_matching_preview_is_idempotent(self):
+        names = ("TianXuanDev.apk", "TianXuanDev.apk.sha256")
+        run, state = self.run_flow(ref=self.COMMIT, release=True,
+                                   assets={n: hashlib.sha256(n.encode()).hexdigest() for n in names})
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(state["writes"], [])
 
     def test_mismatched_draft_target_stops_before_any_upload(self):
         run, state = self.run_flow(ref=self.COMMIT, release=True, draft=True,
