@@ -1,13 +1,16 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'draft_comparison.dart';
+import 'runtime_capabilities.dart';
 import 'workspace.dart';
 
 part 'workspace_views.dart';
 part 'quick_open.dart';
+part 'runtime_status.dart';
 part 'draft_panel.dart';
 part 'editor_viewport.dart';
 
@@ -75,10 +78,12 @@ class IdeShell extends StatelessWidget {
     super.key,
     required this.controller,
     this.surfaces = const IdeSurfaces(),
+    this.runtime,
     this.onExit,
   });
   final WorkspaceController controller;
   final IdeSurfaces surfaces;
+  final IdeRuntimeStatus? runtime;
   final VoidCallback? onExit;
 
   @override
@@ -121,6 +126,14 @@ class _WorkbenchState extends State<_Workbench> {
   bool _closing = false;
   bool _finderVisible = false;
   ModalRoute<dynamic>? _finderRoute;
+  DialogRoute<void>? _runtimeRoute;
+  late _RuntimeMonitor _runtime;
+
+  IdeRuntimeStatus? get _source {
+    final binding = widget.host.runtime;
+    return identical(binding?.owner, work) ? binding : null;
+  }
+
   final _area = FocusScopeNode(debugLabel: 'IDE shortcuts');
   final _editorFocus = FocusNode(debugLabel: 'IDE editor');
   bool _tree = true;
@@ -138,6 +151,7 @@ class _WorkbenchState extends State<_Workbench> {
   @override
   void initState() {
     super.initState();
+    _runtime = _RuntimeMonitor(_source);
     _selected = work.current == null ? IdePanel.files : IdePanel.editor;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && !work.hasListed) unawaited(work.refresh());
@@ -147,6 +161,11 @@ class _WorkbenchState extends State<_Workbench> {
   @override
   void didUpdateWidget(_Workbench oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(_source, _runtime.source)) {
+      _dismissRuntime();
+      _runtime.dispose();
+      _runtime = _RuntimeMonitor(_source);
+    }
     if (_selected.isTool && !_builders.containsKey(_selected)) {
       _selected = IdePanel.editor;
     }
@@ -162,9 +181,37 @@ class _WorkbenchState extends State<_Workbench> {
         if (route.isActive) route.navigator?.removeRoute(route);
       });
     }
+    _dismissRuntime();
+    _runtime.dispose();
     _area.dispose();
     _editorFocus.dispose();
     super.dispose();
+  }
+
+  void _dismissRuntime() {
+    final route = _runtimeRoute;
+    if (route == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (route.isActive) route.navigator?.removeRoute(route);
+    });
+  }
+
+  Future<void> _inspectRuntime() async {
+    if (_closing || _finderVisible || _runtimeRoute != null) return;
+    final nav = Navigator.of(context, rootNavigator: true);
+    final monitor = _runtime;
+    final project = work.project;
+    final route = DialogRoute<void>(
+      context: context,
+      themes: InheritedTheme.capture(from: context, to: nav.context),
+      builder: (_) => _RuntimeInspector(monitor: monitor, project: project),
+    );
+    _runtimeRoute = route;
+    try {
+      await nav.push(route);
+    } finally {
+      if (identical(_runtimeRoute, route)) _runtimeRoute = null;
+    }
   }
 
   KeyEventResult _shortcuts(FocusNode node, KeyEvent event) {
@@ -191,7 +238,7 @@ class _WorkbenchState extends State<_Workbench> {
   }
 
   Future<void> _findFile() async {
-    if (_closing || _finderVisible) return;
+    if (_closing || _finderVisible || _runtimeRoute != null) return;
     _finderVisible = true;
     final owner = work;
     final _Pick? selection;
@@ -229,6 +276,7 @@ class _WorkbenchState extends State<_Workbench> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&
           !_finderVisible &&
+          _runtimeRoute == null &&
           _selected == IdePanel.editor &&
           identical(work.current, requested) &&
           requested.ready) {
@@ -382,6 +430,14 @@ class _WorkbenchState extends State<_Workbench> {
         MediaQuery.viewInsetsOf(context).bottom > 0 ||
         View.of(context).viewInsets.bottom > 0;
     final menu = compact && (short || imeVisible);
+    // Reserve the project name and 48dp actions before showing optional text.
+    final topTools = wide && panels.length > 2 ? panels.length - 1 : 0;
+    final reserved = (showBack ? 48 : 16) + (wide ? 48 : 0) + 27 + 48 + 8;
+    final budget = width - reserved - 110;
+    final normalText = MediaQuery.textScalerOf(context).scale(13) <= 17;
+    final toolLabels = normalText && budget >= topTools * 94 + 48;
+    final runtimeLabel =
+        !compact && normalText && budget >= topTools * 94 + 142;
     return Column(
       children: [
         SizedBox(
@@ -422,8 +478,17 @@ class _WorkbenchState extends State<_Workbench> {
                 onPressed: _findFile,
                 icon: const Icon(Icons.search_rounded),
               ),
-              if (wide && panels.length > 2)
-                for (final panel in panels.skip(1)) _action(panel, label: true),
+              _RuntimeButton(
+                monitor: _runtime,
+                label: runtimeLabel,
+                onPressed: _inspectRuntime,
+              ),
+              if (topTools != 0)
+                for (final panel in panels.skip(1))
+                  SizedBox(
+                    width: toolLabels ? 94 : 48,
+                    child: _action(panel, label: toolLabels),
+                  ),
               if (menu)
                 PopupMenuButton<IdePanel>(
                   tooltip: '切换面板',

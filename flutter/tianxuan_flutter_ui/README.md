@@ -21,11 +21,16 @@ final shell = IdeShell(controller: controller);
 - 退出宿主用 onExit；首次返回先收起工具或向上切换目录，遇到未保存编辑逐项确认，保存失败不关闭。切换项目也必须先检查 controller.hasUnsaved。控制器由宿主 dispose，不能在后台写入期间销毁。标签页草稿只保存在内存，不承诺进程被杀后恢复。
 - 600dp 以下为单面板、底栏；窄窗输入法弹出时切换为顶栏菜单。600–839dp 使用 88dp 侧栏。840dp 起常驻 240dp 文件栏，可折叠。编辑器和工具同时展示要求剩余内容宽度至少 720dp。新 IDE 的阈值借用原有度量，但不声称旧版已有同样的 IDE 入口。
 
+## 运行环境证据
+
+点 IDE 顶栏搜索旁的运行环境图标，可查看首选权限、生效权限、后端、项目读写与 PTY。默认没有检测结果和刷新按钮。宿主可传入按工作区绑定的 `IdeRuntimeStatus`，也可单独嵌入 `RuntimeCapabilitiesPanel(evidence: snapshot)`。查看不触发授权或安装；仅在宿主明确注入只读刷新回调时才允许手动请求新报告。接入示例、字段契约及旧版路由见 [运行环境证据矩阵](docs/runtime-evidence.md)。
+
 ## 验收
 
 ```sh
 flutter pub get
 dart run tool/check_routes.dart /path/to/v0.46.0
+dart tool/check_runtime_labels.dart /path/to/v0.46.0
 dart analyze --fatal-infos lib test tool
 flutter test --no-pub -r expanded
 ```
