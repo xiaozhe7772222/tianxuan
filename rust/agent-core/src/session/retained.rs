@@ -9,7 +9,7 @@ use super::{
 use crate::{
     context::{
         folding::FoldingLine,
-        giant::{truncate_projected_v0460, FitError},
+        giant::{truncate_projected_v0460, FitError, UserProjection},
         tokens::{estimate_utf16_v0460, Estimate},
     },
     message::HarnessMessage,
@@ -68,6 +68,16 @@ pub fn preview_retained(
     layers: Layers<'_>,
     returned: Observation<ReturnedWindow<'_>>,
 ) -> Result<RetainedPreview, RetainedStop> {
+    retained_parts(input, layers, returned).map(|(report, _)| report)
+}
+
+// Carry the exact old-result and user overlays privately into A219.
+// Do not recreate them from counts or re-encode their UTF-16 bodies.
+pub(super) fn retained_parts<'m>(
+    input: OrdinaryInput<'m>,
+    layers: Layers<'_>,
+    returned: Observation<ReturnedWindow<'m>>,
+) -> Result<(RetainedPreview, UserProjection<'m>), RetainedStop> {
     use Observation::*;
     let (rows, next_summary) = match returned {
         Unread => (Unread, None),
@@ -78,10 +88,11 @@ pub fn preview_retained(
     let (window, parts) = window_parts(input, layers, rows).map_err(RetainedStop::Window)?;
     let inputs = window.before.ordinary.prepared().pre_fold;
     if !inputs.compaction_enabled {
-        return Ok(RetainedPreview {
+        let report = RetainedPreview {
             window,
             impact: None,
-        });
+        };
+        return Ok((report, UserProjection::unchanged(parts.projected)));
     }
     // Only Unread on a skipped branch and Value on a taken branch
     // can pass R48. Never substitute the old layer on an error.
@@ -125,8 +136,9 @@ pub fn preview_retained(
         impact.shortened_rows += usize::from(change.body_shortened);
         impact.omitted_image_rows += usize::from(change.images_omitted);
     }
-    Ok(RetainedPreview {
+    let report = RetainedPreview {
         window,
         impact: Some(impact),
-    })
+    };
+    Ok((report, planned))
 }

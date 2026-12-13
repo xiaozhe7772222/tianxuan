@@ -4,9 +4,9 @@ use super::{
     assembler::Observation,
     fold::Layers,
     ordinary::OrdinaryInput,
-    retained::{preview_retained, RetainedPreview, RetainedStop, ReturnedWindow},
+    retained::{retained_parts, RetainedPreview, RetainedStop, ReturnedWindow},
 };
-use crate::message::HarnessMessage;
+use crate::{context::giant::UserProjection, message::HarnessMessage};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NoMediaStop {
@@ -51,10 +51,19 @@ pub fn preview_no_media(
     layers: Layers<'_>,
     returned: Observation<ReturnedWindow<'_>>,
 ) -> Result<NoMediaPreview, NoMediaStop> {
+    no_media_parts(input, layers, returned).map(|(report, _)| report)
+}
+
+// Only this checked, unaltered projection may reach the next stage.
+pub(super) fn no_media_parts<'m>(
+    input: OrdinaryInput<'m>,
+    layers: Layers<'_>,
+    returned: Observation<ReturnedWindow<'m>>,
+) -> Result<(NoMediaPreview, UserProjection<'m>), NoMediaStop> {
     let initial = input.messages;
-    let retained = preview_retained(input, layers, returned).map_err(NoMediaStop::Earlier)?;
+    let (retained, view) = retained_parts(input, layers, returned).map_err(NoMediaStop::Earlier)?;
     if has_media(initial) || matches!(returned, Observation::Value(v) if has_media(v.rows)) {
         return Err(NoMediaStop::MediaNotHandled);
     }
-    Ok(NoMediaPreview(retained))
+    Ok((NoMediaPreview(retained), view))
 }

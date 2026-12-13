@@ -71,7 +71,7 @@ pub struct UserProjection<'a> {
 }
 
 impl<'a> UserProjection<'a> {
-    pub(super) fn unchanged(base: Projection<'a>) -> Self {
+    pub(crate) fn unchanged(base: Projection<'a>) -> Self {
         Self {
             base,
             changed: BTreeMap::new(),

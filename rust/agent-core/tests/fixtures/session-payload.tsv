@@ -1,0 +1,18 @@
+limit	4194304
+empty	return	-	0	2	0	0	0	-	-	-	0
+direct	initial	u,esc	0	0	2	0	0	140	140	140	0
+split-unit	initial	split	0	0	1	0	1	14065	2745	2745	0
+stale	return	u,old,u,recent,recent,recent,recent	0	2	7	1	0	9454	821	821	0
+both	return	u,old,giant,recent,recent,recent,recent	0	2	7	1	1	16453	2142	2142	0
+summary	return	u,old,giant,recent,recent,recent,recent	3000	2	7	1	0	16453	7820	7820	0
+protected	return	u,old,giant,recent,recent,recent,near	0	2	7	1	1	4206256	4191945	4191945	0
+active	return	u,old,giant,recent,recent,recent,bulk	0	2	7	1	1	4210756	4196445	9885	1
+last-short	return	longer,bulk,short	0	2	3	0	0	4194500	4194500	7952	1
+last-longer	return	short,bulk,longer	0	2	3	0	0	4194500	4194500	7953	1
+under	off	u,under	0	0	2	0	0	4194303	4194303	4194303	0
+equal	off	u,equal	0	0	2	0	0	4194304	4194304	4194304	0
+over	off	u,over	0	0	2	0	0	4194305	4194305	7873	1
+no-candidate	off	high	0	0	1	0	0	4194305	4194305	4194305	0
+edge	off	pad,edge	0	0	2	0	0	4201868	4201868	4201868	0
+stuck	off	pad,stuck	0	0	2	0	0	4201869	4201869	4201869	0
+again	off	pad,again	0	0	2	0	0	4203368	4203368	4202207	1

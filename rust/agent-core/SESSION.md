@@ -232,3 +232,24 @@ node tools/retained-budget-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | d
 [固定 JVM 对照](tools/no-media-identity-fixture.mjs)使用原 A219 语句和上述第 21–31 行。`downscaleDataUrl` 替换为一旦调用就报错的哨兵，不编译 Android 图像实现。对七类合成消息各取一个无媒体实例，穷举长度 0–3 的有序组合（允许重复），共 1 + 7 + 49 + 343 = 400 份列表。每次用新建的列表，逐项核对列表引用相同、长度相同和 1,134 个位置的行引用相同，失败即中止；[结果表](tests/fixtures/no-media-identity.tsv)只保存类型顺序及各长度的通过数、位置数。
 
 [6 项 Rust 测试](tests/no_media.rs)将相同组合逐份作为明确的返回窗口，比较 R49、R50 的诊断和输入不变性，不声称 Rust 返回 JVM 对象。另核对初始窗口、已缩短正文、关闭压缩、先前省略图片、错误与取消优先，以及 7 种非空媒体字段组合 × 初始或返回 × 视觉开关共 28 种停止情况。媒体字段仅为空占位，未作为真实图像测试。R49 的 945 组预算夹具单独重跑，不算作新的 A219 用例。
+
+## R51 · A220 无媒体窗口的字节预算
+
+[`session::payload::preview_payload(input, layers, returned)`](src/session/payload.rs) 只接受与 R50 一样的可核对快照；先前缺层、读取失败或取消等停止原因按 R43–R50 原规则返回。含结构化媒体时仍为 `MediaNotHandled`。没有绕过检查单独注入原始窗口或限额的入口。**只估算 A220 的 Harness 层，不是完整请求的大小，不是硬保证。** 不进入 A221、API 消息投影或发送，不访问历史、附件、工具、真实存储或模型。
+
+- `retained_parts` → `no_media_parts` 在会话模块内部传递同一次计算的 R31 旧结果替换和 R34 用户行替换。关闭压缩时只用 `UserProjection::unchanged` 包装 R48 的未变窗口；构造器从父模块可见改为 crate 内可见，不向调用方公开。旧 R49、R50 的公开入口与返回值不变。不会从行数重造投影、将 UTF-16 替换正文转成有损字符串或把原始历史重算为 A220 的输入。
+- A250–253 只读所选窗口内未被覆盖的工具调用行，用调用 ID、原名（缺失才映射）和参数建立详情；同 ID 最后一条胜出。A220 不读折叠前缀的同名详情。R36 的 `enforce_projected_v0460` 使用 R35 的原默认值 4 × 1,024 × 1,024 = 4,194,304 字节。关闭 token 压缩时仍运行。空窗口按原第 714 行提前返回，无前后估值，不能假定为已测 0。
+- `initial` 是经过前序投影后、A220 采取动作前的估算，`final_size` 是该步后的估算。`changed_rows` 计不同的变化行；`shortening_steps` 计真正缩短的次数，可重复处理同一行。`stalled_at` 是候选未缩短而停滞时的零基行号，没有候选也可能仍超预算。`estimated_overrun()` 在前后估算缺失或任一有符号算术回绕时返回 `None`。这些额外诊断不是原 Kotlin 返回字段；不向外提供替换文本、参数、ID 或调用能力。
+
+### 离线核验
+
+```sh
+cargo test --locked --offline --test payload --test no_media --test retained
+node tools/session-payload-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/session-payload.tsv -
+node tools/context-inventory.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/context-inventory.tsv -
+```
+
+[固定 JVM 对照](tools/session-payload-fixture.mjs)使用原 A136、139、152–154、159–174、193–217、219–220、250–253 与 `ContextWindowPolicy.kt:707–751、798–817、832–864` 等原算式。A178–192 仅代入已知合成快照。A219 的图片处理入口仍是触达即失败的哨兵。A220 直接用原调用的默认参数。仅在测试额外计算未投影的对照值，不将该值传入预算算法。[结果表](tests/fixtures/session-payload.tsv)只记合成标签、模式、行代码、摘要长度、保留起点、行数、前序两种替换行数、原始及前后估值和 A220 改动行数。
+
+- 17 组中 8 组有观察返回、2 组使用初始窗口、7 组关闭 token 压缩。`protected` 的未投影估值为 4,206,256，而同时保留两种覆盖后为 4,191,945，不再触发额外缩短。`active` 同样有两种覆盖，A220 前仍有 4,196,445，缩短后估算 9,885。交换同 ID 的两条工具调用顺序后，最终估算分别为 7,952 与 7,953。均为本地估值。
+- 覆盖默认阈值前一字节、相等、后一字节，空列表、UTF-16 代理项切分、转义、返回摘要改变、无候选及候选停滞。5 组发生 A220 行变化，4 组最终仍超估算限额，两类可重叠。[6 项 Rust 测试](tests/payload.rs)另核验迭代次数与行数不同、缺层和取消、有媒体停止、先前诊断保持、临时输入释放、回绕与缺估值不作判断。R42 清单和 R49、R50 夹具独立重生比对，未启动 Android 或真实调用。
