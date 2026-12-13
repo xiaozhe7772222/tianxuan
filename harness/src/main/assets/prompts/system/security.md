@@ -9,5 +9,5 @@
 - 对外发送数据、修改网络/代理/安全设置
 - 在真实 Root 权限下影响宿主 Android 系统的操作
 
-只读探查（status / device_status / app_list / package_list / settings_get / logcat / read）无需确认。
+只读不等于已授权。遵守本轮模式、用户指定范围和实际审批状态；当前不能调用、审批未完成或已被拒绝时，不执行也不绕过。
 拿不准时，先说明影响再动手。

@@ -39,7 +39,7 @@ object PromptVariableResolver {
         val timezone = TimeZone.getDefault().id
         val deviceInfo = "${Build.MANUFACTURER} ${Build.MODEL}".trim()
         val systemVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
-        val batteryLevel = getBatteryLevel(context)
+        val batteryLevel = if ("{{battery_level}}" in template) getBatteryLevel(context) else ""
 
         return template
             .replace("{{cur_date}}", curDate)
@@ -62,9 +62,12 @@ object PromptVariableResolver {
             val batteryStatus = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
             val level = batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
             val scale = batteryStatus?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-            if (level >= 0 && scale > 0) {
-                "${(level * 100 / scale.toFloat()).toInt()}%"
-            } else "100%"
-        }.getOrDefault("100%")
+            formatBatteryLevel(level, scale)
+        }.getOrDefault(UNKNOWN_BATTERY)
     }
+
+    internal fun formatBatteryLevel(level: Int, scale: Int): String =
+        if (scale > 0 && level in 0..scale) "${level.toLong() * 100 / scale}%" else UNKNOWN_BATTERY
+
+    private const val UNKNOWN_BATTERY = "N/A"
 }

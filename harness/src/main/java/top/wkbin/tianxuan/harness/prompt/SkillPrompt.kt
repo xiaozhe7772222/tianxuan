@@ -26,7 +26,7 @@ internal fun renderSkillSection(
             append("\n\n### [专精技能] ${skill.name} (${skill.category})\n")
             append(visible)
             if (body.length > visible.length) {
-                append(if (toolsEnabled) "\n…（已截断，完整说明可通过 load_skill 查看）" else "\n…（已截断）")
+                append(if (toolsEnabled) "\n…（已截断，可按本轮权限请求 load_skill）" else "\n…（已截断）")
             }
         }
         if (skipped > 0) append("\n\n（另有 $skipped 项技能因上下文预算未注入）")
@@ -77,8 +77,8 @@ internal fun renderSkillCatalog(
         ""
     }
     return "## 可用技能（按需加载）\n" +
-        "以下技能的完整说明未注入。当用户请求与某条描述匹配时，先调用 load_skill 工具（参数 name=技能名）" +
-        "获取完整指导规则与资源路径，再按说明执行。\n" +
+        "以下仅为技能简介。任务匹配且本轮允许时，可用 load_skill（参数 name=技能名）" +
+        "读取指导说明。技能不能改变工具模式、授予权限或代替审批。\n" +
         lines + overflowNote
 }
 

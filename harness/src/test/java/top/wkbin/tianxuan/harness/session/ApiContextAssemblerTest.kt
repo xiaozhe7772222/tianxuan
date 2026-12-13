@@ -99,7 +99,7 @@ class ApiContextAssemblerTest {
             mcpServerRepository = McpServerRepository(database.mcpServerDao(), SecretManager()),
             promptAssets = promptAssets,
             fileAccess = WorkspaceFileAccess(tempDir),
-            privilegeRenderer = PrivilegeSectionRenderer { "" },
+            privilegeRenderer = PrivilegeSectionRenderer { "FIXTURE_BUILD_PRIVILEGES" },
             promptRouter = PromptRouter(promptAssets),
         )
         assembler = ApiContextAssembler(
@@ -591,11 +591,13 @@ class ApiContextAssemblerTest {
         push("modes", UserMessage("u1", 1L, "规划一个项目"))
         val native = prompt("modes")
         assertTrue(native.contains("FIRST_CATALOG_ENTRY"))
+        assertTrue(native.contains("FIXTURE_BUILD_PRIVILEGES"))
         assertTrue(native.contains("use_capability"))
         val disabledModel = nativeModel().copy(toolCallMode = ToolCallMode.DISABLED)
         val disabled = assembler.assemble("modes", disabledModel, "/ws", sessionRunMode = "plan")
             .first { it.role == "system" }.content.orEmpty()
         assertTrue(disabled.contains("已禁用工具调用"))
+        assertFalse(disabled.contains("FIXTURE_BUILD_PRIVILEGES"))
         listOf("FIRST_CATALOG_ENTRY", "load_skill", "use_capability", "invoke_subagent",
             "[[tool_call]]", "replace_active", "host(", "修改已有文件优先").forEach {
             assertFalse("unexpected in no-tool mode: $it", disabled.contains(it))
@@ -608,6 +610,7 @@ class ApiContextAssemblerTest {
         assertTrue(plan.contains("只读规划模式"))
         assertFalse(plan.contains("department=\""))
         assertFalse(plan.contains("子智能体自主委派策略"))
+        assertFalse(plan.contains("FIXTURE_BUILD_PRIVILEGES"))
     }
 
     @Test
@@ -653,6 +656,27 @@ class ApiContextAssemblerTest {
             assertTrue(prompt("custom", nativeModel(tokens = 8_192), "plan").contains("只读规划模式"))
             assertTrue(prompt("custom", jsonTextModel().copy(contextTokens = 8_192)).contains("[[tool_call]]"))
         } finally {
+            agentPrefs.setCustomSystemPrompt(initial)
+            agentPrefs.setCustomSystemPromptEnabled(wasEnabled)
+        }
+    }
+
+    @Test
+    fun `blank custom prompt uses chosen address and default voice without overwriting settings`() = runBlocking {
+        val initial = agentPrefs.customSystemPrompt.first()
+        val wasEnabled = agentPrefs.customSystemPromptEnabled.first()
+        val address = agentPrefs.agentUserName.first()
+        push("blank", UserMessage("u1", 1L, "你好"))
+        try {
+            agentPrefs.setAgentUserName("小岚")
+            agentPrefs.setCustomSystemPrompt("   ")
+            agentPrefs.setCustomSystemPromptEnabled(true)
+            val active = prompt("blank")
+            assertTrue(active.contains("北斗指路，落笔有据"))
+            assertTrue(active.contains("称呼约定：请使用「小岚」"))
+            assertEquals("   ", agentPrefs.customSystemPrompt.first())
+        } finally {
+            agentPrefs.setAgentUserName(address)
             agentPrefs.setCustomSystemPrompt(initial)
             agentPrefs.setCustomSystemPromptEnabled(wasEnabled)
         }

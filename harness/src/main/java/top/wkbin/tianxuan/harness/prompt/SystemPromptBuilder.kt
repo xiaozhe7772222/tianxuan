@@ -172,9 +172,8 @@ class SystemPromptBuilder(
             ToolCallMode.NATIVE -> "## 本轮工具协议：原生调用\n仅以本次请求提供的工具定义和参数为准。"
         }
 
-        val privilegeSection = if (!toolsEnabled) "" else runCatching { privilegeRenderer.render() }.getOrElse {
-            // 渲染失败（如资产缺失）不等于能力不可用——旧的兜底文案会让模型
-            // 在授权后误以为宿主通道被禁用。改为中性指示，以 host(status) 实测为准。
+        val privilegeSection = if (!buildTools) "" else runCatching { privilegeRenderer.render() }.getOrElse {
+            if (it is CancellationException) throw it
             context.getString(R.string.harness_prompt_privilege_render_failed)
         }
 
