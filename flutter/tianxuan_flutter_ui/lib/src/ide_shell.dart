@@ -133,7 +133,7 @@ class _Workbench extends StatefulWidget {
   State<_Workbench> createState() => _WorkbenchState();
 }
 
-enum _Decision { save, discard }
+enum _Decision { save, discard, restore }
 
 class _WorkbenchState extends State<_Workbench> {
   WorkspaceController get work => widget.host.controller;
@@ -432,7 +432,29 @@ class _WorkbenchState extends State<_Workbench> {
   Future<bool> _resolve(EditorBuffer buffer) async {
     if (buffer.saving) return false;
     if (!buffer.dirty) return work.close(buffer);
-    final review = _DraftReview(work, buffer);
+    return _confirm(_DraftReview(work, buffer));
+  }
+
+  Future<void> _restore(EditorBuffer buffer) async {
+    // The compact action may outlive the tab that opened its menu.
+    if (!mounted ||
+        _closing ||
+        _finderVisible ||
+        _runtimeRoute != null ||
+        _lines.showing ||
+        _search.active ||
+        !identical(work.current, buffer) ||
+        !_canRestore(buffer))
+      return;
+    _closing = true;
+    try {
+      await _confirm(_DraftReview(work, buffer, restoreOnly: true));
+    } finally {
+      _closing = false;
+    }
+  }
+
+  Future<bool> _confirm(_DraftReview review) async {
     _review = review;
     try {
       return await review.resolve(context);
@@ -807,6 +829,7 @@ class _WorkbenchState extends State<_Workbench> {
             headerHeight: headerHeight,
             editorFocus: _editorFocus,
             onClose: _closeTab,
+            onRestore: _restore,
             treeVisible: tree,
             onOpen: _open,
             onFiles: () => _select(IdePanel.files),

@@ -1,13 +1,22 @@
 part of 'ide_shell.dart';
 
+bool _canRestore(EditorBuffer buffer) {
+  final composing = buffer.text.value.composing;
+  return buffer.ready &&
+      buffer.dirty &&
+      !buffer.saving &&
+      (!composing.isValid || composing.isCollapsed);
+}
+
 /// One review belongs to a single workspace, buffer and draft revision.
 /// A host can replace text without flipping dirty, so watch the text itself
 /// as well as the active buffer. Invalidation sticks even after an undo.
 class _DraftReview {
-  _DraftReview(this._owner, this._buffer)
+  _DraftReview(this._owner, this._buffer, {this.restoreOnly = false})
     : _draft = _buffer.text.text,
       _base = _buffer.savedText;
 
+  final bool restoreOnly;
   final WorkspaceController _owner;
   final EditorBuffer _buffer;
   final String _draft;
@@ -20,6 +29,7 @@ class _DraftReview {
       !_cancelled &&
       identical(_owner.current, _buffer) &&
       _buffer.text.text == _draft &&
+      (!restoreOnly || _canRestore(_buffer)) &&
       (_committing ||
           (_buffer.dirty && !_buffer.saving && _buffer.savedText == _base));
 
@@ -50,7 +60,7 @@ class _DraftReview {
       themes: InheritedTheme.capture(from: context, to: nav.context),
       builder: (_) => _cancelled
           ? const SizedBox.shrink()
-          : _SavePrompt(path: _buffer.path),
+          : _SavePrompt(path: _buffer.path, restoreOnly: restoreOnly),
     );
     _route = route;
     final _Decision? decision;
@@ -60,6 +70,7 @@ class _DraftReview {
       decision = await nav.push(route);
       _route = null;
       if (decision == null || !_current) return false;
+      if (restoreOnly != (decision == _Decision.restore)) return false;
       if (decision == _Decision.save) {
         // A confirmed write owns its submitted snapshot. A new edit or tab
         // change can still veto closing the tab, not cancel the write.
@@ -71,6 +82,17 @@ class _DraftReview {
       _owner.removeListener(_watch);
       _buffer.text.removeListener(_watch);
     }
+    if (restoreOnly) {
+      // No await between the last guard and this single editing-value change.
+      // The base is an in-memory snapshot, not the current state of the disk.
+      final original = _base;
+      if (original == null || !_current) return false;
+      _buffer.text.value = TextEditingValue(
+        text: original,
+        selection: TextSelection.collapsed(offset: original.length),
+      );
+      return true;
+    }
     return _owner.close(_buffer, discard: decision == _Decision.discard);
   }
 }
@@ -79,7 +101,8 @@ class _DraftReview {
 /// AlertDialog.scrollable would still reserve a fixed-height action bar,
 /// which can exceed the whole available window once the IME is visible.
 class _SavePrompt extends StatefulWidget {
-  const _SavePrompt({required this.path});
+  const _SavePrompt({required this.path, required this.restoreOnly});
+  final bool restoreOnly;
   final String path;
 
   @override
@@ -118,7 +141,9 @@ class _SavePromptState extends State<_SavePrompt> {
           controller: _scroll,
           thumbVisibility: true,
           child: SingleChildScrollView(
-            key: const ValueKey('ide.unsaved.scroll'),
+            key: ValueKey(
+              widget.restoreOnly ? 'ide.restore.scroll' : 'ide.unsaved.scroll',
+            ),
             controller: _scroll,
             padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
             child: Column(
@@ -136,9 +161,9 @@ class _SavePromptState extends State<_SavePrompt> {
                           Semantics(
                             header: true,
                             namesRoute: true,
-                            child: const Text(
-                              '保存修改？',
-                              style: TextStyle(
+                            child: Text(
+                              widget.restoreOnly ? '放弃修改？' : '保存修改？',
+                              style: const TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w600,
                                 color: _ink,
@@ -165,6 +190,14 @@ class _SavePromptState extends State<_SavePrompt> {
                     ),
                   ],
                 ),
+                if (widget.restoreOnly)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 8),
+                    child: Text(
+                      '将丢弃未保存的改动，恢复到最近一次成功打开或保存时的内容。不会重新读取文件或关闭标签页。',
+                      style: TextStyle(color: _ink, fontSize: 14),
+                    ),
+                  ),
                 const SizedBox(height: 8),
                 Wrap(
                   alignment: WrapAlignment.end,
@@ -172,16 +205,24 @@ class _SavePromptState extends State<_SavePrompt> {
                   runSpacing: 4,
                   children: [
                     TextButton(
+                      key: widget.restoreOnly
+                          ? const ValueKey('ide.restore.confirm')
+                          : null,
                       style: TextButton.styleFrom(
                         foregroundColor: const Color(0xffac2828),
                       ),
-                      onPressed: () => _finish(_Decision.discard),
+                      onPressed: () => _finish(
+                        widget.restoreOnly
+                            ? _Decision.restore
+                            : _Decision.discard,
+                      ),
                       child: const Text('放弃修改'),
                     ),
-                    FilledButton(
-                      onPressed: () => _finish(_Decision.save),
-                      child: const Text('保存并关闭'),
-                    ),
+                    if (!widget.restoreOnly)
+                      FilledButton(
+                        onPressed: () => _finish(_Decision.save),
+                        child: const Text('保存并关闭'),
+                      ),
                   ],
                 ),
               ],

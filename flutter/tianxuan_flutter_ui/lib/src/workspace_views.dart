@@ -209,6 +209,7 @@ class _Editor extends StatelessWidget {
   const _Editor({
     required this.work,
     required this.onClose,
+    required this.onRestore,
     required this.editorFocus,
     required this.search,
     required this.lines,
@@ -222,6 +223,7 @@ class _Editor extends StatelessWidget {
   });
   final WorkspaceController work;
   final ValueChanged<EditorBuffer> onClose;
+  final ValueChanged<EditorBuffer> onRestore;
   final FocusNode editorFocus;
   final _InFileSearch search;
   final _LineGuide lines;
@@ -291,6 +293,7 @@ class _Editor extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final short = constraints.maxHeight < 240;
+        final inlineRestore = constraints.maxWidth >= 480;
         return Column(
           children: [
             SizedBox(
@@ -342,7 +345,21 @@ class _Editor extends StatelessWidget {
                           work: work,
                           buffer: active,
                           goToLine: goToLine,
+                          restore: inlineRestore ? null : onRestore,
                         ),
+                        if (inlineRestore && active.dirty)
+                          ValueListenableBuilder(
+                            valueListenable: active.text,
+                            builder: (_, _, _) => IconButton(
+                              key: const ValueKey('ide.restore'),
+                              tooltip: '放弃修改，保留当前标签页',
+                              icon: const Icon(Icons.restore_rounded),
+                              color: const Color(0xffac2828),
+                              onPressed: _canRestore(active)
+                                  ? () => onRestore(active)
+                                  : null,
+                            ),
+                          ),
                         if (active.saving)
                           const SizedBox(
                             width: 48,

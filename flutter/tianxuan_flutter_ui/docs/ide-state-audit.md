@@ -9,7 +9,7 @@
 | feature/navigation · ui/navigation/TianXuanNavHost.kt:124–214、251–278、330–352。四个根栈独立；聊天能去文件或仓库；资源管理器可以进入编辑器或终端。 | 一个控制器对应一个已注册项目。已有文件时首屏进入编辑，否则展示目录，不自动读取第一个文件。已注入的工具首次选中才构建，失活时保留会话，隔离触摸、焦点和读屏。 | 宿主接入四栈、跨栈项目校验、终端进程、模型、WebView 和 Git。这里没有第五个应用根入口，也不应把手动访客终端改成普通工具。 |
 | feature/components · ui/components/TianXuanWidthClass.kt、TianXuanPaneLayout.kt；feature/chat · ui/chat/ChatSessionsPane.kt、ChatScreen.kt:390、481–608。旧会话栏另扣 240dp 导航宽度，栏宽 240–460dp，默认 320dp；内嵌工具判断的是剩余宽度。 | 以本地可用宽度而非设备方向决定布局。小于 600dp 为单面板和底栏，窄窗遇软键盘或低于 280dp 高切顶部菜单。600–839dp 使用 88dp 导航栏。840dp 起可折叠 240dp 文件栏；仅宽屏且剩余至少 720dp 时工具才与编辑器并排。960dp 展开栏可并排，840dp 须先折叠。 | 文件栏是独立设计，不假称实现了旧会话分割条及其持久化。多窗口、刘海和平台视图焦点需实机复测。 |
 | feature/workspace · ui/workspace/WorkspaceExplorerScreen.kt:82–144、157–248、274–301、456–496、538–598。旧版有上级、路径导航、创建、重命名、删除、终端和共享存储授权提示。 | 只读目录浏览、返回上级、刷新、受限或错误提示和显式选取文件。UI-6 在此基础上增加独立的文件选择器。 | 未移植创建、重命名、删除、授权流程；不因设备已有 Root 就略过项目校验。 |
-| 同模块 WorkspaceFileRequests.kt:47–187、CodeEditorScreen.kt:94–182、239–380、390–436。旧版有请求次序、编辑、换行、字号、语法颜色、行号、放弃确认与保存失败状态。runtime · runtime/WorkspaceTextDocument.kt 是版本化文档边界。 | 多标签按相对路径持有内存草稿，各自保留缩放（默认 13sp，10–28sp）及换行（默认关）。写入期间可继续编辑；迟到的保存只推进原快照，冲突不丢稿。文本受独立的 4 MiB UTF-8 限额约束。草稿对比只比内存基线，不替代 Git。 | UI-15b 已补行号栏与按行跳转；语法着色仍未迁移。宿主须核验路径、文件身份、写入版本和权限。进程重启恢复、Git 暂存及提交不由该部件提供。 |
+| 同模块 WorkspaceFileRequests.kt:47–187、CodeEditorScreen.kt:94–182、239–380、390–436。旧版有请求次序、编辑、换行、字号、语法颜色、行号、放弃确认与保存失败状态。runtime · runtime/WorkspaceTextDocument.kt 是版本化文档边界。 | 多标签按相对路径持有内存草稿，各自保留缩放（默认 13sp，10–28sp）及换行（默认关）。写入期间可继续编辑；迟到的保存只推进原快照，冲突不丢稿。文本受独立的 4 MiB UTF-8 限额约束。草稿对比只比内存基线，不替代 Git。 | UI-15b 已补行号栏与按行跳转，UI-17 接入[明亮语法着色](syntax-editor.md)，UI-18 补齐保留标签的放弃确认。宿主须核验路径、文件身份、写入版本和权限。进程重启恢复、Git 暂存及提交不由该部件提供。 |
 
 视觉层次：白色编辑区承载正文；浅灰色 #F7F8FA 留给导航；#E4E6EA 细线分区。#275483 是焦点与动作提示，当前项同时有背景、图标与选择语义。工具栏保留项目名和搜索入口，不依赖悬停或键盘，未提供的工具不留占位按钮。浅色、低干扰布局不使用其他产品的身份标识。
 
@@ -237,3 +237,41 @@ UI-15a 为 0 通过、10 失败（无行号与跳转控件，退出码 1）；UI
 ```sh
 flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/in_file_search_state_test.dart test/line_navigation_test.dart test/line_navigation_state_test.dart test/source_lines_test.dart
 ```
+
+## UI-18：恢复内存基线并保留当前标签
+
+这是原编辑器顶栏的“放弃修改”，**不是关闭或退出流程中的“放弃修改”**。前者丢弃当前未保存的正文但保留标签；后者在关闭确认后移除该标签。两个入口使用不同的确认结果，不能互相替代。
+
+### 原版逐项对照
+
+源目录 `feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/`，基线仍为 v0.46.0。
+
+| 原件 | 语义与本次处理 |
+| --- | --- |
+| `CodeEditorScreen.kt`（Git blob `699864531eac86830fa05492861248c46970945c`）第 145–154、204–211、418–437 行 | `isDirty` 为真才提供入口，`showDiscardDialog` 二次确认。确认后将正文替换为基线，插入点放到末尾，保持同一个编辑控制器、字号和换行设置。取消不重写正文或选区。 |
+| `WorkspaceViewModel.kt`（`7fb56df6f3e8a4cafd38351258e00b75139e0862`）第 587–595 行 | `resetContent()`、`saveFile()` 与 `closeFile()` 是三种操作。恢复只更新内存，不调用读取、写入、关闭、退出或外部回调。 |
+| `WorkspaceFileRequests.kt`（`af0ec345defef33e37f0fd58b641bafa48aa907c`）第 24–30、77–107、126–137 行 | `Document.version` 提供 `original`，原文允许为空。`change` 比对脏状态；`reset` 用原文替换草稿并推进内容通知。Flutter 仅在就绪的原缓冲区上一次设置 `TextEditingValue`，通过已有监听器更新脏标、行号、对比和语法着色。不重新读取文件。 |
+| 同一文件第 139–172 行 | 成功写入才推进保存基线；写入期间又输入时，新稿仍为未保存状态。后续重新确认只恢复上次成功写入的快照。失败不把失败稿提升为基线。外部版本冲突仍保留提示，恢复不能证明内存与磁盘一致。 |
+| `feature/workspace/src/main/res/values/strings.xml` 和 `values-en/strings.xml` 第 220、265–268 行 | 核对了 `workspace_cd_discard`、`workspace_discard_edits_title`、`workspace_discard_edits_message`、`workspace_discard_edits_confirm`、`workspace_keep_editing`。此切片使用中文，明确告知替换的内存版本、不重读、不关闭；不承诺系统撤销栈的行为，也不等于完成了双语界面。 |
+
+### 操作和保护
+
+- 编辑面板**实际可用宽度**至少 480dp 时使用工具栏恢复按钮；更窄时在“编辑器选项”中选择“放弃修改…”。无修改时不显示，保存中和有未提交的组合输入时不能恢复。菜单回调绑定打开时的缓冲区，后来的新标签不能接收旧菜单操作。
+- 确认框中显示完整相对路径和影响。仅点此框内的“放弃修改”才替换原稿；“继续编辑”、返回、Esc 均取消。标题、路径、说明和按钮可作为一组滚动，短窗也能看到确认按钮。恢复不影响其他未保存标签。
+- 提示以原工作区控制器、活动缓冲区对象、正文、保存基线为准。等待期间监听工作区及正文；一旦失效就永久撤销该提示，只移除它自己的弹层。切换回原标签、撤销到原正文或独立保存失败，均不能重新激活旧决定。光标移动、字号、换行及目录刷新不等于更换正文。
+- 关闭、换同名工程、同路径重开、正文变化、开始保存或开始组合输入会挡住旧确认。对话框返回后，写入编辑值前再次同步核对，中间无异步等待。无保存或关闭副作用；这次操作本身会舍弃明确确认的未保存文本。
+
+### 离线复验
+
+将 `test/restore_draft_test.dart` 单独放进冻结 UI-17 的副本，再与本提交使用同一测试文件。SHA-256 为 `0ff26608c26489a64233557d9f2f200a3e345627c40b784b40d35ee74fa8caef`。前两条命令分别用于旧、新副本；后两条用于新包。
+
+```sh
+dart pub get --offline
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/restore_draft_test.dart
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/restore_review_test.dart
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/restore_draft_test.dart test/restore_review_test.dart test/save_prompt_test.dart test/save_review_test.dart
+```
+
+- 旧包 0/9，均因缺少独立恢复入口而失败（退出码 1）；本次同文件 9/9（退出码 0）。核对只恢复此标签、反向选区取消、空基线与空稿、CRLF 与表情、成功和失败保存、冲突提示、缩窗与恢复后继续编辑。含 320dp 宽、模拟输入法后余高 96dp、1.6 倍文字和长路径。
+- 另 13 项核对旧画面尚未重绘时点确认、路由弹出回调内插入新稿、正文和标签分别 A→B→A、同路径重开、同名工程替换且保留更新的弹层、独立保存成功或失败、组合输入、布局变化、479/480dp 入口切换、窄窗菜单过时及原关闭流程。
+- 新旧确认组合 45 项包括上述 22 项和未改动的 UI-12/13 共 23 项。本次云端整包共 238 项，不重复累加。全部为内存夹具和 Flutter 合成输入，不代表已出 APK 或已在真实工作区、平板上执行恢复。

@@ -7,7 +7,9 @@ class _DisplayMenu extends StatelessWidget {
     required this.work,
     required this.buffer,
     required this.goToLine,
+    required this.restore,
   });
+  final ValueChanged<EditorBuffer>? restore;
   final VoidCallback goToLine;
   final WorkspaceController work;
   final EditorBuffer buffer;
@@ -66,6 +68,15 @@ class _DisplayMenu extends StatelessWidget {
           child: Text('跳转到行…'),
         ),
         const PopupMenuItem(value: _DisplayAction.copy, child: Text('复制全文')),
+        if (restore != null && buffer.dirty)
+          PopupMenuItem<_DisplayAction>(
+            key: const ValueKey('ide.restore'),
+            enabled: _canRestore(buffer),
+            // Capture this menu's buffer; onSelected could instead see a
+            // replacement widget by the time the menu route completes.
+            onTap: () => restore!(buffer),
+            child: const Text('放弃修改…'),
+          ),
         if (buffer.text case final SyntaxEditingController code)
           PopupMenuItem<_DisplayAction>(
             enabled: false,
