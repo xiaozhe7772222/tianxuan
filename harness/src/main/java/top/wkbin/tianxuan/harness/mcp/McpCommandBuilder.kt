@@ -13,10 +13,14 @@ class McpCommandBuilder() {
         return "stty raw -echo; exec " + argv
     }
 
-    fun fingerprint(server: McpServerConfig) =
-        server.command + "|" + server.args.joinToString(",") + "|" +
-            // B9: env 按 key 排序后再拼接，消除 map 迭代序不稳定导致的指纹抖动（与 McpManager 的 toSortedMap 对齐）
-            server.env.entries.sortedBy { it.key }.joinToString(",") { it.key + "=" + it.value }
+    /** 长度分帧避免逗号、等号或空参数把不同的进程配置拼成同一指纹。 */
+    fun fingerprint(server: McpServerConfig): String = buildString {
+        fun part(value: String) { append(value.length).append(':').append(value) }
+        part(server.command)
+        append(server.args.size).append(';')
+        server.args.forEach(::part)
+        server.env.toSortedMap().forEach { (key, value) -> part(key); part(value) }
+    }
 
     /**
      * 将内置 MCP 的默认 `--repository /workspace` 绑定到当前会话工作区。

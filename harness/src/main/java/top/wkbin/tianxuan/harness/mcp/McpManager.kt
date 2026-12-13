@@ -2,11 +2,7 @@ package top.wkbin.tianxuan.harness.mcp
 
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +12,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
@@ -26,6 +23,8 @@ import top.wkbin.tianxuan.core.model.McpConnectionState
 import top.wkbin.tianxuan.core.model.McpServerConfig
 import top.wkbin.tianxuan.core.model.McpToolInfo
 import top.wkbin.tianxuan.core.model.McpTransportType
+import top.wkbin.tianxuan.core.model.RuntimeState
+import top.wkbin.tianxuan.harness.ToolCall
 import top.wkbin.tianxuan.harness.events.AgentEventLogger
 import top.wkbin.tianxuan.runtime.LinuxRuntime
 import kotlin.time.Duration.Companion.milliseconds
@@ -40,9 +39,6 @@ class McpManager(
     private val logger: AppLogger,
     private val agentEventLogger: AgentEventLogger,
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private data class CachedTools(val fingerprint: String, val tools: List<McpToolInfo>)
-    private val cache = ConcurrentHashMap<String, CachedTools>()
     private val discoveryMutexes = ConcurrentHashMap<String, Mutex>()
     private val lastErrors = ConcurrentHashMap<String, String>()
     /**
@@ -55,10 +51,17 @@ class McpManager(
      */
     private val discoveryCooldownUntil = ConcurrentHashMap<String, Long>()
     private val discoveryFailureStreak = ConcurrentHashMap<String, Int>()
-    /** B1: server id → 最近一次 executeTool 绑定使用的 workspace，供 discover/check 路径复用 */
-    private val lastBoundWorkspaces = ConcurrentHashMap<String, String>()
     private val _connectionStates = MutableStateFlow<Map<String, McpConnectionState>>(emptyMap())
     val connectionStates: StateFlow<Map<String, McpConnectionState>> = _connectionStates.asStateFlow()
+
+    private fun runtimeReady(server: McpServerConfig) =
+        server.transportType != McpTransportType.STDIO || linuxRuntime.state.value is RuntimeState.Ready
+
+    private val catalog = McpToolCatalog(repository, ::runtimeReady) { id, resetBackoff ->
+        lastErrors.remove(id)
+        if (resetBackoff) clearDiscoveryCooldown(id)
+        _connectionStates.update { it - id }
+    }
 
     /** MCP 服务监控快照：每个 server 的连接状态、工具数、最近错误。 */
     data class McpMonitorInfo(
@@ -72,12 +75,12 @@ class McpManager(
     )
 
     suspend fun monitorSnapshot(): List<McpMonitorInfo> = withContext(Dispatchers.IO) {
-        repository.servers.first().map { server ->
+        catalog.snapshot(null) { server, entry ->
             McpMonitorInfo(
                 serverId = server.id,
                 serverName = server.name,
                 state = _connectionStates.value[server.id] ?: McpConnectionState.UNKNOWN,
-                toolCount = cache[server.id]?.tools?.size ?: 0,
+                toolCount = entry?.tools?.size ?: 0,
                 lastError = getLastError(server.id),
                 enabled = server.isEnabled,
                 cooldownRemainingMs = remainingDiscoveryCooldownMs(server.id),
@@ -95,125 +98,62 @@ class McpManager(
         return "退避中，${remaining / 1000 + 1}s 后自动重试（$error）"
     }
 
-    suspend fun checkConnection(server: McpServerConfig): Boolean = withContext(Dispatchers.IO) {
-        // B1: 与 executeTool 一致先做 workspace 绑定再建 transport，
-        // 保证 check 与执行路径看到相同 fingerprint，避免误判连接失效而重启进程
-        val bound = boundConfig(server)
-        withTimeoutOrNull(DISCOVERY_TIMEOUT_MS.milliseconds) { transport(bound).check(bound) } ?: false
-    }
-
     suspend fun invalidateServer(serverId: String) {
-        cache.remove(serverId)
-        lastErrors.remove(serverId)
-        clearDiscoveryCooldown(serverId)
-        repository.servers.first().firstOrNull { it.id == serverId }?.let { closeTransportConnection(it) }
-        _connectionStates.update { it + (serverId to McpConnectionState.UNKNOWN) }
+        catalog.invalidate(serverId)
+        // 删除后已查不到配置，修改传输类型后原连接也可能仍在。
+        stdio.closeConnection(serverId)
+        http.closeSession(serverId)
     }
 
     suspend fun refreshConnections() = withContext(Dispatchers.IO) {
-        val servers = repository.servers.first()
-        servers.filterNot { it.isEnabled }.forEach { server ->
-            cache.remove(server.id)
-            lastErrors.remove(server.id)
-            clearDiscoveryCooldown(server.id)
-            closeTransportConnection(server)
-        }
-        // 用户手动刷新是明确的重试意图：清掉退避，不让冷却把这次刷新变成空操作。
-        servers.filter { it.isEnabled }.forEach { clearDiscoveryCooldown(it.id) }
-        _connectionStates.value = servers.associate { it.id to if (it.isEnabled) McpConnectionState.CHECKING else McpConnectionState.UNKNOWN }
+        val servers = catalog.snapshot(null) { server, _ -> server }
         coroutineScope {
-            servers.filter { it.isEnabled }.map { server ->
-                launch {
-                    val online = checkConnection(server)
-                    val state = if (online) McpConnectionState.ONLINE else McpConnectionState.OFFLINE
-                    _connectionStates.update { it + (server.id to state) }
-                    // 恢复在线必须清掉旧错误：否则状态点显示在线、错误栏仍挂着故障描述，
-                    // 用户会被误导反复手动刷新。
-                    if (online) lastErrors.remove(server.id)
-                }
-            }.joinAll()
+            servers.map { server -> launch { refresh(server) } }.joinAll()
         }
     }
 
     /** 开关仅影响当前服务，避免重新启动和探测列表里的其他 MCP 服务。 */
     suspend fun refreshConnection(serverId: String) = withContext(Dispatchers.IO) {
-        val server = repository.servers.first().firstOrNull { it.id == serverId } ?: return@withContext
+        val server = repository.findById(serverId)
+        if (server == null) invalidateServer(serverId) else refresh(server)
+    }
+
+    private suspend fun refresh(server: McpServerConfig) {
         if (!server.isEnabled) {
-            cache.remove(serverId)
-            lastErrors.remove(serverId)
-            lastBoundWorkspaces.remove(serverId)
-            clearDiscoveryCooldown(serverId)
-            _connectionStates.update { it + (serverId to McpConnectionState.UNKNOWN) }
-            closeTransportConnection(server)
-            return@withContext
+            invalidateServer(server.id)
+            return
         }
-        clearDiscoveryCooldown(serverId)
-        _connectionStates.update { it + (serverId to McpConnectionState.CHECKING) }
-        val online = checkConnection(server)
-        if (online) lastErrors.remove(serverId)
-        _connectionStates.update {
-            it + (serverId to if (online) McpConnectionState.ONLINE else McpConnectionState.OFFLINE)
+        // 连通性不代表工具清单仍有效：刷新无条件撤销原清单，但不额外发起 tools/list。
+        val entry = catalog.bind(server.id, null, refresh = true, expected = server) ?: return
+        val bound = boundConfig(entry)
+        if (!catalog.current(entry) { state(server.id, McpConnectionState.CHECKING) }) return
+        val online = withTimeoutOrNull(DISCOVERY_TIMEOUT_MS.milliseconds) { transport(bound).check(bound) } ?: false
+        catalog.current(entry) {
+            if (entry.tools == null) state(server.id, if (online) McpConnectionState.ONLINE else McpConnectionState.OFFLINE)
         }
     }
 
-    /**
-     * 按需发现单个启用服务的工具清单（use_capability inspect 的兜底路径）：
-     * 缓存为空时才真正连接并发现——这是 inspect 唯一会拉起进程的场景
-     * （模型无从得知未连接服务的工具名，必须给它完整清单）。失败（冷却/超时）
-     * 返回空列表，调用方用 getLastError 给出可读原因。
-     */
-    suspend fun discoverServerTools(serverId: String): List<McpToolInfo> = withContext(Dispatchers.IO) {
-        val server = repository.servers.first().firstOrNull { it.id == serverId && it.isEnabled }
-            ?: return@withContext emptyList()
-        discoverServerIfNeeded(server)
-    }
-
-    suspend fun getActiveMcpTools(): List<McpToolInfo> = withContext(Dispatchers.IO) {
-        sweepDisabledServers()
-        val enabledServers = repository.servers.first().filter { it.isEnabled }
-        if (enabledServers.isEmpty()) return@withContext emptyList()
-
-        coroutineScope {
-            enabledServers.map { server -> async { discoverServerIfNeeded(server) } }
-        }.awaitAll().flatten()
-    }
-
-    /** 禁用服务的清理：清缓存/冷却并关闭传输连接（不产生任何新进程）。 */
-    private suspend fun sweepDisabledServers() {
-        repository.servers.first().filterNot { it.isEnabled }.forEach { server ->
-            cache.remove(server.id)
-            lastBoundWorkspaces.remove(server.id)
-            clearDiscoveryCooldown(server.id)
-            closeTransportConnection(server)
-        }
-    }
-
-    /**
-     * 单服务的按需发现（use_capability 延迟连接的核心）：缓存命中直接返回；
-     * 未缓存才真正连接并发现。list/inspect 永远不调用本方法——服务器进程
-     * 只在第一次真实调用其工具（executeCapabilityTool）时启动。
-     */
-    private suspend fun discoverServerIfNeeded(server: McpServerConfig): List<McpToolInfo> = withContext(Dispatchers.IO) {
-        if (server.transportType == McpTransportType.STDIO) {
-            val linuxReady = awaitLinuxRuntimeReady(linuxRuntime.state)
-            if (!linuxReady) {
-                lastErrors[server.id] = RUNTIME_NOT_READY_MSG
-                state(server.id, McpConnectionState.OFFLINE)
-                logger.w("MCP[${server.name}] 工具发现推迟：Linux runtime 尚未就绪，下一轮对话将重试")
-                return@withContext emptyList()
-            }
-        }
-        // B1: 用绑定后的配置计算 fingerprint 并发现，与 executeTool 路径一致，避免指纹乒乓
-        val bound = boundConfig(server)
-        val fingerprint = fingerprint(bound)
-        cache[server.id]?.takeIf { it.fingerprint == fingerprint }?.tools
-            ?: discoveryMutexes.computeIfAbsent(server.id) { Mutex() }.withLock {
-                cache[server.id]?.takeIf { it.fingerprint == fingerprint }?.tools
-                    ?.let { return@withLock it }
+    /** 仅 inspect 按需发现。工作区来自当前请求，而非上一次调用的全局记录。 */
+    suspend fun discoverServerTools(serverId: String, workspace: String = ""): List<McpToolInfo> =
+        withContext(Dispatchers.IO) {
+            val entry = catalog.bind(serverId, workspace) ?: return@withContext emptyList()
+            entry.tools?.let { return@withContext it.toList() }
+            val server = entry.server
+            discoveryMutexes.computeIfAbsent(server.id) { Mutex() }.withLock {
+                if (!catalog.current(entry)) return@withLock emptyList()
+                entry.tools?.let { return@withLock it.toList() }
+                if (server.transportType == McpTransportType.STDIO && !awaitLinuxRuntimeReady(linuxRuntime.state)) {
+                    catalog.current(entry) {
+                        lastErrors[server.id] = RUNTIME_NOT_READY_MSG
+                        state(server.id, McpConnectionState.OFFLINE)
+                    }
+                    return@withLock emptyList()
+                }
+                val bound = boundConfig(entry)
                 // 退避窗口内直接跳过：持续故障的服务不该在每轮对话和每次
                 // 子智能体初始化时都重新空耗一遍发现超时。
                 remainingDiscoveryCooldownMs(server.id)?.let { remaining ->
-                    state(server.id, McpConnectionState.OFFLINE)
+                    catalog.current(entry) { state(server.id, McpConnectionState.OFFLINE) }
                     logger.w(
                         "MCP[${server.name}] 工具发现冷却中（剩余 ${remaining / 1000}s，" +
                             "连续失败 ${discoveryFailureStreak[server.id] ?: 0} 次），本轮跳过；" +
@@ -225,16 +165,23 @@ class McpManager(
                 // 超时按失败处理，本轮不注入该服务工具，退避到期后重试。
                 agentEventLogger.log(DISCOVERY_LOG_SESSION, "McpDiscovery", "MCP[${server.name}] 工具发现开始（transport=${server.transportType}）")
                 val startedAt = System.currentTimeMillis()
-                cancellableResult { discoverWithTimeout(bound) }.onSuccess {
+                if (!catalog.current(entry, requireReady = true)) return@withLock emptyList()
+                val result = cancellableResult { discoverWithTimeout(bound) }
+                result.onSuccess {
                     agentEventLogger.log(
                         DISCOVERY_LOG_SESSION,
                         "McpDiscovery",
                         "MCP[${server.name}] 发现 ${it.size} 个工具，耗时 ${System.currentTimeMillis() - startedAt}ms",
                     )
-                    cache[server.id] = CachedTools(fingerprint, it)
-                    lastErrors.remove(server.id)
-                    clearDiscoveryCooldown(server.id)
-                    state(server.id, McpConnectionState.ONLINE)
+                    val tools = it.toList()
+                    val accepted = catalog.current(entry, requireReady = true) {
+                        entry.verifiedAt = System.currentTimeMillis()
+                        entry.tools = tools
+                        lastErrors.remove(server.id)
+                        clearDiscoveryCooldown(server.id)
+                        state(server.id, McpConnectionState.ONLINE)
+                    }
+                    if (!accepted) return@withLock emptyList()
                 }.onFailure {
                     agentEventLogger.log(
                         DISCOVERY_LOG_SESSION,
@@ -243,8 +190,13 @@ class McpManager(
                         it,
                     )
                     val msg = it.message ?: "工具发现异常"
-                    lastErrors[server.id] = msg
-                    val cooldownMs = recordDiscoveryFailure(server.id)
+                    var cooldownMs = 0L
+                    val accepted = catalog.current(entry) {
+                        lastErrors[server.id] = msg
+                        cooldownMs = recordDiscoveryFailure(server.id)
+                        state(server.id, McpConnectionState.OFFLINE)
+                    }
+                    if (!accepted) return@withLock emptyList()
                     // 静默失败会让"模型不调用 MCP 工具"无从排查，这里必须留下线索；
                     // 冷却期内的重复失败只记一行，不再打整段堆栈刷屏。
                     val inCooldown = msg.contains("冷却中")
@@ -253,111 +205,130 @@ class McpManager(
                             "（后续 ${cooldownMs / 1000}s 内不再重试）: $msg",
                         if (inCooldown) null else it,
                     )
-                    cache.remove(server.id)
-                    state(server.id, McpConnectionState.OFFLINE)
-                }.getOrDefault(emptyList())
+                }
+                result.getOrDefault(emptyList())
             }
+        }
+
+    /** 保留禁用服务的资源回收。只关闭已打开的连接，不探测服务。 */
+    private suspend fun sweepDisabledServers() {
+        repository.servers.first().filterNot { it.isEnabled }.forEach { invalidateServer(it.id) }
     }
 
-    /**
-     * use_capability 的 list/inspect 数据源：**绝不启动服务器进程**。
-     * 返回启用服务摘要（缓存命中数可能小于实际工具数——未连接的服务为 0）。
-     */
-    suspend fun enabledServerSummaries(): List<EnabledServerSummary> = withContext(Dispatchers.IO) {
+    /** 旧接口同样只返回当前范围已核验的工具；不触发连接或批量探测。 */
+    suspend fun getActiveMcpTools(workspace: String = ""): List<McpToolInfo> {
         sweepDisabledServers()
-        repository.servers.first().filter { it.isEnabled }.map { server ->
-            EnabledServerSummary(
+        return catalog.snapshot(workspace) { _, entry -> entry?.tools.orEmpty() }.flatten()
+    }
+
+    /** 只读取启用状态、与当前工作区匹配的工具数量和已知连接状态。 */
+    suspend fun enabledServerSummaries(workspace: String = ""): List<EnabledServerSummary> {
+        sweepDisabledServers()
+        return catalog.snapshot(workspace) { server, entry ->
+            if (!server.isEnabled) null else EnabledServerSummary(
                 id = server.id,
                 name = server.name,
-                cachedToolCount = cache[server.id]?.tools?.size ?: 0,
-                connected = connectionStates.value[server.id] == McpConnectionState.ONLINE,
+                cachedToolCount = entry?.tools?.size ?: 0,
+                connected = entry != null && connectionStates.value[server.id] == McpConnectionState.ONLINE,
             )
-        }
+        }.filterNotNull()
     }
 
-    /** use_capability 的 inspect 数据源：只读缓存，绝不触发发现/连接。 */
-    fun cachedToolsOf(serverId: String): List<McpToolInfo> = cache[serverId]?.tools.orEmpty()
+    suspend fun cachedToolsOf(serverId: String, workspace: String = ""): List<McpToolInfo> =
+        catalog.lookup(serverId, workspace)?.tools.orEmpty().toList()
 
-    /**
-     * use_capability 的 call 执行路径：按 (serverId, 工具名) 解析并执行。
-     * 未连接的服务在此处按需启动并发现（这是唯一会拉起进程的能力入口）。
-     */
+    /** 不因旧 call 自动连接新地址；当前配置、工作区与已检查的清单必须同时匹配。 */
     suspend fun executeCapabilityTool(
         serverId: String,
         toolName: String,
         arguments: JsonObject,
         workspace: String = "",
+        requestedAt: Long = System.currentTimeMillis(),
+        approvalKey: Pair<String, String>? = null,
     ): Pair<Boolean, String> = withContext(Dispatchers.IO) {
-        val server = repository.servers.first().firstOrNull { it.id == serverId && it.isEnabled }
-            ?: return@withContext false to "未找到或未启用的 MCP 服务：$serverId"
-        val bound = commandBuilder.bindWorkspaceRepository(server, workspace)
-        lastBoundWorkspaces[server.id] = workspace
-        val tools = discoverServerIfNeeded(server)
-        val tool = tools.firstOrNull { it.name == toolName }
-            ?: return@withContext false to buildString {
-                append("MCP[${server.name}] 没有名为 `$toolName` 的工具。")
-                val available = tools.take(12).joinToString("、") { it.name }
-                if (available.isNotBlank()) {
-                    append("可用：$available")
-                    if (tools.size > 12) append(" 等 ${tools.size} 个")
-                    append("。")
-                }
-                append("可用 use_capability(action=\"inspect\", server=\"$serverId\") 查看工具清单与参数。")
-            }
-        cancellableResult { transport(bound).execute(bound, tool.name, arguments) }
-            .onFailure { logger.e("MCP[${server.name}] 工具 ${tool.name} 执行异常: ${it.message}", it) }
-            .onSuccess { (ok, output) ->
-                if (!ok) logger.w("MCP[${server.name}] 工具 ${tool.name} 返回错误: ${secretRedactor.redact(output.take(500))}")
-            }
-            .getOrElse { false to "MCP 工具执行异常：${it.message ?: it::class.simpleName}" }
+        val match = resolveTool(serverId, toolName, workspace) ?: return@withContext false to INSPECT_REQUIRED
+        executeChecked(match.first, match.second, arguments, requestedAt, approvalKey)
     }
 
-    suspend fun discoverTools(server: McpServerConfig): List<McpToolInfo> = withContext(Dispatchers.IO) {
-        val bound = boundConfig(server)
-        transport(bound).discover(bound)
+    private suspend fun resolveTool(serverId: String, toolName: String, workspace: String): Pair<McpToolCatalog.Entry, McpToolInfo>? {
+        val entry = catalog.lookup(serverId, workspace) ?: return null
+        val tool = entry.tools?.singleOrNull { it.serverId == serverId && it.name == toolName } ?: return null
+        return entry to tool
     }
 
+    /** 绑定到实际的代际对象，不用时间戳判断等审批期间是否发生了换代。 */
+    internal suspend fun pinApproval(sessionId: String, call: ToolCall, workspace: String): Boolean {
+        val match = if (call.rawToolName == "use_capability") {
+            val id = call.args["server"]?.jsonPrimitive?.content?.trim() ?: return false
+            val name = call.args["tool"]?.jsonPrimitive?.content?.trim() ?: return false
+            resolveTool(id, name, workspace)
+        } else resolveLegacy(call.rawToolName.orEmpty(), workspace)
+        val (entry, tool) = match ?: return false
+        if (call.createdAt < entry.verifiedAt) return false
+        return catalog.current(entry) { entry.remember(sessionId to call.id, tool.name) }
+    }
+
+    /** 设置页的临时草稿测试不属于会话 inspect，不能写入运行清单。 */
     suspend fun testServer(server: McpServerConfig): Result<List<McpToolInfo>> = withContext(Dispatchers.IO) {
-        // B1: 测试路径同样按绑定后配置发现并写缓存，保证缓存 fingerprint 与其他路径一致
-        val bound = boundConfig(server)
-        // 设置页手动测试不受冷却限制，成功时也顺带清掉对话路径的退避。
-        clearDiscoveryCooldown(server.id)
-        cancellableResult { discoverWithTimeout(bound) }
-        .onSuccess {
-            cache[server.id] = CachedTools(fingerprint(bound), it)
-            state(server.id, McpConnectionState.ONLINE)
-            // 测试成功 = 服务实际可用，旧错误与退避一并清除（getLastError 会持续显示旧故障误导用户）。
-            lastErrors.remove(server.id)
-            clearDiscoveryCooldown(server.id)
+        val entry = catalog.bind(server.id, null, refresh = true, expected = server)
+        // 仅无历史的未保存候选项可单独测试。已禁用、已删除、配置不符不能降级为草稿。
+        fun unavailable() = Result.failure<List<McpToolInfo>>(
+            IllegalStateException("服务未启用、配置已变更或测试已失效。请先保存并启用当前配置，再重新测试。"),
+        )
+        suspend fun unsaved() = server.isEnabled && repository.findById(server.id) == null &&
+            repository.revisionOf(server.id) == 0L
+        if (entry == null && !unsaved()) return@withContext unavailable()
+        val result = cancellableResult { discoverWithTimeout(entry?.let(::boundConfig) ?: server) }
+        val current = if (entry == null) unsaved() else catalog.current(entry) {
+            if (entry.tools == null) {
+                state(server.id, if (result.isSuccess) McpConnectionState.ONLINE else McpConnectionState.OFFLINE)
+            }
         }
-        .onFailure { cache.remove(server.id); state(server.id, McpConnectionState.OFFLINE) }
+        if (current) result else unavailable()
     }
 
+    /** 兼容历史名称，但绝不为猜测的名字主动发现工具，歧义名称也不执行。 */
     suspend fun executeTool(
         fullToolName: String,
         arguments: JsonObject,
         workspace: String = "",
+        requestedAt: Long = System.currentTimeMillis(),
+        approvalKey: Pair<String, String>? = null,
     ): Pair<Boolean, String> = withContext(Dispatchers.IO) {
-        if (!fullToolName.startsWith("mcp__")) return@withContext false to "无效的 MCP 工具名称：$fullToolName"
-        val servers = repository.servers.first().filter { it.isEnabled }
-        val parsedServerId = fullToolName.removePrefix("mcp__").substringBefore("__")
-        val candidateServers = servers.filter { server ->
-            server.id == parsedServerId || McpToolApiName.isServerPrefix(fullToolName, server.id)
+        val match = resolveLegacy(fullToolName, workspace) ?: return@withContext false to INSPECT_REQUIRED
+        executeChecked(match.first, match.second, arguments, requestedAt, approvalKey)
+    }
+
+    private suspend fun resolveLegacy(fullToolName: String, workspace: String): Pair<McpToolCatalog.Entry, McpToolInfo>? {
+        if (!fullToolName.startsWith("mcp__")) return null
+        val parsed = fullToolName.removePrefix("mcp__").substringBefore("__")
+        return catalog.snapshot(null) { server, entry ->
+            if (entry == null || entry.workspace != workspace ||
+                (server.id != parsed && !McpToolApiName.isServerPrefix(fullToolName, server.id))
+            ) emptyList() else entry.tools.orEmpty()
+                .filter { it.serverId == server.id && McpToolApiName.matches(it, fullToolName) }
+                .map { entry to it }
+        }.flatten().singleOrNull()
+    }
+
+    private suspend fun executeChecked(
+        entry: McpToolCatalog.Entry,
+        tool: McpToolInfo,
+        arguments: JsonObject,
+        requestedAt: Long,
+        approvalKey: Pair<String, String>?,
+    ): Pair<Boolean, String> {
+        val server = entry.server
+        val bound = boundConfig(entry)
+        var authorizedBinding = false
+        val current = catalog.current(entry) {
+            authorizedBinding = if (approvalKey == null) requestedAt >= entry.verifiedAt
+                else entry.consume(approvalKey, tool.name)
         }
-        val tools = if (candidateServers.size == 1) {
-            discoverServerIfNeeded(candidateServers.single())
-        } else {
-            candidateServers.flatMap { discoverServerIfNeeded(it) }
-        }
-        val tool = tools.firstOrNull { McpToolApiName.matches(it, fullToolName) }
-            ?: return@withContext false to "未找到 MCP 工具：$fullToolName"
-        val server = servers.firstOrNull { it.id == tool.serverId }
-            ?: return@withContext false to "未找到 MCP 服务：${tool.serverId}"
-        val bound = commandBuilder.bindWorkspaceRepository(server, workspace)
-        // B1: 记录本次 workspace，使后续 discover/check 路径使用同一绑定配置，
-        // 各路径 fingerprint 一致，避免 STDIO 进程被指纹乒乓反复重启
-        lastBoundWorkspaces[server.id] = workspace
-        return@withContext cancellableResult { transport(bound).execute(bound, tool.name, arguments) }
+        if (!current || !authorizedBinding) return false to INSPECT_REQUIRED
+        val result = cancellableResult { transport(bound).execute(bound, tool.name, arguments) }
+        if (!catalog.current(entry)) return false to "MCP 清单已失效，已丢弃迟到的结果。操作可能已发生，请核实，勿自动重试。"
+        return result
             .onFailure { logger.e("MCP[${server.name}] 工具 ${tool.name} 执行异常: ${it.message}", it) }
             .onSuccess { (ok, output) ->
                 if (!ok) logger.w("MCP[${server.name}] 工具 ${tool.name} 返回错误: ${secretRedactor.redact(output.take(500))}")
@@ -409,29 +380,17 @@ class McpManager(
         discoveryFailureStreak.remove(serverId)
     }
 
-    /**
-     * B1: 按 executeTool 最近一次使用的 workspace 绑定配置，使 discover/check/test
-     * 与执行路径计算 fingerprint 时看到同一份配置（否则 STDIO 指纹乒乓导致进程反复重启）。
-     */
-    private fun boundConfig(server: McpServerConfig): McpServerConfig =
-        commandBuilder.bindWorkspaceRepository(server, lastBoundWorkspaces[server.id] ?: "")
+    private fun boundConfig(entry: McpToolCatalog.Entry): McpServerConfig =
+        commandBuilder.bindWorkspaceRepository(entry.server, entry.workspace)
 
-    /** B10: 禁用/删除的 server 关闭其常驻传输资源（STDIO 进程 / HTTP legacy SSE 会话） */
-    private suspend fun closeTransportConnection(server: McpServerConfig) {
-        when (server.transportType) {
-            McpTransportType.STDIO -> stdio.closeConnection(server.id)
-            McpTransportType.SSE -> http.closeSession(server.id)
-        }
-    }
-
-    private fun fingerprint(server: McpServerConfig): String =
-        "${server.transportType}|${server.serverUrl.trim()}|${server.command}|${server.args}|${server.env.toSortedMap()}"
     private fun transport(server: McpServerConfig): McpTransport = when (server.transportType) {
         McpTransportType.STDIO -> stdio
         McpTransportType.SSE -> http
     }
 
     private companion object {
+        const val INSPECT_REQUIRED = "未找到当前工作区已核验的唯一 MCP 工具。请先确认服务已启用，再用 inspect 核对清单。"
+
         // 工具错误输出可能含敏感信息（环境变量/密钥片段），日志前先脱敏。
         private val secretRedactor = top.wkbin.tianxuan.core.security.SecretRedactor()
 

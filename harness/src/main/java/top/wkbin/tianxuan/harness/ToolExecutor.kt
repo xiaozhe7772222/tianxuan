@@ -137,6 +137,7 @@ class ToolExecutor(
             }
             return executeAskUser(toolCall, sessionId, workspace, operationId, now)
         }
+        val approvalKey = if (bypassApproval && toolCall.tool == HarnessTool.MCP) sessionId to toolCall.id else null
         val toolMetadata = mutableMapOf<String, String>()
         val outcome = runCatching {
             if (!bypassApproval && sessionId.isNotBlank()) {
@@ -201,6 +202,9 @@ class ToolExecutor(
                         )
                     }
                     checkNotNull(repository) { "审批仓库未初始化" }
+                    if (toolCall.tool == HarnessTool.MCP && mcpManager?.pinApproval(sessionId, toolCall, workspace) != true) {
+                        return ToolResult(UUID.randomUUID().toString(), now, toolCall.id, false, "MCP 清单未核验或已失效，未发起审批。请先 inspect。")
+                    }
                     val request = approvalPolicyEngine.createRequest(sessionId, toolCall, workspace, decision, operationId)
                     repository.create(request)
                     eventBus?.emit(
@@ -231,13 +235,13 @@ class ToolExecutor(
                 val timeoutMs = top.wkbin.tianxuan.harness.guard.ToolTimeoutPolicy.timeoutFor(toolCall.tool)
                 try {
                     kotlinx.coroutines.withTimeout(timeoutMs) {
-                        executeTool(toolCall.tool, toolCall.args, toolCall.rawToolName, sessionId, workspace, progressReporter, operationId, toolMetadata)
+                        executeTool(toolCall.tool, toolCall.args, toolCall.rawToolName, toolCall.createdAt, approvalKey, sessionId, workspace, progressReporter, operationId, toolMetadata)
                     }
                 } catch (_: kotlinx.coroutines.TimeoutCancellationException) {
                     top.wkbin.tianxuan.harness.guard.ToolTimeoutPolicy.timeoutResult(toolCall.tool, timeoutMs)
                 }
             } else {
-                executeTool(toolCall.tool, toolCall.args, toolCall.rawToolName, sessionId, workspace, progressReporter, operationId, toolMetadata)
+                executeTool(toolCall.tool, toolCall.args, toolCall.rawToolName, toolCall.createdAt, approvalKey, sessionId, workspace, progressReporter, operationId, toolMetadata)
             }
         }.getOrElse { throwable ->
             if (throwable is CancellationException) throw throwable
@@ -367,6 +371,8 @@ class ToolExecutor(
         tool: HarnessTool,
         rawArgs: JsonObject,
         rawToolName: String?,
+        requestedAt: Long,
+        approvalKey: Pair<String, String>?,
         sessionId: String,
         workspace: String,
         progressReporter: (suspend (String) -> Unit)?,
@@ -469,10 +475,10 @@ class ToolExecutor(
                 subagentOrchestrator?.executeSubagents(args, sessionId) ?: (false to "未初始化子智能体编排器")
             }
             HarnessTool.MCP -> if (rawToolName == "use_capability") {
-                executeCapability(args, workspace)
+                executeCapability(args, workspace, requestedAt, approvalKey)
             } else {
                 // 兼容路径：对话历史/模型习惯中仍可能出现直接 mcp__ 调用（schema 已不再宣告）
-                mcpManager?.executeTool(rawToolName ?: "mcp", args, workspace) ?: (false to "未初始化 MCP 管理器")
+                mcpManager?.executeTool(rawToolName ?: "mcp", args, workspace, requestedAt, approvalKey) ?: (false to "未初始化 MCP 管理器")
             }
             HarnessTool.LOAD_SKILL -> {
                 // 按需技能加载：目录（元数据）常驻系统提示，命中后由模型主动拉取
@@ -1167,22 +1173,21 @@ class ToolExecutor(
     /**
      * use_capability 统一代理的分发：
      * - list：列出已启用的服务与缓存工具数，**不启动任何服务器进程**；
-     * - inspect：查看某服务的工具清单与参数（缓存为空时按需发现一次——模型必须拿到
-     *   完整清单才能构造 call；失败时回 getLastError 给出可读原因）；
-     * - call：按 (server, tool) 执行——未连接的服务在此按需启动并发现；
+     * - inspect：仅返回当前工作区的有效工具；不回传可能属于其他代的原始错误；
+     * - call：只接受当前工作区已核验的清单，不因调用自动发现新配置；
      * - decline：模型显式放弃某能力，确认即回。
      */
-    private suspend fun executeCapability(args: JsonObject, workspace: String): Pair<Boolean, String> {
+    private suspend fun executeCapability(args: JsonObject, workspace: String, requestedAt: Long, approvalKey: Pair<String, String>?): Pair<Boolean, String> {
         val manager = mcpManager ?: return false to "未初始化 MCP 管理器"
         val action = args.stringArg("action").orEmpty().trim().lowercase()
         return when (action) {
             "list" -> {
-                val summaries = manager.enabledServerSummaries()
+                val summaries = manager.enabledServerSummaries(workspace)
                 if (summaries.isEmpty()) {
                     false to "当前没有启用任何 MCP 服务。可在「设置 → MCP 插件与协议生态」启用内置能力或添加自定义服务。"
                 } else {
                     true to buildString {
-                        appendLine("已启用的 MCP 服务（未连接的服务在首次 call 时自动启动并发现工具）：")
+                        appendLine("已启用的 MCP 服务（先在当前工作区 inspect，再按审批规则调用）：")
                         summaries.forEach { summary ->
                             appendLine(
                                 "- ${summary.id} · ${summary.name} · 已缓存 ${summary.cachedToolCount} 个工具 · " +
@@ -1196,16 +1201,9 @@ class ToolExecutor(
             "inspect" -> {
                 val serverId = args.stringArg("server")?.trim().orEmpty()
                 if (serverId.isBlank()) return false to "inspect 需要 server 参数（先用 list 查看可用的服务 id）"
-                // 缓存为空 = 服务尚未连接过：按需发现一次（唯一会拉起进程的 inspect 场景——
-                // 模型无从得知未连接服务的工具名，必须给它完整清单才能构造 call）
-                var tools = manager.cachedToolsOf(serverId)
+                val tools = manager.discoverServerTools(serverId, workspace)
                 if (tools.isEmpty()) {
-                    tools = manager.discoverServerTools(serverId)
-                }
-                if (tools.isEmpty()) {
-                    val lastError = manager.getLastError(serverId)
-                    return false to "MCP[$serverId] 工具发现失败或服务不可用${lastError?.let { "：$it" } ?: "（未启用或不存在）"}。" +
-                        "可稍后重试 inspect，或检查该服务的设置与沙箱环境。"
+                    return false to "MCP[$serverId] 工具清单为空、已失效或服务不可用。请在设置中核对该服务和运行环境。"
                 }
                 val rendered = tools.joinToString("\n\n") { tool ->
                     buildString {
@@ -1230,7 +1228,7 @@ class ToolExecutor(
                     return false to "call 需要 server 与 tool 参数（先 inspect 查看可用的工具名与参数）"
                 }
                 val callArgs = args["arguments"] as? JsonObject ?: JsonObject(emptyMap())
-                manager.executeCapabilityTool(serverId, tool, callArgs, workspace)
+                manager.executeCapabilityTool(serverId, tool, callArgs, workspace, requestedAt, approvalKey)
             }
             "decline" -> {
                 val serverId = args.stringArg("server").orEmpty().trim()

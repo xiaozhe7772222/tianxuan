@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -102,6 +103,21 @@ class McpServerRepository(
         .map { rows -> rows.map { it.toModel(json, secretManager) } }
         .flowOn(Dispatchers.Default)
 
+    // 仅用于进程内缓存失效。即使用户快速关开、删后重建同名服务，也不复用旧清单。
+    private val revisions = ConcurrentHashMap<String, Long>()
+    fun revisionOf(id: String): Long = revisions[id] ?: 0L
+
+    suspend fun findById(id: String): McpServerConfig? = dao.findById(id)?.toModel(json, secretManager)
+
+    private suspend fun edit(id: String, write: suspend () -> Unit) {
+        try {
+            write()
+        } finally {
+            // Room 提交后即使上层协程取消，旧清单也必须失效。
+            revisions.merge(id, 1L, Long::plus)
+        }
+    }
+
     /** 只读快照，不触发预设初始化、联网或工具探测。 */
     suspend fun countEnabled(): Int = dao.countEnabled()
 
@@ -138,17 +154,17 @@ class McpServerRepository(
 
     suspend fun setEnabled(id: String, enabled: Boolean) {
         ensureInitialized()
-        dao.setEnabled(id, enabled)
+        edit(id) { dao.setEnabled(id, enabled) }
     }
 
     suspend fun save(server: McpServerConfig) {
         ensureInitialized()
-        dao.upsert(server.toEntity(json, secretManager))
+        edit(server.id) { dao.upsert(server.toEntity(json, secretManager)) }
     }
 
     suspend fun delete(id: String) {
         ensureInitialized()
-        dao.deleteCustom(id)
+        edit(id) { dao.deleteCustom(id) }
     }
 }
 

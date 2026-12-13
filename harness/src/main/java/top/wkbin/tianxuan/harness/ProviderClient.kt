@@ -1600,7 +1600,7 @@ class ProviderClient(
             ApiToolDefinition(
                 function = ApiFunctionDefinition(
                     name = "use_capability",
-                    description = "MCP 能力的统一代理入口：发现并调用已启用的 MCP 服务工具（内置浏览器/搜索等 + 用户添加的服务）。action=list 列出服务（不启动任何进程）；action=inspect + server 查看工具清单与参数；action=call + server + tool + arguments 执行（未连接的服务自动启动）；action=decline + server + tool 表示放弃该能力。",
+                    description = "MCP 能力的统一代理入口：发现并调用已启用的 MCP 服务工具（内置浏览器/搜索等 + 用户添加的服务）。action=list 列出服务（不启动任何进程）；action=inspect + server 查看当前工作区的工具清单与参数（无缓存时可能启动服务）；action=call + server + tool + arguments 只调用已核验的工具，清单失效后需重新 inspect，仍须遵守审批；action=decline + server + tool 表示放弃该能力。",
                     parameters = Json.parseToJsonElement(
                         """{"type":"object","properties":{"action":{"type":"string","enum":["list","inspect","call","decline"],"description":"list=列出服务；inspect=查看某服务的工具清单；call=调用工具；decline=放弃某能力"},"server":{"type":"string","description":"MCP 服务 id（list 时省略；inspect/call/decline 必填）"},"tool":{"type":"string","description":"目标工具名（call/decline 必填；inspect 省略则列出该服务全部工具）"},"arguments":{"type":"object","description":"call 时传给目标工具的参数对象，结构与 inspect 输出的参数 schema 一致"}},"required":["action"]}""",
                     ).jsonObject,
