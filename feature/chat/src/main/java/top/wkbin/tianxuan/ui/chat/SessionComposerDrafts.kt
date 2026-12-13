@@ -101,7 +101,14 @@ internal class SessionComposerDrafts<A>(
 
     fun input(text: String, owner: String = current().owner) = change(owner) { it.copy(text = text) }
 
-    fun restoreQueuedText(owner: String, text: String) = change(owner) {
+    fun appendStarter(owner: String, text: String) {
+        if (owner.isBlank() || text.isBlank() || owner != sessions.value || owner != current().owner) return
+        appendText(owner, text)
+    }
+
+    fun restoreQueuedText(owner: String, text: String) = appendText(owner, text)
+
+    private fun appendText(owner: String, text: String) = change(owner) {
         it.copy(text = if (it.text.isEmpty()) text else it.text + "\n\n" + text)
     }
 

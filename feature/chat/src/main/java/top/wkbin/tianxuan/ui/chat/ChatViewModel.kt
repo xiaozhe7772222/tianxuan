@@ -3,7 +3,6 @@ package top.wkbin.tianxuan.ui.chat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import top.wkbin.tianxuan.core.tools.AiProfileWriter
-import top.wkbin.tianxuan.core.model.ExecutionMode
 import top.wkbin.tianxuan.core.model.McpConnectionState
 import top.wkbin.tianxuan.core.model.ApprovalMode
 import top.wkbin.tianxuan.core.model.RunMode
@@ -61,6 +60,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.combine
@@ -89,9 +89,6 @@ data class WorkflowLaunchRequest(
     val projectName: String,
     val initialVariables: Map<String, String> = emptyMap(),
 )
-
-/** 空会话首屏的权限感知引导档位；决定开场提示卡的文案与色调。 */
-enum class OnboardingPrivilege { SANDBOX, SANDBOX_UNLOCKABLE, SHIZUKU_READY, ROOT_READY }
 
 class ChatViewModel(
     private val context: Context,
@@ -140,17 +137,12 @@ class ChatViewModel(
         "attachments" to pathManager.attachmentsDir,
     )
 
-    /** 空会话首屏权限感知引导：按实际特权状态给出不同玩法提示。 */
+    /** Keep the existing validity check, then track changes including revocation and fallback. */
     val privilegeOnboarding: StateFlow<OnboardingPrivilege?> =
-        flow { emit(privilegeManager.getPrivilegeInfo()) }
-            .map { info ->
-                when {
-                    info.mode == ExecutionMode.ROOT && info.modeActive -> OnboardingPrivilege.ROOT_READY
-                    info.mode == ExecutionMode.SHIZUKU && info.modeActive -> OnboardingPrivilege.SHIZUKU_READY
-                    info.shizukuAvailable || info.rootAvailable -> OnboardingPrivilege.SANDBOX_UNLOCKABLE
-                    else -> OnboardingPrivilege.SANDBOX
-                }
-            }
+        flow {
+            privilegeManager.getPrivilegeInfo()
+            emitAll(privilegeManager.state)
+        }.map { it.onboardingPrivilege() }
             .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     private val _eventHistory = MutableStateFlow<Map<String, List<HarnessEvent>>>(emptyMap())
@@ -900,14 +892,9 @@ class ChatViewModel(
         }
     }
 
-    fun applyQuickPhrase(phrase: top.wkbin.tianxuan.core.model.QuickPhrase) {
-        if (phrase.content.trim() == "/clear") {
-            setInput("")
-            createSession(context.getString(R.string.chat_new_session))
-            notifyNewSessionCreated()
-        } else {
-            setInput(phrase.content)
-        }
+    /** A starter is draft text, never a slash-command selection or an instruction to send. */
+    fun addStarter(owner: String, text: String) {
+        if (isForeground(owner) && messages.value.isEmpty()) drafts.appendStarter(owner, text)
     }
 
     /** /clear 会静默重建会话，用 Toast 明确告知用户上下文已重置 */

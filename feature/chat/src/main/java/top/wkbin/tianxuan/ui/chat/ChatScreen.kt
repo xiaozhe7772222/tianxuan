@@ -81,6 +81,7 @@ import top.wkbin.tianxuan.harness.UserMessage
 import top.wkbin.tianxuan.runtime.WorkspaceProject
 import top.wkbin.tianxuan.ui.components.MainDestination
 import top.wkbin.tianxuan.ui.components.RuntimeBottomBar
+import top.wkbin.tianxuan.ui.components.rememberWidthClass
 import top.wkbin.tianxuan.ui.components.liquidGlassContent
 import top.wkbin.tianxuan.ui.theme.LocalLiquidGlassBackdrop
 import androidx.compose.ui.layout.layout
@@ -111,7 +112,8 @@ private val REPOSITORY_HIGHLIGHT_TOOLS = setOf(
 
 @Composable
 private fun chatBottomInsets(bottomBarHeight: Dp): WindowInsets {
-    val bottomBarInsets = WindowInsets.navigationBars.add(WindowInsets(bottom = bottomBarHeight))
+    val reserved = if (rememberWidthClass().usesPermanentNav) 0.dp else bottomBarHeight
+    val bottomBarInsets = WindowInsets.navigationBars.add(WindowInsets(bottom = reserved))
     return bottomBarInsets.union(WindowInsets.ime)
 }
 
@@ -466,7 +468,8 @@ fun ChatScreen(
                     activeModel = activeModel,
                     onUpdateReasoning = viewModel::updateActiveModelReasoning,
                     quickPhrases = quickPhrases,
-                    onSelectPhrase = { if (viewModel.currentSessionId.value == renderedSession) viewModel.applyQuickPhrase(it) },
+                    onAddStarter = { viewModel.addStarter(renderedSession, it) },
+                    onChooseModel = { showModels = true },
                     activeCompaction = activeCompaction,
                     mcpRecommendations = mcpRecommendations,
                     onEnableMcpRecommendation = viewModel::enableMcpRecommendation,
@@ -529,9 +532,10 @@ fun ChatScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    TextButton(onClick = { rightPaneBrowser = false }) {
+                                    TextButton(onClick = { rightPaneBrowser = false }, modifier = Modifier.weight(1f)) {
                                         Text(
-                                            "终端",
+                                            stringResource(R.string.chat_pane_terminal),
+                                            maxLines = 1, overflow = TextOverflow.Ellipsis,
                                             fontWeight = if (rightPaneBrowser) FontWeight.Normal else FontWeight.Bold,
                                             color = if (rightPaneBrowser) {
                                                 MaterialTheme.colorScheme.onSurfaceVariant
@@ -540,9 +544,10 @@ fun ChatScreen(
                                             },
                                         )
                                     }
-                                    TextButton(onClick = { rightPaneBrowser = true }) {
+                                    TextButton(onClick = { rightPaneBrowser = true }, modifier = Modifier.weight(1f)) {
                                         Text(
-                                            "浏览器",
+                                            stringResource(R.string.chat_pane_browser),
+                                            maxLines = 1, overflow = TextOverflow.Ellipsis,
                                             fontWeight = if (rightPaneBrowser) FontWeight.Bold else FontWeight.Normal,
                                             color = if (rightPaneBrowser) {
                                                 MaterialTheme.colorScheme.primary
@@ -629,7 +634,7 @@ fun ChatScreen(
                 }
             }
 
-            if (LocalLiquidGlassBackdrop.current == null) {
+            if (!rememberWidthClass().usesPermanentNav && LocalLiquidGlassBackdrop.current == null) {
                 Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
                     RuntimeBottomBar(MainDestination.Agent, onNavigate)
                 }
@@ -851,7 +856,7 @@ fun ChatScreen(
 }
 
 @Composable
-private fun ChatPaneContent(
+internal fun ChatPaneContent(
     modifier: Modifier = Modifier,
     messages: List<HarnessMessage>,
     onboardingPrivilege: OnboardingPrivilege? = null,
@@ -917,7 +922,8 @@ private fun ChatPaneContent(
     onResolveQuestion: (String, String) -> Unit = { _, _ -> },
     contextUsage: ContextUsage = ContextUsage(),
     quickPhrases: List<QuickPhrase> = emptyList(),
-    onSelectPhrase: (QuickPhrase) -> Unit = {},
+    onAddStarter: (String) -> Unit,
+    onChooseModel: () -> Unit,
     onViewSubagentLanes: () -> Unit = {},
     subagentBranches: List<top.wkbin.tianxuan.harness.session.ConversationBranch> = emptyList(),
     onOpenSubagentBranch: (top.wkbin.tianxuan.harness.session.ConversationBranch) -> Unit = {},
@@ -952,8 +958,8 @@ private fun ChatPaneContent(
                 onNavigateToSettings = onNavigateToSettings,
                 knownMentionNames = knownMentionNames,
                 quickPhrases = quickPhrases,
-                onSelectPhrase = onSelectPhrase,
-                onSelectCommand = onApplyCommand,
+                onAddStarter = onAddStarter,
+                onChooseModel = if (activeModel?.model.isNullOrBlank()) onChooseModel else null,
                 onEditMessage = onEditMessage,
                 onDeleteMessage = onDeleteMessage,
                 onRewindMessage = onRewindMessage,
@@ -1166,7 +1172,7 @@ private fun ProactiveWorkflowBanner(
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                         modifier = Modifier.height(28.dp),
                     ) {
-                        Text("运行", style = MaterialTheme.typography.labelSmall)
+                        Text(stringResource(R.string.chat_run_workflow), style = MaterialTheme.typography.labelSmall)
                     }
                     IconButton(
                         onClick = { onDismiss(suggestion.workflowId) },

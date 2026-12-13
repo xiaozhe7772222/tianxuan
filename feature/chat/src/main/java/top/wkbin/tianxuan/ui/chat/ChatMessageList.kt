@@ -8,9 +8,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,7 +27,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -41,12 +38,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import top.wkbin.tianxuan.feature.chat.R
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import top.wkbin.tianxuan.harness.AssistantText
 import top.wkbin.tianxuan.harness.HarnessMessage
@@ -60,7 +54,6 @@ import top.wkbin.tianxuan.harness.ToolResult
 import top.wkbin.tianxuan.harness.UserMessage
 import top.wkbin.tianxuan.runtime.WorkspaceProject
 import top.wkbin.tianxuan.ui.components.IconTile
-import top.wkbin.tianxuan.ui.components.RuntimeIcon
 import top.wkbin.tianxuan.ui.components.RuntimeIconName
 import top.wkbin.tianxuan.ui.components.RuntimeCard
 import top.wkbin.tianxuan.ui.components.RuntimeCircularProgressIndicator as CircularProgressIndicator
@@ -70,7 +63,6 @@ import top.wkbin.tianxuan.core.model.QuickPhrase
 import top.wkbin.tianxuan.core.database.AgentApprovalRequestEntity
 import top.wkbin.tianxuan.core.database.AgentPlanEntity
 import top.wkbin.tianxuan.harness.compaction.CompactionSnapshot
-import top.wkbin.tianxuan.runtime.ProjectType
 
 /**
  * 工具卡片折叠状态 Saver：Map 本身不能存入 Bundle（rememberSaveable 会抛 IllegalArgumentException），
@@ -106,8 +98,8 @@ internal fun ChatMessageList(
     onNavigateToSettings: (() -> Unit)? = null,
     knownMentionNames: List<String>,
     quickPhrases: List<QuickPhrase>,
-    onSelectPhrase: (QuickPhrase) -> Unit,
-    onSelectCommand: (SlashCommandItem) -> Unit,
+    onAddStarter: (String) -> Unit,
+    onChooseModel: (() -> Unit)?,
     onEditMessage: (UserMessage) -> Unit,
     onDeleteMessage: (String) -> Unit,
     onCreateBranch: (String) -> Unit,
@@ -182,8 +174,8 @@ internal fun ChatMessageList(
                         workspaceProject = workspaceProject,
                         onboardingPrivilege = onboardingPrivilege,
                         quickPhrases = quickPhrases,
-                        onSelectPhrase = onSelectPhrase,
-                        onSelectCommand = onSelectCommand,
+                        onAddStarter = onAddStarter,
+                        onChooseModel = onChooseModel,
                     )
                 }
             }
@@ -341,175 +333,6 @@ private fun AssistantGenerationPlaceholder() {
             }
             CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp)
         }
-    }
-}
-
-@Composable
-internal fun EmptyChatGuidance(
-    workspaceProject: WorkspaceProject? = null,
-    onboardingPrivilege: OnboardingPrivilege? = null,
-    quickPhrases: List<QuickPhrase> = emptyList(),
-    onSelectPhrase: (QuickPhrase) -> Unit = {},
-    onSelectCommand: (SlashCommandItem) -> Unit,
-) {
-    val context = LocalContext.current
-    val enabledPhrases = remember(quickPhrases, workspaceProject) {
-        val active = quickPhrases.filter { it.isEnabled }
-        if (active.isEmpty()) emptyList()
-        else {
-            val projectType = workspaceProject?.projectType
-            val matched = when (projectType) {
-                ProjectType.ANDROID -> active.filter { it.targetProjectType == "ANDROID" || it.targetProjectType == null }
-                ProjectType.FLUTTER -> active.filter { it.targetProjectType == "FLUTTER" || it.targetProjectType == null }
-                ProjectType.REVERSE -> active.filter { it.targetProjectType == "REVERSE" || it.targetProjectType == null }
-                else -> active.filter { it.targetProjectType == null }
-            }
-            if (matched.isNotEmpty()) matched else active.take(4)
-        }
-    }
-
-    val quickCommands = remember(workspaceProject) {
-        when (workspaceProject?.projectType) {
-            ProjectType.ANDROID -> listOf(
-                SlashCommandItem("/android-check", context.getString(R.string.chat_android_check), context.getString(R.string.chat_android_check_description), context.getString(R.string.chat_android_check_prompt), RuntimeIconName.Check),
-                SlashCommandItem("/android-build-install", context.getString(R.string.chat_android_build), context.getString(R.string.chat_android_build_description), context.getString(R.string.chat_android_build_prompt), RuntimeIconName.Play),
-                SlashCommandItem("/android-debug", context.getString(R.string.chat_android_debug), context.getString(R.string.chat_android_debug_description), context.getString(R.string.chat_android_debug_prompt), RuntimeIconName.Alert),
-            )
-            ProjectType.FLUTTER -> listOf(
-                SlashCommandItem("/flutter-check", context.getString(R.string.chat_flutter_check), context.getString(R.string.chat_flutter_check_description), context.getString(R.string.chat_flutter_check_prompt), RuntimeIconName.Check),
-                SlashCommandItem("/flutter-build-install", context.getString(R.string.chat_flutter_build), context.getString(R.string.chat_flutter_build_description), context.getString(R.string.chat_flutter_build_prompt), RuntimeIconName.Play),
-                SlashCommandItem("/flutter-debug", context.getString(R.string.chat_flutter_debug), context.getString(R.string.chat_flutter_debug_description), context.getString(R.string.chat_flutter_debug_prompt), RuntimeIconName.Alert),
-            )
-            ProjectType.REVERSE -> listOf(
-                SlashCommandItem("/reverse-analyze", context.getString(R.string.chat_reverse_analyze), context.getString(R.string.chat_reverse_analyze_description), context.getString(R.string.chat_reverse_analyze_prompt), RuntimeIconName.Search),
-                SlashCommandItem("/reverse-decode", context.getString(R.string.chat_reverse_decode), context.getString(R.string.chat_reverse_decode_description), context.getString(R.string.chat_reverse_decode_prompt), RuntimeIconName.Code),
-            )
-            else -> SlashCommands.presetCommands(context).take(4)
-        }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        onboardingPrivilege?.let { privilege ->
-            val ready = privilege == OnboardingPrivilege.SHIZUKU_READY || privilege == OnboardingPrivilege.ROOT_READY
-            Surface(
-                color = if (ready) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    stringResource(
-                        when (privilege) {
-                            OnboardingPrivilege.SANDBOX -> R.string.chat_onboarding_sandbox
-                            OnboardingPrivilege.SANDBOX_UNLOCKABLE -> R.string.chat_onboarding_unlockable
-                            OnboardingPrivilege.SHIZUKU_READY -> R.string.chat_onboarding_shizuku
-                            OnboardingPrivilege.ROOT_READY -> R.string.chat_onboarding_root
-                        }
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (ready) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                )
-            }
-        }
-        Text(
-            stringResource(R.string.chat_agent_intro),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            stringResource(R.string.chat_quick_start),
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (enabledPhrases.isNotEmpty()) {
-                enabledPhrases.forEach { phrase ->
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = RoundedCornerShape(10.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onSelectPhrase(phrase) },
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            RuntimeIcon(parseIconName(phrase.iconName), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    phrase.title,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                                Text(
-                                    phrase.description.ifBlank { phrase.content },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
-                }
-            } else {
-                quickCommands.forEach { cmd ->
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = RoundedCornerShape(10.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onSelectCommand(cmd) },
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            RuntimeIcon(cmd.icon, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    cmd.command,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontFamily = FontFamily.Monospace,
-                                )
-                                Text(cmd.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-private fun parseIconName(name: String): RuntimeIconName {
-    return when (name.lowercase()) {
-        "play" -> RuntimeIconName.Play
-        "check" -> RuntimeIconName.Check
-        "alert" -> RuntimeIconName.Alert
-        "code" -> RuntimeIconName.Code
-        "plus" -> RuntimeIconName.Plus
-        "package" -> RuntimeIconName.Package
-        "search" -> RuntimeIconName.Search
-        "brain" -> RuntimeIconName.Brain
-        "bot" -> RuntimeIconName.Bot
-        "chat" -> RuntimeIconName.Chat
-        "refresh" -> RuntimeIconName.Refresh
-        "terminal" -> RuntimeIconName.Terminal
-        "tool", "wrench" -> RuntimeIconName.Wrench
-        else -> RuntimeIconName.Play
     }
 }
 
