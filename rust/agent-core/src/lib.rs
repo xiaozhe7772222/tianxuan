@@ -16,6 +16,7 @@ pub mod provider_sse;
 pub mod provider_stream;
 pub mod recovery;
 pub mod replay;
+pub mod session;
 pub mod status;
 pub mod task;
 pub mod tool;

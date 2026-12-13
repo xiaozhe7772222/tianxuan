@@ -1,0 +1,702 @@
+constructor	41	compactionManager	CompactionManager	-
+constructor	42	settingsDataStore	AgentPreferences	-
+constructor	43	systemPromptBuilder	SystemPromptBuilder	-
+constructor	44	sessionStore	SessionTreeStore	-
+constructor	45	memoryRecallSelector	MemoryRecallSelector	-
+constructor	46	agentApprovalRepository	AgentApprovalRepository	-
+constructor	48	knowledgeManager	KnowledgeManager?	null
+input	51	sessId	String	-
+input	52	model	ModelConfig	-
+input	53	workspacePath	String	-
+input	54	projectTypeOverride	String	""
+input	55	thinkingMode	Boolean	false
+input	56	sessionRunMode	String?	null
+input	57	onKnowledgeSources	(List<KnowledgeCitation>) -> Unit	{}
+model-field	580	provider	String	-
+model-field	581	model	String	-
+model-field	603	toolCallMode	ToolCallMode	ToolCallMode.NATIVE
+model-field	606	contextTokens	Int?	null
+model-field	611	compactionKeepRecentTokens	Int?	null
+model-field	613	compactionReserveTokens	Int?	null
+model-field	617	pureChatMode	Boolean	false
+model-field	619	visionEnabled	Boolean	true
+model-excluded	579	name	later-builder
+model-excluded	582	baseUrl	outside-gate
+model-excluded	583	apiKey	outside-gate
+model-excluded	585	apiKeys	outside-gate
+model-excluded	587	requestsPerMinutePerKey	outside-gate
+model-excluded	589	protocol	outside-gate
+model-excluded	591	temperature	outside-gate
+model-excluded	592	maxTokens	outside-gate
+model-excluded	593	topP	outside-gate
+model-excluded	595	reasoningMode	outside-gate
+model-excluded	597	reasoningEffort	outside-gate
+model-excluded	604	dynamicMcpTools	outside-gate
+model-excluded	615	customHeaders	outside-gate
+model-excluded	621	responseApiEnabled	outside-gate
+model-excluded	627	promptCachingEnabled	outside-gate
+model-excluded	629	promptCacheTtl1h	outside-gate
+compacted	60	summary	String?	null
+compacted	61	messages	List<HarnessMessage>	emptyList()
+compacted	66	branchSummaries	List<String>	emptyList()
+compacted	72	recallBlocks	Map<String, String>	emptyMap()
+compacted	79	sourceMaxSequence	Long	0L
+computed	82	summaryLayer	String	getter
+summary-request	95	systemPrompt	String	-
+summary-request	97	summaryLayer	String	-
+summary-request	98	toolCallMode	ToolCallMode	-
+summary-request	99	visionEnabled	Boolean	-
+summary-request	101	recallBlocks	Map<String, String>	emptyMap()
+summary-request	107	replayPrefix	List<HarnessMessage>	emptyList()
+read	contextCompactionEnabled	166	667	true
+read	contextFoldingRatioPercent	173	723	100
+read	contextBudgetTokens	172	713	128_000
+android-test	138	not-run	native injects system prompt and maps user and plain assistant
+android-test	159	not-run	native pairs answered tool calls onto assistant and emits tool role
+android-test	183	not-run	unanswered native tool calls are dropped silently
+android-test	195	not-run	historical assistant messages do not leak reasoning content to prevent reasoning loop
+android-test	208	not-run	tool-calling assistant messages must round-trip reasoning content for thinking mode
+android-test	228	not-run	json text converts tool results into user text messages
+android-test	252	not-run	images are stripped when vision disabled and kept when enabled
+android-test	263	not-run	capability events never reach the provider payload
+android-test	276	not-run	existing compaction summary is injected after the main system prompt
+android-test	290	not-run	persisted summary does not hide retained turns that still fit the model window
+android-test	305	not-run	pure chat skips even persisted history system prompts
+android-test	313	not-run	mcp rawToolName is preserved in native assistant tool calls
+android-test	353	not-run	recall suffix is persisted once and attached to user turn never system prompt
+android-test	373	not-run	historical recall suffix stays frozen when new memories arrive later
+android-test	406	not-run	plan board rides on user turn prefix block instead of system prompt
+android-test	421	not-run	plan alone can produce a prefix block even when no memory matches
+android-test	432	not-run	plan advance inside one turn does not rewrite the frozen prefix block
+android-test	444	not-run	next user turn picks up the advanced plan
+android-test	461	not-run	plan run mode injects the read-only contract into the system prompt
+android-test	475	not-run	missing session run mode falls back to the global default
+android-test	484	not-run	routed rule blocks accumulate across the session instead of following latest message
+android-test	500	not-run	skill mentioned once stays injected for the session
+android-test	533	not-run	unknown mentions never surface in another session with the same selection
+android-test	545	not-run	same id edits and enablement apply to catalog and body on next request
+android-test	571	not-run	longest skill alias persists across turns without activating its shorter prefix
+android-test	589	not-run	native disabled and json tool guidance never cross contaminate
+android-test	617	not-run	configured services are not treated as verified connections or grants
+android-test	637	not-run	custom template remains unchanged with one fresh catalog and real model macros
+android-test	665	not-run	blank custom prompt uses chosen address and default voice without overwriting settings
+android-test	686	not-run	split turn compaction bridges retained suffix with a leading user message
+model	0	["unknown","unlisted",null,null,null,true]
+model	1	["unknown","GPT-4o",null,7,1,false]
+model	2	["GOOGLE","unlisted",null,null,null,true]
+model	3	["anthropic","gpt-4o",-5,-3,-1,true]
+model	4	["unknown","unlisted",0,2147483647,-2147483648,true]
+model	5	["unknown","unlisted",15000,null,null,true]
+model	6	["unknown","unlisted",2147483647,4,2147483647,true]
+model	7	["unknown","unlisted",1,0,0,true]
+model	8	["unknown","unlisted",404,1,0,false]
+model	9	["deepseek","source/GPT-4.1:profile",null,null,null,true]
+prefs	0	[true,100,128000]
+prefs	1	[false,45,15000]
+prefs	2	[true,-5,-3]
+prefs	3	[true,250,2147483647]
+prefs	4	[false,0,0]
+prefs	5	[true,65,15000]
+history	0	user	["u0",0,"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",[]]
+history	1	assistant	["a0",1,"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",null,null,null,null,null,null,null,null,[]]
+history	2	user	["u1",2,"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",[]]
+history	3	assistant	["a1",3,"文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文文",null,null,null,null,null,null,null,null,[]]
+history	4	user	["u2",4,"now",[]]
+state	0	VVV
+state	1	VVF
+state	2	VVC
+state	3	VFV
+state	4	VFF
+state	5	VFC
+state	6	VCV
+state	7	VCF
+state	8	VCC
+state	9	FVV
+state	10	FVF
+state	11	FVC
+state	12	FFV
+state	13	FFF
+state	14	FFC
+state	15	FCV
+state	16	FCF
+state	17	FCC
+state	18	CVV
+state	19	CVF
+state	20	CVC
+state	21	CFV
+state	22	CFF
+state	23	CFC
+state	24	CCV
+state	25	CCF
+state	26	CCC
+expected	0	true,100,128000,NATIVE,6700,0
+expected	1	true,100,128000,JSON_TEXT,6700,0
+expected	2	true,100,128000,DISABLED,0,0
+expected	3	false,45,15000,NATIVE,6700,0
+expected	4	false,45,128000,NATIVE,6700,0
+expected	5	false,100,15000,NATIVE,6700,0
+expected	6	false,100,128000,NATIVE,6700,0
+expected	7	true,45,15000,NATIVE,6700,4
+expected	8	true,45,128000,NATIVE,6700,0
+expected	9	true,100,15000,NATIVE,6700,2
+expected	10	false,45,15000,JSON_TEXT,6700,0
+expected	11	false,45,128000,JSON_TEXT,6700,0
+expected	12	false,100,15000,JSON_TEXT,6700,0
+expected	13	false,100,128000,JSON_TEXT,6700,0
+expected	14	true,45,15000,JSON_TEXT,6700,4
+expected	15	true,45,128000,JSON_TEXT,6700,0
+expected	16	true,100,15000,JSON_TEXT,6700,2
+expected	17	false,45,15000,DISABLED,0,0
+expected	18	false,45,128000,DISABLED,0,0
+expected	19	false,100,15000,DISABLED,0,0
+expected	20	false,100,128000,DISABLED,0,0
+expected	21	true,45,15000,DISABLED,0,4
+expected	22	true,45,128000,DISABLED,0,0
+expected	23	true,100,15000,DISABLED,0,0
+expected	24	true,-5,1,NATIVE,6700,4
+expected	25	true,-5,128000,NATIVE,6700,4
+expected	26	true,100,1,NATIVE,6700,4
+expected	27	true,-5,1,JSON_TEXT,6700,4
+expected	28	true,-5,128000,JSON_TEXT,6700,4
+expected	29	true,100,1,JSON_TEXT,6700,4
+expected	30	true,-5,1,DISABLED,0,4
+expected	31	true,-5,128000,DISABLED,0,0
+expected	32	true,100,1,DISABLED,0,4
+expected	33	true,250,2000000,NATIVE,6700,0
+expected	34	true,250,128000,NATIVE,6700,0
+expected	35	true,100,2000000,NATIVE,6700,0
+expected	36	true,250,2000000,JSON_TEXT,6700,0
+expected	37	true,250,128000,JSON_TEXT,6700,0
+expected	38	true,100,2000000,JSON_TEXT,6700,0
+expected	39	true,250,2000000,DISABLED,0,0
+expected	40	true,250,128000,DISABLED,0,0
+expected	41	true,100,2000000,DISABLED,0,0
+expected	42	false,0,1,NATIVE,6700,0
+expected	43	false,0,128000,NATIVE,6700,0
+expected	44	false,100,1,NATIVE,6700,0
+expected	45	true,0,1,NATIVE,6700,4
+expected	46	true,0,128000,NATIVE,6700,4
+expected	47	false,0,1,JSON_TEXT,6700,0
+expected	48	false,0,128000,JSON_TEXT,6700,0
+expected	49	false,100,1,JSON_TEXT,6700,0
+expected	50	true,0,1,JSON_TEXT,6700,4
+expected	51	true,0,128000,JSON_TEXT,6700,4
+expected	52	false,0,1,DISABLED,0,0
+expected	53	false,0,128000,DISABLED,0,0
+expected	54	false,100,1,DISABLED,0,0
+expected	55	true,0,1,DISABLED,0,4
+expected	56	true,0,128000,DISABLED,0,0
+expected	57	true,65,15000,NATIVE,6700,4
+expected	58	true,65,128000,NATIVE,6700,0
+expected	59	true,65,15000,JSON_TEXT,6700,4
+expected	60	true,65,128000,JSON_TEXT,6700,0
+expected	61	true,65,15000,DISABLED,0,0
+expected	62	true,65,128000,DISABLED,0,0
+expected	63	true,-5,128000,NATIVE,6700,0
+expected	64	true,-5,128000,JSON_TEXT,6700,0
+expected	65	true,0,128000,NATIVE,6700,0
+expected	66	true,0,128000,JSON_TEXT,6700,0
+expected	67	true,100,1048576,NATIVE,6700,0
+expected	68	true,100,1048576,JSON_TEXT,6700,0
+expected	69	true,100,1048576,DISABLED,0,0
+expected	70	false,45,1048576,NATIVE,6700,0
+expected	71	false,100,1048576,NATIVE,6700,0
+expected	72	true,45,1048576,NATIVE,6700,0
+expected	73	false,45,1048576,JSON_TEXT,6700,0
+expected	74	false,100,1048576,JSON_TEXT,6700,0
+expected	75	true,45,1048576,JSON_TEXT,6700,0
+expected	76	false,45,1048576,DISABLED,0,0
+expected	77	false,100,1048576,DISABLED,0,0
+expected	78	true,45,1048576,DISABLED,0,0
+expected	79	true,-5,1048576,NATIVE,6700,0
+expected	80	true,-5,1048576,JSON_TEXT,6700,0
+expected	81	true,-5,1048576,DISABLED,0,0
+expected	82	true,250,1048576,NATIVE,6700,0
+expected	83	true,250,1048576,JSON_TEXT,6700,0
+expected	84	true,250,1048576,DISABLED,0,0
+expected	85	false,0,1048576,NATIVE,6700,0
+expected	86	true,0,1048576,NATIVE,6700,0
+expected	87	false,0,1048576,JSON_TEXT,6700,0
+expected	88	true,0,1048576,JSON_TEXT,6700,0
+expected	89	false,0,1048576,DISABLED,0,0
+expected	90	true,0,1048576,DISABLED,0,0
+expected	91	true,65,1048576,NATIVE,6700,0
+expected	92	true,65,1048576,JSON_TEXT,6700,0
+expected	93	true,65,1048576,DISABLED,0,0
+expected	94	false,45,1,NATIVE,6700,0
+expected	95	true,45,1,NATIVE,6700,4
+expected	96	false,45,1,JSON_TEXT,6700,0
+expected	97	true,45,1,JSON_TEXT,6700,4
+expected	98	false,45,1,DISABLED,0,0
+expected	99	true,45,1,DISABLED,0,4
+expected	100	true,250,1,NATIVE,6700,4
+expected	101	true,250,1,JSON_TEXT,6700,4
+expected	102	true,250,1,DISABLED,0,4
+expected	103	true,65,1,NATIVE,6700,4
+expected	104	true,65,1,JSON_TEXT,6700,4
+expected	105	true,65,1,DISABLED,0,4
+expected	106	true,100,1,NATIVE,6700,0
+expected	107	true,100,1,JSON_TEXT,6700,0
+expected	108	true,45,1,NATIVE,6700,0
+expected	109	true,45,1,JSON_TEXT,6700,0
+expected	110	true,-5,1,NATIVE,6700,0
+expected	111	true,-5,1,JSON_TEXT,6700,0
+expected	112	true,250,1,NATIVE,6700,0
+expected	113	true,250,1,JSON_TEXT,6700,0
+expected	114	true,0,1,NATIVE,6700,0
+expected	115	true,0,1,JSON_TEXT,6700,0
+expected	116	true,65,1,NATIVE,6700,0
+expected	117	true,65,1,JSON_TEXT,6700,0
+expected	118	true,-5,15000,NATIVE,6700,4
+expected	119	true,-5,15000,JSON_TEXT,6700,4
+expected	120	true,-5,15000,DISABLED,0,4
+expected	121	true,250,15000,NATIVE,6700,2
+expected	122	true,250,15000,JSON_TEXT,6700,2
+expected	123	true,250,15000,DISABLED,0,0
+expected	124	false,0,15000,NATIVE,6700,0
+expected	125	true,0,15000,NATIVE,6700,4
+expected	126	false,0,15000,JSON_TEXT,6700,0
+expected	127	true,0,15000,JSON_TEXT,6700,4
+expected	128	false,0,15000,DISABLED,0,0
+expected	129	true,0,15000,DISABLED,0,4
+expected	130	true,100,2000000,NATIVE,6700,4
+expected	131	true,100,2000000,JSON_TEXT,6700,4
+expected	132	true,100,2000000,DISABLED,0,4
+expected	133	false,45,2000000,NATIVE,6700,0
+expected	134	false,100,2000000,NATIVE,6700,0
+expected	135	true,45,2000000,NATIVE,6700,4
+expected	136	false,45,2000000,JSON_TEXT,6700,0
+expected	137	false,100,2000000,JSON_TEXT,6700,0
+expected	138	true,45,2000000,JSON_TEXT,6700,4
+expected	139	false,45,2000000,DISABLED,0,0
+expected	140	false,100,2000000,DISABLED,0,0
+expected	141	true,45,2000000,DISABLED,0,4
+expected	142	true,-5,2000000,NATIVE,6700,4
+expected	143	true,-5,2000000,JSON_TEXT,6700,4
+expected	144	true,-5,2000000,DISABLED,0,4
+expected	145	true,250,2000000,NATIVE,6700,4
+expected	146	true,250,2000000,JSON_TEXT,6700,4
+expected	147	true,250,2000000,DISABLED,0,4
+expected	148	false,0,2000000,NATIVE,6700,0
+expected	149	true,0,2000000,NATIVE,6700,4
+expected	150	false,0,2000000,JSON_TEXT,6700,0
+expected	151	true,0,2000000,JSON_TEXT,6700,4
+expected	152	false,0,2000000,DISABLED,0,0
+expected	153	true,0,2000000,DISABLED,0,4
+expected	154	true,65,2000000,NATIVE,6700,4
+expected	155	true,65,2000000,JSON_TEXT,6700,4
+expected	156	true,65,2000000,DISABLED,0,4
+expected	157	true,100,404,NATIVE,6700,4
+expected	158	true,100,404,JSON_TEXT,6700,4
+expected	159	true,100,404,DISABLED,0,0
+expected	160	false,45,404,NATIVE,6700,0
+expected	161	false,100,404,NATIVE,6700,0
+expected	162	true,45,404,NATIVE,6700,4
+expected	163	false,45,404,JSON_TEXT,6700,0
+expected	164	false,100,404,JSON_TEXT,6700,0
+expected	165	true,45,404,JSON_TEXT,6700,4
+expected	166	false,45,404,DISABLED,0,0
+expected	167	false,100,404,DISABLED,0,0
+expected	168	true,45,404,DISABLED,0,4
+expected	169	true,-5,404,NATIVE,6700,4
+expected	170	true,-5,404,JSON_TEXT,6700,4
+expected	171	true,-5,404,DISABLED,0,4
+expected	172	true,250,404,NATIVE,6700,4
+expected	173	true,250,404,JSON_TEXT,6700,4
+expected	174	true,250,404,DISABLED,0,0
+expected	175	false,0,404,NATIVE,6700,0
+expected	176	true,0,404,NATIVE,6700,4
+expected	177	false,0,404,JSON_TEXT,6700,0
+expected	178	true,0,404,JSON_TEXT,6700,4
+expected	179	false,0,404,DISABLED,0,0
+expected	180	true,0,404,DISABLED,0,4
+expected	181	true,65,404,NATIVE,6700,4
+expected	182	true,65,404,JSON_TEXT,6700,4
+expected	183	true,65,404,DISABLED,0,0
+expected	184	true,100,1047576,NATIVE,6700,0
+expected	185	true,100,1047576,JSON_TEXT,6700,0
+expected	186	true,100,1047576,DISABLED,0,0
+expected	187	false,45,1047576,NATIVE,6700,0
+expected	188	false,100,1047576,NATIVE,6700,0
+expected	189	true,45,1047576,NATIVE,6700,0
+expected	190	false,45,1047576,JSON_TEXT,6700,0
+expected	191	false,100,1047576,JSON_TEXT,6700,0
+expected	192	true,45,1047576,JSON_TEXT,6700,0
+expected	193	false,45,1047576,DISABLED,0,0
+expected	194	false,100,1047576,DISABLED,0,0
+expected	195	true,45,1047576,DISABLED,0,0
+expected	196	true,-5,1047576,NATIVE,6700,0
+expected	197	true,-5,1047576,JSON_TEXT,6700,0
+expected	198	true,-5,1047576,DISABLED,0,0
+expected	199	true,250,1047576,NATIVE,6700,0
+expected	200	true,250,1047576,JSON_TEXT,6700,0
+expected	201	true,250,1047576,DISABLED,0,0
+expected	202	false,0,1047576,NATIVE,6700,0
+expected	203	true,0,1047576,NATIVE,6700,0
+expected	204	false,0,1047576,JSON_TEXT,6700,0
+expected	205	true,0,1047576,JSON_TEXT,6700,0
+expected	206	false,0,1047576,DISABLED,0,0
+expected	207	true,0,1047576,DISABLED,0,0
+expected	208	true,65,1047576,NATIVE,6700,0
+expected	209	true,65,1047576,JSON_TEXT,6700,0
+expected	210	true,65,1047576,DISABLED,0,0
+matrix	0	0	false	NATIVE	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+matrix	0	0	false	JSON_TEXT	1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+matrix	0	0	false	DISABLED	2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
+matrix	0	0	true	NATIVE	2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
+matrix	0	0	true	JSON_TEXT	2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
+matrix	0	0	true	DISABLED	2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
+matrix	0	1	false	NATIVE	3,4,4,5,6,6,5,6,6,7,8,8,9,0,0,9,0,0,7,8,8,9,0,0,9,0,0
+matrix	0	1	false	JSON_TEXT	10,11,11,12,13,13,12,13,13,14,15,15,16,1,1,16,1,1,14,15,15,16,1,1,16,1,1
+matrix	0	1	false	DISABLED	17,18,18,19,20,20,19,20,20,21,22,22,23,2,2,23,2,2,21,22,22,23,2,2,23,2,2
+matrix	0	1	true	NATIVE	17,18,18,19,20,20,19,20,20,21,22,22,23,2,2,23,2,2,21,22,22,23,2,2,23,2,2
+matrix	0	1	true	JSON_TEXT	17,18,18,19,20,20,19,20,20,21,22,22,23,2,2,23,2,2,21,22,22,23,2,2,23,2,2
+matrix	0	1	true	DISABLED	17,18,18,19,20,20,19,20,20,21,22,22,23,2,2,23,2,2,21,22,22,23,2,2,23,2,2
+matrix	0	2	false	NATIVE	24,25,25,26,0,0,26,0,0,24,25,25,26,0,0,26,0,0,24,25,25,26,0,0,26,0,0
+matrix	0	2	false	JSON_TEXT	27,28,28,29,1,1,29,1,1,27,28,28,29,1,1,29,1,1,27,28,28,29,1,1,29,1,1
+matrix	0	2	false	DISABLED	30,31,31,32,2,2,32,2,2,30,31,31,32,2,2,32,2,2,30,31,31,32,2,2,32,2,2
+matrix	0	2	true	NATIVE	30,31,31,32,2,2,32,2,2,30,31,31,32,2,2,32,2,2,30,31,31,32,2,2,32,2,2
+matrix	0	2	true	JSON_TEXT	30,31,31,32,2,2,32,2,2,30,31,31,32,2,2,32,2,2,30,31,31,32,2,2,32,2,2
+matrix	0	2	true	DISABLED	30,31,31,32,2,2,32,2,2,30,31,31,32,2,2,32,2,2,30,31,31,32,2,2,32,2,2
+matrix	0	3	false	NATIVE	33,34,34,35,0,0,35,0,0,33,34,34,35,0,0,35,0,0,33,34,34,35,0,0,35,0,0
+matrix	0	3	false	JSON_TEXT	36,37,37,38,1,1,38,1,1,36,37,37,38,1,1,38,1,1,36,37,37,38,1,1,38,1,1
+matrix	0	3	false	DISABLED	39,40,40,41,2,2,41,2,2,39,40,40,41,2,2,41,2,2,39,40,40,41,2,2,41,2,2
+matrix	0	3	true	NATIVE	39,40,40,41,2,2,41,2,2,39,40,40,41,2,2,41,2,2,39,40,40,41,2,2,41,2,2
+matrix	0	3	true	JSON_TEXT	39,40,40,41,2,2,41,2,2,39,40,40,41,2,2,41,2,2,39,40,40,41,2,2,41,2,2
+matrix	0	3	true	DISABLED	39,40,40,41,2,2,41,2,2,39,40,40,41,2,2,41,2,2,39,40,40,41,2,2,41,2,2
+matrix	0	4	false	NATIVE	42,43,43,44,6,6,44,6,6,45,46,46,26,0,0,26,0,0,45,46,46,26,0,0,26,0,0
+matrix	0	4	false	JSON_TEXT	47,48,48,49,13,13,49,13,13,50,51,51,29,1,1,29,1,1,50,51,51,29,1,1,29,1,1
+matrix	0	4	false	DISABLED	52,53,53,54,20,20,54,20,20,55,56,56,32,2,2,32,2,2,55,56,56,32,2,2,32,2,2
+matrix	0	4	true	NATIVE	52,53,53,54,20,20,54,20,20,55,56,56,32,2,2,32,2,2,55,56,56,32,2,2,32,2,2
+matrix	0	4	true	JSON_TEXT	52,53,53,54,20,20,54,20,20,55,56,56,32,2,2,32,2,2,55,56,56,32,2,2,32,2,2
+matrix	0	4	true	DISABLED	52,53,53,54,20,20,54,20,20,55,56,56,32,2,2,32,2,2,55,56,56,32,2,2,32,2,2
+matrix	0	5	false	NATIVE	57,58,58,9,0,0,9,0,0,57,58,58,9,0,0,9,0,0,57,58,58,9,0,0,9,0,0
+matrix	0	5	false	JSON_TEXT	59,60,60,16,1,1,16,1,1,59,60,60,16,1,1,16,1,1,59,60,60,16,1,1,16,1,1
+matrix	0	5	false	DISABLED	61,62,62,23,2,2,23,2,2,61,62,62,23,2,2,23,2,2,61,62,62,23,2,2,23,2,2
+matrix	0	5	true	NATIVE	61,62,62,23,2,2,23,2,2,61,62,62,23,2,2,23,2,2,61,62,62,23,2,2,23,2,2
+matrix	0	5	true	JSON_TEXT	61,62,62,23,2,2,23,2,2,61,62,62,23,2,2,23,2,2,61,62,62,23,2,2,23,2,2
+matrix	0	5	true	DISABLED	61,62,62,23,2,2,23,2,2,61,62,62,23,2,2,23,2,2,61,62,62,23,2,2,23,2,2
+matrix	1	0	false	NATIVE	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+matrix	1	0	false	JSON_TEXT	1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+matrix	1	0	false	DISABLED	2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
+matrix	1	0	true	NATIVE	2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
+matrix	1	0	true	JSON_TEXT	2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
+matrix	1	0	true	DISABLED	2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
+matrix	1	1	false	NATIVE	4,4,4,6,6,6,6,6,6,8,8,8,0,0,0,0,0,0,8,8,8,0,0,0,0,0,0
+matrix	1	1	false	JSON_TEXT	11,11,11,13,13,13,13,13,13,15,15,15,1,1,1,1,1,1,15,15,15,1,1,1,1,1,1
+matrix	1	1	false	DISABLED	18,18,18,20,20,20,20,20,20,22,22,22,2,2,2,2,2,2,22,22,22,2,2,2,2,2,2
+matrix	1	1	true	NATIVE	18,18,18,20,20,20,20,20,20,22,22,22,2,2,2,2,2,2,22,22,22,2,2,2,2,2,2
+matrix	1	1	true	JSON_TEXT	18,18,18,20,20,20,20,20,20,22,22,22,2,2,2,2,2,2,22,22,22,2,2,2,2,2,2
+matrix	1	1	true	DISABLED	18,18,18,20,20,20,20,20,20,22,22,22,2,2,2,2,2,2,22,22,22,2,2,2,2,2,2
+matrix	1	2	false	NATIVE	63,63,63,0,0,0,0,0,0,63,63,63,0,0,0,0,0,0,63,63,63,0,0,0,0,0,0
+matrix	1	2	false	JSON_TEXT	64,64,64,1,1,1,1,1,1,64,64,64,1,1,1,1,1,1,64,64,64,1,1,1,1,1,1
+matrix	1	2	false	DISABLED	31,31,31,2,2,2,2,2,2,31,31,31,2,2,2,2,2,2,31,31,31,2,2,2,2,2,2
+matrix	1	2	true	NATIVE	31,31,31,2,2,2,2,2,2,31,31,31,2,2,2,2,2,2,31,31,31,2,2,2,2,2,2
+matrix	1	2	true	JSON_TEXT	31,31,31,2,2,2,2,2,2,31,31,31,2,2,2,2,2,2,31,31,31,2,2,2,2,2,2
+matrix	1	2	true	DISABLED	31,31,31,2,2,2,2,2,2,31,31,31,2,2,2,2,2,2,31,31,31,2,2,2,2,2,2
+matrix	1	3	false	NATIVE	34,34,34,0,0,0,0,0,0,34,34,34,0,0,0,0,0,0,34,34,34,0,0,0,0,0,0
+matrix	1	3	false	JSON_TEXT	37,37,37,1,1,1,1,1,1,37,37,37,1,1,1,1,1,1,37,37,37,1,1,1,1,1,1
+matrix	1	3	false	DISABLED	40,40,40,2,2,2,2,2,2,40,40,40,2,2,2,2,2,2,40,40,40,2,2,2,2,2,2
+matrix	1	3	true	NATIVE	40,40,40,2,2,2,2,2,2,40,40,40,2,2,2,2,2,2,40,40,40,2,2,2,2,2,2
+matrix	1	3	true	JSON_TEXT	40,40,40,2,2,2,2,2,2,40,40,40,2,2,2,2,2,2,40,40,40,2,2,2,2,2,2
+matrix	1	3	true	DISABLED	40,40,40,2,2,2,2,2,2,40,40,40,2,2,2,2,2,2,40,40,40,2,2,2,2,2,2
+matrix	1	4	false	NATIVE	43,43,43,6,6,6,6,6,6,65,65,65,0,0,0,0,0,0,65,65,65,0,0,0,0,0,0
+matrix	1	4	false	JSON_TEXT	48,48,48,13,13,13,13,13,13,66,66,66,1,1,1,1,1,1,66,66,66,1,1,1,1,1,1
+matrix	1	4	false	DISABLED	53,53,53,20,20,20,20,20,20,56,56,56,2,2,2,2,2,2,56,56,56,2,2,2,2,2,2
+matrix	1	4	true	NATIVE	53,53,53,20,20,20,20,20,20,56,56,56,2,2,2,2,2,2,56,56,56,2,2,2,2,2,2
+matrix	1	4	true	JSON_TEXT	53,53,53,20,20,20,20,20,20,56,56,56,2,2,2,2,2,2,56,56,56,2,2,2,2,2,2
+matrix	1	4	true	DISABLED	53,53,53,20,20,20,20,20,20,56,56,56,2,2,2,2,2,2,56,56,56,2,2,2,2,2,2
+matrix	1	5	false	NATIVE	58,58,58,0,0,0,0,0,0,58,58,58,0,0,0,0,0,0,58,58,58,0,0,0,0,0,0
+matrix	1	5	false	JSON_TEXT	60,60,60,1,1,1,1,1,1,60,60,60,1,1,1,1,1,1,60,60,60,1,1,1,1,1,1
+matrix	1	5	false	DISABLED	62,62,62,2,2,2,2,2,2,62,62,62,2,2,2,2,2,2,62,62,62,2,2,2,2,2,2
+matrix	1	5	true	NATIVE	62,62,62,2,2,2,2,2,2,62,62,62,2,2,2,2,2,2,62,62,62,2,2,2,2,2,2
+matrix	1	5	true	JSON_TEXT	62,62,62,2,2,2,2,2,2,62,62,62,2,2,2,2,2,2,62,62,62,2,2,2,2,2,2
+matrix	1	5	true	DISABLED	62,62,62,2,2,2,2,2,2,62,62,62,2,2,2,2,2,2,62,62,62,2,2,2,2,2,2
+matrix	2	0	false	NATIVE	67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67
+matrix	2	0	false	JSON_TEXT	68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68
+matrix	2	0	false	DISABLED	69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69
+matrix	2	0	true	NATIVE	69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69
+matrix	2	0	true	JSON_TEXT	69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69
+matrix	2	0	true	DISABLED	69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69
+matrix	2	1	false	NATIVE	70,70,70,71,71,71,71,71,71,72,72,72,67,67,67,67,67,67,72,72,72,67,67,67,67,67,67
+matrix	2	1	false	JSON_TEXT	73,73,73,74,74,74,74,74,74,75,75,75,68,68,68,68,68,68,75,75,75,68,68,68,68,68,68
+matrix	2	1	false	DISABLED	76,76,76,77,77,77,77,77,77,78,78,78,69,69,69,69,69,69,78,78,78,69,69,69,69,69,69
+matrix	2	1	true	NATIVE	76,76,76,77,77,77,77,77,77,78,78,78,69,69,69,69,69,69,78,78,78,69,69,69,69,69,69
+matrix	2	1	true	JSON_TEXT	76,76,76,77,77,77,77,77,77,78,78,78,69,69,69,69,69,69,78,78,78,69,69,69,69,69,69
+matrix	2	1	true	DISABLED	76,76,76,77,77,77,77,77,77,78,78,78,69,69,69,69,69,69,78,78,78,69,69,69,69,69,69
+matrix	2	2	false	NATIVE	79,79,79,67,67,67,67,67,67,79,79,79,67,67,67,67,67,67,79,79,79,67,67,67,67,67,67
+matrix	2	2	false	JSON_TEXT	80,80,80,68,68,68,68,68,68,80,80,80,68,68,68,68,68,68,80,80,80,68,68,68,68,68,68
+matrix	2	2	false	DISABLED	81,81,81,69,69,69,69,69,69,81,81,81,69,69,69,69,69,69,81,81,81,69,69,69,69,69,69
+matrix	2	2	true	NATIVE	81,81,81,69,69,69,69,69,69,81,81,81,69,69,69,69,69,69,81,81,81,69,69,69,69,69,69
+matrix	2	2	true	JSON_TEXT	81,81,81,69,69,69,69,69,69,81,81,81,69,69,69,69,69,69,81,81,81,69,69,69,69,69,69
+matrix	2	2	true	DISABLED	81,81,81,69,69,69,69,69,69,81,81,81,69,69,69,69,69,69,81,81,81,69,69,69,69,69,69
+matrix	2	3	false	NATIVE	82,82,82,67,67,67,67,67,67,82,82,82,67,67,67,67,67,67,82,82,82,67,67,67,67,67,67
+matrix	2	3	false	JSON_TEXT	83,83,83,68,68,68,68,68,68,83,83,83,68,68,68,68,68,68,83,83,83,68,68,68,68,68,68
+matrix	2	3	false	DISABLED	84,84,84,69,69,69,69,69,69,84,84,84,69,69,69,69,69,69,84,84,84,69,69,69,69,69,69
+matrix	2	3	true	NATIVE	84,84,84,69,69,69,69,69,69,84,84,84,69,69,69,69,69,69,84,84,84,69,69,69,69,69,69
+matrix	2	3	true	JSON_TEXT	84,84,84,69,69,69,69,69,69,84,84,84,69,69,69,69,69,69,84,84,84,69,69,69,69,69,69
+matrix	2	3	true	DISABLED	84,84,84,69,69,69,69,69,69,84,84,84,69,69,69,69,69,69,84,84,84,69,69,69,69,69,69
+matrix	2	4	false	NATIVE	85,85,85,71,71,71,71,71,71,86,86,86,67,67,67,67,67,67,86,86,86,67,67,67,67,67,67
+matrix	2	4	false	JSON_TEXT	87,87,87,74,74,74,74,74,74,88,88,88,68,68,68,68,68,68,88,88,88,68,68,68,68,68,68
+matrix	2	4	false	DISABLED	89,89,89,77,77,77,77,77,77,90,90,90,69,69,69,69,69,69,90,90,90,69,69,69,69,69,69
+matrix	2	4	true	NATIVE	89,89,89,77,77,77,77,77,77,90,90,90,69,69,69,69,69,69,90,90,90,69,69,69,69,69,69
+matrix	2	4	true	JSON_TEXT	89,89,89,77,77,77,77,77,77,90,90,90,69,69,69,69,69,69,90,90,90,69,69,69,69,69,69
+matrix	2	4	true	DISABLED	89,89,89,77,77,77,77,77,77,90,90,90,69,69,69,69,69,69,90,90,90,69,69,69,69,69,69
+matrix	2	5	false	NATIVE	91,91,91,67,67,67,67,67,67,91,91,91,67,67,67,67,67,67,91,91,91,67,67,67,67,67,67
+matrix	2	5	false	JSON_TEXT	92,92,92,68,68,68,68,68,68,92,92,92,68,68,68,68,68,68,92,92,92,68,68,68,68,68,68
+matrix	2	5	false	DISABLED	93,93,93,69,69,69,69,69,69,93,93,93,69,69,69,69,69,69,93,93,93,69,69,69,69,69,69
+matrix	2	5	true	NATIVE	93,93,93,69,69,69,69,69,69,93,93,93,69,69,69,69,69,69,93,93,93,69,69,69,69,69,69
+matrix	2	5	true	JSON_TEXT	93,93,93,69,69,69,69,69,69,93,93,93,69,69,69,69,69,69,93,93,93,69,69,69,69,69,69
+matrix	2	5	true	DISABLED	93,93,93,69,69,69,69,69,69,93,93,93,69,69,69,69,69,69,93,93,93,69,69,69,69,69,69
+matrix	3	0	false	NATIVE	26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26
+matrix	3	0	false	JSON_TEXT	29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29
+matrix	3	0	false	DISABLED	32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
+matrix	3	0	true	NATIVE	32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
+matrix	3	0	true	JSON_TEXT	32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
+matrix	3	0	true	DISABLED	32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
+matrix	3	1	false	NATIVE	94,94,94,44,44,44,44,44,44,95,95,95,26,26,26,26,26,26,95,95,95,26,26,26,26,26,26
+matrix	3	1	false	JSON_TEXT	96,96,96,49,49,49,49,49,49,97,97,97,29,29,29,29,29,29,97,97,97,29,29,29,29,29,29
+matrix	3	1	false	DISABLED	98,98,98,54,54,54,54,54,54,99,99,99,32,32,32,32,32,32,99,99,99,32,32,32,32,32,32
+matrix	3	1	true	NATIVE	98,98,98,54,54,54,54,54,54,99,99,99,32,32,32,32,32,32,99,99,99,32,32,32,32,32,32
+matrix	3	1	true	JSON_TEXT	98,98,98,54,54,54,54,54,54,99,99,99,32,32,32,32,32,32,99,99,99,32,32,32,32,32,32
+matrix	3	1	true	DISABLED	98,98,98,54,54,54,54,54,54,99,99,99,32,32,32,32,32,32,99,99,99,32,32,32,32,32,32
+matrix	3	2	false	NATIVE	24,24,24,26,26,26,26,26,26,24,24,24,26,26,26,26,26,26,24,24,24,26,26,26,26,26,26
+matrix	3	2	false	JSON_TEXT	27,27,27,29,29,29,29,29,29,27,27,27,29,29,29,29,29,29,27,27,27,29,29,29,29,29,29
+matrix	3	2	false	DISABLED	30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32
+matrix	3	2	true	NATIVE	30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32
+matrix	3	2	true	JSON_TEXT	30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32
+matrix	3	2	true	DISABLED	30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32
+matrix	3	3	false	NATIVE	100,100,100,26,26,26,26,26,26,100,100,100,26,26,26,26,26,26,100,100,100,26,26,26,26,26,26
+matrix	3	3	false	JSON_TEXT	101,101,101,29,29,29,29,29,29,101,101,101,29,29,29,29,29,29,101,101,101,29,29,29,29,29,29
+matrix	3	3	false	DISABLED	102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32
+matrix	3	3	true	NATIVE	102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32
+matrix	3	3	true	JSON_TEXT	102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32
+matrix	3	3	true	DISABLED	102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32
+matrix	3	4	false	NATIVE	42,42,42,44,44,44,44,44,44,45,45,45,26,26,26,26,26,26,45,45,45,26,26,26,26,26,26
+matrix	3	4	false	JSON_TEXT	47,47,47,49,49,49,49,49,49,50,50,50,29,29,29,29,29,29,50,50,50,29,29,29,29,29,29
+matrix	3	4	false	DISABLED	52,52,52,54,54,54,54,54,54,55,55,55,32,32,32,32,32,32,55,55,55,32,32,32,32,32,32
+matrix	3	4	true	NATIVE	52,52,52,54,54,54,54,54,54,55,55,55,32,32,32,32,32,32,55,55,55,32,32,32,32,32,32
+matrix	3	4	true	JSON_TEXT	52,52,52,54,54,54,54,54,54,55,55,55,32,32,32,32,32,32,55,55,55,32,32,32,32,32,32
+matrix	3	4	true	DISABLED	52,52,52,54,54,54,54,54,54,55,55,55,32,32,32,32,32,32,55,55,55,32,32,32,32,32,32
+matrix	3	5	false	NATIVE	103,103,103,26,26,26,26,26,26,103,103,103,26,26,26,26,26,26,103,103,103,26,26,26,26,26,26
+matrix	3	5	false	JSON_TEXT	104,104,104,29,29,29,29,29,29,104,104,104,29,29,29,29,29,29,104,104,104,29,29,29,29,29,29
+matrix	3	5	false	DISABLED	105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32
+matrix	3	5	true	NATIVE	105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32
+matrix	3	5	true	JSON_TEXT	105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32
+matrix	3	5	true	DISABLED	105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32
+matrix	4	0	false	NATIVE	106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106
+matrix	4	0	false	JSON_TEXT	107,107,107,107,107,107,107,107,107,107,107,107,107,107,107,107,107,107,107,107,107,107,107,107,107,107,107
+matrix	4	0	false	DISABLED	32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
+matrix	4	0	true	NATIVE	32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
+matrix	4	0	true	JSON_TEXT	32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
+matrix	4	0	true	DISABLED	32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
+matrix	4	1	false	NATIVE	94,94,94,44,44,44,44,44,44,108,108,108,106,106,106,106,106,106,108,108,108,106,106,106,106,106,106
+matrix	4	1	false	JSON_TEXT	96,96,96,49,49,49,49,49,49,109,109,109,107,107,107,107,107,107,109,109,109,107,107,107,107,107,107
+matrix	4	1	false	DISABLED	98,98,98,54,54,54,54,54,54,99,99,99,32,32,32,32,32,32,99,99,99,32,32,32,32,32,32
+matrix	4	1	true	NATIVE	98,98,98,54,54,54,54,54,54,99,99,99,32,32,32,32,32,32,99,99,99,32,32,32,32,32,32
+matrix	4	1	true	JSON_TEXT	98,98,98,54,54,54,54,54,54,99,99,99,32,32,32,32,32,32,99,99,99,32,32,32,32,32,32
+matrix	4	1	true	DISABLED	98,98,98,54,54,54,54,54,54,99,99,99,32,32,32,32,32,32,99,99,99,32,32,32,32,32,32
+matrix	4	2	false	NATIVE	110,110,110,106,106,106,106,106,106,110,110,110,106,106,106,106,106,106,110,110,110,106,106,106,106,106,106
+matrix	4	2	false	JSON_TEXT	111,111,111,107,107,107,107,107,107,111,111,111,107,107,107,107,107,107,111,111,111,107,107,107,107,107,107
+matrix	4	2	false	DISABLED	30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32
+matrix	4	2	true	NATIVE	30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32
+matrix	4	2	true	JSON_TEXT	30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32
+matrix	4	2	true	DISABLED	30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32
+matrix	4	3	false	NATIVE	112,112,112,106,106,106,106,106,106,112,112,112,106,106,106,106,106,106,112,112,112,106,106,106,106,106,106
+matrix	4	3	false	JSON_TEXT	113,113,113,107,107,107,107,107,107,113,113,113,107,107,107,107,107,107,113,113,113,107,107,107,107,107,107
+matrix	4	3	false	DISABLED	102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32
+matrix	4	3	true	NATIVE	102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32
+matrix	4	3	true	JSON_TEXT	102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32
+matrix	4	3	true	DISABLED	102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32
+matrix	4	4	false	NATIVE	42,42,42,44,44,44,44,44,44,114,114,114,106,106,106,106,106,106,114,114,114,106,106,106,106,106,106
+matrix	4	4	false	JSON_TEXT	47,47,47,49,49,49,49,49,49,115,115,115,107,107,107,107,107,107,115,115,115,107,107,107,107,107,107
+matrix	4	4	false	DISABLED	52,52,52,54,54,54,54,54,54,55,55,55,32,32,32,32,32,32,55,55,55,32,32,32,32,32,32
+matrix	4	4	true	NATIVE	52,52,52,54,54,54,54,54,54,55,55,55,32,32,32,32,32,32,55,55,55,32,32,32,32,32,32
+matrix	4	4	true	JSON_TEXT	52,52,52,54,54,54,54,54,54,55,55,55,32,32,32,32,32,32,55,55,55,32,32,32,32,32,32
+matrix	4	4	true	DISABLED	52,52,52,54,54,54,54,54,54,55,55,55,32,32,32,32,32,32,55,55,55,32,32,32,32,32,32
+matrix	4	5	false	NATIVE	116,116,116,106,106,106,106,106,106,116,116,116,106,106,106,106,106,106,116,116,116,106,106,106,106,106,106
+matrix	4	5	false	JSON_TEXT	117,117,117,107,107,107,107,107,107,117,117,117,107,107,107,107,107,107,117,117,117,107,107,107,107,107,107
+matrix	4	5	false	DISABLED	105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32
+matrix	4	5	true	NATIVE	105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32
+matrix	4	5	true	JSON_TEXT	105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32
+matrix	4	5	true	DISABLED	105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32
+matrix	5	0	false	NATIVE	9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9
+matrix	5	0	false	JSON_TEXT	16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16
+matrix	5	0	false	DISABLED	23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23
+matrix	5	0	true	NATIVE	23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23
+matrix	5	0	true	JSON_TEXT	23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23
+matrix	5	0	true	DISABLED	23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23
+matrix	5	1	false	NATIVE	3,3,3,5,5,5,5,5,5,7,7,7,9,9,9,9,9,9,7,7,7,9,9,9,9,9,9
+matrix	5	1	false	JSON_TEXT	10,10,10,12,12,12,12,12,12,14,14,14,16,16,16,16,16,16,14,14,14,16,16,16,16,16,16
+matrix	5	1	false	DISABLED	17,17,17,19,19,19,19,19,19,21,21,21,23,23,23,23,23,23,21,21,21,23,23,23,23,23,23
+matrix	5	1	true	NATIVE	17,17,17,19,19,19,19,19,19,21,21,21,23,23,23,23,23,23,21,21,21,23,23,23,23,23,23
+matrix	5	1	true	JSON_TEXT	17,17,17,19,19,19,19,19,19,21,21,21,23,23,23,23,23,23,21,21,21,23,23,23,23,23,23
+matrix	5	1	true	DISABLED	17,17,17,19,19,19,19,19,19,21,21,21,23,23,23,23,23,23,21,21,21,23,23,23,23,23,23
+matrix	5	2	false	NATIVE	118,118,118,9,9,9,9,9,9,118,118,118,9,9,9,9,9,9,118,118,118,9,9,9,9,9,9
+matrix	5	2	false	JSON_TEXT	119,119,119,16,16,16,16,16,16,119,119,119,16,16,16,16,16,16,119,119,119,16,16,16,16,16,16
+matrix	5	2	false	DISABLED	120,120,120,23,23,23,23,23,23,120,120,120,23,23,23,23,23,23,120,120,120,23,23,23,23,23,23
+matrix	5	2	true	NATIVE	120,120,120,23,23,23,23,23,23,120,120,120,23,23,23,23,23,23,120,120,120,23,23,23,23,23,23
+matrix	5	2	true	JSON_TEXT	120,120,120,23,23,23,23,23,23,120,120,120,23,23,23,23,23,23,120,120,120,23,23,23,23,23,23
+matrix	5	2	true	DISABLED	120,120,120,23,23,23,23,23,23,120,120,120,23,23,23,23,23,23,120,120,120,23,23,23,23,23,23
+matrix	5	3	false	NATIVE	121,121,121,9,9,9,9,9,9,121,121,121,9,9,9,9,9,9,121,121,121,9,9,9,9,9,9
+matrix	5	3	false	JSON_TEXT	122,122,122,16,16,16,16,16,16,122,122,122,16,16,16,16,16,16,122,122,122,16,16,16,16,16,16
+matrix	5	3	false	DISABLED	123,123,123,23,23,23,23,23,23,123,123,123,23,23,23,23,23,23,123,123,123,23,23,23,23,23,23
+matrix	5	3	true	NATIVE	123,123,123,23,23,23,23,23,23,123,123,123,23,23,23,23,23,23,123,123,123,23,23,23,23,23,23
+matrix	5	3	true	JSON_TEXT	123,123,123,23,23,23,23,23,23,123,123,123,23,23,23,23,23,23,123,123,123,23,23,23,23,23,23
+matrix	5	3	true	DISABLED	123,123,123,23,23,23,23,23,23,123,123,123,23,23,23,23,23,23,123,123,123,23,23,23,23,23,23
+matrix	5	4	false	NATIVE	124,124,124,5,5,5,5,5,5,125,125,125,9,9,9,9,9,9,125,125,125,9,9,9,9,9,9
+matrix	5	4	false	JSON_TEXT	126,126,126,12,12,12,12,12,12,127,127,127,16,16,16,16,16,16,127,127,127,16,16,16,16,16,16
+matrix	5	4	false	DISABLED	128,128,128,19,19,19,19,19,19,129,129,129,23,23,23,23,23,23,129,129,129,23,23,23,23,23,23
+matrix	5	4	true	NATIVE	128,128,128,19,19,19,19,19,19,129,129,129,23,23,23,23,23,23,129,129,129,23,23,23,23,23,23
+matrix	5	4	true	JSON_TEXT	128,128,128,19,19,19,19,19,19,129,129,129,23,23,23,23,23,23,129,129,129,23,23,23,23,23,23
+matrix	5	4	true	DISABLED	128,128,128,19,19,19,19,19,19,129,129,129,23,23,23,23,23,23,129,129,129,23,23,23,23,23,23
+matrix	5	5	false	NATIVE	57,57,57,9,9,9,9,9,9,57,57,57,9,9,9,9,9,9,57,57,57,9,9,9,9,9,9
+matrix	5	5	false	JSON_TEXT	59,59,59,16,16,16,16,16,16,59,59,59,16,16,16,16,16,16,59,59,59,16,16,16,16,16,16
+matrix	5	5	false	DISABLED	61,61,61,23,23,23,23,23,23,61,61,61,23,23,23,23,23,23,61,61,61,23,23,23,23,23,23
+matrix	5	5	true	NATIVE	61,61,61,23,23,23,23,23,23,61,61,61,23,23,23,23,23,23,61,61,61,23,23,23,23,23,23
+matrix	5	5	true	JSON_TEXT	61,61,61,23,23,23,23,23,23,61,61,61,23,23,23,23,23,23,61,61,61,23,23,23,23,23,23
+matrix	5	5	true	DISABLED	61,61,61,23,23,23,23,23,23,61,61,61,23,23,23,23,23,23,61,61,61,23,23,23,23,23,23
+matrix	6	0	false	NATIVE	130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130
+matrix	6	0	false	JSON_TEXT	131,131,131,131,131,131,131,131,131,131,131,131,131,131,131,131,131,131,131,131,131,131,131,131,131,131,131
+matrix	6	0	false	DISABLED	132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132
+matrix	6	0	true	NATIVE	132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132
+matrix	6	0	true	JSON_TEXT	132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132
+matrix	6	0	true	DISABLED	132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132
+matrix	6	1	false	NATIVE	133,133,133,134,134,134,134,134,134,135,135,135,130,130,130,130,130,130,135,135,135,130,130,130,130,130,130
+matrix	6	1	false	JSON_TEXT	136,136,136,137,137,137,137,137,137,138,138,138,131,131,131,131,131,131,138,138,138,131,131,131,131,131,131
+matrix	6	1	false	DISABLED	139,139,139,140,140,140,140,140,140,141,141,141,132,132,132,132,132,132,141,141,141,132,132,132,132,132,132
+matrix	6	1	true	NATIVE	139,139,139,140,140,140,140,140,140,141,141,141,132,132,132,132,132,132,141,141,141,132,132,132,132,132,132
+matrix	6	1	true	JSON_TEXT	139,139,139,140,140,140,140,140,140,141,141,141,132,132,132,132,132,132,141,141,141,132,132,132,132,132,132
+matrix	6	1	true	DISABLED	139,139,139,140,140,140,140,140,140,141,141,141,132,132,132,132,132,132,141,141,141,132,132,132,132,132,132
+matrix	6	2	false	NATIVE	142,142,142,130,130,130,130,130,130,142,142,142,130,130,130,130,130,130,142,142,142,130,130,130,130,130,130
+matrix	6	2	false	JSON_TEXT	143,143,143,131,131,131,131,131,131,143,143,143,131,131,131,131,131,131,143,143,143,131,131,131,131,131,131
+matrix	6	2	false	DISABLED	144,144,144,132,132,132,132,132,132,144,144,144,132,132,132,132,132,132,144,144,144,132,132,132,132,132,132
+matrix	6	2	true	NATIVE	144,144,144,132,132,132,132,132,132,144,144,144,132,132,132,132,132,132,144,144,144,132,132,132,132,132,132
+matrix	6	2	true	JSON_TEXT	144,144,144,132,132,132,132,132,132,144,144,144,132,132,132,132,132,132,144,144,144,132,132,132,132,132,132
+matrix	6	2	true	DISABLED	144,144,144,132,132,132,132,132,132,144,144,144,132,132,132,132,132,132,144,144,144,132,132,132,132,132,132
+matrix	6	3	false	NATIVE	145,145,145,130,130,130,130,130,130,145,145,145,130,130,130,130,130,130,145,145,145,130,130,130,130,130,130
+matrix	6	3	false	JSON_TEXT	146,146,146,131,131,131,131,131,131,146,146,146,131,131,131,131,131,131,146,146,146,131,131,131,131,131,131
+matrix	6	3	false	DISABLED	147,147,147,132,132,132,132,132,132,147,147,147,132,132,132,132,132,132,147,147,147,132,132,132,132,132,132
+matrix	6	3	true	NATIVE	147,147,147,132,132,132,132,132,132,147,147,147,132,132,132,132,132,132,147,147,147,132,132,132,132,132,132
+matrix	6	3	true	JSON_TEXT	147,147,147,132,132,132,132,132,132,147,147,147,132,132,132,132,132,132,147,147,147,132,132,132,132,132,132
+matrix	6	3	true	DISABLED	147,147,147,132,132,132,132,132,132,147,147,147,132,132,132,132,132,132,147,147,147,132,132,132,132,132,132
+matrix	6	4	false	NATIVE	148,148,148,134,134,134,134,134,134,149,149,149,130,130,130,130,130,130,149,149,149,130,130,130,130,130,130
+matrix	6	4	false	JSON_TEXT	150,150,150,137,137,137,137,137,137,151,151,151,131,131,131,131,131,131,151,151,151,131,131,131,131,131,131
+matrix	6	4	false	DISABLED	152,152,152,140,140,140,140,140,140,153,153,153,132,132,132,132,132,132,153,153,153,132,132,132,132,132,132
+matrix	6	4	true	NATIVE	152,152,152,140,140,140,140,140,140,153,153,153,132,132,132,132,132,132,153,153,153,132,132,132,132,132,132
+matrix	6	4	true	JSON_TEXT	152,152,152,140,140,140,140,140,140,153,153,153,132,132,132,132,132,132,153,153,153,132,132,132,132,132,132
+matrix	6	4	true	DISABLED	152,152,152,140,140,140,140,140,140,153,153,153,132,132,132,132,132,132,153,153,153,132,132,132,132,132,132
+matrix	6	5	false	NATIVE	154,154,154,130,130,130,130,130,130,154,154,154,130,130,130,130,130,130,154,154,154,130,130,130,130,130,130
+matrix	6	5	false	JSON_TEXT	155,155,155,131,131,131,131,131,131,155,155,155,131,131,131,131,131,131,155,155,155,131,131,131,131,131,131
+matrix	6	5	false	DISABLED	156,156,156,132,132,132,132,132,132,156,156,156,132,132,132,132,132,132,156,156,156,132,132,132,132,132,132
+matrix	6	5	true	NATIVE	156,156,156,132,132,132,132,132,132,156,156,156,132,132,132,132,132,132,156,156,156,132,132,132,132,132,132
+matrix	6	5	true	JSON_TEXT	156,156,156,132,132,132,132,132,132,156,156,156,132,132,132,132,132,132,156,156,156,132,132,132,132,132,132
+matrix	6	5	true	DISABLED	156,156,156,132,132,132,132,132,132,156,156,156,132,132,132,132,132,132,156,156,156,132,132,132,132,132,132
+matrix	7	0	false	NATIVE	26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26
+matrix	7	0	false	JSON_TEXT	29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29
+matrix	7	0	false	DISABLED	32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
+matrix	7	0	true	NATIVE	32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
+matrix	7	0	true	JSON_TEXT	32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
+matrix	7	0	true	DISABLED	32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
+matrix	7	1	false	NATIVE	94,94,94,44,44,44,44,44,44,95,95,95,26,26,26,26,26,26,95,95,95,26,26,26,26,26,26
+matrix	7	1	false	JSON_TEXT	96,96,96,49,49,49,49,49,49,97,97,97,29,29,29,29,29,29,97,97,97,29,29,29,29,29,29
+matrix	7	1	false	DISABLED	98,98,98,54,54,54,54,54,54,99,99,99,32,32,32,32,32,32,99,99,99,32,32,32,32,32,32
+matrix	7	1	true	NATIVE	98,98,98,54,54,54,54,54,54,99,99,99,32,32,32,32,32,32,99,99,99,32,32,32,32,32,32
+matrix	7	1	true	JSON_TEXT	98,98,98,54,54,54,54,54,54,99,99,99,32,32,32,32,32,32,99,99,99,32,32,32,32,32,32
+matrix	7	1	true	DISABLED	98,98,98,54,54,54,54,54,54,99,99,99,32,32,32,32,32,32,99,99,99,32,32,32,32,32,32
+matrix	7	2	false	NATIVE	24,24,24,26,26,26,26,26,26,24,24,24,26,26,26,26,26,26,24,24,24,26,26,26,26,26,26
+matrix	7	2	false	JSON_TEXT	27,27,27,29,29,29,29,29,29,27,27,27,29,29,29,29,29,29,27,27,27,29,29,29,29,29,29
+matrix	7	2	false	DISABLED	30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32
+matrix	7	2	true	NATIVE	30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32
+matrix	7	2	true	JSON_TEXT	30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32
+matrix	7	2	true	DISABLED	30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32,30,30,30,32,32,32,32,32,32
+matrix	7	3	false	NATIVE	100,100,100,26,26,26,26,26,26,100,100,100,26,26,26,26,26,26,100,100,100,26,26,26,26,26,26
+matrix	7	3	false	JSON_TEXT	101,101,101,29,29,29,29,29,29,101,101,101,29,29,29,29,29,29,101,101,101,29,29,29,29,29,29
+matrix	7	3	false	DISABLED	102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32
+matrix	7	3	true	NATIVE	102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32
+matrix	7	3	true	JSON_TEXT	102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32
+matrix	7	3	true	DISABLED	102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32,102,102,102,32,32,32,32,32,32
+matrix	7	4	false	NATIVE	42,42,42,44,44,44,44,44,44,45,45,45,26,26,26,26,26,26,45,45,45,26,26,26,26,26,26
+matrix	7	4	false	JSON_TEXT	47,47,47,49,49,49,49,49,49,50,50,50,29,29,29,29,29,29,50,50,50,29,29,29,29,29,29
+matrix	7	4	false	DISABLED	52,52,52,54,54,54,54,54,54,55,55,55,32,32,32,32,32,32,55,55,55,32,32,32,32,32,32
+matrix	7	4	true	NATIVE	52,52,52,54,54,54,54,54,54,55,55,55,32,32,32,32,32,32,55,55,55,32,32,32,32,32,32
+matrix	7	4	true	JSON_TEXT	52,52,52,54,54,54,54,54,54,55,55,55,32,32,32,32,32,32,55,55,55,32,32,32,32,32,32
+matrix	7	4	true	DISABLED	52,52,52,54,54,54,54,54,54,55,55,55,32,32,32,32,32,32,55,55,55,32,32,32,32,32,32
+matrix	7	5	false	NATIVE	103,103,103,26,26,26,26,26,26,103,103,103,26,26,26,26,26,26,103,103,103,26,26,26,26,26,26
+matrix	7	5	false	JSON_TEXT	104,104,104,29,29,29,29,29,29,104,104,104,29,29,29,29,29,29,104,104,104,29,29,29,29,29,29
+matrix	7	5	false	DISABLED	105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32
+matrix	7	5	true	NATIVE	105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32
+matrix	7	5	true	JSON_TEXT	105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32
+matrix	7	5	true	DISABLED	105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32,105,105,105,32,32,32,32,32,32
+matrix	8	0	false	NATIVE	157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157
+matrix	8	0	false	JSON_TEXT	158,158,158,158,158,158,158,158,158,158,158,158,158,158,158,158,158,158,158,158,158,158,158,158,158,158,158
+matrix	8	0	false	DISABLED	159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159
+matrix	8	0	true	NATIVE	159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159
+matrix	8	0	true	JSON_TEXT	159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159
+matrix	8	0	true	DISABLED	159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159,159
+matrix	8	1	false	NATIVE	160,160,160,161,161,161,161,161,161,162,162,162,157,157,157,157,157,157,162,162,162,157,157,157,157,157,157
+matrix	8	1	false	JSON_TEXT	163,163,163,164,164,164,164,164,164,165,165,165,158,158,158,158,158,158,165,165,165,158,158,158,158,158,158
+matrix	8	1	false	DISABLED	166,166,166,167,167,167,167,167,167,168,168,168,159,159,159,159,159,159,168,168,168,159,159,159,159,159,159
+matrix	8	1	true	NATIVE	166,166,166,167,167,167,167,167,167,168,168,168,159,159,159,159,159,159,168,168,168,159,159,159,159,159,159
+matrix	8	1	true	JSON_TEXT	166,166,166,167,167,167,167,167,167,168,168,168,159,159,159,159,159,159,168,168,168,159,159,159,159,159,159
+matrix	8	1	true	DISABLED	166,166,166,167,167,167,167,167,167,168,168,168,159,159,159,159,159,159,168,168,168,159,159,159,159,159,159
+matrix	8	2	false	NATIVE	169,169,169,157,157,157,157,157,157,169,169,169,157,157,157,157,157,157,169,169,169,157,157,157,157,157,157
+matrix	8	2	false	JSON_TEXT	170,170,170,158,158,158,158,158,158,170,170,170,158,158,158,158,158,158,170,170,170,158,158,158,158,158,158
+matrix	8	2	false	DISABLED	171,171,171,159,159,159,159,159,159,171,171,171,159,159,159,159,159,159,171,171,171,159,159,159,159,159,159
+matrix	8	2	true	NATIVE	171,171,171,159,159,159,159,159,159,171,171,171,159,159,159,159,159,159,171,171,171,159,159,159,159,159,159
+matrix	8	2	true	JSON_TEXT	171,171,171,159,159,159,159,159,159,171,171,171,159,159,159,159,159,159,171,171,171,159,159,159,159,159,159
+matrix	8	2	true	DISABLED	171,171,171,159,159,159,159,159,159,171,171,171,159,159,159,159,159,159,171,171,171,159,159,159,159,159,159
+matrix	8	3	false	NATIVE	172,172,172,157,157,157,157,157,157,172,172,172,157,157,157,157,157,157,172,172,172,157,157,157,157,157,157
+matrix	8	3	false	JSON_TEXT	173,173,173,158,158,158,158,158,158,173,173,173,158,158,158,158,158,158,173,173,173,158,158,158,158,158,158
+matrix	8	3	false	DISABLED	174,174,174,159,159,159,159,159,159,174,174,174,159,159,159,159,159,159,174,174,174,159,159,159,159,159,159
+matrix	8	3	true	NATIVE	174,174,174,159,159,159,159,159,159,174,174,174,159,159,159,159,159,159,174,174,174,159,159,159,159,159,159
+matrix	8	3	true	JSON_TEXT	174,174,174,159,159,159,159,159,159,174,174,174,159,159,159,159,159,159,174,174,174,159,159,159,159,159,159
+matrix	8	3	true	DISABLED	174,174,174,159,159,159,159,159,159,174,174,174,159,159,159,159,159,159,174,174,174,159,159,159,159,159,159
+matrix	8	4	false	NATIVE	175,175,175,161,161,161,161,161,161,176,176,176,157,157,157,157,157,157,176,176,176,157,157,157,157,157,157
+matrix	8	4	false	JSON_TEXT	177,177,177,164,164,164,164,164,164,178,178,178,158,158,158,158,158,158,178,178,178,158,158,158,158,158,158
+matrix	8	4	false	DISABLED	179,179,179,167,167,167,167,167,167,180,180,180,159,159,159,159,159,159,180,180,180,159,159,159,159,159,159
+matrix	8	4	true	NATIVE	179,179,179,167,167,167,167,167,167,180,180,180,159,159,159,159,159,159,180,180,180,159,159,159,159,159,159
+matrix	8	4	true	JSON_TEXT	179,179,179,167,167,167,167,167,167,180,180,180,159,159,159,159,159,159,180,180,180,159,159,159,159,159,159
+matrix	8	4	true	DISABLED	179,179,179,167,167,167,167,167,167,180,180,180,159,159,159,159,159,159,180,180,180,159,159,159,159,159,159
+matrix	8	5	false	NATIVE	181,181,181,157,157,157,157,157,157,181,181,181,157,157,157,157,157,157,181,181,181,157,157,157,157,157,157
+matrix	8	5	false	JSON_TEXT	182,182,182,158,158,158,158,158,158,182,182,182,158,158,158,158,158,158,182,182,182,158,158,158,158,158,158
+matrix	8	5	false	DISABLED	183,183,183,159,159,159,159,159,159,183,183,183,159,159,159,159,159,159,183,183,183,159,159,159,159,159,159
+matrix	8	5	true	NATIVE	183,183,183,159,159,159,159,159,159,183,183,183,159,159,159,159,159,159,183,183,183,159,159,159,159,159,159
+matrix	8	5	true	JSON_TEXT	183,183,183,159,159,159,159,159,159,183,183,183,159,159,159,159,159,159,183,183,183,159,159,159,159,159,159
+matrix	8	5	true	DISABLED	183,183,183,159,159,159,159,159,159,183,183,183,159,159,159,159,159,159,183,183,183,159,159,159,159,159,159
+matrix	9	0	false	NATIVE	184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184
+matrix	9	0	false	JSON_TEXT	185,185,185,185,185,185,185,185,185,185,185,185,185,185,185,185,185,185,185,185,185,185,185,185,185,185,185
+matrix	9	0	false	DISABLED	186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186
+matrix	9	0	true	NATIVE	186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186
+matrix	9	0	true	JSON_TEXT	186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186
+matrix	9	0	true	DISABLED	186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186,186
+matrix	9	1	false	NATIVE	187,187,187,188,188,188,188,188,188,189,189,189,184,184,184,184,184,184,189,189,189,184,184,184,184,184,184
+matrix	9	1	false	JSON_TEXT	190,190,190,191,191,191,191,191,191,192,192,192,185,185,185,185,185,185,192,192,192,185,185,185,185,185,185
+matrix	9	1	false	DISABLED	193,193,193,194,194,194,194,194,194,195,195,195,186,186,186,186,186,186,195,195,195,186,186,186,186,186,186
+matrix	9	1	true	NATIVE	193,193,193,194,194,194,194,194,194,195,195,195,186,186,186,186,186,186,195,195,195,186,186,186,186,186,186
+matrix	9	1	true	JSON_TEXT	193,193,193,194,194,194,194,194,194,195,195,195,186,186,186,186,186,186,195,195,195,186,186,186,186,186,186
+matrix	9	1	true	DISABLED	193,193,193,194,194,194,194,194,194,195,195,195,186,186,186,186,186,186,195,195,195,186,186,186,186,186,186
+matrix	9	2	false	NATIVE	196,196,196,184,184,184,184,184,184,196,196,196,184,184,184,184,184,184,196,196,196,184,184,184,184,184,184
+matrix	9	2	false	JSON_TEXT	197,197,197,185,185,185,185,185,185,197,197,197,185,185,185,185,185,185,197,197,197,185,185,185,185,185,185
+matrix	9	2	false	DISABLED	198,198,198,186,186,186,186,186,186,198,198,198,186,186,186,186,186,186,198,198,198,186,186,186,186,186,186
+matrix	9	2	true	NATIVE	198,198,198,186,186,186,186,186,186,198,198,198,186,186,186,186,186,186,198,198,198,186,186,186,186,186,186
+matrix	9	2	true	JSON_TEXT	198,198,198,186,186,186,186,186,186,198,198,198,186,186,186,186,186,186,198,198,198,186,186,186,186,186,186
+matrix	9	2	true	DISABLED	198,198,198,186,186,186,186,186,186,198,198,198,186,186,186,186,186,186,198,198,198,186,186,186,186,186,186
+matrix	9	3	false	NATIVE	199,199,199,184,184,184,184,184,184,199,199,199,184,184,184,184,184,184,199,199,199,184,184,184,184,184,184
+matrix	9	3	false	JSON_TEXT	200,200,200,185,185,185,185,185,185,200,200,200,185,185,185,185,185,185,200,200,200,185,185,185,185,185,185
+matrix	9	3	false	DISABLED	201,201,201,186,186,186,186,186,186,201,201,201,186,186,186,186,186,186,201,201,201,186,186,186,186,186,186
+matrix	9	3	true	NATIVE	201,201,201,186,186,186,186,186,186,201,201,201,186,186,186,186,186,186,201,201,201,186,186,186,186,186,186
+matrix	9	3	true	JSON_TEXT	201,201,201,186,186,186,186,186,186,201,201,201,186,186,186,186,186,186,201,201,201,186,186,186,186,186,186
+matrix	9	3	true	DISABLED	201,201,201,186,186,186,186,186,186,201,201,201,186,186,186,186,186,186,201,201,201,186,186,186,186,186,186
+matrix	9	4	false	NATIVE	202,202,202,188,188,188,188,188,188,203,203,203,184,184,184,184,184,184,203,203,203,184,184,184,184,184,184
+matrix	9	4	false	JSON_TEXT	204,204,204,191,191,191,191,191,191,205,205,205,185,185,185,185,185,185,205,205,205,185,185,185,185,185,185
+matrix	9	4	false	DISABLED	206,206,206,194,194,194,194,194,194,207,207,207,186,186,186,186,186,186,207,207,207,186,186,186,186,186,186
+matrix	9	4	true	NATIVE	206,206,206,194,194,194,194,194,194,207,207,207,186,186,186,186,186,186,207,207,207,186,186,186,186,186,186
+matrix	9	4	true	JSON_TEXT	206,206,206,194,194,194,194,194,194,207,207,207,186,186,186,186,186,186,207,207,207,186,186,186,186,186,186
+matrix	9	4	true	DISABLED	206,206,206,194,194,194,194,194,194,207,207,207,186,186,186,186,186,186,207,207,207,186,186,186,186,186,186
+matrix	9	5	false	NATIVE	208,208,208,184,184,184,184,184,184,208,208,208,184,184,184,184,184,184,208,208,208,184,184,184,184,184,184
+matrix	9	5	false	JSON_TEXT	209,209,209,185,185,185,185,185,185,209,209,209,185,185,185,185,185,185,209,209,209,185,185,185,185,185,185
+matrix	9	5	false	DISABLED	210,210,210,186,186,186,186,186,186,210,210,210,186,186,186,186,186,186,210,210,210,186,186,186,186,186,186
+matrix	9	5	true	NATIVE	210,210,210,186,186,186,186,186,186,210,210,210,186,186,186,186,186,186,210,210,210,186,186,186,186,186,186
+matrix	9	5	true	JSON_TEXT	210,210,210,186,186,186,186,186,186,210,210,210,186,186,186,186,186,186,210,210,210,186,186,186,186,186,186
+matrix	9	5	true	DISABLED	210,210,210,186,186,186,186,186,186,210,210,210,186,186,186,186,186,186,210,210,210,186,186,186,186,186,186

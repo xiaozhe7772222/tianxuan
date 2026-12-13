@@ -124,3 +124,7 @@ node tools/grants-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/grants.
 ## R25 · 本地上下文窗口
 
 [模型登记、厂商回落与窗口上下界](CONTEXT.md)。纯离线旧版规则，不查询实际服务。
+
+## R43 · 会话组装第一道输入检查
+
+[设置观察值、取消与普通历史折叠的纯 Rust 接口](SESSION.md)。目前只在离线 Rust 测试中接到已有折叠决策；本步没有把会话组装加入 APK。
