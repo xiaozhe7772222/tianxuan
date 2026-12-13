@@ -7,6 +7,7 @@ pub mod detection;
 pub mod discovery;
 pub mod entries;
 pub mod guest_display;
+pub mod list;
 mod name_units;
 pub mod observe;
 pub mod order;

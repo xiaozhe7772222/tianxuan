@@ -4,7 +4,7 @@
 use crate::{
     guest_display,
     project::{project_from_entity, Conversion, Entity, Failure, Fields, Hidden, Review, Snapshot},
-    projection::{project_registered, InvalidObservation, Observation, Visibility},
+    projection::{project_registered, InvalidObservation, Observation, Projection, Visibility},
     size,
 };
 
@@ -101,6 +101,13 @@ fn is_legacy_exception(reason: Failure) -> bool {
 /// suppress its parent even if its own conversion later fails or returns
 /// null. Never restore the parent, coalesce aliases, or re-sort DAO order.
 pub fn observe_batch<'a>(rows: &[Row<'a>]) -> Result<Batch<'a>, BatchError> {
+    let projection = project_rows(rows)?;
+    convert_rows(rows, &projection, projection.retained_rows())
+}
+
+// The outer directory and two canonical passes are identical in both
+// legacy paths. They must finish before ordering or per-row conversion.
+pub(crate) fn project_rows(rows: &[Row<'_>]) -> Result<Projection, BatchError> {
     let mut initial = Vec::with_capacity(rows.len());
     for (row, item) in rows.iter().enumerate() {
         match item.initial {
@@ -108,32 +115,47 @@ pub fn observe_batch<'a>(rows: &[Row<'a>]) -> Result<Batch<'a>, BatchError> {
             Initial::Observed(observation) => initial.push(observation),
         }
     }
-    let projection = project_registered(&initial).map_err(BatchError::InvalidProjection)?;
-    let mut decisions = Vec::with_capacity(rows.len());
-    let mut displayed = Vec::new();
-    for (row, (item, &visibility)) in rows.iter().zip(projection.decisions()).enumerate() {
-        let outcome = if !visibility.retained() {
-            Outcome::Filtered
-        } else {
-            match project_from_entity(item.entity, &item.conversion) {
-                Ok(Conversion::Display { fields, review }) => {
-                    displayed.push(Display {
-                        row,
-                        fields,
-                        review,
-                    });
-                    Outcome::Displayed
-                }
-                Ok(Conversion::Hidden(reason)) => Outcome::ReturnedNull(reason),
-                Err(reason) if is_legacy_exception(reason) => Outcome::Suppressed(reason),
-                Err(reason) => return Err(BatchError::InvalidConversion { row, reason }),
-            }
-        };
-        decisions.push(Decision {
+    project_registered(&initial).map_err(BatchError::InvalidProjection)
+}
+
+// Only called with the retained ordinals of this exact projection, in
+// source order (observe) or stable lowercase-key order (list). Preserve
+// diagnostic indexing even when the actual conversion order differs.
+pub(crate) fn convert_rows<'a>(
+    rows: &[Row<'a>],
+    projection: &Projection,
+    ordinals: impl IntoIterator<Item = usize>,
+) -> Result<Batch<'a>, BatchError> {
+    let mut decisions: Vec<_> = projection
+        .decisions()
+        .iter()
+        .map(|&visibility| Decision {
             visibility,
-            outcome,
-        });
+            outcome: Outcome::Filtered,
+        })
+        .collect();
+    let mut displayed = Vec::new();
+    for row in ordinals {
+        let item = &rows[row];
+        debug_assert!(decisions[row].visibility.retained());
+        debug_assert_eq!(decisions[row].outcome, Outcome::Filtered);
+        decisions[row].outcome = match project_from_entity(item.entity, &item.conversion) {
+            Ok(Conversion::Display { fields, review }) => {
+                displayed.push(Display {
+                    row,
+                    fields,
+                    review,
+                });
+                Outcome::Displayed
+            }
+            Ok(Conversion::Hidden(reason)) => Outcome::ReturnedNull(reason),
+            Err(reason) if is_legacy_exception(reason) => Outcome::Suppressed(reason),
+            Err(reason) => return Err(BatchError::InvalidConversion { row, reason }),
+        };
     }
+    debug_assert!(decisions
+        .iter()
+        .all(|d| d.visibility.retained() == (d.outcome != Outcome::Filtered)));
     Ok(Batch {
         decisions,
         displayed,
