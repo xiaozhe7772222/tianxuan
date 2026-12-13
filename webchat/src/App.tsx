@@ -17,7 +17,7 @@ import { TaskUiState, type UiRun } from "./taskUiState";
 import { prepareWorkspaceWrite } from "./workspaceWrite";
 import { reviewWorkspaceRoots, ROOT_LIST_ISSUE, WORKSPACE_ROOT } from "./workspaceRoots";
 import { CHILD_LIST_ISSUE, reviewWorkspaceChildren, type WorkspaceListItem } from "./workspaceChildren";
-import { excludesEditorTarget } from "./workspaceSelection";
+import { editorProjectContext, excludesEditorTarget, type CheckedProject } from "./workspaceSelection";
 import type {
   ApprovalRequest,
   ApprovalResult,
@@ -110,6 +110,7 @@ export default function App() {
   const [workspaceItems, setWorkspaceItems] = useState<WorkspaceListItem[]>([]);
   const [workspaceListIssue, setWorkspaceListIssue] = useState("");
   const latestItems = useRef(workspaceItems);
+  const [checkedProjects, setCheckedProjects] = useState<readonly CheckedProject[]>([]);
   const [workspaceEditor, setWorkspaceEditor] = useState<WorkspaceEditor | null>(null);
   const [workspaceFileIssue, setWorkspaceFileIssue] = useState("");
   const [workspaceSaveStatus, setWorkspaceSaveStatus] = useState<WorkspaceSaveStatus>("idle");
@@ -118,6 +119,10 @@ export default function App() {
   const pendingFileRead = useRef<{ path: string } | null>(null);
   const pendingListing = useRef<{ foreground: boolean } | null>(null);
   const workspaceFilePath = workspaceEditor?.file.path ?? null;
+  const workspaceProjectContext = useMemo(
+    () => workspaceEditor?.targetLost ? null : editorProjectContext(checkedProjects, workspacePath, workspaceFilePath),
+    [checkedProjects, workspacePath, workspaceFilePath, workspaceEditor?.targetLost],
+  );
   const workspaceContent = workspaceEditor?.content ?? "";
   const workspaceDirty = workspaceEditor?.dirty ?? false;
   const workspaceWrite = useMemo(
@@ -325,7 +330,12 @@ export default function App() {
   }
 
   function showWorkspaceListing(path: string, rows: WorkspaceListItem[], issue = "") {
-    if (!issue) checkWorkspaceTargets(path, rows);
+    if (!issue) {
+      checkWorkspaceTargets(path, rows);
+      if (path === WORKSPACE_ROOT) {
+        setCheckedProjects(rows.filter(row => row.rootStatus === "ready").map(({ name, path }) => ({ name, path })));
+      }
+    }
     latestItems.current = rows;
     workspacePathRef.current = path;
     setWorkspacePath(path);
@@ -639,9 +649,11 @@ export default function App() {
 
   async function saveWorkspaceFile() {
     if (!workspaceEditor || workspaceEditor.targetLost || latestEditor.current !== workspaceEditor
-        || !workspaceWrite?.usage.allowed || latestSave.current === "saving") return;
-    if (latestSave.current === "uncertain"
-        && !window.confirm("上次保存结果待确认。请先在天玄应用中核对文件。确定用当前草稿覆盖目标文件吗？")) return;
+        || latestItems.current !== workspaceItems || !workspaceWrite?.usage.allowed || latestSave.current === "saving") return;
+    const switched = workspaceProjectContext?.current
+      ? `正在浏览项目「${workspaceProjectContext.current}」。本次保存仍写入原项目「${workspaceProjectContext.source}」。` : "";
+    const uncertain = latestSave.current === "uncertain" ? "上次保存结果待确认。请先在天玄应用中核对文件。" : "";
+    if ((switched || uncertain) && !window.confirm(switched + uncertain + "确定用当前草稿覆盖目标文件吗？")) return;
 
     pendingFileRead.current = null;
     setWorkspaceFileIssue("");
@@ -860,6 +872,7 @@ export default function App() {
           workspaceListIssue={workspaceListIssue}
           workspaceFilePath={workspaceFilePath}
           workspaceTargetLost={workspaceEditor?.targetLost === true}
+          workspaceProjectContext={workspaceProjectContext}
           workspaceContent={workspaceContent}
           workspaceDirty={workspaceDirty}
           workspaceWriteUsage={workspaceWrite?.usage ?? null}

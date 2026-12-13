@@ -381,3 +381,29 @@ test("workspace target: stale in-flight, receipt-only and uncertain states never
     assert.doesNotMatch(markup, /文件已保存|上一版已保存|再次保存|决定是否覆盖|href=|<textarea[^>]*disabled/);
   }
 });
+
+test("workspace switch: display the original project separately from the project being browsed", () => {
+  const other = targetPanel({
+    workspacePath: "/workspace/other", workspaceTargetLost: false,
+    workspaceProjectContext: { source: "demo", current: "other" },
+  });
+  assert.match(other, /role="status">[^<]*浏览.*「other」.*原项目「demo」/);
+  assert.match(other, /保存和下载/);
+  assert.match(other, /href="\/webchat\/api\/workspaces\/download\?path=%2Fworkspace%2Fdemo%2Fnotes\.txt/);
+  assert.doesNotMatch(other, /primary-small-button[^>]*disabled|无法核对原文件/);
+  const root = targetPanel({
+    workspacePath: "/workspace", workspaceTargetLost: false,
+    workspaceProjectContext: { source: "demo", current: null },
+  });
+  assert.match(root, /项目列表.*原项目「demo」/);
+  assert.doesNotMatch(root, /正在浏览项目「null」|正在浏览项目「undefined」/);
+});
+
+test("workspace switch: never show a usable destination notice for a target already lost", () => {
+  const markup = targetPanel({
+    workspacePath: "/workspace/other", workspaceTargetLost: true,
+    workspaceProjectContext: { source: "demo", current: "other" },
+  });
+  assert.match(markup, /无法核对原文件/);
+  assert.doesNotMatch(markup, /原项目「demo」|正在浏览项目|href=/);
+});

@@ -3,6 +3,7 @@ import { formatBytes } from "../format";
 import { rootHint, WORKSPACE_ROOT } from "../workspaceRoots";
 import { childHint, type WorkspaceListItem } from "../workspaceChildren";
 import { FILE_CONTENT_UTF16_UNITS, PUT_BODY_BYTES, type WorkspaceWriteUsage } from "../workspaceWrite";
+import type { WorkspaceProjectContext } from "../workspaceSelection";
 import { Icon } from "./Icon";
 
 const SAVE_MESSAGES = {
@@ -21,6 +22,7 @@ interface ContextPaneProps {
   workspaceListIssue: string;
   workspaceFilePath: string | null;
   workspaceTargetLost: boolean;
+  workspaceProjectContext: WorkspaceProjectContext | null;
   workspaceContent: string;
   workspaceDirty: boolean;
   workspaceWriteUsage: WorkspaceWriteUsage | null;
@@ -62,6 +64,7 @@ export function ContextPane({
   workspaceListIssue,
   workspaceFilePath,
   workspaceTargetLost,
+  workspaceProjectContext,
   workspaceContent,
   workspaceDirty,
   workspaceWriteUsage,
@@ -140,6 +143,12 @@ export function ContextPane({
           <div className="workspace-editor-wrap">
             <div className="workspace-editor-heading">
               <p>{workspaceFilePath || "选择文件以查看或编辑"}</p>
+              {!workspaceTargetLost && workspaceProjectContext && (
+                <div className="workspace-save-result" role="status">
+                  {workspaceProjectContext.current ? `正在浏览项目「${workspaceProjectContext.current}」。` : "当前在项目列表。"}
+                  保存和下载仍指向原项目「{workspaceProjectContext.source}」的文件。
+                </div>
+              )}
               {workspaceTargetLost && (
                 <div className="workspace-file-issue" role="alert">
                   列表已变化，无法核对原文件。已暂停保存和下载。请先复制要保留的内容，再从列表重新打开文件。

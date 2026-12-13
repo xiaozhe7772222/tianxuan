@@ -2126,3 +2126,192 @@ test("workspace target: a matching update during our own save is not evidence of
   assert.equal(pane(ui).workspaceDirty, false);
   assert.deepEqual(ui.files.map(file => file.method), ["GET", "PUT"]);
 });
+
+async function returnToProjects(ui: ReturnType<typeof fixture>, roots = [demoRoot, otherRoot]) {
+  pane(ui).onWorkspacePath();
+  await replyListing(ui, "/workspace", roots);
+}
+async function browseOther(ui: ReturnType<typeof fixture>, items: unknown[] = []) {
+  await returnToProjects(ui);
+  selectListed(pane(ui), otherRoot.path);
+  await replyListing(ui, otherRoot.path, items);
+}
+
+test("workspace switch: cancelling a cross-project save leaves the original draft untouched", async () => {
+  const ui = await openNote();
+  await browseOther(ui);
+  const current = pane(ui);
+  const before = ui.calls.length;
+  assert.equal(current.workspacePath, otherRoot.path);
+  assert.equal(current.workspaceFilePath, note.path);
+  current.onWorkspaceSave();
+  assert.equal(ui.calls.length, before);
+  assert.equal(ui.confirmations.length, 1);
+  assert.match(ui.confirmations[0], /浏览.*「other」.*原项目「demo」.*覆盖/);
+  assert.doesNotMatch(ui.confirmations[0], /workspace|notes\.txt|local draft/);
+  assert.equal(pane(ui).workspaceContent, "local draft");
+  assert.equal(pane(ui).workspaceDirty, true);
+  assert.equal(pane(ui).workspaceSaveStatus, "idle");
+  assert.equal(pane(ui).workspaceTargetLost, false);
+});
+
+test("workspace switch: one confirmation permits only one PUT to the original file, never the browsed project", async () => {
+  const ui = await openNote();
+  await browseOther(ui, [childEntry(note.name, false, otherRoot.path)]);
+  assert.equal(ui.files.length, 1);
+  ui.allowDiscard(true);
+  const current = pane(ui);
+  current.onWorkspaceSave();
+  current.onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 1);
+  assert.deepEqual(ui.files.map(file => file.method), ["GET", "PUT"]);
+  assert.equal(JSON.stringify(ui.files[1].body), JSON.stringify({ path: note.path, content: "local draft", append: false }));
+  ui.files[1].reply.resolve({ saved: true });
+  await flush();
+  assert.equal(pane(ui).workspaceDirty, false);
+  assert.equal(pane(ui).workspacePath, otherRoot.path);
+  assert.equal(pane(ui).workspaceFilePath, note.path);
+  pane(ui).onWorkspaceContent("new revision");
+  ui.allowDiscard(false);
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.files.length, 2);
+  assert.equal(ui.confirmations.length, 2);
+  assert.equal(pane(ui).workspaceContent, "new revision");
+});
+
+test("workspace switch: earlier controls cannot confirm or write after moving away or returning", async () => {
+  const ui = await openNote();
+  const original = pane(ui);
+  await browseOther(ui);
+  ui.allowDiscard(true);
+  noTargetSave(ui, original);
+  const other = pane(ui);
+  await returnToProjects(ui);
+  selectListed(pane(ui), demoFolder);
+  await replyListing(ui, demoFolder, [note]);
+  noTargetSave(ui, original);
+  noTargetSave(ui, other);
+  assert.equal(ui.files.length, 1);
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 0);
+  assert.equal(ui.files.length, 2);
+  ui.files[1].reply.resolve({ saved: true });
+  await flush();
+  assert.equal(pane(ui).workspaceSaveStatus, "saved");
+});
+
+test("workspace switch: the project list identifies the open project without an extra confirmation", async () => {
+  const ui = await openNote();
+  await returnToProjects(ui);
+  const view = pane(ui);
+  assert.equal(view.workspaceProjectContext?.source, "demo");
+  assert.equal(view.workspaceProjectContext?.current, null);
+  assert.equal(ui.files.length, 1);
+  view.onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 0);
+  assert.equal((ui.files[1].body as { path: string }).path, note.path);
+  ui.files[1].reply.resolve({ saved: true });
+  await flush();
+  assert.equal(pane(ui).workspaceDirty, false);
+});
+
+test("workspace switch: another folder in this project is not a different project", async () => {
+  const ui = await openNote();
+  const folder = childEntry("other", true);
+  pane(ui).onWorkspaceRefresh();
+  await replyListing(ui, demoFolder, [note, folder]);
+  selectListed(pane(ui), folder.path);
+  await replyListing(ui, folder.path, []);
+  assert.ok(!pane(ui).workspaceProjectContext);
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 0);
+  assert.equal((ui.files[1].body as { path: string }).path, note.path);
+  ui.files[1].reply.resolve({ saved: true });
+  await flush();
+  assert.equal(pane(ui).workspaceDirty, false);
+});
+
+test("workspace switch: exact checked labels distinguish prefix look-alikes even in nested folders", async () => {
+  const ui = await openNote();
+  const similar = rootEntry("demo副本", "/workspace/demo副本");
+  await returnToProjects(ui, [demoRoot, similar]);
+  const folder = childEntry("demo", true, similar.path);
+  selectListed(pane(ui), similar.path);
+  await replyListing(ui, similar.path, [folder]);
+  selectListed(pane(ui), folder.path);
+  await replyListing(ui, folder.path, []);
+  const current = pane(ui);
+  assert.equal(current.workspaceProjectContext?.source, "demo");
+  assert.equal(current.workspaceProjectContext?.current, "demo副本");
+  current.onWorkspaceSave();
+  assert.equal(ui.files.length, 1);
+  assert.match(ui.confirmations[0], /「demo副本」.*「demo」/);
+});
+
+test("workspace switch: one prompt covers the earlier unknown outcome and the different project", async () => {
+  const ui = await openNote();
+  pane(ui).onWorkspaceSave();
+  ui.files[1].reply.reject(new Error("lost"));
+  await flush();
+  await browseOther(ui);
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 1);
+  assert.match(ui.confirmations[0], /「other」.*「demo」/);
+  assert.match(ui.confirmations[0], /上次保存结果待确认.*核对.*覆盖/);
+  assert.equal(ui.files.length, 2);
+  assert.equal(pane(ui).workspaceSaveStatus, "uncertain");
+  ui.allowDiscard(true);
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 2);
+  assert.equal(ui.files.length, 3);
+  assert.equal((ui.files[2].body as { path: string }).path, note.path);
+  ui.files[2].reply.resolve({ saved: true });
+  await flush();
+  assert.equal(pane(ui).workspaceSaveStatus, "saved");
+});
+
+test("workspace switch: binding loss and size limits override a cross-project confirmation", async () => {
+  const lost = await openNote();
+  await returnToProjects(lost, [rootEntry("demo", "/workspace/renamed"), otherRoot]);
+  selectListed(pane(lost), otherRoot.path);
+  await replyListing(lost, otherRoot.path, []);
+  lost.allowDiscard(true);
+  assert.equal(pane(lost).workspaceTargetLost, true);
+  assert.ok(!pane(lost).workspaceProjectContext);
+  noTargetSave(lost);
+  const large = await openNote();
+  await browseOther(large);
+  pane(large).onWorkspaceContent("汉".repeat(700_000));
+  assert.equal(pane(large).workspaceWriteUsage.allowed, false);
+  noTargetSave(large);
+});
+
+test("workspace switch: refreshed lists and failed file opens never switch the editor or auto-save", async () => {
+  const ui = await openNote();
+  const anotherFile = childEntry(note.name, false, otherRoot.path);
+  await browseOther(ui, [anotherFile]);
+  ui.emit({ path: anotherFile.path }, "workspace_changed");
+  await replyListing(ui, otherRoot.path, [anotherFile]);
+  ui.allowDiscard(true);
+  selectListed(pane(ui), anotherFile.path);
+  ui.files[1].reply.reject(new Error("failed"));
+  await flush();
+  const current = pane(ui);
+  assert.equal(current.workspaceProjectContext?.current, "other");
+  assert.equal(current.workspaceContent, "local draft");
+  assert.equal(current.workspaceFilePath, note.path);
+  selectListed(current, anotherFile.path);
+  ui.files[2].reply.resolve({ content: "different file" });
+  await flush();
+  assert.deepEqual(ui.files.map(file => file.method), ["GET", "GET", "GET"]);
+  assert.ok(!pane(ui).workspaceProjectContext);
+  assert.equal(pane(ui).workspaceFilePath, anotherFile.path);
+  assert.equal(pane(ui).workspaceContent, "different file");
+  noTargetSave(ui, current);
+  pane(ui).onWorkspaceContent("new");
+  pane(ui).onWorkspaceSave();
+  assert.equal(ui.confirmations.length, 2); // Only the two explicit discard approvals.
+  assert.equal((ui.files[3].body as { path: string }).path, anotherFile.path);
+  ui.files[3].reply.resolve({ saved: true });
+  await flush();
+});
