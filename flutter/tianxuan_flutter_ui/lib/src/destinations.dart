@@ -102,9 +102,7 @@ final class WorkshopSigningSettingsRoute extends TxDestination {
 }
 
 final class WorkshopScriptEditorRoute extends TxDestination {
-  const WorkshopScriptEditorRoute({
-    required this.type,
-  });
+  const WorkshopScriptEditorRoute({required this.type});
   final String type;
   @override
   TxRouteId get id => TxRouteId.workshopScriptEditor;
@@ -223,9 +221,7 @@ final class CcSwitchRoute extends TxDestination {
 }
 
 final class ToolDetailRoute extends TxDestination {
-  const ToolDetailRoute({
-    required this.toolId,
-  });
+  const ToolDetailRoute({required this.toolId});
   final String toolId;
   @override
   TxRouteId get id => TxRouteId.toolDetail;
@@ -286,9 +282,7 @@ final class LocalLlmRoute extends TxDestination {
 }
 
 final class ModelEditorRoute extends TxDestination {
-  const ModelEditorRoute({
-    this.modelId,
-  });
+  const ModelEditorRoute({this.modelId});
   final String? modelId;
   @override
   TxRouteId get id => TxRouteId.modelEditor;
@@ -349,10 +343,7 @@ final class CustomIterationRoute extends TxDestination {
 }
 
 final class TerminalRoute extends TxDestination {
-  const TerminalRoute({
-    this.toolId = '',
-    this.project = '',
-  });
+  const TerminalRoute({this.toolId = '', this.project = ''});
   final String toolId;
   final String project;
   @override
@@ -372,9 +363,7 @@ final class GitProjectChooserRoute extends TxDestination {
 }
 
 final class GitRepositoryRoute extends TxDestination {
-  const GitRepositoryRoute({
-    required this.projectName,
-  });
+  const GitRepositoryRoute({required this.projectName});
   final String projectName;
   @override
   TxRouteId get id => TxRouteId.gitRepository;

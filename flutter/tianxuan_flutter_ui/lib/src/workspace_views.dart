@@ -1,0 +1,472 @@
+part of 'ide_shell.dart';
+
+class _Files extends StatelessWidget {
+  const _Files({required this.work, required this.onOpen});
+  final WorkspaceController work;
+  final ValueChanged<String> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = work.snapshot?.entries ?? const <WorkspaceEntry>[];
+    return DecoratedBox(
+      key: const ValueKey('ide.files'),
+      decoration: const BoxDecoration(
+        color: _side,
+        border: Border(right: BorderSide(color: _border)),
+      ),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 48,
+            child: Row(
+              children: [
+                if (work.directory.isNotEmpty)
+                  IconButton(
+                    tooltip: '上一级',
+                    icon: const Icon(Icons.arrow_upward_rounded),
+                    onPressed: work.up,
+                  )
+                else
+                  const SizedBox(width: 16),
+                Expanded(
+                  child: Tooltip(
+                    message: work.directory.isEmpty
+                        ? work.project
+                        : work.directory,
+                    child: Text(
+                      work.directory.isEmpty ? '项目文件' : work.directory,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: _muted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: '刷新目录',
+                  icon: const Icon(Icons.refresh_rounded),
+                  onPressed: work.loading ? null : work.refresh,
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: work.loading
+                ? const Align(
+                    alignment: Alignment.topCenter,
+                    child: LinearProgressIndicator(minHeight: 2),
+                  )
+                : ListView.builder(
+                    key: PageStorageKey(
+                      'directory:' + work.project + '/' + work.directory,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    itemCount: items.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return Column(
+                          children: [
+                            if (work.snapshot?.limited == true)
+                              const _Notice(text: '共享存储访问受限，请检查授权。'),
+                            if (work.listFault != null)
+                              _Notice(
+                                text: work.listFault!.message,
+                                retry: work.refresh,
+                              )
+                            else if (items.isEmpty && work.snapshot != null)
+                              const Padding(
+                                padding: EdgeInsets.all(16),
+                                child: Text(
+                                  '空目录',
+                                  style: TextStyle(color: _muted),
+                                ),
+                              ),
+                          ],
+                        );
+                      }
+                      final entry = items[index - 1];
+                      final path = work.childPath(entry);
+                      final selected = path == work.current?.path;
+                      return Material(
+                        color: selected ? _active : Colors.transparent,
+                        borderRadius: BorderRadius.circular(8),
+                        child: InkWell(
+                          key: ValueKey('ide.file.' + path),
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () {
+                            if (entry.isDirectory) {
+                              unawaited(work.browse(path));
+                            } else {
+                              onOpen(path);
+                            }
+                          },
+                          child: SizedBox(
+                            height: 46,
+                            child: Row(
+                              children: [
+                                const SizedBox(width: 10),
+                                Icon(
+                                  entry.isDirectory
+                                      ? Icons.folder_outlined
+                                      : Icons.description_outlined,
+                                  size: 18,
+                                  color: entry.isDirectory || selected
+                                      ? _accent
+                                      : _muted,
+                                ),
+                                const SizedBox(width: 9),
+                                Expanded(
+                                  child: Tooltip(
+                                    message: entry.name,
+                                    child: Text(
+                                      entry.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: selected ? _accent : _ink,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                if (entry.isDirectory)
+                                  const Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 17,
+                                  ),
+                                const SizedBox(width: 8),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice({required this.text, this.retry});
+  final String text;
+  final VoidCallback? retry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        color: const Color(0xfffff3e8),
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              text,
+              style: const TextStyle(color: Color(0xff85400c), fontSize: 13),
+            ),
+            if (retry != null)
+              TextButton(onPressed: retry, child: const Text('重试')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Editor extends StatelessWidget {
+  const _Editor({
+    required this.work,
+    required this.onClose,
+    required this.onFiles,
+  });
+  final WorkspaceController work;
+  final ValueChanged<EditorBuffer> onClose;
+  final VoidCallback onFiles;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = work.current;
+    if (active == null) {
+      return Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.code_rounded, size: 36, color: _muted),
+              const SizedBox(height: 12),
+              const Text(
+                '选择一个文件开始编辑',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: _ink,
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextButton.icon(
+                onPressed: onFiles,
+                icon: const Icon(Icons.folder_open_rounded),
+                label: const Text('浏览项目文件'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    void save() {
+      if (active.dirty && !active.saving) unawaited(work.save(active));
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final short = constraints.maxHeight < 240;
+        return Column(
+          children: [
+            SizedBox(
+              height: 48,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          for (final tab in work.tabs)
+                            _FileTab(
+                              key: ObjectKey(tab),
+                              buffer: tab,
+                              selected: tab == active,
+                              select: () => work.select(tab),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (!short && constraints.maxWidth >= 360)
+                    IconButton(
+                      tooltip: '复制全文',
+                      onPressed: active.ready
+                          ? () => Clipboard.setData(
+                              ClipboardData(text: active.text.text),
+                            )
+                          : null,
+                      icon: const Icon(Icons.copy_outlined, size: 18),
+                    ),
+                  if (active.saving)
+                    const SizedBox(
+                      width: 48,
+                      child: Center(
+                        child: SizedBox.square(
+                          dimension: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    )
+                  else
+                    IconButton(
+                      key: const ValueKey('ide.save'),
+                      tooltip: '保存 (Ctrl+S)',
+                      onPressed: active.dirty ? save : null,
+                      icon: const Icon(Icons.save_outlined),
+                    ),
+                  IconButton(
+                    key: const ValueKey('ide.close'),
+                    tooltip: '关闭当前文件',
+                    onPressed: active.saving ? null : () => onClose(active),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1, thickness: 1, color: _border),
+            if (active.fault != null)
+              Flexible(
+                flex: short ? 2 : 1,
+                fit: FlexFit.loose,
+                child: SingleChildScrollView(
+                  child: _Notice(
+                    text: active.fault!.message,
+                    retry: active.ready ? null : () => work.open(active.path),
+                  ),
+                ),
+              ),
+            Expanded(
+              flex: short ? 3 : 4,
+              child: active.ready
+                  ? CallbackShortcuts(
+                      bindings: {
+                        const SingleActivator(
+                          LogicalKeyboardKey.keyS,
+                          control: true,
+                        ): save,
+                        const SingleActivator(
+                          LogicalKeyboardKey.keyS,
+                          meta: true,
+                        ): save,
+                      },
+                      child: KeyedSubtree(
+                        key: ObjectKey(active),
+                        child: TextField(
+                          key: const ValueKey('ide.text'),
+                          controller: active.text,
+                          expands: true,
+                          minLines: null,
+                          maxLines: null,
+                          keyboardType: TextInputType.multiline,
+                          textAlignVertical: TextAlignVertical.top,
+                          autocorrect: false,
+                          enableSuggestions: false,
+                          smartQuotesType: SmartQuotesType.disabled,
+                          smartDashesType: SmartDashesType.disabled,
+                          decoration: const InputDecoration(
+                            border: InputBorder.none,
+                            isCollapsed: true,
+                            contentPadding: EdgeInsets.all(16),
+                          ),
+                          style: const TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 14,
+                            height: 1.55,
+                            color: _ink,
+                          ),
+                        ),
+                      ),
+                    )
+                  : active.fault != null
+                  ? const SizedBox.shrink()
+                  : const Center(child: CircularProgressIndicator()),
+            ),
+            if (!short && active.ready)
+              Container(
+                height: 34,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: const BoxDecoration(
+                  border: Border(top: BorderSide(color: _border)),
+                ),
+                child: DefaultTextStyle(
+                  style: const TextStyle(fontSize: 12, color: _muted),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(active.path)),
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Text(
+                          active.saving
+                              ? '正在保存'
+                              : active.dirty
+                              ? '未保存'
+                              : 'UTF-8',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _FileTab extends StatefulWidget {
+  const _FileTab({
+    super.key,
+    required this.buffer,
+    required this.selected,
+    required this.select,
+  });
+  final EditorBuffer buffer;
+  final bool selected;
+  final VoidCallback select;
+
+  @override
+  State<_FileTab> createState() => _FileTabState();
+}
+
+class _FileTabState extends State<_FileTab> {
+  @override
+  void initState() {
+    super.initState();
+    _reveal();
+  }
+
+  @override
+  void didUpdateWidget(_FileTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selected != oldWidget.selected) _reveal();
+  }
+
+  void _reveal() {
+    if (!widget.selected) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.selected) {
+        Scrollable.ensureVisible(context, alignment: .5);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final buffer = widget.buffer;
+    return Tooltip(
+      message: buffer.path,
+      child: InkWell(
+        key: ValueKey('ide.tab.' + buffer.path),
+        onTap: widget.select,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 156),
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: widget.selected ? _accent : Colors.transparent,
+                width: 2,
+              ),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (buffer.dirty)
+                const Padding(
+                  padding: EdgeInsets.only(right: 5),
+                  child: Icon(
+                    Icons.circle,
+                    size: 7,
+                    color: _accent,
+                    semanticLabel: '未保存',
+                  ),
+                ),
+              Flexible(
+                child: Text(
+                  buffer.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: widget.selected ? _ink : _muted,
+                    fontWeight: widget.selected
+                        ? FontWeight.w600
+                        : FontWeight.normal,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

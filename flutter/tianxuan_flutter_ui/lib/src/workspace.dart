@@ -37,7 +37,7 @@ class WorkspaceEntry {
 
 class DirectorySnapshot {
   DirectorySnapshot(Iterable<WorkspaceEntry> entries, {this.limited = false})
-      : entries = List.unmodifiable(entries);
+    : entries = List.unmodifiable(entries);
   final List<WorkspaceEntry> entries;
   final bool limited;
 }

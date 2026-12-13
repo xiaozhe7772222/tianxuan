@@ -1,0 +1,29 @@
+# 天玄 Flutter IDE 组件
+
+这是 v0.46.0 的独立 UI 迁移切片，不是完整 Android 应用。宿主负责真实工作区、进程、WebView、模型、Git、服务和所有权限；此包不访问网络，不请求 root，不启动外部进程，也不提供假终端。没有注入的工具不会显示入口。
+
+## 接入
+
+依赖为 Flutter 和与平板宿主一致的 material_ui 1.13.0。宿主应在 StatefulWidget 的 initState 或持久状态容器中创建控制器，不能每次 build 重建。下例中的 files 由宿主实现 WorkspaceFiles：
+
+```dart
+final controller = WorkspaceController(project: projectName, files: files);
+final shell = IdeShell(controller: controller);
+```
+
+- 项目根目录用空字符串表示。list 返回 DirectorySnapshot；每个 WorkspaceEntry 只有单级名称，禁止绝对路径与穿越，不得改写空格或隐藏文件名。open 返回已验证的 WorkspaceDocument；save 必须在宿主侧核对版本、项目注册、授权、真实路径、文件身份及 UTF-8 限额，原子提交并返回新版本。普通 writeFile 不能替代版本化写入。Dart 侧无法代替 Android 的安全边界。
+- 跳转 WorkspaceExplorer 时用 controller.browse(initialPath) 指定目录；无明确新路径时保留当前目录。跳转 CodeEditor 时调用 controller.open(relativePath)。仅接受项目内相对路径。若旧客户端带来 Linux 绝对路径，须先由可信宿主核对注册目录再映射，不能只截掉前导斜杠。
+- 使用 IdeSurfaces(chat: ..., terminal: ..., browser: ..., diff: ...) 注入宿主部件。每个构建器接收上下文和 IdeSession（project、path、visible）。首次选中才挂载；隐藏时暂停动画、触摸、焦点和读屏，宿主须同步暂停平台视图渲染。浏览器历史优先由 browserBack 消费；退出浏览器不等于销毁浏览器会话。切勿把聊天内嵌终端接到受保护的访客入口。
+- 退出宿主用 onExit；首次返回先收起工具或向上切换目录，遇到未保存编辑逐项确认，保存失败不关闭。切换项目也必须先检查 controller.hasUnsaved。控制器由宿主 dispose，不能在后台写入期间销毁。标签页草稿只保存在内存，不承诺进程被杀后恢复。
+- 600dp 以下为单面板、底栏；窄窗输入法弹出时切换为顶栏菜单。600–839dp 使用 88dp 侧栏。840dp 起常驻 240dp 文件栏，可折叠。编辑器和工具同时展示要求剩余内容宽度至少 720dp。新 IDE 的阈值借用原有度量，但不声称旧版已有同样的 IDE 入口。
+
+## 验收
+
+```sh
+flutter pub get
+dart run tool/check_routes.dart /path/to/v0.46.0
+dart analyze --fatal-infos lib test tool
+flutter test --no-pub -r expanded
+```
+
+路由来源与范围见 [导航账本](docs/navigation.md)。测试夹具只在 test/，包括迟到回包、并发保存、空稿、外部冲突、窄窗输入法、硬键盘快捷键、浏览器返回及隐藏面板状态。云端组件测试不能替代 ARM64 平板上触摸、旋转、IME、WebView 和 PTY 的实测。
