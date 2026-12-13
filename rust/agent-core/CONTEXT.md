@@ -248,3 +248,23 @@ node tools/harness-limit-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | dif
 ```
 
 校验 13 个 Kotlin blob、8 个本地 jar，执行 `ContextWindowPolicyTest.kt:745–784` 的 3 个原测试体。2 项内部测试包含 880 个工具提示组合与有符号增量回绕；7 项集成测试核验 [348 个合成历史/限额组合](tests/fixtures/harness-limit.tsv) 的列表复用、原行索引、精确 UTF-16 摘要与处理前后字节估算。136 个发生改动，126 个正上限组合在结束后估算仍超线。仅是固定夹具结果，不能推断设备、网关或实际请求表现。
+
+## R37 · API 行层体积治理
+
+`ContextWindowPolicy.kt:754–796、848–855` 的纯内存入口 `shrink_api_messages_to_byte_budget_v0460`。与 R36 同用按码元长度、同长取先、可再次入选的处理器和有符号字节差。只返回本次改动索引、正文覆盖、是否整组省图与体积诊断，不改变原 `ApiMessage`，不发送请求。
+
+| 分支 | API 层与 Harness 层的差别 |
+| --- | --- |
+| 入选 | 除**恰好**小写 system 外，任意 role 的非空 content 超过 7,500 码元都可入选。System、带尾空格的 system 及空 role 不享受该豁免。角色值仅作兼容比较，没有权限含义。 |
+| 正文 | 仅调用前 6,000、后 1,500 的纯文本压缩。7,501–7,580 虽能入选但不缩短，第一个非减候选停止整个正文循环。没有工具标题、路径或回读文字。reasoning_content 和函数参数参与估算但不被截。 |
+| 图片 | 仍超限则从前到后处理任意有图行，包括 system。整组省图，在已缩短正文或原正文上直接追加 API 专用数量标记。原 content 为 null 时按空串拼，结果变为非空。图片引用很短时估算可反增。 |
+| 边界 | 空表或非正限额无估算、无改动；独立调用 R35 估算器时，API 空表仍有 64 字节外层框架。两者不能混淆。 |
+
+固定核验调用点：`session/ApiContextAssembler.kt:141–144、221–246` 在外层另加系统、摘要和可能的桥接行，传入本函数的是降采样后的 `projectedMessages`；`compaction/CompactionSummarizer.kt:246–265` 先缩减回放前缀，再另拼系统、摘要与末轮。**本函数没有对最后完整请求执行大小保证。** 不在兼容迁移时擅自添加外层限制。本步不解析指令、不授权、不读取真实图片、提示或历史，不调用降采样与组装器。
+
+```sh
+cargo test --locked --offline --test api_limit
+node tools/api-limit-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/api-limit.tsv -
+```
+
+固定 14 个 Kotlin blob、8 个本地 jar。7 项 Rust 测试对照 [22 个合成 API 向量、392 个历史/限额组合](tests/fixtures/api-limit.tsv) 的行数、复用、改动位置、保留图片数、UTF-16 长度与摘要、估算字节。150 个有改动；非空且上限为正时 135 个结束后仍超线。若对提前返回的空表也独立估算，另有 1 和 63 两个上限小于 64 的情况。数据只描述合成夹具，非线上发生率。
