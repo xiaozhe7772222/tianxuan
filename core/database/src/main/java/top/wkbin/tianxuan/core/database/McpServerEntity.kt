@@ -48,6 +48,10 @@ interface McpServerDao {
     @Query("SELECT * FROM mcp_servers ORDER BY name ASC")
     fun observeAll(): Flow<List<McpServerEntity>>
 
+    /** 提示词只需设置计数；不读取、解密或外发任何服务配置。 */
+    @Query("SELECT COUNT(*) FROM mcp_servers WHERE isEnabled = 1")
+    suspend fun countEnabled(): Int
+
     @Query("SELECT * FROM mcp_servers WHERE id = :id LIMIT 1")
     suspend fun findById(id: String): McpServerEntity?
 
@@ -97,6 +101,9 @@ class McpServerRepository(
     val servers: Flow<List<McpServerConfig>> = dao.observeAll()
         .map { rows -> rows.map { it.toModel(json, secretManager) } }
         .flowOn(Dispatchers.Default)
+
+    /** 只读快照，不触发预设初始化、联网或工具探测。 */
+    suspend fun countEnabled(): Int = dao.countEnabled()
 
     suspend fun ensureInitialized() = withContext(Dispatchers.IO) {
         if (initialized) return@withContext

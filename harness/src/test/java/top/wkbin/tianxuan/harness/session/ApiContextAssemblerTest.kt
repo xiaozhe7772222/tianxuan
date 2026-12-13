@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
@@ -24,10 +25,12 @@ import top.wkbin.tianxuan.core.datastore.AgentPreferences
 import top.wkbin.tianxuan.core.datastore.SettingsDataStore
 import top.wkbin.tianxuan.core.model.RunMode
 import top.wkbin.tianxuan.core.database.AgentApprovalRepository
+import top.wkbin.tianxuan.core.database.AgentSkillEntity
 import top.wkbin.tianxuan.core.database.AgentSkillRepository
 import top.wkbin.tianxuan.core.database.AgentSubagentRepository
 import top.wkbin.tianxuan.core.database.AgencyAgentCatalogLoader
 import top.wkbin.tianxuan.core.database.AppDatabase
+import top.wkbin.tianxuan.core.database.McpServerEntity
 import top.wkbin.tianxuan.core.database.McpServerRepository
 import top.wkbin.tianxuan.core.database.RoomAgentContextRepository
 import top.wkbin.tianxuan.core.database.RoomHarnessRuntimeRepository
@@ -62,6 +65,7 @@ class ApiContextAssemblerTest {
     private lateinit var database: AppDatabase
     private lateinit var store: top.wkbin.tianxuan.harness.session.SessionTreeStore
     private lateinit var assembler: ApiContextAssembler
+    private lateinit var agentPrefs: AgentPreferences
     private lateinit var compactionManager: CompactionManager
     private lateinit var agentContextRepository: RoomAgentContextRepository
     private val tempDir = File(System.getProperty("java.io.tmpdir"), "tianxuan-assembler-${System.nanoTime()}")
@@ -75,7 +79,7 @@ class ApiContextAssemblerTest {
         val runtimeRepo = RoomHarnessRuntimeRepository(database.harnessRuntimeDao())
         val logger = AppLogger(context, SensitiveDataRedactor { it })
         val json = Json { ignoreUnknownKeys = true }
-        val agentPrefs = AgentPreferences(SettingsDataStore(context, SecretManager()))
+        agentPrefs = AgentPreferences(SettingsDataStore(context, SecretManager()))
 
         store = top.wkbin.tianxuan.harness.session.SessionTreeStore(runtimeRepo, json, logger)
         compactionManager = CompactionManager(runtimeRepo, json, store)
@@ -512,6 +516,146 @@ class ApiContextAssemblerTest {
         val out = assembler.assemble("s-skill", nativeModel(), "")
         val systemPrompt = out.first { it.role == "system" }.content.orEmpty()
         assertTrue(systemPrompt.contains("REVIEWER_MARKER_PROMPT"))
+    }
+
+    // Use the same process-scoped builder over real Room + DataStore across requests.
+    private fun reviewSkill() = AgentSkillEntity(
+        id = "skill-map", name = "Map review", description = "FIRST_CATALOG_ENTRY",
+        systemPrompt = "FIRST_SKILL_BODY", triggerCommand = "/review-map",
+        iconName = "", isEnabled = true, isBuiltin = false, isImmutable = false,
+        category = "review", resourcePath = null,
+    )
+
+    private suspend fun prompt(session: String, model: ModelConfig = nativeModel(), mode: String = "build") =
+        assembler.assemble(session, model, "", sessionRunMode = mode).first { it.role == "system" }.content.orEmpty()
+
+    @Test
+    fun `unknown mentions never surface in another session with the same selection`() = runBlocking {
+        push("sender", UserMessage("u1", 1L, "@alice_private_note"))
+        push("other", UserMessage("u2", 1L, "@bob_only"))
+        val before = prompt("sender")
+        val other = prompt("other")
+        assertTrue(before.contains("alice_private_note"))
+        assertFalse(other.contains("alice_private_note"))
+        assertTrue(other.contains("bob_only"))
+        assertEquals(before, prompt("sender"))
+    }
+
+    @Test
+    fun `same id edits and enablement apply to catalog and body on next request`() = runBlocking {
+        val skill = reviewSkill()
+        val dao = database.agentSkillDao()
+        dao.upsert(skill)
+        push("browse", UserMessage("u1", 1L, "你好"))
+        push("mention", UserMessage("u2", 2L, "@review-map"))
+        assertTrue(prompt("browse").contains("FIRST_CATALOG_ENTRY"))
+        dao.upsert(skill.copy(description = "NEW_CATALOG_ENTRY", triggerCommand = "/next-map"))
+        val revised = prompt("browse")
+        assertTrue(revised.contains("NEW_CATALOG_ENTRY"))
+        assertTrue(revised.contains("/next-map"))
+        assertFalse(revised.contains("FIRST_CATALOG_ENTRY"))
+        dao.upsert(skill)
+        assertTrue(prompt("mention").contains("FIRST_SKILL_BODY"))
+        dao.upsert(skill.copy(systemPrompt = "CHANGED_BODY", category = "revised"))
+        val edited = prompt("mention")
+        assertTrue(edited.contains("CHANGED_BODY"))
+        assertTrue(edited.contains("(revised)"))
+        assertFalse(edited.contains("FIRST_SKILL_BODY"))
+        assertTrue(prompt("browse").contains("FIRST_CATALOG_ENTRY"))
+        dao.setEnabled(skill.id, false)
+        assertFalse(prompt("browse").contains("FIRST_CATALOG_ENTRY"))
+        assertFalse(prompt("mention").contains("CHANGED_BODY"))
+    }
+
+    @Test
+    fun `longest skill alias persists across turns without activating its shorter prefix`() = runBlocking {
+        val long = reviewSkill()
+        val dao = database.agentSkillDao()
+        dao.upsert(long)
+        dao.upsert(long.copy(id = "short", name = "Map", triggerCommand = null, systemPrompt = "SHORT_BODY"))
+        push("aliases", UserMessage("u1", 1L, "＠ＭＡＰ review。"))
+        val first = prompt("aliases")
+        assertTrue(first.contains("FIRST_SKILL_BODY"))
+        assertFalse(first.contains("SHORT_BODY"))
+        push("aliases", UserMessage("u2", 2L, "继续"))
+        assertEquals(first, prompt("aliases"))
+        dao.setEnabled(long.id, false)
+        val disabled = prompt("aliases")
+        assertFalse(disabled.contains("FIRST_SKILL_BODY"))
+        assertFalse(disabled.contains("SHORT_BODY"))
+    }
+
+    @Test
+    fun `native disabled and json tool guidance never cross contaminate`() = runBlocking {
+        database.agentSkillDao().upsert(reviewSkill())
+        push("modes", UserMessage("u1", 1L, "规划一个项目"))
+        val native = prompt("modes")
+        assertTrue(native.contains("FIRST_CATALOG_ENTRY"))
+        assertTrue(native.contains("use_capability"))
+        val disabledModel = nativeModel().copy(toolCallMode = ToolCallMode.DISABLED)
+        val disabled = assembler.assemble("modes", disabledModel, "/ws", sessionRunMode = "plan")
+            .first { it.role == "system" }.content.orEmpty()
+        assertTrue(disabled.contains("已禁用工具调用"))
+        listOf("FIRST_CATALOG_ENTRY", "load_skill", "use_capability", "invoke_subagent",
+            "[[tool_call]]", "replace_active", "host(", "修改已有文件优先").forEach {
+            assertFalse("unexpected in no-tool mode: $it", disabled.contains(it))
+        }
+        val json = prompt("modes", jsonTextModel())
+        assertTrue(json.contains("[[tool_call]]"))
+        assertTrue(json.contains("FIRST_CATALOG_ENTRY"))
+        assertEquals(native, prompt("modes"))
+        val plan = prompt("modes", mode = "plan")
+        assertTrue(plan.contains("只读规划模式"))
+        assertFalse(plan.contains("department=\""))
+        assertFalse(plan.contains("子智能体自主委派策略"))
+    }
+
+    @Test
+    fun `configured services are not treated as verified connections or grants`() = runBlocking {
+        val dao = database.mcpServerDao()
+        val server = McpServerEntity(
+            id = "private_server", name = "PRIVATE_DISPLAY_NAME", description = "PRIVATE_DESCRIPTION",
+            transportType = "STDIO", command = "PRIVATE_BINARY", argsCiphertext = "", envCiphertext = "",
+            serverUrl = "https://private.invalid", isEnabled = true, isBuiltin = false,
+        )
+        dao.upsert(server)
+        push("config", UserMessage("u1", 1L, "你好"))
+        val enabled = prompt("config")
+        assertTrue(enabled.contains("设置中已启用 1 项 MCP 服务"))
+        listOf("PRIVATE_", server.id, server.serverUrl, "已授权常驻", "默认关闭").forEach {
+            assertFalse("unexpected prompt value: $it", enabled.contains(it))
+        }
+        dao.setEnabled(server.id, false)
+        assertTrue(prompt("config").contains("设置中已启用 0 项 MCP 服务"))
+        assertEquals(false, dao.findById(server.id)?.isEnabled)
+    }
+
+    @Test
+    fun `custom template remains unchanged with one fresh catalog and real model macros`() = runBlocking {
+        val initial = agentPrefs.customSystemPrompt.first()
+        val wasEnabled = agentPrefs.customSystemPromptEnabled.first()
+        database.agentSkillDao().upsert(reviewSkill())
+        push("custom", UserMessage("u1", 1L, "你好"))
+        try {
+            agentPrefs.setCustomSystemPromptEnabled(true)
+            for (token in listOf("", "{{ACTIVE_SKILLS}}")) {
+                val raw = "CUSTOM_ID={{model_id}} NAME={{model_name}} $token"
+                agentPrefs.setCustomSystemPrompt(raw)
+                val rendered = prompt("custom", nativeModel().copy(model = "fixture-id", name = "Fixture model"))
+                assertTrue(rendered.contains("CUSTOM_ID=fixture-id NAME=Fixture model"))
+                assertEquals(1, rendered.split("FIRST_CATALOG_ENTRY").size - 1)
+                assertTrue(rendered.contains("use_capability"))
+                assertEquals(raw, agentPrefs.customSystemPrompt.first())
+            }
+            agentPrefs.setCustomSystemPrompt("A".repeat(50_000))
+            val tiny = nativeModel(tokens = 8_192).copy(toolCallMode = ToolCallMode.DISABLED)
+            assertTrue(prompt("custom", tiny).contains("已禁用工具调用"))
+            assertTrue(prompt("custom", nativeModel(tokens = 8_192), "plan").contains("只读规划模式"))
+            assertTrue(prompt("custom", jsonTextModel().copy(contextTokens = 8_192)).contains("[[tool_call]]"))
+        } finally {
+            agentPrefs.setCustomSystemPrompt(initial)
+            agentPrefs.setCustomSystemPromptEnabled(wasEnabled)
+        }
     }
 
     @Test

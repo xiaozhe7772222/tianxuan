@@ -20,6 +20,7 @@ import top.wkbin.tianxuan.core.model.McpToolInfo
 import top.wkbin.tianxuan.core.security.SecretManager
 import top.wkbin.tianxuan.harness.CapabilityEvent
 import top.wkbin.tianxuan.harness.ModelConfig
+import top.wkbin.tianxuan.harness.UserMessage
 import top.wkbin.tianxuan.harness.projection.LiveMessagePort
 
 /**
@@ -113,6 +114,24 @@ class CapabilityEventWriterTest {
         assertEquals(1, events.size)
         assertEquals(CapabilityEvent.Kind.SKILL, events[0].kind)
         assertEquals("skill:um1:coder", events[0].id)
+    }
+
+    @Test
+    fun `disabled skill and pure chat never claim skill activation`() = runBlocking {
+        seedSkill("reviewer", enabled = false)
+        seedSkill("writer")
+        writer.writeIfMentioned("s1", "um1", setOf("reviewer"), model)
+        writer.writeIfMentioned("s2", "um2", setOf("writer"), model.copy(pureChatMode = true))
+        assertTrue(port.appended.isEmpty())
+    }
+
+    @Test
+    fun `skill card follows the full mention not the generic prefix`() = runBlocking {
+        seedSkill("short", name = "Map")
+        seedSkill("long", name = "Map review")
+        port.snapshots["s1"] = mutableListOf(UserMessage("um1", 1L, "＠ＭＡＰ review。"))
+        writer.writeIfMentioned("s1", "um1", setOf("map"), model)
+        assertEquals("skill:um1:long", port.appended.single().second.id)
     }
 
     @Test

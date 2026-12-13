@@ -11,7 +11,6 @@ import top.wkbin.tianxuan.harness.ImagePayloadCompressor
 import top.wkbin.tianxuan.harness.HarnessApiMapper
 import top.wkbin.tianxuan.harness.HarnessMessage
 import top.wkbin.tianxuan.harness.ModelConfig
-import top.wkbin.tianxuan.harness.MentionExtractor
 import top.wkbin.tianxuan.harness.ToolCall
 import top.wkbin.tianxuan.harness.ToolCallMode
 import top.wkbin.tianxuan.harness.UserMessage
@@ -102,11 +101,7 @@ class ApiContextAssembler(
             }
         }
 
-        // 技能 @提及按全会话累计（一旦提及，规则常驻本会话）：避免「下一轮未提及→章节
-        // 撤出」造成的 system prompt 漂移。MCP @ 提及已不裁剪 tools 数组也不动提示词
-        // （只写能力事件，见 HarnessProviderRunner.resolveEffectiveModel）。
-        val mentionedNames = msgs.filterIsInstance<UserMessage>()
-            .flatMapTo(mutableSetOf()) { MentionExtractor.parse(it.text) }
+        // 解析必须等到当前技能清单就绪。通用正则预先截取 @Map review 会多激活一个 @Map。
         val userMessageTexts = msgs.filterIsInstance<UserMessage>().map { it.text }
 
         val rawSystemPrompt = if (!model.pureChatMode) {
@@ -115,13 +110,14 @@ class ApiContextAssembler(
             val runMode = sessionRunMode?.let(RunMode::fromId)
                 ?: runCatching { agentApprovalRepository.currentRunMode() }.getOrDefault(RunMode.BUILD)
             systemPromptBuilder.build(
-                workspacePath,
-                toolCallMode,
-                mentionedNames,
-                sessId,
-                projectTypeOverride,
-                userMessageTexts,
-                runMode,
+                workspacePath = workspacePath,
+                toolCallMode = toolCallMode,
+                sessionId = sessId,
+                projectTypeOverride = projectTypeOverride,
+                userMessageTexts = userMessageTexts,
+                runMode = runMode,
+                requestModelId = model.model,
+                requestModelName = model.name,
             )
         } else {
             ""

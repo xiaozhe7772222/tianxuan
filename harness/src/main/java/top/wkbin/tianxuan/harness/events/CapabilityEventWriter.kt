@@ -6,6 +6,8 @@ import top.wkbin.tianxuan.core.database.McpServerRepository
 import top.wkbin.tianxuan.harness.CapabilityEvent
 import top.wkbin.tianxuan.harness.HarnessMessage
 import top.wkbin.tianxuan.harness.ModelConfig
+import top.wkbin.tianxuan.harness.UserMessage
+import top.wkbin.tianxuan.harness.skill.resolveSkillMentions
 import top.wkbin.tianxuan.harness.projection.LiveMessagePort
 
 import top.wkbin.tianxuan.harness.mcp.McpManager
@@ -26,7 +28,7 @@ class CapabilityEventWriter(
         mentionedNames: Set<String>,
         model: ModelConfig,
     ) {
-        if (mentionedNames.isEmpty()) return
+        if (model.pureChatMode || mentionedNames.isEmpty()) return
         if (userMessageId.isBlank()) return
         val existing = port.snapshot(sessionId)
         writeSkillEvents(existing, sessionId, userMessageId, mentionedNames)
@@ -43,15 +45,14 @@ class CapabilityEventWriter(
         userMessageId: String,
         mentionedNames: Set<String>,
     ) {
-        val skills = runCatching { skillRepository.allSkills.first() }.getOrDefault(emptyList())
-            .filter { skill ->
-                val names = setOf(
-                    skill.name.lowercase(),
-                    skill.id.lowercase(),
-                    skill.triggerCommand?.removePrefix("/")?.lowercase().orEmpty(),
-                )
-                names.any { it.isNotBlank() && it in mentionedNames }
-            }
+        val allSkills = runCatching { skillRepository.allSkills.first() }.getOrDefault(emptyList())
+        val text = existing.filterIsInstance<UserMessage>().lastOrNull { it.id == userMessageId }?.text
+        // UI 卡片与本轮系统提示使用同一套技能选择规则。原文可用时，不沿用截短的通用提及。
+        val skills = resolveSkillMentions(
+            allSkills,
+            listOfNotNull(text),
+            explicitNames = if (text == null) mentionedNames else emptySet(),
+        ).selected
         skills.forEach { skill ->
             appendEventOnce(
                 existing,
