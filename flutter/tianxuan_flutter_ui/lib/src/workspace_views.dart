@@ -70,7 +70,7 @@ class _Files extends StatelessWidget {
                         return Column(
                           children: [
                             if (work.snapshot?.limited == true)
-                              const _Notice(text: '共享存储访问受限，请检查授权。'),
+                              const _Notice(text: '目录列表受限，部分条目可能未显示。'),
                             if (work.listFault != null)
                               _Notice(
                                 text: work.listFault!.message,
@@ -185,16 +185,25 @@ class _Editor extends StatelessWidget {
   const _Editor({
     required this.work,
     required this.onClose,
+    required this.editorFocus,
     required this.onFiles,
+    required this.treeVisible,
+    required this.onOpen,
   });
   final WorkspaceController work;
   final ValueChanged<EditorBuffer> onClose;
+  final FocusNode editorFocus;
   final VoidCallback onFiles;
+  final bool treeVisible;
+  final ValueChanged<String> onOpen;
 
   @override
   Widget build(BuildContext context) {
     final active = work.current;
     if (active == null) {
+      final first = work.snapshot?.entries
+          .where((e) => !e.isDirectory)
+          .firstOrNull;
       return Center(
         child: SingleChildScrollView(
           child: Column(
@@ -211,11 +220,25 @@ class _Editor extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              TextButton.icon(
-                onPressed: onFiles,
-                icon: const Icon(Icons.folder_open_rounded),
-                label: const Text('浏览项目文件'),
-              ),
+              if (treeVisible && first != null)
+                TextButton.icon(
+                  key: const ValueKey('ide.openFirst'),
+                  onPressed: () => onOpen(work.childPath(first)),
+                  icon: const Icon(Icons.description_outlined),
+                  label: Text(
+                    '打开 ' + first.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                )
+              else if (treeVisible)
+                const Text('从左侧浏览项目目录', style: TextStyle(color: _muted))
+              else
+                TextButton.icon(
+                  onPressed: onFiles,
+                  icon: const Icon(Icons.folder_open_rounded),
+                  label: const Text('浏览项目文件'),
+                ),
             ],
           ),
         ),
@@ -250,7 +273,7 @@ class _Editor extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (!short && constraints.maxWidth >= 360)
+                  if (!short && constraints.maxWidth >= 440)
                     IconButton(
                       tooltip: '复制全文',
                       onPressed: active.ready
@@ -260,6 +283,7 @@ class _Editor extends StatelessWidget {
                           : null,
                       icon: const Icon(Icons.copy_outlined, size: 18),
                     ),
+                  _DisplayMenu(work: work, buffer: active),
                   if (active.saving)
                     const SizedBox(
                       width: 48,
@@ -312,32 +336,11 @@ class _Editor extends StatelessWidget {
                           meta: true,
                         ): save,
                       },
-                      child: KeyedSubtree(
+                      child: _EditorViewport(
                         key: ObjectKey(active),
-                        child: TextField(
-                          key: const ValueKey('ide.text'),
-                          controller: active.text,
-                          expands: true,
-                          minLines: null,
-                          maxLines: null,
-                          keyboardType: TextInputType.multiline,
-                          textAlignVertical: TextAlignVertical.top,
-                          autocorrect: false,
-                          enableSuggestions: false,
-                          smartQuotesType: SmartQuotesType.disabled,
-                          smartDashesType: SmartDashesType.disabled,
-                          decoration: const InputDecoration(
-                            border: InputBorder.none,
-                            isCollapsed: true,
-                            contentPadding: EdgeInsets.all(16),
-                          ),
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 14,
-                            height: 1.55,
-                            color: _ink,
-                          ),
-                        ),
+                        focusNode: editorFocus,
+                        work: work,
+                        buffer: active,
                       ),
                     )
                   : active.fault != null
@@ -352,12 +355,15 @@ class _Editor extends StatelessWidget {
                   border: Border(top: BorderSide(color: _border)),
                 ),
                 child: DefaultTextStyle(
-                  style: const TextStyle(fontSize: 12, color: _muted),
+                  style: Theme.of(context).textTheme.bodySmall!
+                      .copyWith(color: _muted),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   child: Row(
                     children: [
                       Expanded(child: Text(active.path)),
+                      const SizedBox(width: 8),
+                      Text(active.font.toStringAsFixed(0) + ' sp'),
                       const SizedBox(width: 10),
                       Flexible(
                         child: Text(

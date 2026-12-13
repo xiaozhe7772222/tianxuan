@@ -1,0 +1,321 @@
+file	line	column	kind	owner	name	mode	explicit_type	binding	state_calls
+112	8	5	top	-	featureHomeModule	val	-	=	viewModel
+113	49	9	constructor-property	HomeSnapshot	state	val	RuntimeState	-	-
+113	50	9	constructor-property	HomeSnapshot	metrics	val	SystemResourceMetrics	-	-
+113	51	9	constructor-property	HomeSnapshot	doctorReport	val	DoctorReport?	-	-
+113	52	9	constructor-property	HomeSnapshot	isCheckingDoctor	val	Boolean	-	-
+113	53	9	constructor-property	HomeSnapshot	repairProgress	val	RepairProgress?	-	-
+113	54	9	constructor-property	HomeSnapshot	isRepairing	val	Boolean	-	-
+113	55	9	constructor-property	HomeSnapshot	installedDistros	val	List<InstalledDistro>	-	-
+113	56	9	constructor-property	HomeSnapshot	activeDistroId	val	String	-	-
+113	57	9	constructor-property	HomeSnapshot	switchingDistro	val	Boolean	-	-
+113	58	9	constructor-property	HomeSnapshot	modeStatus	val	ExecutionModeStatus	-	-
+113	59	9	constructor-property	HomeSnapshot	webChatStatus	val	WebChatServerStatus	-	-
+113	63	9	constructor-property	HomeActions	onNavigate	val	(MainDestination) -> Unit	-	-
+113	64	9	constructor-property	HomeActions	onOpenStarGate	val	((String) -> Unit)?	-	-
+113	65	9	constructor-property	HomeActions	onOpenTerminal	val	() -> Unit	-	-
+113	66	9	constructor-property	HomeActions	onOpenToolCenter	val	() -> Unit	-	-
+113	67	9	constructor-property	HomeActions	onRefresh	val	() -> Unit	-	-
+113	68	9	constructor-property	HomeActions	onSwitchDistro	val	(String) -> Unit	-	-
+113	69	9	constructor-property	HomeActions	onInitialize	val	() -> Unit	-	-
+113	70	9	constructor-property	HomeActions	onCancel	val	() -> Unit	-	-
+113	71	9	constructor-property	HomeActions	onToggleWebChat	val	(Boolean) -> Unit	-	-
+113	72	9	constructor-property	HomeActions	onStartAutoRepair	val	() -> Unit	-	-
+113	73	9	constructor-property	HomeActions	onCancelRepair	val	() -> Unit	-	-
+113	74	9	constructor-property	HomeActions	onRequestAllFilesAccess	val	() -> Unit	-	-
+113	79	28	function-input	HomeDashboard	snapshot	-	HomeSnapshot	-	-
+113	79	52	function-input	HomeDashboard	actions	-	HomeActions	-	-
+113	80	9	local	HomeDashboard	glass	val	-	=	-
+113	81	9	local	HomeDashboard	floatingNav	val	-	=	rememberWidthClass
+113	82	9	local	HomeDashboard	ready	val	-	=	-
+113	87	21	local	HomeDashboard	shortTitle	val	-	=	-
+113	112	9	lambda	HomeDashboard	padding	-	-	-	-
+113	115	13	local	HomeDashboard	bottomInset	val	-	=	-
+113	180	27	function-input	HomeSections	runtime	-	@Composable () -> Unit	-	-
+113	180	60	function-input	HomeSections	device	-	@Composable () -> Unit	-	-
+113	187	9	lambda	HomeSections	children	-	-	-	-
+113	187	19	lambda	HomeSections	constraints	-	-	-	-
+113	188	13	local	HomeSections	width	val	-	=	-
+113	189	13	local	HomeSections	gap	val	-	=	-
+113	190	13	local	HomeSections	split	val	-	=	-
+113	191	13	local	HomeSections	left	val	-	=	-
+113	192	13	local	HomeSections	right	val	-	=	-
+113	193	13	local	HomeSections	runtimePanel	val	-	=	-
+113	194	13	local	HomeSections	devicePanel	val	-	=	-
+113	195	13	local	HomeSections	height	val	-	=	-
+113	205	25	function-input	HomeSection	titleRes	-	Int	-	-
+113	205	40	function-input	HomeSection	content	-	@Composable () -> Unit	-	-
+114	33	32	function-input	HomeResourceCards	metrics	-	SystemResourceMetrics	-	-
+114	53	24	function-input	MemoryCard	metrics	-	SystemResourceMetrics	-	-
+114	53	56	function-input	MemoryCard	modifier	-	Modifier	-	-
+114	68	25	function-input	StorageCard	metrics	-	SystemResourceMetrics	-	-
+114	68	57	function-input	StorageCard	modifier	-	Modifier	-	-
+114	69	9	local	StorageCard	free	val	-	=	-
+114	70	9	local	StorageCard	space	val	-	=	-
+114	86	5	function-input	ResourceMetricCard	modifier	-	Modifier	-	-
+114	87	5	function-input	ResourceMetricCard	title	-	String	-	-
+114	88	5	function-input	ResourceMetricCard	primaryValue	-	String	-	-
+114	89	5	function-input	ResourceMetricCard	secondaryValue	-	String	-	-
+114	90	5	function-input	ResourceMetricCard	progress	-	Int?	-	-
+114	91	5	function-input	ResourceMetricCard	progressText	-	String	-	-
+114	92	5	function-input	ResourceMetricCard	extraInfo	-	String	-	-
+114	93	5	function-input	ResourceMetricCard	accentColor	-	Color	-	-
+114	94	5	function-input	ResourceMetricCard	icon	-	RuntimeIconName	-	-
+114	96	9	local	ResourceMetricCard	colors	val	-	=	-
+114	97	9	local	ResourceMetricCard	accent	val	-	=	-
+115	106	19	top	-	DOCTOR_CHECK_MIN_INTERVAL_MS	val	-	=	-
+115	125	5	function-input	HomeScreen	onNavigate	-	(MainDestination) -> Unit	-	-
+115	126	5	function-input	HomeScreen	onOpenTerminal	-	() -> Unit	-	-
+115	127	5	function-input	HomeScreen	onOpenToolCenter	-	() -> Unit	default	-
+115	128	5	function-input	HomeScreen	viewModel	-	HomeViewModel	default	koinViewModel
+115	129	5	function-input	HomeScreen	onOpenStarGate	-	((String) -> Unit)?	default	-
+115	131	9	local	HomeScreen	context	val	-	=	-
+115	132	9	local	HomeScreen	lifecycleOwner	val	-	=	-
+115	133	9	local	HomeScreen	lastAutoDoctorCheckAt	var	-	by	remember,mutableLongStateOf
+115	135	9	local	HomeScreen	state	val	-	by	collectAsStateWithLifecycle
+115	136	9	local	HomeScreen	metrics	val	-	by	collectAsStateWithLifecycle
+115	137	9	local	HomeScreen	doctorReport	val	-	by	collectAsStateWithLifecycle
+115	138	9	local	HomeScreen	isCheckingDoctor	val	-	by	collectAsStateWithLifecycle
+115	139	9	local	HomeScreen	repairProgress	val	-	by	collectAsStateWithLifecycle
+115	140	9	local	HomeScreen	isRepairing	val	-	by	collectAsStateWithLifecycle
+115	141	9	local	HomeScreen	installedDistros	val	-	by	collectAsStateWithLifecycle
+115	142	9	local	HomeScreen	activeDistroId	val	-	by	collectAsStateWithLifecycle
+115	143	9	local	HomeScreen	switchingDistro	val	-	by	collectAsStateWithLifecycle
+115	144	9	local	HomeScreen	modeStatus	val	-	by	collectAsStateWithLifecycle
+115	145	9	local	HomeScreen	webChatStatus	val	-	by	collectAsStateWithLifecycle
+115	147	9	local	HomeScreen	allFilesPermissionLauncher	val	-	=	rememberLauncherForActivityResult
+115	152	9	local	HomeScreen	legacyStoragePermissionLauncher	val	-	=	rememberLauncherForActivityResult
+115	158	9	local	HomeScreen	requestAllFilesAccess	val	() -> Unit	=	remember
+115	189	13	local	HomeScreen	observer	val	-	=	-
+115	189	49	lambda	HomeScreen	_	-	-	-	-
+115	189	52	lambda	HomeScreen	event	-	-	-	-
+115	193	21	local	HomeScreen	now	val	-	=	-
+115	251	5	function-input	EnvironmentDoctorCard	report	-	DoctorReport?	-	-
+115	252	5	function-input	EnvironmentDoctorCard	isChecking	-	Boolean	-	-
+115	253	5	function-input	EnvironmentDoctorCard	isRepairing	-	Boolean	-	-
+115	254	5	function-input	EnvironmentDoctorCard	repairProgress	-	RepairProgress?	-	-
+115	255	5	function-input	EnvironmentDoctorCard	runtimeReady	-	Boolean	-	-
+115	256	5	function-input	EnvironmentDoctorCard	onStartAutoRepair	-	() -> Unit	-	-
+115	257	5	function-input	EnvironmentDoctorCard	onCancelRepair	-	() -> Unit	-	-
+115	258	5	function-input	EnvironmentDoctorCard	onRequestAllFilesAccess	-	() -> Unit	default	-
+115	259	5	function-input	EnvironmentDoctorCard	onOpenToolCenter	-	() -> Unit	default	-
+115	261	9	local	EnvironmentDoctorCard	isCardExpanded	var	-	by	rememberSaveable,mutableStateOf
+115	262	9	local	EnvironmentDoctorCard	expandedDetails	var	-	by	rememberSaveable,mutableStateOf
+115	263	9	local	EnvironmentDoctorCard	showLogs	var	-	by	rememberSaveable,mutableStateOf
+115	264	9	local	EnvironmentDoctorCard	context	val	-	=	-
+115	430	88	lambda	EnvironmentDoctorCard	logLine	-	-	-	-
+115	450	33	local	EnvironmentDoctorCard	displayedItems	val	-	=	-
+115	451	54	lambda	EnvironmentDoctorCard	item	-	-	-	-
+115	472	33	local	EnvironmentDoctorCard	missingAndroidEnv	val	-	=	-
+115	540	5	function-input	DoctorItemRow	item	-	DoctorItem	-	-
+115	541	5	function-input	DoctorItemRow	onRequestAllFilesAccess	-	() -> Unit	default	-
+115	543	9	local	DoctorItemRow	isAllFilesIssue	val	-	=	-
+115	544	9	local	DoctorItemRow	statusColor	val	-	=	-
+115	552	9	local	DoctorItemRow	statusIcon	val	-	=	-
+115	620	21	local	DoctorItemRow	detail	val	-	=	-
+115	651	5	function-input	AndroidEnvAcquisitionCard	onJoinQqGroup	-	() -> Unit	-	-
+115	652	5	function-input	AndroidEnvAcquisitionCard	onOpenToolCenter	-	() -> Unit	-	-
+115	730	5	function-input	RuntimeEngineStatusCard	state	-	RuntimeState	-	-
+115	731	5	function-input	RuntimeEngineStatusCard	metrics	-	SystemResourceMetrics	-	-
+115	732	5	function-input	RuntimeEngineStatusCard	installedDistros	-	List<top.wkbin.tianxuan.core.model.InstalledDistro>	default	-
+115	733	5	function-input	RuntimeEngineStatusCard	activeDistroId	-	String	default	-
+115	734	5	function-input	RuntimeEngineStatusCard	switchingDistro	-	Boolean	default	-
+115	735	5	function-input	RuntimeEngineStatusCard	modeStatus	-	ExecutionModeStatus	default	-
+115	736	5	function-input	RuntimeEngineStatusCard	onSwitchDistro	-	(String) -> Unit	default	-
+115	737	5	function-input	RuntimeEngineStatusCard	onInitialize	-	() -> Unit	-	-
+115	738	5	function-input	RuntimeEngineStatusCard	onCancel	-	() -> Unit	-	-
+115	739	5	function-input	RuntimeEngineStatusCard	onOpenTerminal	-	() -> Unit	-	-
+115	740	5	function-input	RuntimeEngineStatusCard	onOpenModeSettings	-	() -> Unit	default	-
+115	742	9	local	RuntimeEngineStatusCard	ready	val	-	=	-
+115	743	9	local	RuntimeEngineStatusCard	error	val	-	=	-
+115	744	9	local	RuntimeEngineStatusCard	initializing	val	-	=	-
+115	746	9	local	RuntimeEngineStatusCard	statusColor	val	-	=	-
+115	829	25	local	RuntimeEngineStatusCard	count	val	-	=	-
+115	867	48	lambda	RuntimeEngineStatusCard	d	-	-	-	-
+115	868	29	local	RuntimeEngineStatusCard	isSelected	val	-	=	-
+115	940	21	local	RuntimeEngineStatusCard	enabled	val	-	=	-
+115	941	21	local	RuntimeEngineStatusCard	colors	val	-	=	-
+115	942	21	local	RuntimeEngineStatusCard	shape	val	-	=	-
+115	984	5	function-input	ExecutionModeBadge	modeStatus	-	ExecutionModeStatus	-	-
+115	985	5	function-input	ExecutionModeBadge	onClick	-	() -> Unit	-	-
+115	988	9	local	ExecutionModeBadge	statusColor	val	-	=	-
+115	993	9	local	ExecutionModeBadge	detail	val	-	=	-
+115	1015	17	local	ExecutionModeBadge	stack	val	-	=	-
+115	1047	24	function-input	ModeDetail	text	-	String	-	-
+115	1051	33	top	-	labelRes	val	Int	getter	-
+115	1060	30	function-input	ModeAvailability	status	-	ExecutionModeStatus	-	-
+115	1060	59	function-input	ModeAvailability	color	-	Color	-	-
+115	1082	30	function-input	SystemSpecsCard	metrics	-	SystemResourceMetrics	-	-
+115	1082	62	function-input	SystemSpecsCard	modeStatus	-	ExecutionModeStatus	-	-
+115	1083	9	local	SystemSpecsCard	expanded	var	-	by	rememberSaveable,mutableStateOf
+115	1084	9	local	SystemSpecsCard	disclosure	val	-	=	-
+115	1135	21	function-input	SpecRow	label	-	String	-	-
+115	1135	36	function-input	SpecRow	value	-	String	-	-
+115	1162	30	function-input	PulsingStatusDot	color	-	Color	-	-
+115	1162	44	function-input	PulsingStatusDot	isPulsing	-	Boolean	-	-
+115	1163	9	local	PulsingStatusDot	transition	val	-	=	rememberInfiniteTransition
+115	1166	9	local	PulsingStatusDot	alpha	val	-	by	-
+115	1197	5	function-input	WebChatDashboardCard	status	-	top.wkbin.tianxuan.runtime.webchat.WebChatServerStatus	-	-
+115	1198	5	function-input	WebChatDashboardCard	onToggle	-	(Boolean) -> Unit	-	-
+115	1200	9	local	WebChatDashboardCard	context	val	-	=	-
+115	1240	21	local	WebChatDashboardCard	switchLabel	val	-	=	-
+115	1290	29	local	WebChatDashboardCard	clipboard	val	-	=	-
+116	36	9	constructor-property	ExecutionModeStatus	mode	val	ExecutionMode	default	-
+116	37	9	constructor-property	ExecutionModeStatus	preferredMode	val	ExecutionMode	default	-
+116	39	9	constructor-property	ExecutionModeStatus	active	val	Boolean	default	-
+116	41	9	constructor-property	ExecutionModeStatus	checking	val	Boolean	default	-
+116	42	9	constructor-property	ExecutionModeStatus	degraded	val	Boolean	default	-
+116	43	9	constructor-property	ExecutionModeStatus	reason	val	String	default	-
+116	47	9	constructor-property	SystemResourceMetrics	memoryUsedMb	val	Long	default	-
+116	48	9	constructor-property	SystemResourceMetrics	memoryTotalMb	val	Long	default	-
+116	49	9	constructor-property	SystemResourceMetrics	memoryUsagePercent	val	Int	default	-
+116	50	9	constructor-property	SystemResourceMetrics	appHeapUsedMb	val	Long	default	-
+116	51	9	constructor-property	SystemResourceMetrics	storageUsedGb	val	Double	default	-
+116	52	9	constructor-property	SystemResourceMetrics	storageTotalGb	val	Double	default	-
+116	53	9	constructor-property	SystemResourceMetrics	storageUsagePercent	val	Int	default	-
+116	54	9	constructor-property	SystemResourceMetrics	activeProcessCount	val	Int	default	-
+116	55	9	constructor-property	SystemResourceMetrics	runningServicesCount	val	Int	default	-
+116	56	9	constructor-property	SystemResourceMetrics	cpuArch	val	String	default	-
+116	57	9	constructor-property	SystemResourceMetrics	linuxDistro	val	String	default	-
+116	58	9	constructor-property	SystemResourceMetrics	engineVersion	val	String	default	-
+116	59	9	constructor-property	SystemResourceMetrics	hostAndroidVersion	val	String	default	-
+116	60	9	constructor-property	SystemResourceMetrics	uptimeFormatted	val	String	default	-
+116	64	17	constructor-property	HomeViewModel	context	val	Context	-	-
+116	65	17	constructor-property	HomeViewModel	linuxRuntime	val	LinuxRuntime	-	-
+116	66	17	constructor-property	HomeViewModel	environmentDoctor	val	EnvironmentDoctor	-	-
+116	67	17	constructor-property	HomeViewModel	environmentRepairer	val	EnvironmentRepairer	-	-
+116	68	17	constructor-property	HomeViewModel	terminalSessionManager	val	TerminalSessionManager	-	-
+116	69	17	constructor-property	HomeViewModel	backgroundTaskRegistry	val	BackgroundTaskRegistry	-	-
+116	70	17	constructor-property	HomeViewModel	privilegeManager	val	PrivilegeManager	-	-
+116	71	17	constructor-property	HomeViewModel	logger	val	AppLogger	-	-
+116	72	17	constructor-property	HomeViewModel	webChatBridgeServer	val	top.wkbin.tianxuan.runtime.webchat.WebChatBridgeServer?	default	-
+116	75	9	member	HomeViewModel	webChatStatus	val	StateFlow<top.wkbin.tianxuan.runtime.webchat.WebChatServerStatus>	=	MutableStateFlow,asStateFlow
+116	78	23	function-input	HomeViewModel.toggleWebChat	enabled	-	Boolean	-	-
+116	88	9	member	HomeViewModel	runtimeState	val	StateFlow<RuntimeState>	=	-
+116	89	9	member	HomeViewModel	installedDistros	val	-	=	-
+116	90	9	member	HomeViewModel	activeDistroId	val	-	=	-
+116	92	17	member	HomeViewModel	_executionModeStatus	val	-	=	MutableStateFlow
+116	93	9	member	HomeViewModel	executionModeStatus	val	StateFlow<ExecutionModeStatus>	=	asStateFlow
+116	95	17	member	HomeViewModel	_initializing	val	-	=	MutableStateFlow
+116	96	9	member	HomeViewModel	initializing	val	StateFlow<Boolean>	=	asStateFlow
+116	99	17	member	HomeViewModel	_switchingDistro	val	-	=	MutableStateFlow
+116	100	9	member	HomeViewModel	switchingDistro	val	StateFlow<Boolean>	=	asStateFlow
+116	102	17	member	HomeViewModel	_metrics	val	-	=	MutableStateFlow
+116	103	9	member	HomeViewModel	metrics	val	StateFlow<SystemResourceMetrics>	=	asStateFlow
+116	106	17	member	HomeViewModel	_doctorReport	val	-	=	MutableStateFlow
+116	107	9	member	HomeViewModel	doctorReport	val	StateFlow<DoctorReport?>	=	asStateFlow
+116	109	17	member	HomeViewModel	_isCheckingDoctor	val	-	=	MutableStateFlow
+116	110	9	member	HomeViewModel	isCheckingDoctor	val	StateFlow<Boolean>	=	asStateFlow
+116	113	9	member	HomeViewModel	repairProgress	val	StateFlow<RepairProgress?>	=	-
+116	114	9	member	HomeViewModel	isRepairing	val	StateFlow<Boolean>	=	-
+116	116	17	member	HomeViewModel	initializationJob	var	Job?	=	-
+116	117	17	member	HomeViewModel	doctorJob	var	Job?	=	-
+116	118	17	member	HomeViewModel	metricsRefreshJob	var	Job?	=	-
+116	130	46	lambda	HomeViewModel.observeExecutionMode	state	-	-	-	-
+116	148	22	catch	HomeViewModel.refreshExecutionModeStatus	e	-	CancellationException	-	-
+116	150	22	catch	HomeViewModel.refreshExecutionModeStatus	e	-	Exception	-	-
+116	158	52	lambda	HomeViewModel.observeRepairCompletion	progress	-	-	-	-
+116	172	17	local	HomeViewModel.startMetricsMonitoring	counter	var	-	=	-
+116	174	21	local	HomeViewModel.startMetricsMonitoring	shouldRefreshSlowMetrics	val	-	=	-
+116	184	36	lambda	HomeViewModel.observeRuntimeStateForDoctor	state	-	-	-	-
+116	197	21	local	HomeViewModel.runDoctorCheck	report	val	-	=	-
+116	199	22	catch	HomeViewModel.runDoctorCheck	e	-	CancellationException	-	-
+116	201	22	catch	HomeViewModel.runDoctorCheck	e	-	Exception	-	-
+116	217	24	function-input	HomeViewModel.refreshMetrics	refreshSlowMetrics	-	Boolean	default	-
+116	222	21	local	HomeViewModel.refreshMetrics	bgProcesses	val	-	=	-
+116	222	80	catch	HomeViewModel.refreshMetrics	e	-	CancellationException	-	-
+116	222	125	catch	HomeViewModel.refreshMetrics	e	-	Exception	-	-
+116	223	21	local	HomeViewModel.refreshMetrics	activeProcs	val	-	=	-
+116	226	21	local	HomeViewModel.refreshMetrics	elapsedSec	val	-	=	-
+116	227	21	local	HomeViewModel.refreshMetrics	hours	val	-	=	-
+116	228	21	local	HomeViewModel.refreshMetrics	minutes	val	-	=	-
+116	229	21	local	HomeViewModel.refreshMetrics	seconds	val	-	=	-
+116	230	21	local	HomeViewModel.refreshMetrics	uptime	val	-	=	-
+116	234	21	local	HomeViewModel.refreshMetrics	usedMemMb	var	-	=	-
+116	235	21	local	HomeViewModel.refreshMetrics	totalMemMb	var	-	=	-
+116	236	21	local	HomeViewModel.refreshMetrics	memPercent	var	-	=	-
+116	237	21	local	HomeViewModel.refreshMetrics	heapUsedMb	var	-	=	-
+116	238	21	local	HomeViewModel.refreshMetrics	usedGb	var	-	=	-
+116	239	21	local	HomeViewModel.refreshMetrics	totalGb	var	-	=	-
+116	240	21	local	HomeViewModel.refreshMetrics	storagePercent	var	-	=	-
+116	243	25	local	HomeViewModel.refreshMetrics	actManager	val	-	=	-
+116	244	25	local	HomeViewModel.refreshMetrics	memInfo	val	-	=	-
+116	247	25	local	HomeViewModel.refreshMetrics	availMemMb	val	-	=	-
+116	251	25	local	HomeViewModel.refreshMetrics	rt	val	-	=	-
+116	255	25	local	HomeViewModel.refreshMetrics	rootfsDir	val	-	=	-
+116	255	78	catch	HomeViewModel.refreshMetrics	e	-	CancellationException	-	-
+116	255	123	catch	HomeViewModel.refreshMetrics	e	-	Exception	-	-
+116	256	25	local	HomeViewModel.refreshMetrics	stat	val	-	=	-
+116	257	25	local	HomeViewModel.refreshMetrics	totalBytes	val	-	=	-
+116	258	25	local	HomeViewModel.refreshMetrics	availBytes	val	-	=	-
+116	259	25	local	HomeViewModel.refreshMetrics	usedBytes	val	-	=	-
+116	265	17	local	HomeViewModel.refreshMetrics	arch	val	-	=	-
+116	266	17	local	HomeViewModel.refreshMetrics	androidVer	val	-	=	-
+116	269	21	local	HomeViewModel.refreshMetrics	currentDistro	val	-	=	-
+116	270	21	local	HomeViewModel.refreshMetrics	distroDisplayName	val	-	=	-
+116	289	22	catch	HomeViewModel.refreshMetrics	e	-	CancellationException	-	-
+116	291	22	catch	HomeViewModel.refreshMetrics	e	-	Exception	-	-
+116	297	22	function-input	HomeViewModel.switchDistro	distroId	-	String	-	-
+116	308	22	catch	HomeViewModel.switchDistro	e	-	CancellationException	-	-
+116	310	22	catch	HomeViewModel.switchDistro	e	-	Exception	-	-
+116	338	27	member	HomeViewModel.Companion	BYTES_PER_GIB	val	-	=	-
+116	339	21	member	HomeViewModel.Companion	APP_START_TIME	val	-	=	-
+117	15	26	function-input	joinQqGroup	context	-	Context	-	-
+117	16	9	local	joinQqGroup	uri	val	-	=	-
+117	17	9	local	joinQqGroup	intent	val	-	=	-
+117	22	13	local	joinQqGroup	clipboard	val	-	=	-
+118	56	13	top	-	Ink	val	-	=	-
+118	57	13	top	-	Paper	val	-	=	-
+118	58	13	top	-	Moon	val	-	=	-
+118	63	5	function-input	StarGateCard	terminalReady	-	Boolean	-	-
+118	64	5	function-input	StarGateCard	onNavigate	-	(MainDestination) -> Unit	-	-
+118	65	5	function-input	StarGateCard	onOpenTerminal	-	() -> Unit	-	-
+118	66	5	function-input	StarGateCard	onOpenStarGate	-	((String) -> Unit)?	-	-
+118	68	9	local	StarGateCard	open	val	(BeiDou) -> Unit	=	-
+118	68	36	lambda	StarGateCard	star	-	-	-	-
+118	90	17	local	StarGateCard	effectiveWidth	val	-	=	-
+118	91	17	local	StarGateCard	wide	val	-	=	-
+118	92	17	local	StarGateCard	inset	val	-	=	-
+118	100	25	local	StarGateCard	palette	val	-	=	-
+118	129	26	function-input	NightHorizon	modifier	-	Modifier	-	-
+118	129	46	function-input	NightHorizon	dimForText	-	Boolean	-	-
+118	140	21	local	NightHorizon	left	val	-	=	-
+118	143	21	local	NightHorizon	bottom	val	-	=	-
+118	157	26	function-input	PrimaryGates	open	-	(BeiDou) -> Unit	-	-
+118	170	24	function-input	HeroAction	icon	-	RuntimeIconName	-	-
+118	170	47	function-input	HeroAction	label	-	Int	-	-
+118	170	59	function-input	HeroAction	primary	-	Boolean	-	-
+118	170	77	function-input	HeroAction	onClick	-	() -> Unit	-	-
+118	171	9	local	HeroAction	shape	val	-	=	-
+118	172	9	local	HeroAction	ink	val	-	=	-
+118	173	9	local	HeroAction	alias	val	-	=	-
+118	174	9	local	HeroAction	action	val	-	=	-
+119	40	29	constructor-property	Tool	star	val	BeiDou	-	-
+119	40	47	constructor-property	Tool	label	val	Int	-	-
+119	40	63	constructor-property	Tool	alias	val	Int	-	-
+119	40	79	constructor-property	Tool	icon	val	RuntimeIconName	-	-
+119	42	13	top	-	tools	val	-	=	-
+119	50	13	top	-	directTools	val	-	=	-
+119	54	24	function-input	ToolShelf	terminalReady	-	Boolean	-	-
+119	54	48	function-input	ToolShelf	fullChart	-	Boolean	-	-
+119	54	68	function-input	ToolShelf	open	-	(BeiDou) -> Unit	-	-
+119	55	9	local	ToolShelf	expanded	var	-	by	rememberSaveable,mutableStateOf
+119	56	9	local	ToolShelf	items	val	-	=	-
+119	58	13	local	ToolShelf	usable	val	-	=	-
+119	61	22	for	ToolShelf	item	-	-	-	-
+119	69	26	for	ToolShelf	item	-	-	-	-
+119	83	29	function-input	ShelfDisclosure	fullChart	-	Boolean	-	-
+119	83	49	function-input	ShelfDisclosure	expanded	-	Boolean	-	-
+119	83	68	function-input	ShelfDisclosure	toggle	-	() -> Unit	-	-
+119	84	9	local	ShelfDisclosure	status	val	-	=	-
+119	85	9	local	ShelfDisclosure	action	val	-	=	-
+119	86	9	local	ShelfDisclosure	colors	val	-	=	-
+119	129	5	function-input	ToolButton	item	-	Tool	-	-
+119	130	5	function-input	ToolButton	terminalReady	-	Boolean	-	-
+119	131	5	function-input	ToolButton	inline	-	Boolean	-	-
+119	132	5	function-input	ToolButton	modifier	-	Modifier	-	-
+119	133	5	function-input	ToolButton	open	-	(BeiDou) -> Unit	-	-
+119	135	9	local	ToolButton	enabled	val	-	=	-
+119	136	9	local	ToolButton	colors	val	-	=	-
+119	137	9	local	ToolButton	label	val	-	=	-
+119	138	9	local	ToolButton	hint	val	-	=	-

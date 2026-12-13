@@ -269,6 +269,191 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets(
+    'first launch on phone, rail and tablet does not load any tool or file',
+    (tester) async {
+      await mount(tester, width: 320);
+      for (final width in [320, 360, 599, 600, 839, 840, 1280]) {
+        await resize(tester, width.toDouble());
+        expect(key('file.a.txt'), findsOneWidget);
+        expect(key('panel.draft'), findsNothing);
+        expect(key('panel.diff'), findsNothing);
+        expect(key('openFirst'), width >= 840 ? findsOneWidget : findsNothing);
+        expect(tester.takeException(), isNull);
+      }
+      expect(files.reads, isZero);
+      expect(files.writes, isZero);
+      await press(tester, 'openFirst');
+      expect(files.reads, 1);
+      expect(work.current!.path, 'a.txt');
+    },
+  );
+
+  testWidgets(
+    'local comparison updates live, survives compact switch, and rebases only after save',
+    (tester) async {
+      await mount(tester);
+      await press(tester, 'file.a.txt');
+      await tester.enterText(key('text'), 'changed');
+      await tester.pump();
+      await press(tester, 'panel.draft');
+      expect(find.text('上次读取或保存 → 当前草稿（非 Git）'), findsOneWidget);
+      expect(find.text('alpha'), findsOneWidget);
+      expect(find.text('+1'), findsOneWidget);
+      expect(find.text('−1'), findsOneWidget);
+      await tester.enterText(key('text'), 'changed\nagain');
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('again'), findsOneWidget);
+      expect(find.text('+2'), findsOneWidget);
+      await resize(tester, 360);
+      expect(key('text'), findsNothing);
+      expect(key('draftView'), findsOneWidget);
+      await resize(tester, 1280);
+      expect(files.writes, 0);
+      expect(files.reads, 1);
+      await press(tester, 'save');
+      expect(find.text('草稿与上次读取或保存的内容一致'), findsOneWidget);
+      expect(work.current!.savedText, 'changed\nagain');
+      expect(files.writes, 1);
+      expect(files.reads, 1);
+    },
+  );
+
+  testWidgets(
+    'external conflict cannot silently replace the local comparison base',
+    (tester) async {
+      await mount(tester);
+      await press(tester, 'file.a.txt');
+      await tester.enterText(key('text'), 'draft');
+      await tester.pump();
+      await press(tester, 'panel.draft');
+      files.data['a.txt'] = 'external';
+      await press(tester, 'save');
+      expect(find.text(WorkspaceFault.conflict.message), findsOneWidget);
+      expect(find.text('alpha'), findsOneWidget);
+      expect(work.current!.savedText, 'alpha');
+      expect(work.current!.text.text, 'draft');
+      expect(files.data['a.txt'], 'external');
+    },
+  );
+
+  testWidgets(
+    'wrap changes real horizontal scroll extent and preserves per-file font',
+    (tester) async {
+      await mount(tester, width: 360);
+      await press(tester, 'file.a.txt');
+      final long = 'long🧭line' * 50;
+      await tester.enterText(key('text'), long);
+      await tester.pumpAndSettle();
+      double horizontalExtent() => tester
+          .state<ScrollableState>(
+            find
+                .descendant(
+                  of: key('horizontal'),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position
+          .maxScrollExtent;
+      expect(horizontalExtent(), greaterThan(500));
+      final buffer = work.current!;
+      expect(buffer.wrap, isFalse);
+      expect(buffer.font, 13);
+      await press(tester, 'options');
+      await press(tester, 'wrap');
+      expect(buffer.wrap, isTrue);
+      expect(horizontalExtent(), 0);
+      await press(tester, 'options');
+      await press(tester, 'larger');
+      expect(buffer.font, 14);
+      expect(tester.widget<TextField>(key('text')).style!.fontSize, 14);
+      await resize(tester, 960);
+      await press(tester, 'file.b.txt');
+      expect(work.current!.font, 13);
+      expect(work.current!.wrap, isFalse);
+      await press(tester, 'tab.a.txt');
+      expect(work.current!.font, 14);
+      expect(work.current!.wrap, isTrue);
+      expect(work.current!.text.text, long);
+      await press(tester, 'options');
+      await press(tester, 'resetSize');
+      expect(buffer.font, 13);
+      work.setEditorFont(buffer, 100);
+      expect(buffer.font, 28);
+      work.setEditorFont(buffer, -100);
+      expect(buffer.font, 10);
+      work.setEditorFont(buffer, double.nan);
+      expect(buffer.font, 10);
+      expect(files.writes, 0);
+    },
+  );
+
+  testWidgets(
+    'two-pointer scaling changes only the current file font and not its content',
+    (tester) async {
+      await mount(tester);
+      await press(tester, 'file.a.txt');
+      final center = tester.getCenter(key('text'));
+      final first = await tester.startGesture(
+        center - const Offset(30, 0),
+        pointer: 11,
+      );
+      final second = await tester.startGesture(
+        center + const Offset(30, 0),
+        pointer: 12,
+      );
+      await second.moveTo(center + const Offset(90, 0));
+      await tester.pump();
+      await first.up();
+      await second.up();
+      await tester.pumpAndSettle();
+      expect(work.current!.font, closeTo(26, .01));
+      expect(work.current!.text.text, 'alpha');
+      expect(work.hasUnsaved, isFalse);
+    },
+  );
+  testWidgets(
+    'large text, tiny split window and keyboard keep all diff content scrollable',
+    (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.8;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await mount(tester, width: 320);
+      await press(tester, 'file.a.txt');
+      await tester.enterText(key('text'), '替换文本\n下一行');
+      await tester.pump();
+      await press(tester, 'panel.draft');
+      await resize(tester, 320, 164);
+      expect(key('draftView'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await resize(tester, 320, 720);
+      expect(find.text('下一行'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await press(tester, 'panel.editor');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 210);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('切换面板'), findsOneWidget);
+      expect(key('panel.draft'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'changing files while a draft refresh is pending cannot display stale text',
+    (tester) async {
+      await mount(tester);
+      await press(tester, 'file.a.txt');
+      await press(tester, 'file.b.txt');
+      await press(tester, 'panel.draft');
+      await tester.enterText(key('text'), 'older-pending-draft');
+      await tester.pump();
+      await tester.tap(key('tab.a.txt'));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(work.current!.path, 'a.txt');
+      expect(find.text('older-pending-draft'), findsNothing);
+      expect(find.text('草稿与上次读取或保存的内容一致'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 class _Counter extends StatefulWidget {
