@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 pub mod blob;
+pub mod entry_tree;
 pub mod legacy_chain;
 pub mod session;
 
