@@ -1,0 +1,13 @@
+archive	prefix	alias	directory	files	links
+android-ndk-r30-beta2-linux.zip	android-ndk-r30-beta2/	android	ndk/30.0.15729638	9355	37
+build-tools_r36_linux.zip	android-16/	android	build-tools/36.0.0	168	0
+build-tools_r37_linux.zip	android-37.0/	android	build-tools/37.0.0	168	0
+cmake-3.22.1-linux.zip	.	android	cmake/3.22.1	2990	0
+gradle-9.5.0-bin.zip	gradle-9.5.0/	gradle	.	683	0
+platform-37.1_r01.zip	android-37.1/	android	platforms/android-37.1	11386	0
+temurin21.tar.gz	jdk-21.0.13.1+2/	jdk	.	249	205
+cargo-1.85.1-x86_64-unknown-linux-gnu.tar.xz	cargo-1.85.1-x86_64-unknown-linux-gnu/cargo/	rust	.	43	0
+rustc-1.85.1-x86_64-unknown-linux-gnu.tar.xz	rustc-1.85.1-x86_64-unknown-linux-gnu/rustc/	rust	.	29	0
+rust-std-1.85.1-aarch64-linux-android.tar.xz	rust-std-1.85.1-aarch64-linux-android/rust-std-aarch64-linux-android/	rust	.	28	0
+rust-std-1.85.1-x86_64-unknown-linux-gnu.tar.xz	rust-std-1.85.1-x86_64-unknown-linux-gnu/rust-std-x86_64-unknown-linux-gnu/	rust	.	34	0
+flutter_linux_3.50.3-stable.tar.xz	flutter/	flutter	.	18754	2

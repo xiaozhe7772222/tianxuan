@@ -1,0 +1,63 @@
+{
+  "apk": null,
+  "boundary": {
+    "gradleArchiveMatches": 10,
+    "groups": {
+      "agp-runtime": 14,
+      "dsl-runtime": 8,
+      "flutter-implementation": 5,
+      "plugin-marker": 6,
+      "unproven": 341
+    },
+    "missingBytes": 196779469,
+    "missingCount": 374,
+    "newlyMissing": [],
+    "previouslyMissing": 374,
+    "recovered": [],
+    "requiredFileCount": null,
+    "resolvedGraph": false,
+    "sameMissingSet": true,
+    "stillMissing": 374,
+    "verified": {
+      "central": 350,
+      "flutter": 4,
+      "google": 363,
+      "plugin": 4
+    },
+    "verifiedReusedFiles": 10
+  },
+  "capsule": {
+    "archiveBytes": 3559587,
+    "buildIdFiles": 1,
+    "containsEngine": false,
+    "containsSdk": false,
+    "containsTestLogs": false,
+    "flutterAssets": 8,
+    "sha256": "5a96bb20e484454a9b29b34b85e4c4df4094017abecd0e9eee837e1c3f5202fb",
+    "stagedBytes": 9521504,
+    "stagedFiles": 11,
+    "unpackagedLibraries": 2
+  },
+  "commit": "01c9836255dc7016536610d9461b1493531b4196",
+  "deviceVerified": false,
+  "gradleStarted": false,
+  "installed": {
+    "pub": {
+      "appHosted": 27,
+      "expandedFiles": 13476,
+      "hostedArchives": 113,
+      "shared": 15,
+      "toolConfigBindings": 105,
+      "toolHosted": 101
+    },
+    "regularPayloadFiles": 43887,
+    "rustComponentManifests": 4,
+    "sdkMetadataOriginal": 12,
+    "sdkMetadataReproduced": 3,
+    "symbolicLinks": 244,
+    "toolArchives": 12
+  },
+  "schema": "tianxuan.offline-restore-map.v1",
+  "signerVerified": false,
+  "testsRerun": false
+}
