@@ -1521,3 +1521,147 @@ test("preview access: narrow icon and path are not anonymous controls, and scope
   assert.match(css, /\.safe-workspace-preview #workspace-editor:focus-visible\s*\{[^}]*outline:/);
   instance.unmount();
 });
+
+function recheckButton(view: ReturnType<ReturnType<typeof mountedPreview>["render"]>) {
+  const button = view.controls.controls.find((node: any) => node.props.className === "quiet-button");
+  assert.ok(button);
+  return button.props;
+}
+
+test("preview recheck: an explicit check verifies only the displayed receipt, including an empty file", async () => {
+  for (const text of ["", "A\ufffdB"]) {
+    let requests = 0;
+    let checks = 0;
+    const source = previewSource(new TextEncoder().encode(text));
+    const instance = mountedPreview([previewEntry("a", async () => {
+      requests++;
+      return { kind: "reader", reader: {
+        open: source.access.reader.open,
+        editorText(receipt: unknown) { checks++; return source.access.reader.editorText(receipt); },
+      } };
+    })]);
+    instance.render().toggle.props.onClick();
+    const idle = instance.render();
+    assert.equal(recheckButton(idle).disabled, true);
+    const action = idle.controls.rows[0].props.onClick();
+    assert.equal(recheckButton(instance.render()).onClick, undefined);
+    await action;
+    assert.deepEqual([requests, source.opens(), checks], [1, 1, 1]);
+    const button = recheckButton(instance.render());
+    assert.equal(button["aria-label"], "复核当前只读预览的回执");
+    assert.equal(button.disabled, false);
+    button.onClick();
+    button.onClick(); // the old frame no longer owns the action
+    const result = instance.render();
+    assert.deepEqual([requests, source.opens(), checks], [1, 1, 2]);
+    assert.match(result.markup, /role="status">[^<]*已复核本地回执，未重新读取文件。/);
+    assert.equal(result.controls.editor.props.value, text);
+    assert.equal(result.controls.editor.props.readOnly, true);
+    assert.equal(result.controls.save, undefined);
+    assert.equal(source.fixture.stages(), 0);
+    assert.deepEqual(instance.focusCalls, []);
+    instance.unmount();
+  }
+});
+
+test("preview recheck: a replaced source clears the old text, never loads the replacement implicitly", async () => {
+  let requests = 0;
+  const source = previewSource(new TextEncoder().encode("first body"));
+  const instance = mountedPreview([previewEntry("a", async () => { requests++; return source.access; })]);
+  instance.render().toggle.props.onClick();
+  await instance.render().controls.rows[0].props.onClick();
+  source.fixture.replace(new TextEncoder().encode("new body"));
+  const old = instance.render();
+  assert.match(old.markup, /first body/);
+  recheckButton(old).onClick();
+  const stale = instance.render();
+  assert.match(stale.markup, /role="alert">[^<]*读取已失效/);
+  assert.doesNotMatch(stale.markup, /first body|new body|已复核本地回执/);
+  assert.equal(recheckButton(stale).disabled, true);
+  assert.equal(recheckButton(stale).onClick, undefined);
+  assert.deepEqual([requests, source.opens()], [1, 1]);
+  await stale.controls.rows[0].props.onClick();
+  assert.match(instance.render().markup, /new body/);
+  assert.deepEqual([requests, source.opens()], [2, 2]);
+  assert.equal(source.fixture.stages(), 0);
+  instance.unmount();
+});
+
+test("preview recheck: old callbacks are inert during another choice, after replacement, and after exit", async () => {
+  const delayed = Promise.withResolvers<PreviewAccess>();
+  const source = previewSource(new TextEncoder().encode("visible"));
+  let checks = 0;
+  const access = { kind: "reader" as const, reader: {
+    open: source.access.reader.open,
+    editorText(receipt: unknown) { checks++; return source.access.reader.editorText(receipt); },
+  } };
+  const instance = mountedPreview([previewEntry("a", async () => access), previewEntry("b", () => delayed.promise)]);
+  instance.render().toggle.props.onClick();
+  await instance.render().controls.rows[0].props.onClick();
+  const a = instance.render();
+  const old = recheckButton(a).onClick;
+  const pending = a.controls.rows[1].props.onClick();
+  old();
+  assert.match(instance.render().markup, /正在打开只读预览/);
+  delayed.resolve(access);
+  await pending;
+  old();
+  assert.equal(checks, 2);
+  const b = instance.render();
+  assert.doesNotMatch(b.markup, /已复核本地回执/);
+  b.toggle.props.onClick();
+  recheckButton(b).onClick();
+  assert.equal(checks, 2);
+  assert.doesNotMatch(instance.render().markup, /visible|workspace-panel/);
+  instance.unmount();
+});
+
+test("preview recheck: a synchronous blur or verification error cannot restore the prior frame", async () => {
+  for (const blur of [true, false]) {
+    const source = previewSource(new TextEncoder().encode("private body"));
+    let checks = 0;
+    const instance = mountedPreview([previewEntry("a", async () => ({
+      kind: "reader", reader: {
+        open: source.access.reader.open,
+        editorText(receipt: unknown) {
+          if (++checks === 2) {
+            if (blur) instance.focus(false);
+            else throw new Error("private failure");
+          }
+          return source.access.reader.editorText(receipt);
+        },
+      },
+    }))]);
+    instance.render().toggle.props.onClick();
+    await instance.render().controls.rows[0].props.onClick();
+    recheckButton(instance.render()).onClick();
+    const result = instance.render();
+    assert.doesNotMatch(result.markup, /private|已复核本地回执/);
+    if (blur) assert.doesNotMatch(result.markup, /workspace-panel/);
+    else assert.match(result.markup, /读取已失效/);
+    assert.deepEqual([source.opens(), checks], [1, 2]);
+    instance.unmount();
+  }
+});
+
+test("preview recheck: normal directory refresh is unchanged and never a preview fallback", () => {
+  let refreshes = 0;
+  let rechecks = 0;
+  const props = {
+    ...readonlyPreview(previewDirectory, []).snapshot().pane,
+    onWorkspaceRefresh: () => { refreshes++; }, onWorkspacePreviewRecheck: () => { rechecks++; },
+  };
+  const button = (extra: object) => {
+    const tree = load("./ContextPane").ContextPane({ ...props, ...extra });
+    return workspaceControls(tree).controls.find(node => node.props.className === "quiet-button").props;
+  };
+  button({}).onClick();
+  assert.deepEqual([refreshes, rechecks], [1, 0]);
+  for (const workspacePreview of [{ caption: "waiting", text: null }, { issue: "blocked" },
+    { caption: "missing" }, { caption: "not text", text: {} }, { issue: "blocked", text: "ignored" }]) {
+    assert.equal(button({ workspacePreview }).onClick, undefined);
+  }
+  assert.equal(button({ workspacePreview: { caption: "read only", text: "shown" },
+    onWorkspacePreviewRecheck: undefined }).onClick, undefined);
+  assert.deepEqual([refreshes, rechecks], [1, 0]);
+});

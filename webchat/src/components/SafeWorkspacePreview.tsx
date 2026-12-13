@@ -45,14 +45,28 @@ export function mountPreviewHost(
 
   function enter() {
     if (current || !foreground()) return false;
+    let revision = Symbol();
     const owner = workspacePreviewController(directory, entries, update);
-    function update() {
+    function update(rechecked = false) {
       if (owner !== current) return;
       if (!foreground()) return withdraw();
+      // snapshot() checks the existing receipt in memory. No acquire/open here.
+      const shown = Symbol();
+      revision = shown;
       const frame = owner.snapshot();
-      if (owner !== current) return;
+      if (owner !== current || shown !== revision) return;
       if (!frame || !foreground()) return withdraw();
-      paint(frame.pane);
+      const preview = frame.pane.workspacePreview;
+      if (frame.kind !== "opened" || typeof preview.text !== "string") return paint(frame.pane);
+      paint({
+        ...frame.pane,
+        workspacePreview: rechecked
+          ? { caption: preview.caption + "已复核本地回执，未重新读取文件。", text: preview.text }
+          : preview,
+        onWorkspacePreviewRecheck: () => {
+          if (owner === current && shown === revision) update(true);
+        },
+      });
     }
     current = owner;
     update();

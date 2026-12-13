@@ -34,6 +34,7 @@ interface ContextPaneProps {
   onWorkspacePath: () => void;
   onWorkspaceItem: (item: WorkspaceListItem) => void;
   onWorkspaceRefresh: () => void;
+  onWorkspacePreviewRecheck?: () => void;
   onWorkspaceContent: (content: string) => void;
   onWorkspaceSave: () => void;
 }
@@ -86,10 +87,12 @@ export function ContextPane({
   onWorkspacePath,
   onWorkspaceItem,
   onWorkspaceRefresh,
+  onWorkspacePreviewRecheck,
   onWorkspaceContent,
   onWorkspaceSave,
 }: ContextPaneProps) {
   const previewText = workspacePreview && !("issue" in workspacePreview) ? workspacePreview.text : null;
+  const recheck = typeof previewText === "string" ? onWorkspacePreviewRecheck : undefined;
   const saving = workspaceSaveStatus === "saving";
   const uncertain = workspaceSaveStatus === "uncertain";
   const saveButton = saving ? "保存中" : uncertain && !workspaceTargetLost ? "再次保存" : "保存";
@@ -126,11 +129,12 @@ export function ContextPane({
             <button
               className="quiet-button"
               type="button"
-              aria-label={workspacePreview ? "刷新预览" : undefined}
-              disabled={Boolean(workspacePreview)}
-              onClick={workspacePreview ? undefined : onWorkspaceRefresh}
+              aria-label={workspacePreview ? "复核当前只读预览的回执" : undefined}
+              title={workspacePreview ? "仅复核本地回执，不重新读取文件" : undefined}
+              disabled={Boolean(workspacePreview && !recheck)}
+              onClick={workspacePreview ? recheck : onWorkspaceRefresh}
             >
-              <Icon name="refresh" size={14} /><span>刷新</span>
+              <Icon name="refresh" size={14} /><span>{workspacePreview ? "复核" : "刷新"}</span>
             </button>
             {!workspacePreview && (
               <button
