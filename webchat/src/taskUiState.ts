@@ -1,10 +1,13 @@
 import type { TaskRefreshHint, WebChatTaskScope } from "./taskEventGate";
 
+export type UnresolvedReason = "cancel_uncertain" | "cancel_requested" | "cancel_missing";
+
 export interface UiRun extends WebChatTaskScope {
   // A waiting run is still known, but must not show the running/cancel UI.
   readonly renderId: string | null;
-  // Local time of the first missed interval, not a server execution timestamp.
+  // First local uncertainty, not a server execution timestamp.
   readonly unresolvedSince?: number;
+  readonly unresolvedReason?: UnresolvedReason;
 }
 
 /** One stable store per WebChat view. It owns no credentials or approval data. */
@@ -41,6 +44,15 @@ export class TaskUiState {
     if (changed) this.listeners.forEach((listener) => listener());
   }
 
+  // Replace the exact run before awaiting a write. Stale callbacks cannot retry
+  // the write, and a later response cannot overwrite a terminal or a new run.
+  markUnconfirmed(run: UiRun, at: number, reason: UnresolvedReason): UiRun | null {
+    if (this.current(run.conversationId) !== run) return null;
+    const next = { ...run, renderId: null, unresolvedSince: run.unresolvedSince ?? at, unresolvedReason: reason };
+    this.replace(run.conversationId, next);
+    return next;
+  }
+
   begin(conversationId: string, taskId: string): UiRun {
     const run = { conversationId, taskId, renderId: taskId };
     this.replace(conversationId, run);
@@ -58,6 +70,8 @@ export class TaskUiState {
   receive(hint: TaskRefreshHint): boolean {
     const run = this.current(hint.conversationId);
     if (!run || run.taskId !== hint.taskId) return false;
+    // A session-level waiting hint cannot settle an uncertain write.
+    if (run.unresolvedReason && hint.action === "refresh_approvals") return false;
     this.replace(run.conversationId,
       hint.action === "refresh_approvals"
         ? { conversationId: run.conversationId, taskId: run.taskId, renderId: null }

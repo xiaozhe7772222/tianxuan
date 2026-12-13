@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { isRecord } from "../api";
+import type { UnresolvedReason } from "../taskUiState";
 import { formatBytes, markdownToHtml, messageContent, messageTime } from "../format";
 import type { ApprovalRequest, Attachment, ChatMessage, Conversation, QuickPhrase } from "../types";
 import {
@@ -24,6 +25,7 @@ interface ChatPanelProps {
   sending: boolean;
   activeTaskId: string | null;
   unresolvedSince: number | null;
+  unresolvedReason?: UnresolvedReason;
   awaitingApproval: boolean;
   offline: boolean;
   onOpenConversations: () => void;
@@ -39,6 +41,11 @@ interface ChatPanelProps {
 const GREETING_WORDS = ["聊天", "执行", "构建", "探索", "规划", "总结", "检索", "记忆"];
 const WORD_ROTATE_INTERVAL = 1800;
 const WORD_SPIN_DURATION = 460;
+const UNCONFIRMED_COPY: Record<UnresolvedReason, string> = {
+  cancel_uncertain: "停止请求的结果待确认。",
+  cancel_requested: "宿主已收到停止请求，任务状态待确认。",
+  cancel_missing: "宿主未找到对应的任务记录，停止结果待确认。",
+};
 
 /** 轮播展示智枢与天玄运行时紧密相关的核心能力。 */
 function SlotWordRotator({ words }: { words: string[] }) {
@@ -276,6 +283,7 @@ export function ChatPanel({
   sending,
   activeTaskId,
   unresolvedSince,
+  unresolvedReason,
   awaitingApproval,
   offline,
   onOpenConversations,
@@ -381,7 +389,9 @@ export function ChatPanel({
         <div className="task-notice" role="status">
           <time dateTime={new Date(unresolvedSince).toISOString()}>
             {new Date(unresolvedSince).toLocaleTimeString("zh-CN", { hour12: false })}
-          </time> 连接曾中断，上一项任务的状态待确认。请在天玄应用中查看。本会话暂不能发送、停止或审批。
+          </time>{" "}
+          {unresolvedReason ? UNCONFIRMED_COPY[unresolvedReason] : "连接曾中断，上一项任务的状态待确认。"}
+          请在天玄应用中查看。本会话暂不能发送、停止或审批。
         </div>
       ) : offline ? (
         <div className="task-notice" role="status">实时连接中断，重连前暂停发送和审批。</div>

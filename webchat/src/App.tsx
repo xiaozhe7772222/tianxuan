@@ -493,15 +493,23 @@ export default function App() {
   }
 
   async function cancelRun() {
-    if (streamRef.current.offline || !visibleRun?.renderId || visibleRun.conversationId !== selectedId()
+    const stream = streamRef.current;
+    if (stream.offline || !visibleRun?.renderId || visibleRun.conversationId !== selectedId()
         || tasks.current(visibleRun.conversationId) !== visibleRun) return;
+    const at = Date.now();
+    const pending = tasks.markUnconfirmed(visibleRun, at, "cancel_uncertain");
+    if (!pending) return;
+    setApprovals([]);
     try {
-      await request(`/tasks/${encodeURIComponent(visibleRun.taskId)}/cancel`, { method: "POST" });
-      tasks.finish(visibleRun);
-    } catch (error) {
-      if (selectedId() === visibleRun.conversationId && tasks.current(selectedId()) === visibleRun) {
-        showError(error);
-      }
+      const receipt = await request<{ cancelled?: unknown } | null>(
+        `/tasks/${encodeURIComponent(visibleRun.taskId)}/cancel`, { method: "POST" },
+      );
+      // v0.46.0 reports whether a WebChat mapping existed, not whether the
+      // asynchronous session-wide cancellation has finished.
+      if (stream !== streamRef.current || typeof receipt?.cancelled !== "boolean") return;
+      tasks.markUnconfirmed(pending, at, receipt.cancelled ? "cancel_requested" : "cancel_missing");
+    } catch {
+      // A lost response cannot prove either success or failure. Do not retry.
     }
   }
 
@@ -715,6 +723,7 @@ export default function App() {
           sending={sending}
           activeTaskId={visibleRun?.renderId ?? null}
           unresolvedSince={visibleRun?.unresolvedSince ?? null}
+          unresolvedReason={visibleRun?.unresolvedReason}
           awaitingApproval={visibleRun?.renderId === null && visibleRun.unresolvedSince === undefined}
           offline={connectionStatus === "offline"}
           onOpenConversations={() => setConversationsOpen(true)}

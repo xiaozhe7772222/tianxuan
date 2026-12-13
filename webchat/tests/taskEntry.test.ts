@@ -456,3 +456,130 @@ test("reconnect: request forwards the no-store read policy without changing the 
   assert.equal(sent[0].method, "GET");
   assert.equal(sent[0].cache, "no-store");
 });
+
+for (const [cancelled, expected] of [[true, "cancel_requested"], [false, "cancel_missing"]] as const) {
+  test("stop receipt: cancelled=" + cancelled + " never settles a task", async () => {
+    const ui = await started();
+    ui.emit({ conversationId: "A", messages: [{ id: "keep" }] }, "messages_replaced");
+    const before = ui.calls.length;
+    ui.setCancellation(Promise.resolve({ cancelled }));
+    ui.render().onCancel();
+    await flush();
+    const panel = ui.render();
+    assert.equal(panel.unresolvedReason, expected);
+    assert.ok(Number.isFinite(panel.unresolvedSince));
+    assert.equal(panel.activeTaskId, null);
+    assert.equal(panel.awaitingApproval, false);
+    assert.equal(panel.messages[0].id, "keep");
+    assert.equal(await panel.onSend("not a retry", []), false);
+    panel.onCancel();
+    ui.emit({ conversationId: "A", taskId: "task-1", kind: "waiting_approval" });
+    ui.emit({ conversationId: "B", taskId: "task-1", kind: "completed" });
+    assert.equal(ui.render().unresolvedSince, panel.unresolvedSince);
+    assert.deepEqual(ui.calls.slice(before), ["/tasks/task-1/cancel"]);
+    assert.deepEqual(ui.methods.slice(before), ["POST"]);
+    ui.emit({ conversationId: "A", taskId: "task-1", kind: "completed" });
+    assert.equal(ui.render().unresolvedSince, null);
+    assert.equal(ui.render().unresolvedReason, undefined);
+  });
+}
+
+test("stop receipt: lock immediately, including callbacks captured before the first click", async () => {
+  const ui = await started();
+  const slow = Promise.withResolvers<unknown>();
+  ui.setCancellation(slow.promise);
+  const old = ui.render();
+  const before = ui.calls.length;
+  old.onCancel();
+  old.onCancel();
+  assert.deepEqual(ui.calls.slice(before), ["/tasks/task-1/cancel"]);
+  const since = ui.render().unresolvedSince;
+  assert.ok(Number.isFinite(since));
+  assert.equal(ui.render().unresolvedReason, "cancel_uncertain");
+  assert.equal(ui.render().activeTaskId, null);
+  assert.equal(await old.onSend("second", []), false);
+  ui.emit({ conversationId: "A", taskId: "task-1", kind: "waiting_approval" });
+  assert.equal(ui.render().awaitingApproval, false);
+  slow.resolve({ cancelled: true });
+  await flush();
+  assert.equal(ui.render().unresolvedSince, since);
+  assert.equal(ui.render().unresolvedReason, "cancel_requested");
+  assert.deepEqual(ui.calls.slice(before), ["/tasks/task-1/cancel"]);
+});
+
+test("stop receipt: a broken response, nonboolean field or rejected transport stays unconfirmed", async () => {
+  for (const body of [null, {}, "ok", { cancelled: "false" }, { cancelled: 1 }, new Error("lost")]) {
+    const ui = await started();
+    const slow = Promise.withResolvers<unknown>();
+    ui.setCancellation(slow.promise);
+    const before = ui.calls.length;
+    ui.render().onCancel();
+    if (body instanceof Error) slow.reject(body);
+    else slow.resolve(body);
+    await flush();
+    const panel = ui.render();
+    assert.equal(panel.unresolvedReason, "cancel_uncertain");
+    assert.equal(panel.activeTaskId, null);
+    assert.equal(await panel.onSend("repeat", []), false);
+    panel.onCancel();
+    assert.deepEqual(ui.calls.slice(before), ["/tasks/task-1/cancel"]);
+  }
+});
+
+test("stop receipt: an exact terminal and subsequent run win over a late stop response", async () => {
+  for (const kind of ["completed", "error"]) {
+    const ui = await started();
+    const late = Promise.withResolvers<unknown>();
+    ui.setCancellation(late.promise);
+    ui.render().onCancel();
+    assert.equal(ui.render().unresolvedReason, "cancel_uncertain");
+    ui.emit({ conversationId: "A", taskId: "task-1", kind });
+    assert.equal(ui.render().unresolvedSince, null);
+    const next = ui.render().onSend("another", []);
+    assert.equal(ui.runs.length, 2);
+    late.resolve({ cancelled: false });
+    await flush();
+    assert.equal(ui.render().activeTaskId, "task-2");
+    assert.equal(ui.render().unresolvedSince, null);
+    ui.runs[1].resolve({ taskId: "task-2" });
+    await next;
+  }
+});
+
+test("stop receipt: a stream gap invalidates the pending classification and keeps controls locked", async () => {
+  const ui = await started();
+  const slow = Promise.withResolvers<unknown>();
+  ui.setCancellation(slow.promise);
+  ui.render().onCancel();
+  const since = ui.render().unresolvedSince;
+  ui.disconnect();
+  ui.setApprovals(Promise.resolve([{ id: "card" }]));
+  ui.reconnect();
+  slow.resolve({ cancelled: true });
+  await flush();
+  const panel = ui.render();
+  assert.equal(panel.unresolvedReason, "cancel_uncertain");
+  assert.equal(panel.unresolvedSince, since);
+  assert.equal(panel.approvals[0].id, "card");
+  await panel.onResolveApproval("card", true);
+  assert.ok(!ui.calls.some(path => path.endsWith("/approvals/card")));
+});
+
+test("stop receipt: changing chats does not move or drop unresolved stop state", async () => {
+  const ui = await started();
+  const slow = Promise.withResolvers<unknown>();
+  ui.setCancellation(slow.promise);
+  ui.render().onCancel();
+  await ui.select("B");
+  const next = ui.render().onSend("B", []);
+  slow.resolve({ cancelled: false });
+  await flush();
+  assert.equal(ui.render().activeTaskId, "task-2");
+  assert.equal(ui.render().unresolvedSince, null);
+  ui.runs[1].resolve({ taskId: "task-2" });
+  await next;
+  await flush();
+  await ui.select("A");
+  assert.equal(ui.render().unresolvedReason, "cancel_missing");
+  assert.equal(ui.render().activeTaskId, null);
+});

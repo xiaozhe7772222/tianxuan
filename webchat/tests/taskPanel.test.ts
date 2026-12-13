@@ -71,3 +71,20 @@ test("panel: retained loading messages cannot suggest live progress while unconf
   assert.match(markup, /思考过程/);
   assert.doesNotMatch(markup, /thinking-dots|shimmer|正在思考|status-running/);
 });
+
+test("panel: stop receipt wording distinguishes requested, missing and unconfirmed without claiming completion", () => {
+  for (const [unresolvedReason, message] of [
+    ["cancel_requested", "宿主已收到停止请求"],
+    ["cancel_missing", "宿主未找到对应的任务记录"],
+    ["cancel_uncertain", "停止请求的结果待确认"],
+  ]) {
+    const markup = render({ unresolvedReason, unresolvedSince: 1000 });
+    assert.ok(markup.includes(message));
+    assert.match(markup, /role="status"/);
+    assert.match(markup, /1970-01-01T00:00:01\.000Z/);
+    assert.doesNotMatch(markup, /连接曾中断|已停止|已完成|已取消|已失败|aria-label="停止"/);
+    assert.match(markup, /aria-label="发送" disabled/);
+    assert.match(markup, /disabled="">批准并继续/);
+    assert.doesNotMatch(markup, /<textarea[^>]*disabled/);
+  }
+});
