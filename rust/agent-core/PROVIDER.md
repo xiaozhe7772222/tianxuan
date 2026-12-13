@@ -79,3 +79,25 @@ node tools/retry-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/retry.ts
 - 对解析失败、已截断、未知或证据不足的错误，标记 Unknown 且不生成候选。若取到临时限流候选，仍须经过 R10 的共用次数和活动状态检查；停止后不可重发。
 
 Rust 1.85.1：`cargo test --locked --offline --test quota_review`。5 个测试覆盖 6 条入口、精确错误码、混合信号、截断、未知、嵌套响应、取消及大上下文重试上限。只使用合成文本，不做网络或真实账户实验。
+
+## R13 · 仅内存的候选槽位与请求限速
+
+基线 `ApiKeyScheduler.kt:14–121`、`ApiKeySchedulerTest.kt`、`ProviderClient.kt:578–587,883,1020–1083,1162–1178`。此处不读取、保存或打印用户凭证。测试仅传入合成标识，未执行任何 HTTP 请求。
+
+| 原版字段或分支 | Rust 对应 |
+| --- | --- |
+| apiKeys、apiKey、requestsPerMinutePerKey | 优先非空列表，列表原本为空才读单项；之后才 trim、过滤空值、按首次出现去重。非空但全是空白的列表不会回退到单项。 |
+| Selection.key、waitMillis | 返回原列表下标、旧版单项、匿名、等待毫秒或终止原因；不返回密钥。宿主须使用**相同且不变**的已授权配置快照，再按选中槽位取值并 trim。 |
+| states、KeyState.requestTimes、cooldownUntil | 全池共享每个 SHA-256 指纹的时间戳队列和冷却截止时间。先查冷却，再移除时间戳 ≤ 当前时间−60 秒的请求；不限速也记入窗口。达到每分钟上限时取最短正等待值。 |
+| cursors、poolId | 按有序、固定宽度的二进制摘要元组保存轮询位置，与原版按分隔符拼接 64 位十六进制摘要的分组一致。只在选中时前进。 |
+| excluded、lastRateLimit | 每个逻辑请求独立排除已返回 429 的槽位。冷却默认 60 秒，范围 1–300 秒，晚到回执不能缩短。全部排除后返回最后一次结构化错误。其他异常不能切换槽位。 |
+| ensureActive、delay、request | 再次选择前必须确认仍在执行；等待由宿主可取消计时器实现。真实连接终止、回调和模型配置读取均未接入。本步额外在匿名路径也检查取消，并拒绝重复选取和关闭后的回调。 |
+
+注意：原版按结构化 429 都轮转，包含额度耗尽；R12 的对照策略没有改变该行为。此处只给出原版策略的计算结果，不自动使用账户、切换授权范围或发请求。相同 ProviderClient 需共享 Scheduler，跨线程调用用互斥锁保护，不能在网络或等待期间持锁。对外不提供原值或摘要的调试、检索及持久化接口。
+
+```sh
+cargo test --locked --offline --test provider_pool
+node tools/pool-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/pool.tsv -
+```
+
+Rust 1.85.1。3 个固定 blob，5 个上游测试场景，[135 步独立符号时序表](tests/fixtures/pool.tsv)。10 个 Rust 测试还覆盖 16 线程同步首次访问、重复 / 空白、同一标识跨池、等待边界、限流后取消、工作中或终止后的重复回调。测试不代表宿主已接入互斥、密钥库或网络。
