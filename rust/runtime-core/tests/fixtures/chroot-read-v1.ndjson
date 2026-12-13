@@ -1,0 +1,17 @@
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"supported","verifiedBackend":"registered_chroot","identity":{"registrationLabel":"synthetic-registered","distroId":"opensuse","osId":"opensuse-tumbleweed","rootfs":{"device":"18446744073709551615","inode":"9007199254740993"},"release":{"source":"usr_lib","device":"0","inode":"18446744073709551615"}},"reason":null}
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"missing","verifiedBackend":null,"identity":null,"reason":"registration"}
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"missing","verifiedBackend":null,"identity":null,"reason":"directory_handle"}
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"missing","verifiedBackend":null,"identity":null,"reason":"release_handle"}
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"missing","verifiedBackend":null,"identity":null,"reason":"release_id"}
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"denied","verifiedBackend":null,"identity":null,"reason":"not_authorized"}
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"denied","verifiedBackend":null,"identity":null,"reason":"wrong_backend"}
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"denied","verifiedBackend":null,"identity":null,"reason":"different_registration"}
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"denied","verifiedBackend":null,"identity":null,"reason":"authorization_changed"}
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"denied","verifiedBackend":null,"identity":null,"reason":"wrong_directory"}
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"denied","verifiedBackend":null,"identity":null,"reason":"wrong_release_file"}
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"denied","verifiedBackend":null,"identity":null,"reason":"metadata_unavailable"}
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"denied","verifiedBackend":null,"identity":null,"reason":"oversized"}
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"denied","verifiedBackend":null,"identity":null,"reason":"unreadable"}
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"denied","verifiedBackend":null,"identity":null,"reason":"changed_during_read"}
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"denied","verifiedBackend":null,"identity":null,"reason":"malformed_release"}
+{"schema":"tianxuan.registered_chroot_read.v1","capability":"read_registered_os_release_id","status":"denied","verifiedBackend":null,"identity":null,"reason":"unexpected_release_id"}

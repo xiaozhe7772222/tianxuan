@@ -435,3 +435,6 @@ mod tests {
         );
     }
 }
+
+mod receipt;
+pub use receipt::{MAX_RECEIPT_BYTES, RECEIPT_SCHEMA};

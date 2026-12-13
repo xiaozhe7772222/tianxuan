@@ -50,3 +50,38 @@ cargo build --locked --offline --release --target aarch64-linux-android
 ```
 
 独立夹具位于 tests/fixtures/chroot 与 tests/fixtures/chroot-alpine，仅含不带真实设备数据的 os-release 文本。文件句柄测试在 Unix 主机执行；Android 交叉构建仅检查 Rust 库，不能代替平板运行。
+
+## 独立 JSON 回执（v1）
+
+`Report::receipt_json()` 只编码前述单一读取结果。紧凑 UTF-8 单行，不含换行符，最大 640 字节。它没有设备签名、时间、来源证明或授权票据，也不提供解析后直接执行的入口。**格式正确不等于内容属实**；可信宿主需要单独校验登记来源、有效期和授权状态，不得以回执申请或恢复执行权限。
+
+| 固定顶层字段 | 约定 |
+| --- | --- |
+| schema | tianxuan.registered_chroot_read.v1 |
+| capability | read_registered_os_release_id |
+| status | supported、missing、denied 之一 |
+| verifiedBackend | 仅 supported 为 registered_chroot，否则为 null。是登记的来源类型，不是已进入的上下文。 |
+| identity | 仅 supported 为对象，含 registrationLabel、distroId、osId、rootfs、release。rootfs 含 device、inode；release 含 source（etc 或 usr_lib）、device、inode。两组对象身份不得相同。device 与 inode 都是无符号 64 位整数的规范十进制**字符串**，inode 非零，避免 JavaScript 数值精度损失。其余状态为 null。 |
+| reason | supported 为 null。其余为下表固定值之一，不含原始文件内容、路径、凭据或宿主错误文本。 |
+
+| 状态 | reason |
+| --- | --- |
+| missing | registration、directory_handle、release_handle、release_id |
+| denied | not_authorized、wrong_backend、different_registration、authorization_changed、wrong_directory、wrong_release_file、metadata_unavailable、oversized、unreadable、changed_during_read、malformed_release、unexpected_release_id |
+
+### 三类证据不得互换
+
+| 来源 | 可以说明 | 不能说明 |
+| --- | --- | --- |
+| 由负责人另行记录的 OnePlus 直接设备基线 | 在已授权、既有登记的 Operit Ubuntu 环境中，以干净环境、固定 /tmp 目录、非交互且无 TTY 的 POSIX shell 读取到 ID=ubuntu；普通 shell UID 2000 的同一固定操作被拒绝。 | 不是新应用发起的调用，不是本模块生成的回执，不证明新 APK 已获得权限或具备桥接、构建、写入、完整终端能力。 |
+| 本库的两个合成文件系统夹具 | 通过真实只读文件句柄验证登记与 ID、身份错配、授权变化和只读游标语义。 | 不是 Android 设备，也没有进入 chroot。 |
+| 合成 JSON 结果集 | 单独验证 1 种 supported、4 种 missing 和 12 种 denied 的编码，含超出 JS 安全整数范围的身份数值。 | 手工构造的合成状态，不是 17 次真实授权或设备观察。 |
+
+在本 crate 目录执行以下命令，输出应与[17 行合成夹具](tests/fixtures/chroot-read-v1.ndjson)逐字节一致。每行 LF 是示例的分隔符，不属于单条回执。
+
+```sh
+cargo run --quiet --locked --offline --example chroot_read_receipts | cmp - tests/fixtures/chroot-read-v1.ndjson
+cargo test --locked --offline --all-targets
+```
+
+夹具 SHA-256：`9cd9b572dc2ddea0624767eb0af178b0f884254c5c6d22c236888b47789c9032`。Android 接入、登记所有者与权限交接仍需另外验证。
