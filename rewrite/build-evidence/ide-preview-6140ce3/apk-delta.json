@@ -1,0 +1,23 @@
+{
+  "oldApkSha256": "77d786f626e942f87f51b84739dbfcdd0f819db5d70a71ab201f7269a1f99747",
+  "newApkSha256": "0b2d6c7799563a13e3c0ba4eae07ff09541dfb6db2bc29456e6602f6927cd6c6",
+  "samePreviewSigner": true,
+  "compared": "uncompressed APK entries by exact path and SHA-256",
+  "added": [],
+  "removed": [],
+  "changed": [
+    "AndroidManifest.xml",
+    "lib/arm64-v8a/libapp.so"
+  ],
+  "unchangedCount": 62,
+  "aapt2ManifestChanges": [
+    {
+      "before": "A: http://schemas.android.com/apk/res/android:versionCode(0x0101021b)=2",
+      "after": "A: http://schemas.android.com/apk/res/android:versionCode(0x0101021b)=3"
+    },
+    {
+      "before": "A: http://schemas.android.com/apk/res/android:versionName(0x0101021c)=\"0.1.1\" (Raw: \"0.1.1\")",
+      "after": "A: http://schemas.android.com/apk/res/android:versionName(0x0101021c)=\"0.1.2\" (Raw: \"0.1.2\")"
+    }
+  ]
+}
