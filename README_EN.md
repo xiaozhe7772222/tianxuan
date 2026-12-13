@@ -4,7 +4,7 @@
 
 **An Android development desk, guided by the Northern Dipper.** Review an agent's plan and tool results in chat, watch real processes in the terminal, and inspect changes in the workspace before building or shipping them.
 
-[Latest stable APK](https://github.com/xiaozhe7772222/tianxuan/releases/latest) · [0.42.0 release notes (中文)](docs/releases/v0.42.0.md) · [Issues](https://github.com/xiaozhe7772222/tianxuan/issues) · [简体中文](README.md)
+[Latest stable APK](https://github.com/xiaozhe7772222/tianxuan/releases/latest) · [0.43.0 release notes (中文)](docs/releases/v0.43.0.md) · [Issues](https://github.com/xiaozhe7772222/tianxuan/issues) · [简体中文](README.md)
 
 **Android 10+ · ARM64 · No Root required for the basic Linux workspace**
 
@@ -16,19 +16,21 @@
 
 ## Start here
 
-1. Download the **stable ARM64 APK** and its SHA-256 file. Versions 0.41.0 and 0.42.0 stable use the same package and certificate. Older builds with a different signer cannot be updated in place; back up your workspace before switching.
+1. Download the **stable ARM64 APK** and its SHA-256 file. Versions 0.42.0 and 0.43.0 stable use the same package and certificate. Older builds with a different signer cannot be updated in place; back up your workspace before switching.
 2. In setup, download a distribution or import a trusted compatible ARM64 RootFS archive. Connecting, downloading and unpacking are separate stages; unknown file sizes are not shown as a percentage.
 3. Open a workspace and check your distribution and path in the terminal. The terminal can be used without configuring a model.
 4. To use the agent, configure your model endpoint and credentials. Start with a read-only project summary before approving any changes. Enable MCP connections and device permissions only as needed.
 
-**Already rooted or running DroidSpaces?** TianXuan runs its own PRoot environment. A compatible archive can be imported as a separate copy without Root; an existing container, disk image or host configuration is not automatically adopted. See the [RootFS import guide (中文)](docs/ROOTFS_IMPORT.md).
+**Already rooted or running DroidSpaces?** Keep using PRoot for a separate imported copy, or [open a manual terminal in the existing guest](docs/DROIDSPACES_TERMINAL.md) using a user-authorized ordinary account and the same-device service. This opens a new shell in the original directory; it is not a native workspace mount and does not restore an existing terminal tab. See the [RootFS import guide](docs/ROOTFS_IMPORT.md) for separate copies.
+
+To ask about your documents, [import plain text or Markdown into the knowledge library](docs/engineering/v0.43-knowledge.md), then explicitly select one document in chat. A source card shows the excerpts used. Personal documents are not automatically appended to ordinary chat.
 
 ## What to expect
 
 - A workspace or distribution that no longer matches is reported instead of silently substituted.
 - Stopping, waiting for approval and an unconfirmed outcome are distinct states. Notifications stay with their own sessions.
 - A remembered approval is scoped to the same session, workspace, tool, arguments and risk level. It does not grant Android system permissions.
-- PRoot is not a virtual machine or a hardened isolation boundary. Android background limits still apply. Real-tablet boot and 16 KiB page device compatibility were not verified for this release.
+- PRoot is not a virtual machine or a hardened isolation boundary. Android background limits still apply. Physical DroidSpaces tablet connectivity and 16 KiB page devices were not verified for this release.
 
 ## Build and contribute
 
