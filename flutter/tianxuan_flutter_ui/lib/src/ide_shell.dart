@@ -1,0 +1,515 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+
+import 'workspace.dart';
+
+part 'workspace_views.dart';
+
+/// Host-owned runtime sessions outlive their surface widgets. The shell never
+/// invents a process, a provider, browser history or repository state.
+typedef IdeSurfaceBuilder = Widget Function(BuildContext, IdeSession);
+
+@immutable
+class IdeSession {
+  const IdeSession({
+    required this.project,
+    required this.path,
+    required this.visible,
+  });
+  final String project;
+  final String? path;
+  final bool visible;
+}
+
+@immutable
+class IdeSurfaces {
+  const IdeSurfaces({
+    this.chat,
+    this.terminal,
+    this.browser,
+    this.diff,
+    this.browserBack,
+  });
+
+  final IdeSurfaceBuilder? chat;
+  final IdeSurfaceBuilder? terminal;
+  final IdeSurfaceBuilder? browser;
+  final IdeSurfaceBuilder? diff;
+
+  /// Returns true when browser history, rather than the shell, consumed back.
+  final FutureOr<bool> Function()? browserBack;
+}
+
+enum IdePanel {
+  files('文件', Icons.folder_outlined),
+  editor('编辑', Icons.code_rounded),
+  chat('对话', Icons.chat_bubble_outline_rounded),
+  terminal('终端', Icons.terminal_rounded),
+  browser('浏览器', Icons.language_rounded),
+  diff('变更', Icons.difference_outlined);
+
+  const IdePanel(this.label, this.icon);
+  final String label;
+  final IconData icon;
+  bool get isTool => this != files && this != editor;
+}
+
+const _ink = Color(0xff23262b);
+const _muted = Color(0xff5e6571);
+const _side = Color(0xfff7f8fa);
+const _border = Color(0xffe4e6ea);
+const _active = Color(0xffe6edf6);
+const _accent = Color(0xff275483);
+
+/// Host owns and disposes the controller. The optional builders are lazy and
+/// stay mounted while hidden; use IdeSession.visible to pause native rendering.
+class IdeShell extends StatelessWidget {
+  const IdeShell({
+    super.key,
+    required this.controller,
+    this.surfaces = const IdeSurfaces(),
+    this.onExit,
+  });
+  final WorkspaceController controller;
+  final IdeSurfaces surfaces;
+  final VoidCallback? onExit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.light,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: _accent,
+          brightness: Brightness.light,
+          surface: Colors.white,
+        ),
+        scaffoldBackgroundColor: Colors.white,
+        dividerColor: _border,
+        iconTheme: const IconThemeData(color: _muted, size: 20),
+        splashFactory: NoSplash.splashFactory,
+      ),
+      child: _Workbench(key: ObjectKey(controller), host: this),
+    );
+  }
+}
+
+class _Workbench extends StatefulWidget {
+  const _Workbench({super.key, required this.host});
+  final IdeShell host;
+
+  @override
+  State<_Workbench> createState() => _WorkbenchState();
+}
+
+enum _Decision { save, discard }
+
+class _WorkbenchState extends State<_Workbench> {
+  WorkspaceController get work => widget.host.controller;
+  IdeSurfaces get surfaces => widget.host.surfaces;
+
+  final _visited = <IdePanel>{};
+  late IdePanel _selected;
+  bool _closing = false;
+  bool _tree = true;
+
+  Map<IdePanel, IdeSurfaceBuilder> get _builders => {
+    if (surfaces.chat != null) IdePanel.chat: surfaces.chat!,
+    if (surfaces.terminal != null) IdePanel.terminal: surfaces.terminal!,
+    if (surfaces.browser != null) IdePanel.browser: surfaces.browser!,
+    if (surfaces.diff != null) IdePanel.diff: surfaces.diff!,
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _selected = work.current == null ? IdePanel.files : IdePanel.editor;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !work.hasListed) unawaited(work.refresh());
+    });
+  }
+
+  @override
+  void didUpdateWidget(_Workbench oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_selected.isTool && !_builders.containsKey(_selected)) {
+      _selected = IdePanel.editor;
+    }
+  }
+
+  void _select(IdePanel panel) {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _selected = panel;
+      if (panel == IdePanel.files) _tree = true;
+      if (panel.isTool) _visited.add(panel);
+    });
+  }
+
+  void _open(String path) {
+    _select(IdePanel.editor);
+    unawaited(work.open(path));
+  }
+
+  Future<bool> _resolve(EditorBuffer buffer) async {
+    if (buffer.saving) return false;
+    if (!buffer.dirty) return work.close(buffer);
+    final decision = await showDialog<_Decision>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('保存修改？'),
+        content: Text(
+          buffer.path,
+          maxLines: 4,
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: const Text('继续编辑'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, _Decision.discard),
+            child: const Text('放弃修改', style: TextStyle(color: Colors.red)),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, _Decision.save),
+            child: const Text('保存并关闭'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || decision == null) return false;
+    if (decision == _Decision.discard) return work.close(buffer, discard: true);
+    if (!await work.save(buffer) || !mounted) return false;
+    return work.close(buffer);
+  }
+
+  Future<void> _closeTab(EditorBuffer buffer) async {
+    if (_closing) return;
+    _closing = true;
+    try {
+      if (await _resolve(buffer) && mounted && work.current == null) {
+        _select(IdePanel.files);
+      }
+    } finally {
+      _closing = false;
+    }
+  }
+
+  Future<void> _back() async {
+    if (_closing) return;
+    _closing = true;
+    try {
+      if (_selected == IdePanel.browser && surfaces.browserBack != null) {
+        final consumed = await surfaces.browserBack!();
+        if (consumed || !mounted || _selected != IdePanel.browser) return;
+      }
+      if (_selected.isTool) {
+        _select(work.current == null ? IdePanel.files : IdePanel.editor);
+        return;
+      }
+      if (_selected == IdePanel.files && work.directory.isNotEmpty) {
+        await work.up();
+        return;
+      }
+      if (work.writing) return;
+      final pending = work.tabs.where((b) => b.dirty).toList();
+      for (final buffer in pending) {
+        work.select(buffer);
+        _select(IdePanel.editor);
+        if (!await _resolve(buffer) || !mounted) return;
+      }
+      if (work.hasUnsaved) return;
+      if (widget.host.onExit != null) {
+        widget.host.onExit!();
+      } else {
+        // Let PopScope observe the final successful save before trying to pop.
+        await WidgetsBinding.instance.endOfFrame;
+        if (mounted && !work.hasUnsaved) {
+          await Navigator.of(context).maybePop();
+        }
+      }
+    } finally {
+      _closing = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: work,
+      builder: (context, _) {
+        final intercept =
+            widget.host.onExit != null ||
+            work.hasUnsaved ||
+            _selected.isTool ||
+            (_selected == IdePanel.files && work.directory.isNotEmpty);
+        return PopScope<Object?>(
+          canPop: !intercept,
+          onPopInvokedWithResult: (popped, _) {
+            if (!popped && intercept) unawaited(_back());
+          },
+          child: Scaffold(
+            body: SafeArea(child: LayoutBuilder(builder: _layout)),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _layout(BuildContext context, BoxConstraints bounds) {
+    final width = bounds.maxWidth;
+    final wide = width >= 840;
+    final compact = width < 600;
+    final short = bounds.maxHeight < 280;
+    final panels = [IdePanel.files, IdePanel.editor, ..._builders.keys];
+    final showBack =
+        widget.host.onExit != null ||
+        Navigator.canPop(context) ||
+        _selected.isTool ||
+        (_selected == IdePanel.files && work.directory.isNotEmpty);
+    final rail = !compact && !wide;
+    final tree = wide && _tree;
+    final menu =
+        compact && (short || MediaQuery.viewInsetsOf(context).bottom > 0);
+    return Column(
+      children: [
+        SizedBox(
+          height: 48,
+          child: Row(
+            children: [
+              if (showBack)
+                IconButton(
+                  tooltip: '返回',
+                  onPressed: _back,
+                  icon: const Icon(Icons.arrow_back_rounded),
+                )
+              else
+                const SizedBox(width: 16),
+              if (wide)
+                IconButton(
+                  tooltip: tree ? '收起文件栏' : '展开文件栏',
+                  onPressed: () => setState(() => _tree = !_tree),
+                  icon: const Icon(Icons.view_sidebar_outlined),
+                ),
+              const Icon(Icons.folder_open_rounded, size: 19, color: _accent),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  work.project,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: _ink,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              if (wide)
+                for (final panel in panels.skip(1)) _action(panel, label: true),
+              if (menu)
+                PopupMenuButton<IdePanel>(
+                  tooltip: '切换面板',
+                  initialValue: _selected,
+                  onSelected: _select,
+                  itemBuilder: (_) => [
+                    for (final p in panels)
+                      PopupMenuItem(value: p, child: Text(p.label)),
+                  ],
+                ),
+              const SizedBox(width: 8),
+            ],
+          ),
+        ),
+        const Divider(height: 1, thickness: 1, color: _border),
+        Expanded(
+          child: Row(
+            children: [
+              if (rail)
+                SizedBox(
+                  width: 88,
+                  child: ColoredBox(
+                    color: _side,
+                    child: ListView(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8,
+                        horizontal: 8,
+                      ),
+                      children: [
+                        for (final panel in panels)
+                          _action(panel, stacked: true),
+                      ],
+                    ),
+                  ),
+                ),
+              Expanded(
+                key: const ValueKey('ide.body'),
+                child: LayoutBuilder(
+                  builder: (_, box) => _panes(box.maxWidth, wide, tree),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (compact && !menu) ...[
+          const Divider(height: 1, thickness: 1, color: _border),
+          SizedBox(
+            height: 52,
+            child: Row(
+              children: [
+                for (final panel in panels) Expanded(child: _action(panel)),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _action(IdePanel panel, {bool label = false, bool stacked = false}) {
+    final selected = _selected == panel;
+    final color = selected ? _accent : _muted;
+    final icon = Icon(panel.icon, size: 20, color: color);
+    final text = Text(
+      panel.label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w500),
+    );
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: panel.label,
+      excludeSemantics: true,
+      onTap: () => _select(panel),
+      child: Tooltip(
+        message: panel.label,
+        child: Material(
+          color: selected ? _active : Colors.transparent,
+          borderRadius: BorderRadius.circular(9),
+          child: InkWell(
+            key: ValueKey('ide.panel.' + panel.name),
+            onTap: () => _select(panel),
+            borderRadius: BorderRadius.circular(9),
+            child: SizedBox(
+              width: label ? 94 : null,
+              height: stacked ? 66 : 44,
+              child: stacked
+                  ? Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        icon,
+                        const SizedBox(height: 3),
+                        Flexible(child: text),
+                      ],
+                    )
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        icon,
+                        if (label) ...[
+                          const SizedBox(width: 6),
+                          Flexible(child: text),
+                        ],
+                      ],
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _panes(double width, bool wide, bool tree) {
+    final left = tree ? 240.0 : 0.0;
+    final available = width - left;
+    final split = wide && _selected.isTool && available >= 720;
+    final right = split ? (available * .40).clamp(360.0, 480.0) : 0.0;
+    final showFiles = tree || (!wide && _selected == IdePanel.files);
+    final showEditor =
+        split ||
+        _selected == IdePanel.editor ||
+        (wide && _selected == IdePanel.files);
+    final surfaces = _builders;
+    final editorWidth = available - right;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _pane(
+          IdePanel.files,
+          showFiles,
+          0,
+          tree ? left : width,
+          _Files(work: work, onOpen: _open),
+        ),
+        _pane(
+          IdePanel.editor,
+          showEditor,
+          left,
+          editorWidth,
+          _Editor(
+            work: work,
+            onClose: _closeTab,
+            onFiles: () => _select(IdePanel.files),
+          ),
+        ),
+        for (final entry in surfaces.entries)
+          if (_visited.contains(entry.key))
+            _pane(
+              entry.key,
+              entry.key == _selected,
+              split ? width - right : left,
+              split ? right : available,
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: split
+                      ? const Border(left: BorderSide(color: _border))
+                      : null,
+                ),
+                child: Builder(
+                  builder: (context) => entry.value(
+                    context,
+                    IdeSession(
+                      project: work.project,
+                      path: work.current?.path,
+                      visible: entry.key == _selected,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+
+  Widget _pane(
+    IdePanel panel,
+    bool visible,
+    double left,
+    double width,
+    Widget child,
+  ) {
+    return Positioned(
+      key: ValueKey(panel),
+      left: left,
+      top: 0,
+      bottom: 0,
+      width: width,
+      child: Offstage(
+        offstage: !visible,
+        child: ExcludeFocus(
+          excluding: !visible,
+          child: TickerMode(
+            enabled: visible,
+            child: ExcludeSemantics(excluding: !visible, child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}

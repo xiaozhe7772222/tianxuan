@@ -1,0 +1,138 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:tianxuan_flutter_ui/tianxuan_flutter_ui.dart';
+
+/// First-install preview fixture. It is confined to a new app-private sandbox
+/// directory and intentionally cannot open an existing TianXuan workspace.
+final class FixtureWorkspace implements WorkspaceFiles {
+  FixtureWorkspace._(this._root);
+  final Directory _root;
+  final Map<String, Object> _inFlight = {};
+  static const project = '示例工作区';
+
+  static Future<FixtureWorkspace> create() async {
+    final root = await Directory.systemTemp.createTemp('tianxuan-ide-preview-');
+    final layout = Directory('${root.path}/src');
+    await layout.create();
+    await File('${root.path}/README.md').writeAsString(
+      '# 天玄 IDE 迁移预览\n\n在这一份隔离的示例里编辑、保存、重新打开文件。不会修改现有天玄。\n',
+      flush: true,
+    );
+    await File('${layout.path}/main.rs').writeAsString(
+      'fn main() {\n    println!("TianXuan IDE preview");\n}\n',
+      flush: true,
+    );
+    return FixtureWorkspace._(Directory(await root.resolveSymbolicLinks()));
+  }
+
+  Future<String> _checkedPath(String name, String relative) async {
+    if (name != project) throw WorkspaceFault.denied;
+    if (relative.isEmpty) return _root.path;
+    if (RegExp(r'^[A-Za-z]:').hasMatch(relative)) {
+      throw WorkspaceFault.invalidPath;
+    }
+    var current = _root.path;
+    for (final part in relative.split('/')) {
+      if (part.isEmpty ||
+          part == '.' ||
+          part == '..' ||
+          RegExp(r'[/\\\x00-\x1f\x7f]').hasMatch(part)) {
+        throw WorkspaceFault.invalidPath;
+      }
+      current += '/$part';
+      if (await FileSystemEntity.type(current, followLinks: false) ==
+          FileSystemEntityType.link) {
+        throw WorkspaceFault.denied;
+      }
+    }
+    final resolved = await File(current).resolveSymbolicLinks();
+    if (!resolved.startsWith('${_root.path}/')) throw WorkspaceFault.denied;
+    return resolved;
+  }
+
+  @override
+  Future<DirectorySnapshot> list(String name, String directory) async {
+    final path = await _checkedPath(name, directory);
+    final entries = <WorkspaceEntry>[];
+    var limited = false;
+    await for (final e in Directory(path).list(followLinks: false)) {
+      if (e is Link || e.path.split('/').last.startsWith('.tx-save-')) continue;
+      if (entries.length == 1000) {
+        limited = true;
+        break;
+      }
+      entries.add(
+        WorkspaceEntry(e.path.split('/').last, isDirectory: e is Directory),
+      );
+    }
+    entries.sort((a, b) {
+      if (a.isDirectory != b.isDirectory) return a.isDirectory ? -1 : 1;
+      return a.name.compareTo(b.name);
+    });
+    return DirectorySnapshot(entries, limited: limited);
+  }
+
+  @override
+  Future<WorkspaceDocument> open(String name, String relativePath) async {
+    if (relativePath.isEmpty) throw WorkspaceFault.invalidPath;
+    final path = await _checkedPath(name, relativePath);
+    final file = File(path);
+    if (await file.length() > 4 * 1024 * 1024) throw WorkspaceFault.limit;
+    final bytes = await file.readAsBytes();
+    if (bytes.length > 4 * 1024 * 1024) throw WorkspaceFault.limit;
+    try {
+      return _FixtureDocument(this, relativePath, utf8.decode(bytes));
+    } on FormatException {
+      throw WorkspaceFault.nonText;
+    }
+  }
+
+  Future<WorkspaceDocument> _save(
+    String relativePath,
+    String expected,
+    String text,
+  ) async {
+    final fault = checkWorkspaceText(text);
+    if (fault != null) throw fault;
+    if (_inFlight.containsKey(relativePath)) throw WorkspaceFault.conflict;
+    _inFlight[relativePath] = Object();
+    Directory? staging;
+    try {
+      final current = await open(project, relativePath);
+      if (current.text != expected) throw WorkspaceFault.conflict;
+      final path = await _checkedPath(project, relativePath);
+      staging = await Directory(File(path).parent.path).createTemp('.tx-save-');
+      final temp = File('${staging.path}/payload');
+      await temp.writeAsString(text, flush: true);
+      if ((await open(project, relativePath)).text != expected) {
+        throw WorkspaceFault.conflict;
+      }
+      await temp.rename(path);
+      return _FixtureDocument(this, relativePath, text);
+    } finally {
+      _inFlight.remove(relativePath);
+      if (staging != null) {
+        try {
+          final temp = File('${staging.path}/payload');
+          if (await temp.exists()) await temp.delete();
+          await staging.delete();
+        } on FileSystemException {
+          // Cleanup must not turn a successful save into a misleading failure.
+        }
+      }
+    }
+  }
+}
+
+final class _FixtureDocument implements WorkspaceDocument {
+  const _FixtureDocument(this.owner, this.path, this.text);
+  final FixtureWorkspace owner;
+  final String path;
+  @override
+  final String text;
+
+  @override
+  Future<WorkspaceDocument> save(String text) =>
+      owner._save(path, this.text, text);
+}
