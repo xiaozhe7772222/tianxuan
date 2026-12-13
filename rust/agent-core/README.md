@@ -120,3 +120,7 @@ node tools/grants-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/grants.
 ## R22 · 历史消息与单行映射
 
 [7 类消息、58 个构造字段、嵌套引用与 JVM 差分](MESSAGE.md)。只处理内存值，不读取 Room、不把界面事件或旧消息当作授权，不发起任何请求。
+
+## R25 · 本地上下文窗口
+
+[模型登记、厂商回落与窗口上下界](CONTEXT.md)。纯离线旧版规则，不查询实际服务。

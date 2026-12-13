@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 pub mod approval;
+pub mod context;
 pub mod event;
 pub mod event_bus;
 pub mod grants;
