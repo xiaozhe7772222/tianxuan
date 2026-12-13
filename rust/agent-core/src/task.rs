@@ -29,7 +29,7 @@ pub struct Task {
 
 /// JVM Char.isWhitespace is Character.isWhitespace || Character.isSpaceChar.
 /// Rust's Unicode White_Space includes NEL and excludes these four separators.
-fn is_blank(value: &str) -> bool {
+pub(crate) fn is_blank(value: &str) -> bool {
     value
         .chars()
         .all(|ch| (ch.is_whitespace() && ch != '\u{85}') || ('\u{1c}'..='\u{1f}').contains(&ch))

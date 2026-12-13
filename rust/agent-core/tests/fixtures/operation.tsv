@@ -1,0 +1,65 @@
+record	member	kotlinType	defaultOrId	target	rustType
+OperationKind	RUN	String	run	Kind	id
+OperationKind	COMPACTION	String	compaction	Kind	id
+OperationKind	NAVIGATION	String	navigation	Kind	id
+OperationStatus	RUNNING	String	running	Status	id
+OperationStatus	WAITING_APPROVAL	String	waiting_approval	Status	id
+OperationStatus	SUSPENDED	String	suspended	Status	id
+OperationStatus	ABORTING	String	aborting	Status	id
+OperationPhase	CHECKPOINT	String	checkpoint	Phase	id
+OperationPhase	PROVIDER_INTENT	String	provider_intent	Phase	id
+OperationPhase	PROVIDER_SETTLED	String	provider_settled	Phase	id
+OperationPhase	TOOL_INTENT	String	tool_intent	Phase	id
+OperationPhase	TOOL_SETTLED	String	tool_settled	Phase	id
+OperationPhase	WAITING_APPROVAL	String	waiting_approval	Phase	id
+ReplayPolicy	SAFE	String	safe	ReplayPolicy	id
+ReplayPolicy	NEVER	String	never	ReplayPolicy	id
+OperationSnapshot	phase	String	<required>	Snapshot.phase	&'a str
+OperationSnapshot	round	Int	0	Snapshot.round	i32
+OperationSnapshot	effectKind	String?	null	Snapshot.effect_kind	Option<&'a str>
+OperationSnapshot	effectId	String?	null	Snapshot.effect_id	Option<&'a str>
+OperationSnapshot	effectPayloadJson	String?	null	Snapshot.effect_payload_json	Option<&'a str>
+OperationSnapshot	replayPolicy	String?	null	Snapshot.replay_policy	Option<&'a str>
+OperationSnapshot	reservedEntryId	String?	null	Snapshot.reserved_entry_id	Option<&'a str>
+OperationSnapshot	attempt	Int	0	Snapshot.attempt	i32
+OperationSnapshot	maxAttempts	Int	1	Snapshot.max_attempts	i32
+OperationSnapshot	lastError	String?	null	Snapshot.last_error	Option<&'a str>
+OperationSnapshot	approvalRequestId	String?	null	Snapshot.approval_request_id	Option<&'a str>
+OperationSnapshot	requiresReview	Boolean	false	Snapshot.requires_review	bool
+HarnessLaneEntity	sessionId	String	<required>	Lane.session_id	&'a str
+HarnessLaneEntity	name	String	<required>	Lane.name	&'a str
+HarnessLaneEntity	leafId	String?	<required>	Lane.<outside-view>	-
+HarnessLaneEntity	currentOperationId	String?	null	Lane.current_operation_id	Option<&'a str>
+HarnessLaneEntity	modelId	String?	null	Lane.<outside-view>	-
+HarnessLaneEntity	thinkingLevel	String	"off"	Lane.<outside-view>	-
+HarnessLaneEntity	faulted	Boolean	false	Lane.<outside-view>	-
+HarnessLaneEntity	updatedAt	Long	<required>	Lane.<outside-view>	-
+HarnessOperationEntity	id	String	<required>	Operation.id	&'a str
+HarnessOperationEntity	sessionId	String	<required>	Operation.session_id	&'a str
+HarnessOperationEntity	laneName	String	<required>	Operation.lane_name	&'a str
+HarnessOperationEntity	kind	String	<required>	Operation.<outside-view>	-
+HarnessOperationEntity	status	String	<required>	Operation.status	&'a str
+HarnessOperationEntity	phase	String	<required>	Operation.phase	&'a str
+HarnessOperationEntity	startedAt	Long	<required>	Operation.<outside-view>	-
+HarnessOperationEntity	updatedAt	Long	<required>	Operation.<outside-view>	-
+HarnessOperationEntity	startLeafId	String?	<required>	Operation.<outside-view>	-
+HarnessOperationEntity	stateJson	String	<required>	Operation.snapshot	Option<Snapshot<'a>>
+HarnessOperationEntity	pendingEffectKind	String?	null	Operation.<outside-view>	-
+HarnessOperationEntity	pendingEffectId	String?	null	Operation.pending_effect_id	Option<&'a str>
+HarnessOperationEntity	replayPolicy	String?	null	Operation.replay_policy	Option<&'a str>
+HarnessOperationEntity	attempt	Int	0	Operation.<outside-view>	-
+AgentApprovalRequestEntity	id	String	<required>	ApprovalRef.id	&'a str
+AgentApprovalRequestEntity	sessionId	String	<required>	ApprovalRef.session_id	&'a str
+AgentApprovalRequestEntity	toolCallId	String	<required>	ApprovalRef.tool_call_id	&'a str
+AgentApprovalRequestEntity	toolName	String	<required>	ApprovalRef.<outside-view>	-
+AgentApprovalRequestEntity	argumentsJson	String	<required>	ApprovalRef.<outside-view>	-
+AgentApprovalRequestEntity	workspace	String	<required>	ApprovalRef.<outside-view>	-
+AgentApprovalRequestEntity	riskLevel	String	<required>	ApprovalRef.<outside-view>	-
+AgentApprovalRequestEntity	reason	String	<required>	ApprovalRef.<outside-view>	-
+AgentApprovalRequestEntity	summary	String	<required>	ApprovalRef.<outside-view>	-
+AgentApprovalRequestEntity	status	String	STATUS_PENDING	ApprovalRef.status	&'a str
+AgentApprovalRequestEntity	createdAt	Long	<required>	ApprovalRef.<outside-view>	-
+AgentApprovalRequestEntity	resolvedAt	Long?	null	ApprovalRef.<outside-view>	-
+AgentApprovalRequestEntity	operationId	String?	null	ApprovalRef.operation_id	Option<&'a str>
+AgentApprovalRequestEntity	argsHash	String	""	ApprovalRef.<outside-view>	-
+AgentApprovalRequestEntity	expiresAt	Long	Long.MAX_VALUE	ApprovalRef.expires_at	i64

@@ -3,5 +3,6 @@
 
 pub mod event;
 pub mod event_bus;
+pub mod operation;
 pub mod status;
 pub mod task;

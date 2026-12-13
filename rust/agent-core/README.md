@@ -46,3 +46,19 @@ node tools/task-rows-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/task
 ## R4 · 实时订阅
 
 [进程内实时订阅](EVENTS.md#r4--进程内实时订阅)提供可取消等待、迟到订阅不重放、慢读者溢出丢旧值的多订阅者队列。仍不替代持久化控制面。
+
+## R5 · 活动运行、审批归属与晚到回执
+
+`src/operation.rs` 对应 `operation/OperationModels.kt`、`operation/OperationCoordinator.kt:237–264,303–331`、`HarnessLoop.kt:215–219`。 [操作字段表](tests/fixtures/operation.tsv)列出 15 个存储标识、12 个快照字段及三种 Room 记录的全部 37 个字段。后者是**借用视图**，用 `<outside-view>` 标出本策略不读取、仍由存储层负责的字段；并非全表迁移。持久化 JSON 由调用方解码，不可解码须传 None，不得用空的成功快照代替。
+
+1. 查询新鲜的 lane 和 operation。会话、lane 名和 currentOperationId 都必须匹配；历史运行行本身不提供任何权限。
+2. `matches_approval` 只匹配身份，供过期清扫和在用请求共同使用。操作状态与阶段必须均为 waiting_approval，且非空调用 ID 同时匹配挂起项及快照；可选的运行 ID 和快照审批 ID 一旦存在就必须一致。
+3. `single_pending` 另查 pending 与严格大于当前时间的过期时间，匹配多行时不作选择。旧记录的空绑定不放宽调用 ID。晚到的其他工具结果可写入历史，不能解除当前等待。
+4. 本步不审批、不认领、不执行。调用方仍要在会话锁内重读所有权及原始请求，验证有效期、参数和工作区，执行条件更新。协议字段不是授权凭据。
+
+```sh
+cargo test --locked --offline --test operation
+node tools/operation-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/operation.tsv -
+```
+
+使用 7 个固定 Git blob 复验。8 个测试含 10 处身份条件的 1,024 个组合、旧版无绑定记录、重复待审批、过期边界、损坏快照、旁路回执和运行更替。仅验证 Rust 策略，不替代上游 Room 并发集成测试。
