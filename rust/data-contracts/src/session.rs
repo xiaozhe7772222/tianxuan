@@ -1,0 +1,191 @@
+//! Read-only, by-name compatibility for one complete synthetic harness_sessions row.
+//! No database handles, conversion to authority, UI defaults, sorting or I/O.
+//! Borrow JVM UTF-16 units verbatim, including empty values and unpaired surrogates.
+//! Values intentionally have no Debug implementation. See SESSION.md.
+
+/// Declared *complete* source layout. Never infer absence from a partial projection.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Layout {
+    /// Exact exported layout for the stated Room version (27 through 57).
+    Exported(i32),
+    /// Intermediate schema 52 whose harness_sessions already has runMode.
+    V52WithRunMode,
+}
+
+/// One already classified storage value. Unsupported storage is never coerced.
+#[derive(Clone, Copy)]
+pub enum Cell<'a> {
+    Null,
+    Text(&'a [u16]),
+    Integer(i64),
+    Other,
+}
+
+/// Stored(None) and Added(None) are observably different.
+#[derive(PartialEq, Eq)]
+pub enum Sourced<T> {
+    Stored(T),
+    /// Value determined solely by the specified version transition.
+    Added(T),
+}
+
+/// The 14 version-57 columns; a historical mode or workspace grants nothing.
+#[derive(PartialEq, Eq)]
+pub struct Session<'a> {
+    pub id: &'a [u16],
+    pub title: &'a [u16],
+    pub created_at: i64,
+    pub updated_at: i64,
+    pub model_id: Option<&'a [u16]>,
+    pub model_variant: Sourced<Option<&'a [u16]>>,
+    pub workspace: &'a [u16],
+    pub project_type: &'a [u16],
+    pub approval_mode: &'a [u16],
+    pub run_mode: Sourced<&'a [u16]>,
+    pub parent_session_id: Sourced<Option<&'a [u16]>>,
+    pub is_seeded: Sourced<bool>,
+    pub origin: Sourced<Option<&'a [u16]>>,
+    pub delegation_depth: Sourced<Option<i32>>,
+}
+
+/// Only fixed column labels appear here, never supplied names or row values.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MapError {
+    UnsupportedLayout,
+    UnknownColumn,
+    Unexpected(&'static str),
+    Duplicate(&'static str),
+    Missing(&'static str),
+    NullRequired(&'static str),
+    WrongStorage(&'static str),
+    InvalidBoolean,
+    DepthOutOfRange,
+}
+
+struct Slot<'a> {
+    name: &'static str,
+    since: i32,
+    value: Cell<'a>,
+    present: bool,
+}
+
+impl<'a> Slot<'a> {
+    fn base(name: &'static str) -> Self {
+        // Unused placeholder: every base column must be supplied, even when nullable.
+        Self::added(name, 27, Cell::Null)
+    }
+
+    fn added(name: &'static str, since: i32, value: Cell<'a>) -> Self {
+        Self {
+            name,
+            since,
+            value,
+            present: false,
+        }
+    }
+
+    fn sourced<T>(&self, value: T) -> Sourced<T> {
+        if self.present {
+            Sourced::Stored(value)
+        } else {
+            Sourced::Added(value)
+        }
+    }
+
+    fn optional_text(&self) -> Result<Option<&'a [u16]>, MapError> {
+        match self.value {
+            Cell::Null => Ok(None),
+            Cell::Text(s) => Ok(Some(s)),
+            _ => Err(MapError::WrongStorage(self.name)),
+        }
+    }
+
+    fn text(&self) -> Result<&'a [u16], MapError> {
+        self.optional_text()?
+            .ok_or(MapError::NullRequired(self.name))
+    }
+
+    fn integer(&self) -> Result<i64, MapError> {
+        match self.value {
+            Cell::Integer(n) => Ok(n),
+            Cell::Null => Err(MapError::NullRequired(self.name)),
+            _ => Err(MapError::WrongStorage(self.name)),
+        }
+    }
+}
+
+/// Map a named, predecoded row. No implicit version upgrades, inferred permissions,
+/// partial output, lossy coercion, or guessing a missing column from its Kotlin default.
+pub fn map_session<'a>(
+    layout: Layout,
+    cells: &[(&str, Cell<'a>)],
+) -> Result<Session<'a>, MapError> {
+    let (version, run_mode_since) = match layout {
+        Layout::Exported(v @ 27..=57) => (v, 53),
+        Layout::V52WithRunMode => (52, 52),
+        _ => return Err(MapError::UnsupportedLayout),
+    };
+    const BUILD: &[u16] = &[98, 117, 105, 108, 100]; // UTF-16 "build"
+    let mut columns = [
+        Slot::base("id"),
+        Slot::base("title"),
+        Slot::base("createdAt"),
+        Slot::base("updatedAt"),
+        Slot::base("modelId"),
+        Slot::added("modelVariant", 39, Cell::Null),
+        Slot::base("workspace"),
+        Slot::base("projectType"),
+        Slot::base("approvalMode"),
+        Slot::added("runMode", run_mode_since, Cell::Text(BUILD)),
+        Slot::added("parentSessionId", 57, Cell::Null),
+        Slot::added("isSeeded", 57, Cell::Integer(0)),
+        Slot::added("origin", 57, Cell::Null),
+        Slot::added("delegationDepth", 57, Cell::Null),
+    ];
+    for &(name, value) in cells {
+        let slot = columns
+            .iter_mut()
+            .find(|s| s.name == name)
+            .ok_or(MapError::UnknownColumn)?;
+        if version < slot.since {
+            return Err(MapError::Unexpected(slot.name));
+        }
+        if slot.present {
+            return Err(MapError::Duplicate(slot.name));
+        }
+        slot.value = value;
+        slot.present = true;
+    }
+    for slot in &columns {
+        if version >= slot.since && !slot.present {
+            return Err(MapError::Missing(slot.name));
+        }
+    }
+    let [id, title, created, updated, model, variant, workspace, project, approval, run, parent, seeded, origin, depth] =
+        columns;
+    let is_seeded = match seeded.integer()? {
+        0 => false,
+        1 => true,
+        _ => return Err(MapError::InvalidBoolean),
+    };
+    let delegation_depth = match depth.value {
+        Cell::Null => None,
+        _ => Some(i32::try_from(depth.integer()?).map_err(|_| MapError::DepthOutOfRange)?),
+    };
+    Ok(Session {
+        id: id.text()?,
+        title: title.text()?,
+        created_at: created.integer()?,
+        updated_at: updated.integer()?,
+        model_id: model.optional_text()?,
+        model_variant: variant.sourced(variant.optional_text()?),
+        workspace: workspace.text()?,
+        project_type: project.text()?,
+        approval_mode: approval.text()?,
+        run_mode: run.sourced(run.text()?),
+        parent_session_id: parent.sourced(parent.optional_text()?),
+        is_seeded: seeded.sourced(is_seeded),
+        origin: origin.sourced(origin.optional_text()?),
+        delegation_depth: depth.sourced(delegation_depth),
+    })
+}

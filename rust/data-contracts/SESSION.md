@@ -1,0 +1,43 @@
+# 会话表：一条完整合成行的兼容映射
+
+`session::map_session` 对应 [v0.46.0 / 4fd6a50](https://github.com/xiaozhe7772222/tianxuan/tree/4fd6a503b33ec1888824957bfdbbd71735716024) 的 `harness_sessions`，不是终端会话、消息或模型档案。只接受调用方给出的布局和带列名的完整合成行。没有读库、SQL 执行、迁移、持久化、权限决策、UI 或 APK 接线。
+
+## 版本和列
+
+核对 `core/database/schemas/top.wkbin.tianxuan.core.database.AppDatabase/{27..57}.json`，表定义按完整实体对象分为四组。A = 27–38（8 列），B = 39–52（9 列），C = 53–56（10 列），D = 57（14 列）。各版本均以 id 为主键，updatedAt 索引非唯一。另有 52 开发中间版：只在会话表已观察到 runMode 列时用 `V52WithRunMode`，不能从另一张表或漏选的行推断。若布局不明应停止，不尝试多种布局直到成功。
+
+|源码列|Rust 字段|已存类型|最早组及更旧形态的处理|
+|---|---|---|---|
+|id|id|TEXT|A，必需|
+|title|title|TEXT|A，必需，保留空白|
+|createdAt|created_at|INTEGER / i64|A，必需|
+|updatedAt|updated_at|INTEGER / i64|A，必需，独立于创建时间|
+|modelId|model_id|TEXT 可空|A，NULL 不解析为当前模型|
+|modelVariant|model_variant|TEXT 可空|B，旧版补 NULL，新增列没有显式默认子句|
+|workspace|workspace|TEXT|A，必需，不解析路径|
+|projectType|project_type|TEXT|A，必需，不自动探测|
+|approvalMode|approval_mode|TEXT|A，必需，不解析为权限|
+|runMode|run_mode|TEXT|C 或指定的 52 中间版，其余更早布局补 build|
+|parentSessionId|parent_session_id|TEXT 可空|D，旧版补 NULL|
+|isSeeded|is_seeded|INTEGER / bool|D，旧版补 0|
+|origin|origin|TEXT 可空|D，旧版补 NULL|
+|delegationDepth|delegation_depth|INTEGER / i32 可空|D，旧版补 NULL，不改为 0|
+
+六个后增字段用 `Sourced::Added` 与 `Stored` 区分来源。布局已有的可空列也必须出现：存储 NULL 不是缺列。按精确列名匹配，不依赖列序（38→39 追加的 modelVariant 可能不在新建表中的位置）。未知版本、未知列、重复、布局与列不符、必填 NULL、存储类型不符均整行报错，不返回半行。对非 0/1 布尔值或超出 Int 范围的深度拒绝转换，是避免静默损失的读取保护，不声称旧 Room 会作相同拒绝。其他可表示的值按原样保存，不校正时间顺序、模式、深度或 ID，也不验证跨行引用。
+
+文本借用调用方已提供的 UTF-16 码元，不作截断、替换、去空白或大小写转换。这不验证宿主在此前解码是否无损，也不证明来源和布局可信。标题、时间、ID、项目路径、模型绑定及谱系都可能敏感；行和值不实现 Debug，错误只带固定列名或类别。历史模式、分叉来源、工作区字符串都不授予访问、续跑或写入权限。失败时保留原记录供调用方处理，不可用默认行覆盖或据此跳过数据。
+
+## 源码证据
+
+以下为该发布提交中的 Git blob。静态核对，不执行旧应用或其迁移测试。
+
+- `core/database/src/main/java/top/wkbin/tianxuan/core/database/`：
+  - `AppDatabase.kt:14,23,58,66`：`e7250d9e99258b072ac5be04a59aaa50ab3a9e28`。
+  - `MigrationRegistry.kt:19–59`：`d91a2ab2b616d4170b6cf2336b81dba1fdc7f041`；仅支持 27 起的登记链。
+  - `HarnessSessionEntity.kt:16–52,57–103`：`7cc79dafdc5011818d1474da3e96c104226f27d9`。
+  - `DatabaseMigrations.kt:102–106,335–367`：`3f99dfbd5495e8686632c17b009428f321bc0ac4`；52→53 对两张表分别检查列是否存在，绝不以默认值覆盖已有 plan。
+  - `SessionLineageMigrations.kt:15–25`：`861e7c90822f001b86f26149d38514ca6cba67a5`。
+- 上述导出目录 `57.json:277–381`：`843630a285625d9e5725470279211763111024dc`。同包测试 `RunModeMigration52To53Test.kt`：`759004e126f2728ba72db578a823bdda89c6a502`，记录含 runMode 的中间版。
+- DAO 的 observeAll 只按 updatedAt 倒序，无次序键；listAll 无排序；countInRange 用 createdAt 左闭右开、起止可空。改名、切换模式或模型也可改变 updatedAt，不能据此推断最后消息时间。抽屉显示时才做空标题替换和更新时间格式化（`SessionDrawerItem.kt:62–73,92,101`，`cc28fd501e11ff3881a2a6f82d1e38fb08701181`）。这些列表、查询和展示行为不是本单行函数的一部分。
+
+在本 crate 运行 `cargo test --locked --offline --test session`。固定合成样本覆盖全部导出版本、52 中间版、完整字段及异常边界，不使用数据库或用户记录。
