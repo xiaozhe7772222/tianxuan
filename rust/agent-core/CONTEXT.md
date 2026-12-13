@@ -21,3 +21,24 @@ node tools/window-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u te
 ```
 
 Rust 1.85.1。固定 4 个 Kotlin blob 和 8 个本地 jar，使用 R20 的离线编译器运行原版选择和预算函数、ContextWindowPolicyTest 中 4 个原测试体。额外访问器只用于获取静态登记、规范化和规则序号，厂商序号从条件相同的副本读取，数值由原函数生成。[逐规则对照与差分摘要](tests/fixtures/model-window.tsv)覆盖 154 个模型输入、59 个厂商输入、全部 34 条模型及 13 组厂商分支。两类输入的笛卡尔积为 9,086，交叉 9 组档案与全局边界共 81,774 组，按顺序对四个入口的结果核对 SHA-256。另有 1 个 Rust 单元及 6 个集成测试。只检查这一固定历史版本，不代替实时运行、实际分词或设备验证。
+
+## R26 · UTF-16 输入估算与输出预算
+
+只复现 `ContextWindowPolicy.kt` 的旧版估算，不是实际分词、用量、计费或发送许可。窗口声明沿用 R25。
+
+| 源位置 | 字段与计算 |
+| --- | --- |
+| 283–299 | 空串或全 JVM 空白返回 0。否则逐 UTF-16 单元按顺序判断：2E80–9FFF、AC00–D7AF、FF00–FFEF 为 CJK；其他空白跳过；其余 JVM 字母和十进制数字进字母桶；剩余归标点。三个计数分别除以 1.8、2.5、2.8，按原顺序相加，全部用 f32，截断取整，最少 1。补充平面字符按两个代理单元计数。 |
+| 88、321–335 | 独立工具定义估算小于 0 时按 0，整批只加一次。每条消息固定 4，再加正文、推理、图片、各调用的名称、参数及每项调用固定 4。role、type、各 ID 不计。普通图片引用每张 1,600；不裁边、不区分大小写的 data:image/ 则取 1,600 和 UTF-16 长度整除 3 的较大者。未解码或读取图片。 |
+| 338–339 | 正的显式输出值优先，否则取传入的供应商默认值，最低 1。 |
+| 346–361 | 显式窗口非 null 时覆盖自动解析。窗口缺失或非正时，直接返回请求值，**不估输入**。正值上限 2,000,000；窗口减输入估算后最低保留 1，实际输出为该余量与请求值的较小者。 |
+| ProviderClient.kt:395–420、1118–1119；ResponsesApi.kt:355–377；AnthropicApi.kt:405–425,642 | Chat 取 effectiveMessages，另外两种取 messages，三个传入的默认值均为 8,192。仅 Native 且非纯聊天时单独计工具 schema。此处只接受前一步计算好的 schema 数值，不创建任何请求。 |
+
+`Estimate` 与 `OutputBudget` 额外报告算术回绕。兼容分支仍按 Kotlin Int 运算，在合成的极限值下可能为负，不能将这种结果当作安全边界。单条文本长度在 JVM String 的可表示范围内。字符分类取固定 OpenJDK 21 的 Char.isLetterOrDigit，生成 401 个连续范围；没有推定所有 Android 版本使用相同 Unicode 数据。
+
+```sh
+cargo test --locked --offline --test tokens
+node tools/token-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/tokens.tsv -
+```
+
+固定 6 个 Kotlin blob 与 8 个本地 jar。运行旧版 CJK 全角标点测试体；脚本同时校验 [字符表](src/context/jvm_letters.rs)，传入 --rust-table 可单独重建。[差分记录](tests/fixtures/tokens.tsv)包括每个 UTF-16 单元重复 36 次和末尾追加 z 的两种场景，共 131,072 次 JVM 与 Rust 计数的顺序摘要；另测 105 个文本输入、11 个消息输入，以及 5 组消息 × 5 种 schema 数值 × 12 种窗口 × 7 种配置 × 4 种默认值，共 8,400 组输出预算。Rust 1.85.1，8 个测试。未调用厂商服务、工具、实时限额或设备。

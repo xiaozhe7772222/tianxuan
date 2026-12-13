@@ -1,0 +1,142 @@
+units	65f41cb2e5aee8d27abda0e997fe15b60df0c79bfe7490ed5521c64833b63ef7
+text	""	1	0
+text	""	3	0
+text	""	10	0
+text	""	151	0
+text	""	2049	0
+text	" "	1	0
+text	" "	3	0
+text	" "	10	0
+text	" "	151	0
+text	" "	2049	0
+text	"　"	1	0
+text	"　"	3	0
+text	"　"	10	0
+text	"　"	151	0
+text	"　"	2049	0
+text	"　A"	1	1
+text	"　A"	3	2
+text	"　A"	10	9
+text	"　A"	151	144
+text	"　A"	2049	1957
+text	"ABCxyz012"	1	3
+text	"ABCxyz012"	3	10
+text	"ABCxyz012"	10	36
+text	"ABCxyz012"	151	543
+text	"ABCxyz012"	2049	7376
+text	"汉字！？"	1	2
+text	"汉字！？"	3	6
+text	"汉字！？"	10	22
+text	"汉字！？"	151	335
+text	"汉字！？"	2049	4553
+text	"가힣"	1	1
+text	"가힣"	3	3
+text	"가힣"	10	11
+text	"가힣"	151	167
+text	"가힣"	2049	2276
+text	"🌙"	1	1
+text	"🌙"	3	2
+text	"🌙"	10	7
+text	"🌙"	151	107
+text	"🌙"	2049	1463
+text	"𠀀"	1	1
+text	"𠀀"	3	2
+text	"𠀀"	10	7
+text	"𠀀"	151	107
+text	"𠀀"	2049	1463
+text	"\u001c"	1	0
+text	"\u001c"	3	0
+text	"\u001c"	10	0
+text	"\u001c"	151	0
+text	"\u001c"	2049	0
+text	""	1	1
+text	""	3	1
+text	""	10	3
+text	""	151	53
+text	""	2049	731
+text	"١۲۳"	1	1
+text	"١۲۳"	3	3
+text	"١۲۳"	10	12
+text	"١۲۳"	151	181
+text	"١۲۳"	2049	2458
+text	"²Ⅳ"	1	1
+text	"²Ⅳ"	3	2
+text	"²Ⅳ"	10	7
+text	"²Ⅳ"	151	107
+text	"²Ⅳ"	2049	1463
+text	"àç"	1	1
+text	"àç"	3	2
+text	"àç"	10	8
+text	"àç"	151	120
+text	"àç"	2049	1639
+text	"á"	1	1
+text	"á"	3	2
+text	"á"	10	7
+text	"á"	151	114
+text	"á"	2049	1551
+text	"汉a! "	1	1
+text	"汉a! "	3	3
+text	"汉a! "	10	13
+text	"汉a! "	151	198
+text	"汉a! "	2049	2689
+text	"⹿⺀鿿ꀀ"	1	1
+text	"⹿⺀鿿ꀀ"	3	5
+text	"⹿⺀鿿ꀀ"	10	18
+text	"⹿⺀鿿ꀀ"	151	282
+text	"⹿⺀鿿ꀀ"	2049	3828
+text	"꯿가힯ힰ"	1	1
+text	"꯿가힯ힰ"	3	5
+text	"꯿가힯ힰ"	10	18
+text	"꯿가힯ힰ"	151	282
+text	"꯿가힯ힰ"	2049	3828
+text	"﻿＀￯￰"	1	1
+text	"﻿＀￯￰"	3	5
+text	"﻿＀￯￰"	10	18
+text	"﻿＀￯￰"	151	275
+text	"﻿＀￯￰"	2049	3740
+text	"a\n\t .+π🌙"	1	2
+text	"a\n\t .+π🌙"	3	6
+text	"a\n\t .+π🌙"	10	22
+text	"a\n\t .+π🌙"	151	336
+text	"a\n\t .+π🌙"	2049	4566
+text	"，。！？：；（）"	1	4
+text	"，。！？：；（）"	3	13
+text	"，。！？：；（）"	10	44
+text	"，。！？：；（）"	151	671
+text	"，。！？：；（）"	2049	9106
+message	0	["user",null,null,null,null,[]]	4
+message	1	["system","中英 mixed 🌙",null,null,null,[]]	7
+message	2	["assistant",null,"reason…",null,null,[]]	6
+message	3	["assistant","text","",[["not-counted","function","fixture","{\"a\":1}"],["id","unused-type","中文","{\"z\":1.20e+04}"]],null,[]]	23
+message	4	["tool","done",null,null,"ignored",[]]	5
+message	5	["user","url",null,null,null,[["fixture:","z",6000],["","",0]]]	3205
+message	6	["user","payload",null,null,null,[["data:image/","A",4791]]]	1606
+message	7	["user","case",null,null,null,[["DATA:İMAGE/","🌙",2500]]]	1675
+message	8	["assistant","combo","r",[["id","unused-type","中文","{\"z\":1.20e+04}"]],null,[["data:ımage/","B",6001],["fixture:","x",1]]]	3621
+message	9	["user","edge",null,null,null,[["data:image/","A",4792]]]	1606
+message	10	["user","not-data",null,null,null,[[" data:image/","A",9000]]]	1607
+matrix	0		-1	0	336	2e597f5f5d821dfaf5645833342b52ecf150f8a5d1f54286ad0bc10236626abc
+matrix	0		0	0	336	2e597f5f5d821dfaf5645833342b52ecf150f8a5d1f54286ad0bc10236626abc
+matrix	0		1	1	336	0c22bb40b498b76e466471241ee9667e2f824e9720f39aa587086bad0be08510
+matrix	0		6700	6700	336	a50b15245ee0421038725aa7142d5a2ef5ee5fba60b7a1b80c967b8daebb73ec
+matrix	0		2147483647	2147483647	336	4ca8b0c57749f53e13d53dfb6124832733a8dd50a8823454c8ddfa09afb95a2c
+matrix	1	0	-1	4	336	4ba83997e8da3a749d99800f0917f14698f0198323cce05a377e8bdc595c42a2
+matrix	1	0	0	4	336	4ba83997e8da3a749d99800f0917f14698f0198323cce05a377e8bdc595c42a2
+matrix	1	0	1	5	336	7c9ceb85421c367ee6af4c6e5ba79f516fe154340f83f534c3e919b1c1ea8958
+matrix	1	0	6700	6704	336	e14e823c0dd7b3a11f82d80105286fc2a79cc868e243c4294ddfac620bbade23
+matrix	1	0	2147483647	-2147483645	336	77f84baab4debf8d0e8ba44a1d010f26f96e73e6021f2fd91a182f8fb3abcdeb
+matrix	2	0,1,2,3,4	-1	45	336	f5be116abe34be29812bc3c5e8d67b3c9b67e55270bad21dc7c23364759b4335
+matrix	2	0,1,2,3,4	0	45	336	f5be116abe34be29812bc3c5e8d67b3c9b67e55270bad21dc7c23364759b4335
+matrix	2	0,1,2,3,4	1	46	336	ee10d5881f9917d44b8020819b18ed5d890ac7c33b539962d8004af4ce866e0d
+matrix	2	0,1,2,3,4	6700	6745	336	f3d3bac4d4f56bd84ed3aa92cabbe22ccc6352a80b2b9c2db6ff39ac7c152894
+matrix	2	0,1,2,3,4	2147483647	-2147483604	336	a14b1b754f6dc40461eda65239f26b916a169715fbba7d63bcdbd09e67b00870
+matrix	3	7,8,9	-1	6902	336	9afd0a00de2bfb03fa6e0750df8016a7781d7df95809a8a067bc1331a8a359a4
+matrix	3	7,8,9	0	6902	336	9afd0a00de2bfb03fa6e0750df8016a7781d7df95809a8a067bc1331a8a359a4
+matrix	3	7,8,9	1	6903	336	8e06d9df66725e62277dd1f81147ad0320ec78312275e97cf82b9eb42dfd1041
+matrix	3	7,8,9	6700	13602	336	d24884b68a5b4c81f10cc05f2316756175077e016f129ac62111419f25f85c9d
+matrix	3	7,8,9	2147483647	-2147476747	336	ed0e7d13f29d2d915a12299f97fe778d8606b7cfc94b77b855bd907a7b3d0285
+matrix	4	0,1,2,3,4,5,6,7,8,9,10	-1	13365	336	37dc8b3083ad0ab71ca08d41106622d88af63d62a657b6e4673346bf8812d5b2
+matrix	4	0,1,2,3,4,5,6,7,8,9,10	0	13365	336	37dc8b3083ad0ab71ca08d41106622d88af63d62a657b6e4673346bf8812d5b2
+matrix	4	0,1,2,3,4,5,6,7,8,9,10	1	13366	336	5b67a6aec305f12651b7591988f098d054cae2dc1a92e871ec3e0739a78b8709
+matrix	4	0,1,2,3,4,5,6,7,8,9,10	6700	20065	336	b1647d106ede6c0f70fc61c0fba387520b882f3943c0a5970b41c08cff6f3400
+matrix	4	0,1,2,3,4,5,6,7,8,9,10	2147483647	-2147470284	336	607f6552ace0e0ddd6217df094446dbb68d0680230e96f56bdbe89aff37f63a6
