@@ -311,15 +311,15 @@ class SettingsViewModel(
     fun loadCurrentReleaseNotes(currentVersion: String) {
         viewModelScope.launch {
             _isLoadingReleaseNotes.value = true
-            val bundled = appUpdateManager.getBundledReleaseNotes()
-            if (bundled.isNotBlank()) {
-                _currentReleaseNotes.value = bundled
+            try {
+                loadAboutReleaseNotes(
+                    application.packageName, currentVersion,
+                    readBundled = appUpdateManager::getBundledReleaseNotes,
+                    fetchStable = appUpdateManager::getOrFetchCurrentReleaseNotes,
+                ) { _currentReleaseNotes.value = it }
+            } finally {
+                _isLoadingReleaseNotes.value = false
             }
-            val latestNotes = appUpdateManager.getOrFetchCurrentReleaseNotes(currentVersion)
-            if (latestNotes.isNotBlank()) {
-                _currentReleaseNotes.value = latestNotes
-            }
-            _isLoadingReleaseNotes.value = false
         }
     }
 
