@@ -167,3 +167,27 @@ node tools/sse-fixture.mjs "$TIANXUAN_V0460" "$TX_PAYLOADS" | diff -u tests/fixt
 ```
 
 Rust 1.85.1。4 份原版 Kotlin 文件和 R14 同一份固定摘要的合成模块。[7 份合成回复](tests/fixtures/chat-sse.tsv)分别逐字节送入，并逐一验证全部 10,293 个单一字节切分位置（含首尾）。8 个测试还覆盖缺失 ID、显式与隐式槽冲突、两种进度、空流、末尾无换行、取消和回调失败。没有运行模型、工具或服务器。
+
+## R17 · Responses SSE
+
+对应 `ResponsesApi.kt:75–222,461–469`，复用 R15/R16 的字节缓冲、首事件原子门、回调取消和分流。新增 9 个事件标识的逐项处理：
+
+| 事件 | 结果 |
+| --- | --- |
+| response.output_text.delta | 原顺序发送正文，识别跨块标签。 |
+| response.reasoning_text.delta、response.reasoning_summary_text.delta | 两种显式推理都交给同一通道和计时器。 |
+| response.output_item.added | 仅处理 function_call；item.id 标识槽位，最终 ID 优先取非空 call_id，否则取 item.id。 |
+| response.function_call_arguments.delta | 按 item_id 拼接非空片段；可以先于 added 到达。 |
+| response.output_item.done | 仅补空 ID、空函数名和未收到分片时的非空参数。独立的 arguments.done 不替代该分支。 |
+| response.completed | 只读 response.usage 并停止，不从 completed.output 再拼一遍正文或工具。 |
+| response.failed、error | 立刻终止，保留两种错误类别及不支持图像的匹配事实；不向上返回错误正文、code 或供应商片段。 |
+
+与 Chat 不同，不做非 SSE JSON 降级，不为流式调用的空 ID 生成新 ID；只接收 [DONE] 也不视为协议完成。坏 JSON 和未知类型按原版跳过。未含 completed 的非空前缀仍能由原版兼容入口返回 EndOfInput，不能直接据此执行工具。新增的 StreamError 转换将实际回调取消、本地处理失败、连接超时、空回复和协议拒绝分别交给 R10，缺失受信 ID 来源按本地异常停止。宿主负责真实的 HTTP 资源上限、任务取消及 socket 关闭。
+
+```sh
+cargo test --locked --offline --test responses_sse
+node tools/sse-fixture.mjs "$TIANXUAN_V0460" "$TX_PAYLOADS" responses | diff -u tests/fixtures/responses-sse.tsv -
+node tools/sse-fixture.mjs "$TIANXUAN_V0460" "$TX_PAYLOADS" | diff -u tests/fixtures/chat-sse.tsv -
+```
+
+Rust 1.85.1。6 个固定 Kotlin blob；[4 份原始合成回复](tests/fixtures/responses-sse.tsv)逐字节送入，并核对全部 8,702 个单切分位置。7 个测试还覆盖顺序冲突、ID 和参数回填、失败事件、无完成事件、计时、进度及取消。不授权工具，不访问网络。

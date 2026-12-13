@@ -1,11 +1,14 @@
-//! Transport-independent Chat SSE processing. No network, file effects or
+//! Transport-independent Chat and Responses SSE processing. No network, file effects or
 //! execution authority. Even a complete response still needs tool validation.
+mod responses;
 use crate::provider_http::Api;
 use crate::provider_response::{
     decode_nonstream, generated_id, ChatResult, ChatUsage, DecodeError, ToolCallSpec,
 };
+use crate::provider_retry::{Cause, Failure};
 use crate::provider_stream::{Chunk, Demux, FirstEventGate, ReasoningTiming, StreamFault};
 use crate::task::{is_blank, jvm_whitespace};
+pub use responses::ResponsesStream;
 use serde_json::{Map, Value};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -27,6 +30,27 @@ pub enum StreamError {
     EmptyResponse,
     MissingIdSource,
     InvalidShape,
+    ResponseFailed { image_unsupported: bool },
+    ProviderError { image_unsupported: bool },
+}
+
+impl StreamError {
+    /// No response or parser detail is returned to the runner or logger.
+    pub fn into_failure(self) -> Failure<'static> {
+        match self {
+            Self::Cancelled => Failure::Cancelled,
+            Self::LocalHandling | Self::MissingIdSource => Failure::LocalStreamHandling,
+            Self::TimedOut => Failure::Io(&[Cause::InterruptedIo]),
+            Self::EmptyResponse => Failure::EmptyResponse,
+            Self::InvalidShape => Failure::HttpRejected {
+                image_unsupported: false,
+            },
+            Self::ResponseFailed { image_unsupported }
+            | Self::ProviderError { image_unsupported } => {
+                Failure::HttpRejected { image_unsupported }
+            }
+        }
+    }
 }
 impl From<StreamFault> for StreamError {
     fn from(value: StreamFault) -> Self {

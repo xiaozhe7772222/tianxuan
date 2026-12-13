@@ -5,8 +5,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join,resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-const [,,root,payloadPath]=process.argv;
-assert(root && payloadPath,'usage: node tools/sse-fixture.mjs PATH_TO_V0_46_0 PATH_TO_PINNED_PAYLOADS');
+const [,,root,payloadPath,mode='chat']=process.argv;
+assert(['chat','responses'].includes(mode));
+assert(root && payloadPath,'usage: node tools/sse-fixture.mjs PATH_TO_V0_46_0 PATH_TO_PINNED_PAYLOADS [chat|responses]');
 function pinned(name,oid){
   const scope=name.endsWith('Test')?'test':'main';
   const data=readFileSync(join(root,'harness/src',scope,'java/top/wkbin/tianxuan/harness',name+'.kt'));
@@ -24,11 +25,23 @@ assert(chat.includes('else -> lastActiveSlot ?: run'));
 assert(chat.includes('if (data == "[DONE]") break'));
 assert(chat.includes('if (!sawSseData && !sseField)'));
 assert(chat.includes('if (streamed.isBlankResponse)'));
+if (mode==='responses') {
+  const source=pinned('ResponsesApi','da999932f7b633318ba44156f766e12c582767e8');
+  pinned('ResponsesApiTest','fa5216550c618a23179331da5b797353b5952ce0');
+  const stream=source.split('when (event["type"]?.jsonPrimitive?.contentOrNull) {')[1].split('else -> Unit')[0];
+  const branches=Array.from(stream.matchAll(/"(response\.[\w.]+|error)"(?=,| ->)/g),m=>m[1]);
+  assert.deepEqual(branches,['response.output_text.delta','response.reasoning_text.delta',
+    'response.reasoning_summary_text.delta','response.output_item.added','response.function_call_arguments.delta',
+    'response.output_item.done','response.completed','response.failed','error']);
+  const rust=readFileSync(new URL('../src/provider_sse/responses.rs',import.meta.url),'utf8');
+  for (const branch of branches) assert(rust.includes('"'+branch+'"'));
+}
 const path=resolve(payloadPath);
 assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'),'86162fdcaf4dd82bbaf832d93b43f2f6f0ebf7190d64186fb9182367702a8bc4');
 const payloads=await import(pathToFileURL(path));
-for(const scenario of ['ok','tool','tool-no-index','think','json-fallback','incomplete','failed']){
-  const reply=payloads.chat(scenario,true,payloads.CHAT);
+const scenarios=mode==='chat'?['ok','tool','tool-no-index','think','json-fallback','incomplete','failed']:['ok','tool','incomplete','failed'];
+for(const scenario of scenarios){
+  const reply=payloads[mode](scenario,true,payloads.CHAT);
   const body=Array.isArray(reply)
     ?reply.map(row=>'data: '+(row==='[DONE]'?row:JSON.stringify(row))+'\r\n\r\n').join('')
     :JSON.stringify(reply,null,2);
