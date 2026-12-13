@@ -8,6 +8,7 @@ pub mod grants;
 pub mod operation;
 pub mod provider_http;
 pub mod provider_pool;
+pub mod provider_response;
 pub mod provider_retry;
 pub mod recovery;
 pub mod replay;

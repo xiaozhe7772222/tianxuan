@@ -101,3 +101,27 @@ node tools/pool-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/pool.tsv 
 ```
 
 Rust 1.85.1。3 个固定 blob，5 个上游测试场景，[135 步独立符号时序表](tests/fixtures/pool.tsv)。10 个 Rust 测试还覆盖 16 线程同步首次访问、重复 / 空白、同一标识跨池、等待边界、限流后取消、工作中或终止后的重复回调。测试不代表宿主已接入互斥、密钥库或网络。
+
+## R14 · 三协议 2xx 非流式响应
+
+`provider_response::decode_nonstream` 只接受宿主交付的 2xx 正文。仅把内容和调用声明变为数据，不执行模型返回的工具，不接受其提供的知识库引文或计时信息。外部错误只包含类型，不附正文片段。
+
+| 来源 | 核对过的分支 |
+| --- | --- |
+| `ProviderClient.kt:73–102,313–331,668–744,808–867,1020–1031` | Chat 校验所有有类型的 choice，但只投影首项。空函数名丢弃；空白参数为 {}，其余参数字符串原样保存。缓存命中字段优先级为 prompt_tokens_details.cached_tokens（含显式 0）、prompt_cache_hit_tokens、0。 |
+| `ProviderClient.kt:1634–1666` | 仅非流式 Chat 提取 think 标签。多个完整块只取第一个的内容，删除全部完整块；无闭合块时才把未闭合的尾部视为推理。已有非空显式字段优先。单独剥离接口还会删除尾部未闭合块。 |
+| `ResponsesApi.kt:417–469` | 按顺序拼接 message.output_text 和 reasoning.summary_text。函数 ID 依次使用 call_id、id、宿主新 ID。用量读取 input/output、缓存读取、推理。 |
+| `AnthropicApi.kt:579–615` | 按内容块拼接 text、thinking 和 tool_use。input 缺失时为 {}，显式 null 为字符串 null。用原始 JSON 数字词法和对象插入顺序紧凑输出；测试含大整数、指数、-0、嵌套和转义。用量读取 input/output、缓存读取/写入。 |
+| `ToolCallIdNormalizer.kt` | 仅缺失 ID 的适用位置由可信宿主提供新 UUID 的前 8 字节，生成 call_ 加 16 位小写十六进制；未提供则明确失败。非空供应商 ID 在此层不改写。持久化前的完整去重 / 清洗不属于此步。 |
+| `knowledge/KnowledgeTurn.kt:11–19` | 引文的 5 个字段仅由本地投影填充。网络侧无权覆盖。 |
+| `AppModule.kt:59–64`、`di/app/KoinModule.kt:112` | 忽略未知字段；不把模型输出当作配置。 |
+
+[逐字段表](tests/fixtures/response-fields.tsv)：结果、用量、调用规格和引文共 19 个 Rust 字段；另 19 个线协议字段以只读方式校验 / 消费，不作第二份持久化模型。空正文且无调用时，去除 JVM 空白的推理若少于 16 个 UTF-16 单元则按空响应失败。计费数值本身不构成有效回复。UTF-8、严格 JSON、超出 serde_json 数值范围、重复键和特殊宽松输入不宣称与 JVM 完全同义。只有在宿主确认仍活动时才开始解码；并发取消仍须由宿主关闭连接并在落库前复核。
+
+```sh
+cargo test --locked --offline --test provider_response
+node tools/response-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/response-fields.tsv -
+node tools/response-fixture.mjs "$TIANXUAN_V0460" --synthetic "$TX_PAYLOADS" | diff -u tests/fixtures/response-bodies.tsv -
+```
+
+Rust 1.85.1。11 份上游 Kotlin 及测试文件按 Git blob 校验。复现最后一张表时，TX_PAYLOADS 为并行验收分支 `xuan/rewrite-parity-build` 提交 `11979bbf327124c1ebab87470e25d818ab7b87b9` 的 `tests/fixtures/openai-loopback/payloads.mjs`，先验 SHA-256。Chat 与 Responses 各两份，Anthropic 为另写的两份本地合成回复。[全部 6 份](tests/fixtures/response-bodies.tsv)已纳入独立离线测试，不需其他分支即可运行 Cargo。10 个测试未启动服务器、操作设备或调用真实模型。流式解析、文本标记工具协议、持久化和实际请求仍未接入。
