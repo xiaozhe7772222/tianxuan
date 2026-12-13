@@ -286,6 +286,7 @@ class WorkspaceViewModel(
                 WorkspaceFileRequests.Operation.READ -> R.string.workspace_open_file_failed
                 WorkspaceFileRequests.Operation.WRITE -> R.string.workspace_save_failed
                 WorkspaceFileRequests.Operation.CONFLICT -> R.string.workspace_file_conflict
+                WorkspaceFileRequests.Operation.LIMIT -> R.string.workspace_editor_limit
             }
             notify(message ?: context.getString(fallback), isError = true)
         },

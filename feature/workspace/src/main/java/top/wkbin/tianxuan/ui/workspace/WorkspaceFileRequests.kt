@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import top.wkbin.tianxuan.core.common.result.AppResult
 import top.wkbin.tianxuan.runtime.WorkspaceEditConflict
+import top.wkbin.tianxuan.runtime.WorkspaceEditorLimit
 import top.wkbin.tianxuan.runtime.WorkspaceTextDocument
 
 /** Owned by one ViewModel on the main dispatcher; filesystem operations supply their own IO context. */
@@ -19,7 +20,7 @@ internal class WorkspaceFileRequests<T>(
     private val failed: (Operation, String?) -> Unit,
     private val saved: () -> Unit,
 ) {
-    enum class Operation { LIST, READ, WRITE, CONFLICT }
+    enum class Operation { LIST, READ, WRITE, CONFLICT, LIMIT }
     private data class FileKey(val project: String, val path: String)
     private class Document(val key: FileKey) {
         var version: WorkspaceTextDocument? = null
@@ -104,7 +105,7 @@ internal class WorkspaceFileRequests<T>(
                         next.version = result.data
                         reset()
                     }
-                    is AppResult.Failure -> failed(Operation.READ, result.error.message)
+                    is AppResult.Failure -> report(Operation.READ, result)
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -164,9 +165,7 @@ internal class WorkspaceFileRequests<T>(
                             onSuccess?.invoke()
                         }
                     }
-                    is AppResult.Failure -> if (result.error.cause is WorkspaceEditConflict) {
-                        failed(Operation.CONFLICT, null)
-                    } else failed(Operation.WRITE, result.error.message)
+                    is AppResult.Failure -> report(Operation.WRITE, result)
                 }
             } finally {
                 pendingWrites.remove(key)
@@ -175,6 +174,14 @@ internal class WorkspaceFileRequests<T>(
         }
         pendingWrites[key] = job
         job.start()
+    }
+
+    private fun report(operation: Operation, result: AppResult.Failure) {
+        when (result.error.cause) {
+            is WorkspaceEditConflict -> failed(Operation.CONFLICT, null)
+            is WorkspaceEditorLimit -> failed(Operation.LIMIT, null)
+            else -> failed(operation, result.error.message)
+        }
     }
 
     fun close() {

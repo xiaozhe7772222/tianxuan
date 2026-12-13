@@ -47,6 +47,49 @@ class WorkspaceManagerTest {
 
     private fun runTest(block: suspend () -> Unit) = runBlocking { block() }
 
+    @Test fun editorPreservesExecutableAndPrivateFileModesAcrossRepeatedSaves() = runTest {
+        assertTrue(manager.createProject("demo").isSuccess)
+        val dir = workspaceDir.resolve("demo")
+        org.junit.Assume.assumeTrue(java.nio.file.Files.getFileStore(dir.toPath()).supportsFileAttributeView("posix"))
+        for ((name, mode) in listOf("gradlew" to "rwxr-x---", "private" to "rw-------", "notes" to "rw-r-----")) {
+            val file = dir.resolve(name).apply { writeText("before") }.toPath()
+            val permissions = java.nio.file.attribute.PosixFilePermissions.fromString(mode)
+            java.nio.file.Files.setPosixFilePermissions(file, permissions)
+            val owner = java.nio.file.Files.getOwner(file)
+            val first = checkNotNull(manager.openDocument("demo", name).getOrNull())
+            val second = checkNotNull(first.save("after").getOrNull())
+            assertEquals(permissions, java.nio.file.Files.getPosixFilePermissions(file))
+            assertTrue(second.save("final").isSuccess)
+            assertEquals(permissions, java.nio.file.Files.getPosixFilePermissions(file))
+            assertEquals(owner, java.nio.file.Files.getOwner(file))
+        }
+    }
+
+    @Test fun editorDoesNotReplaceAReadOnlyFile() = runTest {
+        assertTrue(manager.createProject("demo").isSuccess)
+        val file = workspaceDir.resolve("demo/notes").apply { writeText("before") }
+        org.junit.Assume.assumeTrue(java.nio.file.Files.getFileStore(file.toPath()).supportsFileAttributeView("posix"))
+        val doc = checkNotNull(manager.openDocument("demo", "notes").getOrNull())
+        val readOnly = java.nio.file.attribute.PosixFilePermissions.fromString("r--------")
+        java.nio.file.Files.setPosixFilePermissions(file.toPath(), readOnly)
+        assertTrue(doc.save("attempted").isFailure)
+        assertEquals("before", file.readText())
+        assertEquals(readOnly, java.nio.file.Files.getPosixFilePermissions(file.toPath()))
+    }
+
+    @Test fun editorCancellationOnProjectLookupIsNotReportedAsAConflict() = runTest {
+        assertTrue(manager.createProject("demo").isSuccess)
+        val file = workspaceDir.resolve("demo/notes").apply { writeText("untouched") }
+        val doc = checkNotNull(manager.openDocument("demo", "notes").getOrNull())
+        workspaceDao.cancelLookup = true
+        val failure = runCatching { doc.save("cancelled") }.exceptionOrNull()
+        assertTrue(failure is kotlinx.coroutines.CancellationException)
+        assertEquals("untouched", file.readText())
+        workspaceDao.cancelLookup = false
+        assertTrue(doc.save("next").isSuccess)
+    }
+
+
     @Test fun editorRejectsReboundProjectEvenWithIdenticalText() = runTest {
         val old = workspaceDir.resolve("old").apply { mkdirs() }
         val next = workspaceDir.resolve("next").apply { mkdirs() }
@@ -109,7 +152,7 @@ class WorkspaceManagerTest {
         assertTrue(manager.createProject("demo").isSuccess)
         val file = workspaceDir.resolve("demo/notes").apply { writeText("existing") }
         val doc = checkNotNull(manager.openDocument("demo", "notes").getOrNull())
-        assertTrue(doc.save("文".repeat(1_400_000)).isFailure)
+        assertTrue(doc.save("文".repeat(1_400_000)).errorOrNull()?.cause is WorkspaceEditorLimit)
         assertEquals("existing", file.readText())
         file.writeBytes(byteArrayOf(0xc3.toByte(), 0x28))
         assertTrue(manager.openDocument("demo", "notes").isFailure)
@@ -652,6 +695,7 @@ class WorkspaceManagerTest {
 
     private class FakeWorkspaceDao : WorkspaceRepository {
         var failWrite = false
+        var cancelLookup = false
         private val list = mutableListOf<WorkspaceEntity>()
         private val flow = MutableStateFlow<List<WorkspaceEntity>>(emptyList())
 
@@ -659,7 +703,10 @@ class WorkspaceManagerTest {
 
         override suspend fun listAll(): List<WorkspaceEntity> = list.toList()
 
-        override suspend fun findByName(name: String): WorkspaceEntity? = list.firstOrNull { it.name == name }
+        override suspend fun findByName(name: String): WorkspaceEntity? {
+            if (cancelLookup) throw kotlinx.coroutines.CancellationException("test cancellation")
+            return list.firstOrNull { it.name == name }
+        }
 
         override suspend fun upsert(workspace: WorkspaceEntity) {
             check(!failWrite)
