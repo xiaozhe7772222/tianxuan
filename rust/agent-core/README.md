@@ -128,3 +128,26 @@ node tools/grants-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/grants.
 ## R43 · 会话组装第一道输入检查
 
 [设置观察值、取消与普通历史折叠的纯 Rust 接口](SESSION.md)。目前只在离线 Rust 测试中接到已有折叠决策；本步没有把会话组装加入 APK。
+
+## R52 · 一条命令检查 R43–R51
+
+[`session_probe`](examples/session_probe.rs) 只在本地内存中运行。依赖已按 `Cargo.lock` 缓存后，在 `rust/agent-core` 执行：
+
+```sh
+cargo run --quiet --locked --offline -j 1 --example session_probe -- 51
+# ok:r51 keep=1 rows=2 shortened=1 est_bytes=1530
+cargo test --locked --offline -j 1 --example session_probe -- --test-threads=1
+```
+
+`51` 使用三行固定合成历史、已观察的两行返回窗口及显式空摘要，调用一次 [`preview_payload`](src/session/payload.rs)。输出依次为保留起点（从 0 计）、返回行数、A205 正文缩短行数及 A220 的本地估算字节数。退出码 0 只表示这条合成路径到达预算检查，不代表已压缩、保存、发送或获准执行。
+
+将 `51` 换成 `43` 至 `50`，可以检查上游停止能否传到同一个出口。示例根据实际返回的错误类型报告首次停止，而不是把输入 ID 拼成结果。比如 `43` 同时有后续知识路线信号，仍只输出 `stop:r43:settings-cancelled`。这八种预期停止均退出 1，不输出预算。
+
+| ID | 模拟的首个停止点 |
+| --- | --- |
+| 43 / 44 | 压缩开关读取取消 / 显式知识引用，普通路线停止 |
+| 45 / 46 | 召回选择取消 / 没有已观察的全局意图值 |
+| 47 / 48 | 系统层未读 / 正保留起点却没有返回窗口 |
+| 49 / 50 | 新摘要层取消 / 返回行含未处理的空媒体占位 |
+
+仅接受一个上述 ASCII ID，其他情况只输出 `invalid-id`，退出 2。无标准输入、真实文本、工具行、模型调用、图片处理、存储或网络。没有新增库导出或修改桥接、APK。`R43–R51` 的观察值含义和未实现部分见[会话边界](SESSION.md)。
