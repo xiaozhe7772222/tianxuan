@@ -11,6 +11,7 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
@@ -45,6 +46,75 @@ class WorkspaceManagerTest {
     }
 
     private fun runTest(block: suspend () -> Unit) = runBlocking { block() }
+
+    @Test fun editorRejectsReboundProjectEvenWithIdenticalText() = runTest {
+        val old = workspaceDir.resolve("old").apply { mkdirs() }
+        val next = workspaceDir.resolve("next").apply { mkdirs() }
+        old.resolve("notes").writeText("same")
+        next.resolve("notes").writeText("same")
+        assertTrue(manager.createProject("alias", directoryPath = "old").isSuccess)
+        val opened = checkNotNull(manager.openDocument("alias", "notes").getOrNull())
+        assertTrue(manager.deleteProject("alias").isSuccess)
+        assertTrue(manager.createProject("alias", directoryPath = "next").isSuccess)
+        val result = opened.save("from old")
+        assertTrue(result.errorOrNull()?.cause is WorkspaceEditConflict)
+        assertEquals("same", next.resolve("notes").readText())
+        assertEquals("same", old.resolve("notes").readText())
+    }
+
+    @Test fun editorRejectsSameSizeExternalEditsAndNeverRecreatesDeletedFiles() = runTest {
+        assertTrue(manager.createProject("demo").isSuccess)
+        val file = workspaceDir.resolve("demo/notes").apply { writeText("orig") }
+        val opened = checkNotNull(manager.openDocument("demo", "notes").getOrNull())
+        val modified = file.lastModified()
+        file.writeText("edit")
+        file.setLastModified(modified)
+        assertTrue(opened.save("my draft").isFailure)
+        assertEquals("edit", file.readText())
+        assertTrue(file.delete())
+        assertTrue(opened.save("other draft").isFailure)
+        assertFalse(file.exists())
+        assertFalse(file.parentFile!!.list()!!.any { it.startsWith(".tx-editor-") })
+    }
+
+    @Test fun editorReturnsANewVersionOnEveryCommitAndPreservesEmptyText() = runTest {
+        assertTrue(manager.createProject("demo").isSuccess)
+        val file = workspaceDir.resolve("demo/ 笔记 ").apply { writeText("原文") }
+        val first = checkNotNull(manager.openDocument("demo", " 笔记 ").getOrNull())
+        val second = checkNotNull(first.save("草稿一").getOrNull())
+        assertEquals("草稿一", second.text)
+        assertTrue(first.save("过期").isFailure)
+        assertEquals("草稿一", file.readText())
+        val third = checkNotNull(second.save("").getOrNull())
+        assertEquals("", third.text)
+        assertEquals("", file.readText())
+        assertTrue(third.save("✓").isSuccess)
+        assertEquals("✓", file.readText())
+    }
+
+    @Test fun editorRejectsSimultaneousSavesFromTwoReaders() = runTest {
+        assertTrue(manager.createProject("demo").isSuccess)
+        val file = workspaceDir.resolve("demo/notes").apply { writeText("same") }
+        val left = checkNotNull(manager.openDocument("demo", "notes").getOrNull())
+        val right = checkNotNull(manager.openDocument("demo", "notes").getOrNull())
+        kotlinx.coroutines.coroutineScope {
+            val a = async { left.save("left") }
+            val b = async { right.save("right") }
+            assertTrue(a.await().isSuccess xor b.await().isSuccess)
+            assertEquals(if (a.await().isSuccess) "left" else "right", file.readText())
+        }
+    }
+
+    @Test fun editorRejectsUnreadableOutputAndNonUtf8Input() = runTest {
+        assertTrue(manager.createProject("demo").isSuccess)
+        val file = workspaceDir.resolve("demo/notes").apply { writeText("existing") }
+        val doc = checkNotNull(manager.openDocument("demo", "notes").getOrNull())
+        assertTrue(doc.save("文".repeat(1_400_000)).isFailure)
+        assertEquals("existing", file.readText())
+        file.writeBytes(byteArrayOf(0xc3.toByte(), 0x28))
+        assertTrue(manager.openDocument("demo", "notes").isFailure)
+    }
+
 
     @Test
     fun createProjectAndFileOperationsRoundTrip() = runTest {

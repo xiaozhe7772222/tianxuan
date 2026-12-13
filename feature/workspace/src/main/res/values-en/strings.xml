@@ -155,6 +155,7 @@
     <string name="workspace_delete_failed">Delete failed</string>
     <string name="workspace_open_file_failed">Failed to open file</string>
     <string name="workspace_file_saved">File saved</string>
+    <string name="workspace_file_conflict">The file or project changed. Nothing was overwritten. Copy your draft before reopening the file.</string>
     <string name="workspace_save_failed">Save failed</string>
     <string name="workspace_prepare_build">Preparing build environment…</string>
     <string name="workspace_unknown_error">Unknown error</string>

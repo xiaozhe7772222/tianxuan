@@ -13,6 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import top.wkbin.tianxuan.core.common.result.AppError
 import top.wkbin.tianxuan.core.common.result.AppResult
+import top.wkbin.tianxuan.runtime.WorkspaceTextDocument
 import top.wkbin.tianxuan.core.common.result.ErrorCode
 
 /** Exercise the same asynchronous request owner as WorkspaceViewModel, not a fake UI policy. */
@@ -27,9 +28,17 @@ class WorkspaceFileRequestsTest {
     private var read: suspend (String) -> AppResult<String> = { AppResult.Success("initial") }
     private var list: suspend (String) -> AppResult<List<String>> = { AppResult.Success(listOf(it)) }
     private var access: suspend (String) -> Boolean = { false }
+    private val bases = mutableListOf<String>()
+    private inner class Snapshot(val project: String, val path: String, override val text: String) : WorkspaceTextDocument {
+        override suspend fun save(content: String): AppResult<WorkspaceTextDocument> {
+            bases.add(text)
+            writes.add(Triple(project, path, content))
+            return finish.await().map { Snapshot(project, path, content) }
+        }
+    }
     private val files = WorkspaceFileRequests(
-        scope, { access(it) }, { _, path -> list(path) }, { _, path -> read(path) },
-        { project, path, text -> writes.add(Triple(project, path, text)); finish.await() },
+        scope, { access(it) }, { _, path -> list(path) },
+        { project, path -> read(path).map { Snapshot(project, path, it) } },
         { _, message -> errors.add(message) }, { saved++ },
     )
 
@@ -50,8 +59,24 @@ class WorkspaceFileRequestsTest {
         assertEquals(0, saved)
         files.save(null) { exit++ }
         assertEquals("two", writes.last().third)
+        assertEquals(listOf("initial", "one"), bases)
         assertFalse(files.dirty.value)
         assertEquals(1, saved)
+        assertEquals(1, exit)
+    }
+
+    @Test fun failedSaveAndExitPreservesDraftAndUsesOriginalVersionForRetry() {
+        files.open("project", "notes")
+        files.save("my draft") { exit++ }
+        finish.complete(failure)
+        files.open("project", "notes")
+        assertTrue(files.dirty.value)
+        assertEquals("my draft", files.content.value)
+        assertEquals(0, exit)
+        assertEquals(0, saved)
+        finish = CompletableDeferred(AppResult.Success(Unit))
+        files.save(null) { exit++ }
+        assertEquals(listOf("initial", "initial"), bases)
         assertEquals(1, exit)
     }
 

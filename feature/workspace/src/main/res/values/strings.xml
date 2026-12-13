@@ -155,6 +155,7 @@
     <string name="workspace_delete_failed">删除失败</string>
     <string name="workspace_open_file_failed">打开文件失败</string>
     <string name="workspace_file_saved">已保存文件</string>
+    <string name="workspace_file_conflict">文件或项目已变更，未覆盖原文件。请先复制草稿，再重新打开文件。</string>
     <string name="workspace_save_failed">保存失败</string>
     <string name="workspace_prepare_build">准备编译环境…</string>
     <string name="workspace_unknown_error">未知错误</string>

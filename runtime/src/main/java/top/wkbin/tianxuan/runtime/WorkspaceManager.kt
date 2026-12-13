@@ -502,15 +502,15 @@ class WorkspaceManager(
     suspend fun listFiles(projectName: String, relativePath: String = ""): AppResult<List<WorkspaceFileItem>> =
         fileService.listFiles(projectName, relativePath)
 
-    /** 读取文件内容（UTF-8，限制单文件最大读取大小）。 */
+    suspend fun openDocument(projectName: String, path: String): AppResult<WorkspaceTextDocument> =
+        fileService.openDocument(projectName, path, registrations)
+
     suspend fun readFile(projectName: String, relativePath: String): AppResult<String> =
         fileService.readFile(projectName, relativePath)
 
-    /** 写入文件内容（原子临时文件替换）。 */
     suspend fun writeFile(projectName: String, relativePath: String, content: String): AppResult<Unit> =
         fileService.writeFile(projectName, relativePath, content)
 
-    /** 创建新文件（空文件）。 */
     suspend fun createFile(projectName: String, relativePath: String): AppResult<Unit> =
         fileService.createFile(projectName, relativePath)
 

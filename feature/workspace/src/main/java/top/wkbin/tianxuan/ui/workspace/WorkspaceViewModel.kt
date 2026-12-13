@@ -279,13 +279,13 @@ class WorkspaceViewModel(
         scope = viewModelScope,
         accessLimited = { workspaceManager.usesSharedStorage(it) && !hasSharedStorageAccess() },
         list = workspaceManager::listFiles,
-        read = workspaceManager::readFile,
-        write = workspaceManager::writeFile,
+        read = workspaceManager::openDocument,
         failed = { operation, message ->
             val fallback = when (operation) {
                 WorkspaceFileRequests.Operation.LIST -> R.string.workspace_read_directory_failed
                 WorkspaceFileRequests.Operation.READ -> R.string.workspace_open_file_failed
                 WorkspaceFileRequests.Operation.WRITE -> R.string.workspace_save_failed
+                WorkspaceFileRequests.Operation.CONFLICT -> R.string.workspace_file_conflict
             }
             notify(message ?: context.getString(fallback), isError = true)
         },

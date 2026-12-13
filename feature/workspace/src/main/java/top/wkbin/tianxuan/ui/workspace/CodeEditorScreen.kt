@@ -102,7 +102,7 @@ fun CodeEditorScreen(
     onBack: () -> Unit,
     viewModel: WorkspaceViewModel = koinViewModel(),
 ) {
-    val fileContent by viewModel.fileContent.collectAsStateWithLifecycle()
+    val openedPath by viewModel.openedFilePath.collectAsStateWithLifecycle()
     val contentRevision by viewModel.contentRevision.collectAsStateWithLifecycle()
     val isDirty by viewModel.isDirty.collectAsStateWithLifecycle()
     val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
@@ -141,16 +141,13 @@ fun CodeEditorScreen(
     }
 
     // 仅在整文加载或重置时同步文本，避免打字期间因异步流转导致光标重置和软键盘闪烁
-    LaunchedEffect(contentRevision) {
+    LaunchedEffect(editorState, contentRevision) {
         if (contentRevision > 0L) {
             val target = viewModel.fileContent.value
             if (editorState.text.toString() != target) {
                 editorState.setTextAndPlaceCursorAtEnd(target)
             }
         }
-    }
-
-    LaunchedEffect(editorState) {
         snapshotFlow { editorState.text.toString() }.collect { editedText ->
             viewModel.onContentChanged(editedText)
         }
@@ -196,9 +193,12 @@ fun CodeEditorScreen(
             RuntimeTopBar(
                 title = fileName,
                 onBack = attemptBack,
-                statusText = "/workspace/$projectName/$relativePath",
+                statusText = "$projectName / $relativePath",
                 actions = {
-                    IconButton(onClick = copyAll, contentDescription = stringResource(R.string.workspace_cd_copy)) {
+                    IconButton(
+                        onClick = copyAll, enabled = !loading && openedPath == relativePath,
+                        contentDescription = stringResource(R.string.workspace_cd_copy),
+                    ) {
                         RuntimeIcon(RuntimeIconName.Copy, Modifier.size(19.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (isDirty) {
@@ -238,7 +238,7 @@ fun CodeEditorScreen(
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(Modifier.size(36.dp), color = EditorAccent)
                 }
-            } else {
+            } else if (openedPath == relativePath) {
                 // 代码编辑核心区域
                 val scrollState = rememberScrollState()
                 val horizontalScrollState = rememberScrollState()
@@ -372,7 +372,7 @@ fun CodeEditorScreen(
             }
 
             // 底部状态栏
-            EditorStatusBar(
+            if (!loading && openedPath == relativePath) EditorStatusBar(
                 extension = extension,
                 lineCount = lineCount,
                 charCount = charCount,
@@ -392,10 +392,10 @@ fun CodeEditorScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
+                        showUnsavedDialog = false // Keep a failed save and its notice visible.
                         viewModel.saveFile(
                             content = editorState.text.toString(),
                             onSuccess = {
-                                showUnsavedDialog = false
                                 viewModel.closeFile()
                                 onBack()
                             },
