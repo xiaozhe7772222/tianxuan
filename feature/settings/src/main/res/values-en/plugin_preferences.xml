@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_preferences_title">Built-in plugin preferences</string>
+    <string name="plugin_preferences_count">Built-in plugins (%1$d/%2$d enabled)</string>
+    <string name="plugin_preferences_scope">These switches save preferences. They do not show live status or grant permissions.</string>
+</resources>

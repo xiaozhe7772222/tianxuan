@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_preferences_title">内置插件偏好</string>
+    <string name="plugin_preferences_count">内置插件偏好（已启用 %1$d/%2$d）</string>
+    <string name="plugin_preferences_scope">开关只保存偏好，不显示实际运行状态，也不会授予权限。</string>
+</resources>

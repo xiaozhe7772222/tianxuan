@@ -610,17 +610,7 @@ fun AgentSettingsScreen(
                 }
             }
 
-            // ---- 模块 5：Plugin 插件生态管理 ----
-            item {
-                SectionHeader(
-                    title = "Plugin 插件生态管理 (${plugins.count { it.isEnabled }}/${plugins.size} 运行中)",
-                    subtitle = "沙箱运行时探测、高危操作安全拦截与扩展能力",
-                )
-            }
-
-            item {
-                AgentBlockTitle("已安装插件")
-            }
+            item { PluginPreferenceHeader(plugins) }
             items(plugins, key = { it.id }) { plugin ->
                 PluginCard(
                     plugin = plugin,
