@@ -38,6 +38,7 @@ final class SyntaxEditingController extends TextEditingController {
   final String extension;
   final _status = ValueNotifier(SyntaxStatus.plain);
   ValueListenable<SyntaxStatus> get status => _status;
+  SyntaxSession? _owner;
   bool _disposed = false;
   String? _source;
   List<TextSpan>? _children;
@@ -120,6 +121,7 @@ final class SyntaxEditingController extends TextEditingController {
   @override
   void dispose() {
     _disposed = true;
+    _owner?._detach(clear: false);
     _source = null;
     _children = null;
     _status.dispose();
@@ -161,18 +163,32 @@ final class SyntaxSession {
   Timer? _timer;
 
   void follow(TextEditingController? controller) {
-    final next = controller is SyntaxEditingController ? controller : null;
+    final next = controller is SyntaxEditingController && !controller._disposed
+        ? controller
+        : null;
     if (identical(_editor, next)) return;
-    _revoke();
-    _editor?.removeListener(_changed);
-    _editor?._reset(SyntaxStatus.plain);
+    _detach(clear: true);
+    if (next == null) return;
+    // A replacement workbench may mount before the previous one is disposed.
+    // Retire the previous observer without clearing the shared projection.
+    next._owner?._detach(clear: false);
     _editor = next;
-    _seen = null;
+    next._owner = this;
     _first = true;
     _inComposition = false;
-    if (next == null) return;
     next.addListener(_changed);
     _changed();
+  }
+
+  void _detach({required bool clear}) {
+    _revoke();
+    final previous = _editor;
+    _editor = null;
+    _seen = null;
+    if (previous == null) return;
+    previous.removeListener(_changed);
+    previous._owner = null;
+    if (clear) previous._reset(SyntaxStatus.plain);
   }
 
   void _revoke() {
@@ -215,6 +231,7 @@ final class SyntaxSession {
   bool _live(_Request request) =>
       request.ticket == _ticket &&
       identical(request.editor, _editor) &&
+      identical(request.editor._owner, this) &&
       !request.editor._disposed &&
       !_composing(request.editor.value) &&
       request.editor.text == request.text;
