@@ -1,13 +1,12 @@
 package top.wkbin.tianxuan.runtime.browser.hook
 
-import top.wkbin.tianxuan.core.common.text.safeTake
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
+import top.wkbin.tianxuan.core.common.text.safeTake
 
 /**
  * 页面上报事件（envelope `{v, tab, seq, ts, kind, data}`）解析为强类型。
@@ -80,8 +79,8 @@ object HookEventParser {
 
     /** 解析失败返回 null（调用方静默丢弃并计数，不抛异常打爆日志）。 */
     fun parse(boundTabId: String, raw: String): HookBridgeEvent? {
-        if (raw.length > MAX_EVENT_BYTES) return null
-        val obj = runCatching { json.parseToJsonElement(raw).jsonObject }.getOrNull() ?: return null
+        if (raw.length > MAX_EVENT_BYTES || raw.toByteArray(Charsets.UTF_8).size > MAX_EVENT_BYTES) return null
+        val obj = runCatching { json.parseToJsonElement(raw) as? JsonObject }.getOrNull() ?: return null
         val v = obj.int("v") ?: return null
         if (v != 1) return null
         val kind = obj.str("kind") ?: return null
@@ -136,9 +135,9 @@ object HookEventParser {
         }
     }
 
-    private fun JsonObject.str(key: String): String? = this[key]?.jsonPrimitive?.contentOrNull
-    private fun JsonObject.int(key: String): Int? = this[key]?.jsonPrimitive?.intOrNull
-    private fun JsonObject.long(key: String): Long? = this[key]?.jsonPrimitive?.longOrNull
+    private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
+    private fun JsonObject.int(key: String): Int? = (this[key] as? JsonPrimitive)?.intOrNull
+    private fun JsonObject.long(key: String): Long? = (this[key] as? JsonPrimitive)?.longOrNull
 
     private fun JsonObject.clampStr(key: String, default: String = ""): String =
         strOrNull(key) ?: default
@@ -150,7 +149,7 @@ object HookEventParser {
         val obj = this[key] as? JsonObject ?: return emptyMap()
         return obj.entries
             .take(MAX_HEADERS)
-            .mapNotNull { (k, v) -> v.jsonPrimitive.contentOrNull?.let { k to it.safeTake(4096) } }
+            .mapNotNull { (k, v) -> (v as? JsonPrimitive)?.contentOrNull?.let { k to it.safeTake(4096) } }
             .toMap()
     }
 }

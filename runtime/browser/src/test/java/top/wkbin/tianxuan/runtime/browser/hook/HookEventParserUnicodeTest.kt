@@ -2,6 +2,7 @@ package top.wkbin.tianxuan.runtime.browser.hook
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -29,5 +30,23 @@ class HookEventParserUnicodeTest {
         val header = (parsed as HookEventParser.HookBridgeEvent.NetReq).headers.getValue("x-note")
         assertEquals(4095, header.length)
         assertFalse("Lone surrogate in parsed header", hasLoneSurrogate(header))
+    }
+
+    @Test
+    fun `non scalar required fields are rejected and optional headers are ignored`() {
+        assertNull(HookEventParser.parse("tab-1", """{"v":{},"kind":"ready"}"""))
+        assertNull(HookEventParser.parse("tab-1", """{"v":1,"kind":[]}"""))
+
+        val event = HookEventParser.parse(
+            "tab-1",
+            """{"v":1,"kind":"net_req","data":{"headers":{"bad":[],"good":"ok"}}}""",
+        ) as HookEventParser.HookBridgeEvent.NetReq
+        assertEquals(mapOf("good" to "ok"), event.headers)
+    }
+
+    @Test
+    fun `event byte budget is enforced for multibyte UTF-8 strings`() {
+        val data = "汉".repeat(175_000)
+        assertNull(HookEventParser.parse("tab-1", """{"v":1,"kind":"ready","data":{"href":"$data"}}"""))
     }
 }
