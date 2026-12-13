@@ -15,6 +15,7 @@ pub mod signals;
 pub mod stale;
 pub mod summary;
 pub mod tokens;
+pub mod usage;
 use crate::task::jvm_whitespace;
 
 pub const MAX_CONTEXT_BUDGET: i32 = 2_000_000;
