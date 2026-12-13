@@ -1,6 +1,6 @@
 # TianXuan runtime-core
 
-本目录已包含原生 PTY 的增量 UTF-8 解码、受控提示语约定、终端文本净化和就绪判定，不是 Linux 进程或终端的完整迁移。无第三方 Rust 依赖。
+本目录已包含原生 PTY 的增量 UTF-8 解码、受控提示语约定、终端文本净化、就绪判定和内部 PTY 读流编排，不是 Linux 进程或终端的完整迁移。无第三方 Rust 依赖。
 
 ## 版本与逐项对应
 
@@ -74,3 +74,17 @@ cargo build --release --offline
 | `onData`、`poll`、`SessionStatus`、`WaitReason` | 退出优先；然后依次判定提示语与前台匹配、明确等待输入、降级推断；否则返回空。保持超时枚举和配置，但原 `poll` 没有返回超时的分支。 |
 
 保留的是源码中的判定条件，不是把注释当作实现。特别是原版降级路径不要求前台 PGID，且原生会话的 `readinessState()` 传入的是空前台状态。推断空闲并不能证明进程已停、操作完成或允许输入；不能据此执行或重试副作用。测试在 `tests/pty_readiness.rs`，未声称 Android 前台进程探测已接通。
+
+## 内部原生 PTY 文本读取
+
+`NativePtyTextReader` 将以上三个有状态组件放在同一流内。新增核对 `runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/LinuxSession.kt`（Git blob `712a5370b2edc6d8e6f45884e4811dd5e91f451b`）的输出类型和 `pty/NativePtySession.kt` 的读循环。它不接管文件描述符，也不启动任何进程。
+
+| 原字段或操作 | Rust 对应与边界 |
+| --- | --- |
+| `TerminalOutput.stream`、`TerminalOutput.text`、`TerminalStream` | 保留 STDOUT / STDERR / SYSTEM 三种标签，原生读取路径只输出 STDOUT。调试格式仅含流名和文本长度。 |
+| `buffer`、`readFd`、`utf8Decoder` | 每次最多 8192 字节；负数按原读循环结束，零不产生事件，正数只处理报告的前缀。宿主若已确定 EOF，直接调用 finish，不要对零字节返回忙等。 |
+| `sanitizer`、`readinessTracker`、`outputChannel` | 先解码再净化，再把包括纯标记的块交给追踪器。空文本不产生输出事件。保留 1024 帧的原始容量常量，实际队列及背压由宿主实现。 |
+| `readinessState`、`resetReadiness` | 无前台探测并假定已有回滚输出；由调用方传入会话状态。输出流结束不等于进程已退出。 |
+| `decodeUtf8End`、读循环退出 | 明确区分暂无输出与 EOF。EOF 至多返回一次尾部输出；原版只刷新 UTF-8，这里还会先刷新净化器的待处理 CR，避免末尾换行丢失。 |
+
+`tests/pty_native_text.rs` 验证联合链路，包括对中文、emoji、CRLF、CSI、OSC、提示语的混合输入枚举全部两个切分点。这里只移植读流，不声称移植 `LinuxSession` 的启动、写入、调整窗口、打断、关闭及回收。兼容后端的 `ProcessLinuxSession` 保留 ANSI；面向用户的 Termux 也需要真实 VT 序列；二者不能使用此净化路径替换。

@@ -17,3 +17,7 @@ pub use readiness::{
     ForegroundState, PtyReadinessTracker, ReadinessConfig, ReadinessSnapshot, SessionStatus,
     WaitReason,
 };
+
+mod native_text;
+
+pub use native_text::{NativePtyTextReader, NativeRead, NATIVE_OUTPUT_CAPACITY, NATIVE_READ_BYTES};

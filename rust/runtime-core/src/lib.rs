@@ -2,3 +2,4 @@
 #![forbid(unsafe_code)]
 
 pub mod pty;
+pub mod shell;
