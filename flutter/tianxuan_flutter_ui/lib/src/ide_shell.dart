@@ -160,6 +160,7 @@ class _WorkbenchState extends State<_Workbench> {
   final _lines = _LineGuide();
   final _syntax = SyntaxSession();
   late _EditorActivation _activation = _EditorActivation(work);
+  late _DirectoryActivation _listing = _DirectoryActivation(work);
   bool _tree = true;
 
   Map<IdePanel, IdeSurfaceBuilder> get _builders => {
@@ -208,6 +209,7 @@ class _WorkbenchState extends State<_Workbench> {
       });
     }
     _activation.retire();
+    _listing.retire();
     work.removeListener(_workspaceChanged);
     _syntax.dispose();
     _lines.dispose();
@@ -260,6 +262,11 @@ class _WorkbenchState extends State<_Workbench> {
   }
 
   void _workspaceChanged() {
+    // Each listing can disappear and return between two rendered frames.
+    if (!_listing.current) {
+      _listing.retire();
+      _listing = _DirectoryActivation(work);
+    }
     if (_search.active && !_search.owns(work.current)) _search.stop();
     _followEditor();
   }
@@ -821,7 +828,7 @@ class _WorkbenchState extends State<_Workbench> {
           showFiles,
           0,
           tree ? left : width,
-          _Files(work: work, onOpen: _open, headerHeight: headerHeight),
+          _Files(listing: _listing, onOpen: _open, headerHeight: headerHeight),
         ),
         _pane(
           IdePanel.editor,
@@ -830,6 +837,7 @@ class _WorkbenchState extends State<_Workbench> {
           editorWidth,
           _Editor(
             activation: _activation,
+            listing: _listing,
             search: _search,
             lines: _lines,
             goToLine: _goToLine,
