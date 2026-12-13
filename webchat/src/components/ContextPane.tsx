@@ -1,6 +1,7 @@
 import { workspaceDownloadUrl } from "../api";
 import { formatBytes } from "../format";
-import { rootHint, WORKSPACE_ROOT, type WorkspaceRow } from "../workspaceRoots";
+import { rootHint, WORKSPACE_ROOT } from "../workspaceRoots";
+import { childHint, type WorkspaceListItem } from "../workspaceChildren";
 import { FILE_CONTENT_UTF16_UNITS, PUT_BODY_BYTES, type WorkspaceWriteUsage } from "../workspaceWrite";
 import { Icon } from "./Icon";
 
@@ -15,7 +16,7 @@ export type WorkspaceSaveStatus = "idle" | keyof typeof SAVE_MESSAGES;
 
 interface ContextPaneProps {
   workspacePath: string;
-  workspaceItems: WorkspaceRow[];
+  workspaceItems: WorkspaceListItem[];
   workspaceListIssue: string;
   workspaceFilePath: string | null;
   workspaceContent: string;
@@ -25,7 +26,7 @@ interface ContextPaneProps {
   workspaceSaveStatus: WorkspaceSaveStatus;
   onOpenConversations: () => void;
   onWorkspacePath: () => void;
-  onWorkspaceItem: (item: WorkspaceRow) => void;
+  onWorkspaceItem: (item: WorkspaceListItem) => void;
   onWorkspaceRefresh: () => void;
   onWorkspaceContent: (content: string) => void;
   onWorkspaceSave: () => void;
@@ -117,14 +118,14 @@ export function ContextPane({
               : !workspaceItems.length && <div className="list-empty">当前工作区为空</div>}
             {workspaceItems.map((item, index) => {
               const root = workspacePath === WORKSPACE_ROOT;
-              const hint = root ? rootHint(item.rootStatus) : "";
+              const hint = root ? rootHint(item.rootStatus) : childHint(item.childStatus);
               return (
                 <button
                   className={`workspace-item${item.path === workspaceFilePath ? " active" : ""}${hint ? " unavailable" : ""}`}
                   type="button"
                   disabled={Boolean(hint) || (saving && !item.isDirectory)}
                   onClick={() => onWorkspaceItem(item)}
-                  key={root ? index : item.path}
+                  key={root || hint ? index : item.path}
                 >
                   <Icon name={item.isDirectory ? "folder" : "file"} size={15} />
                   <span>{item.name}</span>

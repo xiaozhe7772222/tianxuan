@@ -15,7 +15,8 @@ import { normalizeQuickPhrases } from "./quickPhrases";
 import { routeTaskEvent } from "./taskEventGate";
 import { TaskUiState, type UiRun } from "./taskUiState";
 import { prepareWorkspaceWrite } from "./workspaceWrite";
-import { reviewWorkspaceRoots, ROOT_LIST_ISSUE, WORKSPACE_ROOT, type WorkspaceRow } from "./workspaceRoots";
+import { reviewWorkspaceRoots, ROOT_LIST_ISSUE, WORKSPACE_ROOT } from "./workspaceRoots";
+import { CHILD_LIST_ISSUE, reviewWorkspaceChildren, type WorkspaceListItem } from "./workspaceChildren";
 import type {
   ApprovalRequest,
   ApprovalResult,
@@ -103,7 +104,7 @@ export default function App() {
   );
   const [workspaceInfo, setWorkspaceInfo] = useState<WorkspaceInfo | null>(null);
   const [workspacePath, setWorkspacePath] = useState("");
-  const [workspaceItems, setWorkspaceItems] = useState<WorkspaceRow[]>([]);
+  const [workspaceItems, setWorkspaceItems] = useState<WorkspaceListItem[]>([]);
   const [workspaceListIssue, setWorkspaceListIssue] = useState("");
   const latestItems = useRef(workspaceItems);
   const [workspaceEditor, setWorkspaceEditor] = useState<WorkspaceEditor | null>(null);
@@ -305,12 +306,18 @@ export default function App() {
     }
   }
 
-  function showWorkspaceListing(path: string, rows: WorkspaceRow[], issue = "") {
+  function showWorkspaceListing(path: string, rows: WorkspaceListItem[], issue = "") {
     latestItems.current = rows;
     workspacePathRef.current = path;
     setWorkspacePath(path);
     setWorkspaceItems(rows);
     setWorkspaceListIssue(issue);
+  }
+
+  function rejectWorkspaceListing(requested: string) {
+    // A bad reply must not switch the project associated with a new draft.
+    if (requested === WORKSPACE_ROOT) showWorkspaceListing(WORKSPACE_ROOT, [], ROOT_LIST_ISSUE);
+    else showWorkspaceListing(workspacePathRef.current, [], CHILD_LIST_ISSUE);
   }
 
   async function loadWorkspace(path = workspacePathRef.current, foreground = true) {
@@ -322,17 +329,15 @@ export default function App() {
     try {
       const payload = await request<WorkspaceListing>("/workspaces", { query: { path } });
       if (pendingListing.current !== ticket) return;
-      if (path === WORKSPACE_ROOT && (payload?.path !== WORKSPACE_ROOT || !Array.isArray(payload.items))) {
-        showWorkspaceListing(WORKSPACE_ROOT, [], ROOT_LIST_ISSUE);
+      if (payload?.path !== path || !Array.isArray(payload.items)) {
+        rejectWorkspaceListing(path);
         return;
       }
-      const nextPath = String(payload?.path ?? path);
-      const items = Array.isArray(payload?.items) ? payload.items : [];
-      showWorkspaceListing(nextPath, nextPath === WORKSPACE_ROOT ? reviewWorkspaceRoots(items) : items);
-    } catch (error) {
-      if (pendingListing.current !== ticket) return;
-      if (path === WORKSPACE_ROOT) showWorkspaceListing(WORKSPACE_ROOT, [], ROOT_LIST_ISSUE);
-      else if (foreground) showError(error);
+      showWorkspaceListing(path, path === WORKSPACE_ROOT
+        ? reviewWorkspaceRoots(payload.items)
+        : reviewWorkspaceChildren(path, payload.items));
+    } catch {
+      if (pendingListing.current === ticket) rejectWorkspaceListing(path);
     } finally {
       if (pendingListing.current === ticket) pendingListing.current = null;
     }
@@ -843,9 +848,9 @@ export default function App() {
             if (parent && parent !== workspacePathRef.current) void loadWorkspace(parent);
           }}
           onWorkspaceItem={(item) => {
-            if (latestItems.current !== workspaceItems) return;
-            if (workspacePath === WORKSPACE_ROOT
-                && (!workspaceItems.includes(item) || item.rootStatus !== "ready")) return;
+            if (latestItems.current !== workspaceItems || !workspaceItems.includes(item)) return;
+            const status = workspacePath === WORKSPACE_ROOT ? item.rootStatus : item.childStatus;
+            if (status !== "ready") return;
             if (item.isDirectory) void loadWorkspace(item.path);
             else void openWorkspaceFile(item.path);
           }}

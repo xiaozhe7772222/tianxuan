@@ -240,8 +240,8 @@ function savePanel(workspaceSaveStatus: string) {
   return renderToStaticMarkup(createElement(ContextPane, {
     workspacePath: "/workspace/demo", workspaceFilePath: "/workspace/demo/a",
     workspaceItems: [
-      { name: "file", path: "/workspace/demo/b", isDirectory: false },
-      { name: "dir", path: "/workspace/demo/dir", isDirectory: true },
+      { name: "b", path: "/workspace/demo/b", isDirectory: false, childStatus: "ready" },
+      { name: "dir", path: "/workspace/demo/dir", isDirectory: true, childStatus: "ready" },
     ],
     workspaceContent: "draft", workspaceDirty: dirty, workspaceFileIssue: "", workspaceSaveStatus,
     workspaceWriteUsage: dirty ? { jsonUtf8Bytes: 60, contentUtf16Units: 5, allowed: true } : null,
@@ -305,4 +305,43 @@ test("workspace roots: unavailable root listing and a checked empty list have se
   assert.match(broken, /role="alert">无法核对项目列表/);
   assert.doesNotMatch(broken, /当前工作区为空/);
   assert.match(renderRoots([]), /当前工作区为空/);
+});
+
+test("workspace children: visibly explain unavailable entries without exposing the other path or inviting download", () => {
+  const { ContextPane } = load("./ContextPane");
+  const workspaceItems = ["trailing", "separator", "mismatch", "duplicate", "invalid", "ready"].map((childStatus, i) => ({
+    name: "条目" + i, path: i === 5 ? "/workspace/demo/条目5" : "/workspace/hidden-target-" + i,
+    isDirectory: false, childStatus,
+  }));
+  const markup = renderToStaticMarkup(createElement(ContextPane, {
+    workspacePath: "/workspace/demo", workspaceItems, workspaceListIssue: "",
+    workspaceFilePath: null, workspaceContent: "", workspaceDirty: false,
+    workspaceFileIssue: "", workspaceWriteUsage: null, workspaceSaveStatus: "idle",
+  }));
+  const rows = markup.match(/<button class="workspace-item[^>]*>[\s\S]*?<\/button>/g)!;
+  assert.equal(rows.length, 6);
+  for (const [index, reason] of ["末尾有空白", "反斜杠", "路径与名称或目录不符", "条目重复", "无法核对条目"].entries()) {
+    assert.ok(rows[index].includes(reason));
+    assert.match(rows[index], /disabled/);
+    assert.match(rows[index], /天玄应用/);
+  }
+  assert.doesNotMatch(rows[5], /disabled|天玄应用/);
+  assert.doesNotMatch(markup, /hidden-target-|href=|申请权限/);
+});
+
+test("workspace children: keep the safe row's leading and repeated spaces in the rendered label", () => {
+  const { ContextPane } = load("./ContextPane");
+  const name = " a  b +%2F";
+  const markup = renderToStaticMarkup(createElement(ContextPane, {
+    workspacePath: "/workspace/demo", workspaceListIssue: "",
+    workspaceItems: [{ name, path: "/workspace/demo/" + name, isDirectory: false, childStatus: "ready" }],
+    workspaceFilePath: null, workspaceContent: "", workspaceDirty: false,
+    workspaceFileIssue: "", workspaceWriteUsage: null, workspaceSaveStatus: "idle",
+  }));
+  assert.ok(markup.includes("<span>" + name + "</span>"));
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  for (const selector of [".path-button", ".workspace-item span:nth-child(2)", ".workspace-editor-wrap p"]) {
+    const rules = css.split(selector + " {")[1].split("}")[0];
+    assert.match(rules, /white-space:\s*pre;/);
+  }
 });

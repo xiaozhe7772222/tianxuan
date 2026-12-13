@@ -1808,7 +1808,7 @@ button.conversation-section-header:hover {
   font-size: 10px;
   text-align: left;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: pre;
   cursor: pointer;
 }
 
@@ -1896,7 +1896,7 @@ button.conversation-section-header:hover {
   color: var(--text);
   font-size: 11px;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: pre;
 }
 
 .workspace-item small {
@@ -1951,7 +1951,7 @@ button.conversation-section-header:hover {
   color: var(--muted);
   font-size: 10px;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: pre;
 }
 
 .workspace-save-usage {

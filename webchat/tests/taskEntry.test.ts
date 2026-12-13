@@ -933,10 +933,25 @@ test("run receipt: a lost creation response does not infer a run, issue a follow
 const syntheticPath = '/workspace/demo/标题 "🙂".txt';
 const pane = (ui: ReturnType<typeof fixture>) => ui.render("ContextPane");
 
+const demoFolder = "/workspace/demo";
+function childEntry(name: string, isDirectory = false, parent = demoFolder) {
+  return { name, path: parent + "/" + name, isDirectory };
+}
+function selectListed(view: ReturnType<typeof pane>, path: string) {
+  const item = view.workspaceItems.find((entry: { path: string }) => entry.path === path);
+  assert.ok(item, "expected a visible fixture row: " + path);
+  view.onWorkspaceItem(item);
+}
+
 async function editor(omitEncoder = false) {
   const ui = fixture(omitEncoder);
+  // Exercise the actual path and current-list checks even in older editor tests.
+  ui.setRoot({ path: demoFolder, items: [
+    childEntry(syntheticPath.slice(demoFolder.length + 1)), childEntry("slow"), childEntry("second.txt"),
+    childEntry("first", true), childEntry("second", true), childEntry("selected", true),
+  ] }, demoFolder);
   await ui.login();
-  pane(ui).onWorkspaceItem({ name: "example", path: syntheticPath, isDirectory: false });
+  selectListed(pane(ui), syntheticPath);
   assert.equal(ui.files.length, 1);
   assert.equal(ui.files[0].method, "GET");
   assert.equal(JSON.stringify(ui.files[0].query), JSON.stringify({ path: syntheticPath, maxChars: 64_000 }));
@@ -1057,7 +1072,7 @@ test("workspace budget: sizing a file does not block a separate chat request or 
 
 const otherPath = "/workspace/demo/second.txt";
 function selectFile(ui: ReturnType<typeof fixture>, path: string) {
-  pane(ui).onWorkspaceItem({ path, name: "example", isDirectory: false });
+  selectListed(pane(ui), path);
 }
 
 test("workspace reads: slow success or failure cannot replace a newer file or raise a stale error", async () => {
@@ -1085,7 +1100,7 @@ test("workspace reads: ask before discarding a dirty file, even on re-open or wi
   old.onWorkspaceContent("do not lose");
   const before = ui.calls.length;
   for (const path of [syntheticPath, otherPath]) {
-    old.onWorkspaceItem({ path, name: "file", isDirectory: false });
+    selectListed(old, path);
   }
   await flush();
   assert.equal(ui.calls.length, before);
@@ -1162,15 +1177,14 @@ test("workspace reads: a textarea callback captured before reopening the same pa
 test("workspace reads: explicit folder navigation wins over a pending file and an older directory reply", async () => {
   const ui = await editor();
   selectFile(ui, otherPath);
-  for (const path of ["/workspace/first", "/workspace/second"]) {
-    pane(ui).onWorkspaceItem({ path, name: "folder", isDirectory: true });
-  }
-  ui.listings[1].resolve({ path: "/workspace/second", items: [{ name: "new" }] });
+  const first = demoFolder + "/first", second = demoFolder + "/second";
+  for (const path of [first, second]) selectListed(pane(ui), path);
+  ui.listings[1].resolve({ path: second, items: [childEntry("new", false, second)] });
   await flush();
   ui.files[1].reply.resolve({ content: "obsolete" });
-  ui.listings[0].resolve({ path: "/workspace/first", items: [{ name: "old" }] });
+  ui.listings[0].resolve({ path: first, items: [childEntry("old", false, first)] });
   await flush();
-  assert.equal(pane(ui).workspacePath, "/workspace/second");
+  assert.equal(pane(ui).workspacePath, second);
   assert.equal(pane(ui).workspaceItems[0].name, "new");
   assert.equal(pane(ui).workspaceFilePath, syntheticPath);
   assert.equal(pane(ui).workspaceContent, "original");
@@ -1178,34 +1192,35 @@ test("workspace reads: explicit folder navigation wins over a pending file and a
 
 test("workspace reads: a background change cannot supersede a foreground folder choice", async () => {
   const ui = await editor();
-  pane(ui).onWorkspaceItem({ path: "/workspace/first", name: "first", isDirectory: true });
-  ui.listings[0].resolve({ path: "/workspace/first", items: [] });
+  const first = demoFolder + "/first", second = first + "/second";
+  selectListed(pane(ui), first);
+  ui.listings[0].resolve({ path: first, items: [childEntry("second", true, first)] });
   await flush();
-  pane(ui).onWorkspaceItem({ path: "/workspace/second", name: "second", isDirectory: true });
-  ui.emit({ path: "/workspace/first" }, "workspace_changed");
+  selectListed(pane(ui), second);
+  ui.emit({ path: first }, "workspace_changed");
   assert.equal(ui.listings.length, 2);
-  ui.listings[1].resolve({ path: "/workspace/second", items: [] });
+  ui.listings[1].resolve({ path: second, items: [] });
   await flush();
-  assert.equal(pane(ui).workspacePath, "/workspace/second");
-  ui.emit({ path: "/workspace/second" }, "workspace_changed");
+  assert.equal(pane(ui).workspacePath, second);
+  ui.emit({ path: second }, "workspace_changed");
   assert.equal(ui.listings.length, 3);
-  ui.listings[2].resolve({ path: "/workspace/second", items: [{ name: "fresh" }] });
+  ui.listings[2].resolve({ path: second, items: [childEntry("fresh", false, second)] });
   await flush();
   assert.equal(pane(ui).workspaceItems[0].name, "fresh");
 });
 
 test("workspace reads: later background changes replace older refreshes, not user choices", async () => {
   const ui = await editor();
-  const path = "/workspace/selected";
-  pane(ui).onWorkspaceItem({ path, name: "folder", isDirectory: true });
+  const path = demoFolder + "/selected";
+  selectListed(pane(ui), path);
   ui.listings[0].resolve({ path, items: [] });
   await flush();
   ui.emit({ path }, "workspace_changed");
   ui.emit({ path }, "workspace_changed");
   assert.equal(ui.listings.length, 3);
-  ui.listings[2].resolve({ path, items: [{ name: "last" }] });
+  ui.listings[2].resolve({ path, items: [childEntry("last", false, path)] });
   await flush();
-  ui.listings[1].resolve({ path, items: [{ name: "stale" }] });
+  ui.listings[1].resolve({ path, items: [childEntry("stale", false, path)] });
   await flush();
   assert.equal(pane(ui).workspaceItems[0].name, "last");
   assert.equal(pane(ui).workspaceContent, "original");
@@ -1568,5 +1583,280 @@ test("workspace roots: no case folding, Unicode normalization, slash trimming or
     panel.onWorkspaceItem(panel.workspaceItems[0]);
     assert.equal(ui.calls.length, before);
     assert.notEqual(panel.workspaceItems[0].rootStatus, "ready");
+  }
+});
+
+async function childView(items: unknown[]) {
+  const ui = await rootView([rootEntry("demo", demoFolder)]);
+  selectListed(pane(ui), demoFolder);
+  ui.listings[0].resolve({ path: demoFolder, items });
+  await flush();
+  assert.equal(pane(ui).workspacePath, demoFolder);
+  return ui;
+}
+
+test("workspace children: trailing whitespace cannot select the trimmed sibling or open a directory", async () => {
+  const rows = [" ", "\t", "\u00a0", "\u3000", "\u001c", "\n"].flatMap((space, i) => [
+    childEntry("notes" + i + ".txt" + space), childEntry("dir" + i + space, true),
+  ]);
+  const exact = childEntry("notes0.txt");
+  const ui = await childView([...rows, exact]);
+  const before = ui.calls.length;
+  for (const row of rows) selectListed(pane(ui), row.path);
+  assert.equal(ui.calls.length, before);
+  assert.equal(ui.files.length, 0);
+  assert.equal(pane(ui).workspaceFilePath, null);
+  selectListed(pane(ui), exact.path);
+  assert.equal(ui.files.length, 1);
+  assert.equal((ui.files[0].query as { path: string }).path, exact.path);
+  ui.files[0].reply.resolve({ content: "exact" });
+  await flush();
+  assert.equal(pane(ui).workspaceFilePath, exact.path);
+});
+
+test("workspace children: a literal backslash is not a nested path; real nested choices still work", async () => {
+  const ui = await childView([childEntry("docs\\notes.txt"), childEntry("docs\\next", true), childEntry("docs", true)]);
+  const before = ui.calls.length;
+  for (const item of pane(ui).workspaceItems.slice(0, 2)) pane(ui).onWorkspaceItem(item);
+  assert.equal(ui.calls.length, before);
+  const folder = demoFolder + "/docs";
+  selectListed(pane(ui), folder);
+  assert.deepEqual(ui.listedPaths, ["/workspace", demoFolder, folder]);
+  const file = childEntry("notes.txt", false, folder);
+  ui.listings[1].resolve({ path: folder, items: [file] });
+  await flush();
+  selectListed(pane(ui), file.path);
+  assert.equal((ui.files[0].query as { path: string }).path, file.path);
+  ui.files[0].reply.resolve({ content: "nested" });
+  await flush();
+  assert.equal(pane(ui).workspaceContent, "nested");
+});
+
+test("workspace children: name, immediate parent and raw path must all match without repair", async () => {
+  const rows = [
+    { name: "a", path: "/workspace/demox/a" }, { name: "b", path: "/workspace/other/b" },
+    { name: "c", path: "/workspace/sdcard/c" }, { name: "d", path: "/sdcard/d" },
+    { name: "e", path: demoFolder + "/sub/e" }, { name: "f", path: demoFolder + "/F" },
+    { name: "g", path: demoFolder + "/g/" }, { name: "h", path: demoFolder + "//h" },
+    { name: "i", path: demoFolder + "/./i" }, { name: "j", path: demoFolder + "/../j" },
+    { name: "k", path: demoFolder + "/%6B" }, { name: "é", path: demoFolder + "/e\u0301" },
+    { name: "name", path: demoFolder + "/other" }, { name: "p ", path: demoFolder + "/p" },
+  ].map((row, i) => ({ ...row, isDirectory: i % 2 === 0, childStatus: "ready" }));
+  const ui = await childView(rows);
+  const before = ui.calls.length;
+  for (const row of pane(ui).workspaceItems) pane(ui).onWorkspaceItem(row);
+  assert.equal(ui.calls.length, before);
+  assert.equal(pane(ui).workspacePath, demoFolder);
+  assert.equal(pane(ui).workspaceFilePath, null);
+});
+
+test("workspace children: malformed entries, dot segments and non-scalar names stay unavailable", async () => {
+  const ui = await childView([
+    null, [], "not a row", {}, { name: "bad" }, { ...childEntry("one"), isDirectory: "false" },
+    { ...childEntry("two"), name: 2 }, { ...childEntry("three"), path: false },
+    ...["", ".", "..", "one/two", "a\u0000b", "\ud800", "x\udc00y"].map(name => childEntry(name)),
+  ]);
+  const before = ui.calls.length;
+  for (const row of pane(ui).workspaceItems) {
+    assert.ok(row && typeof row.name === "string" && row.name);
+    pane(ui).onWorkspaceItem(row);
+    assert.notEqual(row.childStatus, "ready");
+  }
+  assert.equal(ui.calls.length, before);
+  assert.equal(ui.files.length, 0);
+});
+
+test("workspace children: ambiguous rows cannot switch, overwrite or prompt away a dirty editor", async () => {
+  const ui = await childView([
+    childEntry("current"), childEntry("current "), childEntry("same"), childEntry("same", true),
+    childEntry("collision"), { ...childEntry("collision"), name: "other" },
+    childEntry("dup"), { ...childEntry("dup"), path: demoFolder + "/elsewhere" },
+  ]);
+  selectListed(pane(ui), demoFolder + "/current");
+  ui.files[0].reply.resolve({ content: "disk" });
+  await flush();
+  pane(ui).onWorkspaceContent("keep this");
+  ui.allowDiscard(true);
+  const before = ui.calls.length;
+  for (const row of pane(ui).workspaceItems.slice(1)) pane(ui).onWorkspaceItem(row);
+  assert.equal(ui.calls.length, before);
+  assert.equal(ui.confirmations.length, 0);
+  assert.equal(pane(ui).workspaceContent, "keep this");
+  assert.equal(pane(ui).workspaceDirty, true);
+  assert.equal(pane(ui).workspaceFilePath, demoFolder + "/current");
+  assert.deepEqual(ui.files.map(file => file.method), ["GET"]);
+});
+
+test("workspace children: an old selection, copied item or injected direction cannot bypass the current list", async () => {
+  const row = childEntry("notes.txt");
+  const ui = await childView([row]);
+  const old = pane(ui);
+  const prior = old.workspaceItems[0];
+  old.onWorkspaceRefresh();
+  ui.listings[1].resolve({ path: demoFolder, items: [row] });
+  await flush();
+  const current = pane(ui);
+  const before = ui.calls.length;
+  old.onWorkspaceItem(prior);
+  current.onWorkspaceItem(prior);
+  current.onWorkspaceItem({ ...current.workspaceItems[0] });
+  current.onWorkspaceItem({ ...row, isDirectory: true, childStatus: "ready" });
+  assert.equal(ui.calls.length, before);
+  selectListed(current, row.path);
+  assert.equal(ui.files.length, 1);
+  ui.files[0].reply.resolve({ content: "current" });
+  await flush();
+  assert.equal(pane(ui).workspaceContent, "current");
+});
+
+test("workspace children: a different directory in the reply cannot redirect navigation or bind a draft", async () => {
+  const ui = await rootView([rootEntry("demo", demoFolder)]);
+  selectListed(pane(ui), demoFolder);
+  const redirected = "/workspace/another";
+  ui.listings[0].resolve({ path: redirected, items: [childEntry("other", false, redirected)] });
+  await flush();
+  assert.equal(pane(ui).workspacePath, "/workspace");
+  assert.equal(pane(ui).workspaceItems.length, 0);
+  assert.match(pane(ui).workspaceListIssue, /无法核对目录/);
+  ui.draft();
+  const sent = ui.render().onSend("unbound", []);
+  await flush();
+  assert.deepEqual(ui.createdWorkspaces, [undefined]);
+  ui.runs[0].resolve({ taskId: "task-1" });
+  await sent;
+});
+
+test("workspace children: a failed refresh retires stale rows, preserves the editor and allows manual recovery", async () => {
+  const ui = await editor();
+  pane(ui).onWorkspaceContent("preserve");
+  for (const payload of [null, {}, { path: demoFolder, items: {} }, { path: demoFolder + "/", items: [] },
+    { path: "/workspace", items: [] }, new Error("synthetic failure")]) {
+    const old = pane(ui);
+    const row = old.workspaceItems[0];
+    old.onWorkspaceRefresh();
+    const pending = ui.listings.at(-1)!;
+    if (payload instanceof Error) pending.reject(payload);
+    else pending.resolve(payload);
+    await flush();
+    const current = pane(ui);
+    assert.equal(current.workspaceItems.length, 0);
+    assert.match(current.workspaceListIssue, /无法核对目录/);
+    assert.equal(current.workspacePath, demoFolder);
+    assert.equal(current.workspaceContent, "preserve");
+    assert.equal(current.workspaceDirty, true);
+    const before = ui.calls.length;
+    old.onWorkspaceItem(row);
+    assert.equal(ui.calls.length, before);
+    current.onWorkspaceRefresh();
+    ui.listings.at(-1)!.resolve({ path: demoFolder, items: [childEntry("good")] });
+    await flush();
+    assert.equal(pane(ui).workspaceListIssue, "");
+    assert.equal(pane(ui).workspaceItems[0].name, "good");
+  }
+  assert.equal(ui.files.length, 1);
+  assert.equal(ui.confirmations.length, 0);
+});
+
+test("workspace children: exact safe names round-trip in GET, download and JSON PUT, without decoding twice", async () => {
+  const source = readFileSync(new URL("../src/api.ts", import.meta.url), "utf8");
+  const compiled = ts.transpileModule(source, { compilerOptions: {
+    target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS,
+  } }).outputText;
+  const origin = "https://fixture.invalid";
+  const transport: any = {};
+  const requests: { method: string; path: string | null }[] = [];
+  runInNewContext(compiled, { exports: transport, URL, window: { location: { origin } },
+    fetch: async (url: URL, options: { method: string; body?: string }) => {
+      assert.equal(url.pathname, "/webchat/api/workspaces/file");
+      const reading = options.method === "GET";
+      requests.push({ method: options.method,
+        path: reading ? url.searchParams.get("path") : JSON.parse(options.body!).path });
+      return { ok: true, text: async () => reading ? '{"content":"original"}' : '{"saved":true}' };
+    },
+  });
+  const names = [" leading", "two  spaces", "文 +%2F #?&=.txt", "e\u0301", "é", "𐐀.🙂", ".hidden", "...", "sdcard"];
+  const ui = await childView(names.map(name => childEntry(name)));
+  for (const name of names) {
+    const path = demoFolder + "/" + name;
+    selectListed(pane(ui), path);
+    const read = ui.files.at(-1)!;
+    read.reply.resolve(await transport.request("/workspaces/file", read));
+    await flush();
+    assert.equal(pane(ui).workspaceFilePath, path);
+    const download = new URL(transport.workspaceDownloadUrl(pane(ui).workspaceFilePath), origin);
+    assert.equal(download.pathname, "/webchat/api/workspaces/download");
+    assert.equal(download.searchParams.get("path"), path);
+    pane(ui).onWorkspaceContent("new");
+    pane(ui).onWorkspaceSave();
+    const write = ui.files.at(-1)!;
+    write.reply.resolve(await transport.request("/workspaces/file", write));
+    await flush();
+    assert.deepEqual(requests.slice(-2), [{ method: "GET", path }, { method: "PUT", path }]);
+    assert.equal(pane(ui).workspaceDirty, false);
+  }
+  assert.equal(requests.length, names.length * 2);
+});
+
+test("workspace children: a shared logical directory still accepts genuine children but rejects a sibling", async () => {
+  // This isolates an existing non-root branch; it does not add a bootstrap route.
+  const ui = fixture();
+  const path = "/workspace/sdcard/Download";
+  const safe = childEntry("合法 +%2F.txt", false, path);
+  const other = childEntry("other", false, "/workspace/sdcard/Downloads");
+  ui.setRoot({ path, items: [safe, other] }, path);
+  await ui.login();
+  selectListed(pane(ui), other.path);
+  assert.equal(ui.files.length, 0);
+  selectListed(pane(ui), safe.path);
+  assert.equal(ui.files.length, 1);
+  assert.equal((ui.files[0].query as { path: string }).path, safe.path);
+  ui.files[0].reply.resolve({ content: "ok" });
+  await flush();
+  assert.equal(pane(ui).workspaceContent, "ok");
+});
+
+test("workspace children: classify each of the 65,536 single UTF-16 suffixes without changing accepted names", async () => {
+  // Explicit code-unit ranges, independent of the production property regex.
+  // This checks one suffix position, not all possible filenames or Android versions.
+  const names = Array.from({ length: 65_536 }, (_, code) => "suffix" + String.fromCharCode(code));
+  const ui = await childView(names.map(name => childEntry(name)));
+  const rows = pane(ui).workspaceItems;
+  assert.equal(rows.length, names.length);
+  for (let code = 0; code < names.length; code++) {
+    const whitespace = (code >= 9 && code <= 13) || (code >= 28 && code <= 32)
+      || code === 0xa0 || code === 0x1680 || (code >= 0x2000 && code <= 0x200a)
+      || code === 0x2028 || code === 0x2029 || code === 0x202f || code === 0x205f || code === 0x3000;
+    const invalid = code < 32 || (code >= 0x7f && code <= 0x9f) || (code >= 0xd800 && code <= 0xdfff)
+      || code === 0x2f;
+    const expected = whitespace ? "trailing" : code === 0x5c ? "separator" : invalid ? "invalid" : "ready";
+    assert.equal(rows[code].childStatus, expected, "U+" + code.toString(16).padStart(4, "0"));
+    if (expected === "ready") {
+      assert.equal(rows[code].name, names[code]);
+      assert.equal(rows[code].path, demoFolder + "/" + names[code]);
+    }
+  }
+  assert.equal(ui.files.length, 0);
+  assert.deepEqual(ui.listedPaths, ["/workspace", demoFolder]);
+});
+
+test("workspace children: stale malformed or failed replies never retire a newer valid listing", async () => {
+  for (const failed of [true, false]) {
+    const ui = await editor();
+    const first = demoFolder + "/first", second = demoFolder + "/second";
+    selectListed(pane(ui), first);
+    selectListed(pane(ui), second);
+    const item = childEntry("current", false, second);
+    ui.listings[1].resolve({ path: second, items: [item] });
+    await flush();
+    if (failed) ui.listings[0].reject(new Error("stale"));
+    else ui.listings[0].resolve({ path: "/workspace/unexpected", items: [] });
+    await flush();
+    assert.equal(pane(ui).workspacePath, second);
+    assert.equal(pane(ui).workspaceListIssue, "");
+    selectListed(pane(ui), item.path);
+    assert.equal((ui.files[1].query as { path: string }).path, item.path);
+    ui.files[1].reply.resolve({ content: "still available" });
+    await flush();
+    assert.equal(pane(ui).workspaceContent, "still available");
   }
 });
