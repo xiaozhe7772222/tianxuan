@@ -8,6 +8,7 @@ pub mod discovery;
 pub mod entries;
 pub mod guest_display;
 mod name_units;
+pub mod observe;
 pub mod package_label;
 pub mod pipeline;
 pub mod progress;
