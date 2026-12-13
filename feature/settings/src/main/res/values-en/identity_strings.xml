@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_identity_title">Yaoguang · App Settings</string>
+    <string name="settings_identity_title">Yáoguāng · App Settings</string>
     <string name="settings_identity_status">Language, appearance and runtime</string>
     <string name="settings_identity_light">Light</string>
     <string name="settings_identity_obsidian">Obsidian</string>

@@ -11,7 +11,7 @@
     <!-- Bottom navigation subtitles -->
     <string name="components_nav_subtitle_home">Dashboard</string>
     <string name="components_nav_subtitle_agent">AI Chat</string>
-    <string name="components_nav_subtitle_workspace">Projects</string>
+    <string name="components_nav_subtitle_workspace">Workspace</string>
     <string name="components_nav_subtitle_settings">App Settings</string>
     <!-- Markdown Rendering Components -->
     <string name="components_md_web_content">Web image</string>

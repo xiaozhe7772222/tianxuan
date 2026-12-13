@@ -6,8 +6,8 @@
     <string name="terminal_error_close_session">Failed to close session</string>
     <string name="terminal_clipboard_label">Terminal output</string>
     <string name="terminal_copied">Terminal output copied</string>
-    <string name="terminal_project_title">Tianji · %1$s</string>
-    <string name="terminal_console_title">Tianji · Linux Terminal</string>
+    <string name="terminal_project_title">Tiānjī · %1$s</string>
+    <string name="terminal_console_title">Tiānjī · Linux Terminal</string>
     <string name="terminal_copy">Copy</string>
     <string name="terminal_paste">Paste</string>
     <string name="terminal_starting">Starting the TianXuan Linux environment…</string>
