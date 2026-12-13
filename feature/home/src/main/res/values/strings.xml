@@ -1,6 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_dashboard_title">星图 · 运行仪表盘</string>
+    <string name="home_dashboard_title">天玄 · 星图</string>
+    <string name="home_dipper_title">北斗七门</string>
+    <string name="home_dipper_shortcuts">北斗导航</string>
+    <string name="home_dipper_open">展开快捷入口</string>
+    <string name="home_dipper_close">收起快捷入口</string>
+    <string name="home_dipper_expanded">已展开</string>
+    <string name="home_dipper_collapsed">已收起</string>
+    <string name="home_star_terminal">天玑</string>
+    <string name="home_star_workflow">天权</string>
+    <string name="home_star_git">玉衡</string>
+    <string name="home_star_browser">开阳</string>
+    <string name="home_gate_agent">智枢对话</string>
+    <string name="home_gate_workspace">智坊项目</string>
+    <string name="home_gate_terminal">终端</string>
+    <string name="home_gate_terminal_unavailable">终端 · 待沙箱就绪</string>
+    <string name="home_gate_workflow">工作流</string>
+    <string name="home_gate_git">选项目看 Git</string>
+    <string name="home_gate_browser">浏览器</string>
+    <string name="home_gate_settings">设置</string>
     <string name="home_system_resources">系统资源监控</string>
     <string name="home_memory">运行内存 (RAM)</string>
     <string name="home_memory_total">总量 %1$d MB</string>

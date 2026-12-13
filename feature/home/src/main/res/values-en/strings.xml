@@ -1,6 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_dashboard_title">TianXuan · Runtime dashboard</string>
+    <string name="home_dashboard_title">TianXuan · Star chart</string>
+    <string name="home_dipper_title">Seven gates</string>
+    <string name="home_dipper_shortcuts">Star guide</string>
+    <string name="home_dipper_open">Show shortcuts</string>
+    <string name="home_dipper_close">Hide shortcuts</string>
+    <string name="home_dipper_expanded">Expanded</string>
+    <string name="home_dipper_collapsed">Collapsed</string>
+    <string name="home_star_terminal">Tiānjī</string>
+    <string name="home_star_workflow">Tiānquán</string>
+    <string name="home_star_git">Yùhéng</string>
+    <string name="home_star_browser">Kāiyáng</string>
+    <string name="home_gate_agent">Agent chat</string>
+    <string name="home_gate_workspace">Workspace</string>
+    <string name="home_gate_terminal">Terminal</string>
+    <string name="home_gate_terminal_unavailable">Terminal · Not ready</string>
+    <string name="home_gate_workflow">Workflows</string>
+    <string name="home_gate_git">Pick a project for Git</string>
+    <string name="home_gate_browser">Browser</string>
+    <string name="home_gate_settings">Settings</string>
     <string name="home_system_resources">System resources</string>
     <string name="home_memory">Memory (RAM)</string>
     <string name="home_memory_total">Total %1$d MB</string>

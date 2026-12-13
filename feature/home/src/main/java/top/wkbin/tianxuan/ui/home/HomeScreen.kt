@@ -125,6 +125,7 @@ fun HomeScreen(
     onOpenTerminal: () -> Unit,
     onOpenToolCenter: () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel(),
+    onOpenStarGate: ((String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -202,6 +203,7 @@ fun HomeScreen(
     }
 
     val isLiquidGlassTheme = isLiquidGlassThemeActive()
+    val floatingNav = isLiquidGlassTheme && !top.wkbin.tianxuan.ui.components.rememberWidthClass().usesPermanentNav
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -249,10 +251,10 @@ fun HomeScreen(
                 .padding(top = innerPadding.calculateTopPadding())
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 12.dp)
-                .padding(bottom = if (isLiquidGlassTheme) 104.dp else innerPadding.calculateBottomPadding() + 16.dp),
+                .padding(bottom = if (floatingNav) 104.dp else innerPadding.calculateBottomPadding() + 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // 1. 运行时引擎主状态卡片 (Status Banner)
+            StarGateCard(state is RuntimeState.Ready && !switchingDistro, onNavigate, onOpenTerminal, onOpenStarGate)
             RuntimeEngineStatusCard(
                 state = state,
                 metrics = metrics,
