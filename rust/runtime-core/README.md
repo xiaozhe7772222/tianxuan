@@ -102,3 +102,7 @@ cargo build --release --offline
 | `snapshot`、`consume` | 均按顺序返回文本及是否截断；只有 consume 清空内容、计数和截断标志。 |
 
 `tests/pty_bounded_text.rs` 覆盖默认上限、超长输入、跨块小片段、重复读取、清空、空行及 UTF-8 边界。还将六种输入符号组成的所有四片段序列，在 17 种字节上限和 5 种行数设置下，每次追加后与直接搜索最大合法后缀的独立实现比对。
+
+## PTY 生命周期状态模型
+
+纯 Rust 的 `pty::lifecycle` 将启动预检、分代 I/O、关闭、回收与资源清理拆为独立确认步骤，不执行宿主操作。详见[逐字段与源码对应](PTY_LIFECYCLE.zh-CN.md)。
