@@ -5,6 +5,15 @@ use super::tokens::{estimate_text_v0460, Estimate, ESTIMATED_IMAGE_TOKENS};
 use crate::message::{text::omit_generated_images_v0460, HarnessMessage};
 use std::collections::HashMap;
 
+pub(super) fn user_charge_v0460(text_tokens: i32, image_count: usize) -> Estimate {
+    let mut sum = Estimate::default();
+    sum.add(text_tokens);
+    let (images, wrapped) = (image_count as i32).overflowing_mul(ESTIMATED_IMAGE_TOKENS);
+    sum.arithmetic_wrapped |= wrapped || image_count > i32::MAX as usize;
+    sum.add(images);
+    sum
+}
+
 /// Cost for history folding, not API framing or provider-reported usage.
 /// Assistant text keeps think tags here, unlike the R24 API projection.
 pub fn tokens_of_v0460(message: &HarnessMessage) -> Estimate {
@@ -13,11 +22,7 @@ pub fn tokens_of_v0460(message: &HarnessMessage) -> Estimate {
     match message {
         CapabilityEvent(_) | ModelSwitchEvent(_) | SkillSuggestion(_) => {}
         UserMessage(m) => {
-            sum.add(estimate_text_v0460(&m.text));
-            let (images, wrapped) =
-                (m.image_urls.len() as i32).overflowing_mul(ESTIMATED_IMAGE_TOKENS);
-            sum.arithmetic_wrapped |= wrapped || m.image_urls.len() > i32::MAX as usize;
-            sum.add(images);
+            return user_charge_v0460(estimate_text_v0460(&m.text), m.image_urls.len())
         }
         AssistantText(m) => {
             sum.add(estimate_text_v0460(&omit_generated_images_v0460(&m.text)));
