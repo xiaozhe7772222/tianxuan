@@ -29,6 +29,10 @@ final shell = IdeShell(controller: controller);
 
 点 IDE 工具栏搜索旁的运行环境图标，可查看首选权限、生效权限、后端、项目读写与 PTY。默认没有检测结果和刷新按钮。宿主可传入按工作区绑定的 `IdeRuntimeStatus`，也可单独嵌入 `RuntimeCapabilitiesPanel(evidence: snapshot)`。查看不触发授权或安装；仅在宿主明确注入只读刷新回调时才允许手动请求新报告。接入示例、字段契约及旧版路由见 [运行环境证据矩阵](docs/runtime-evidence.md)。
 
+## 词法对照（未接入界面）
+
+仅在包内实现 v0.46.0 的通用、JSON 和 Markdown 词法区间与深浅配色，未改当前纯文本编辑器。按 UTF-16 单元限制长度，超过 512,000 后只保留默认色。详见[字段、差分证据和离线复验](docs/syntax.md)。
+
 ## 验收
 
 ```sh
