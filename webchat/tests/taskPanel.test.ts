@@ -1915,3 +1915,118 @@ test("preview NUL: preserve all nonzero Unicode scalars in batches and reject th
   }
   assert.equal(scalars, 1_112_063);
 });
+
+// Static contracts on the shipped selectors, not browser geometry or computed pixels.
+// Node 24: node --experimental-strip-types --test --test-name-pattern='^workspace layout:' tests/taskPanel.test.ts
+const workspaceScope = ".app-view > .context-pane";
+function workspaceDeclarations(width: number, height: number) {
+  // Reuse Vite's pinned parser. Match only the literal width/height and orientation
+  // queries here; unsupported media (theme, motion) must not leak into this matrix.
+  const postcss = createRequire(nodeRequire.resolve("vite/package.json"))("postcss");
+  const css = postcss.parse(readFileSync(new URL("../styles.css", import.meta.url), "utf8"));
+  const matches = (part: string) => {
+    if (part === "(orientation:landscape)") return width > height;
+    if (part === "(orientation:portrait)") return width <= height;
+    const range = /^\((min|max)-(width|height):(\d+)px\)$/.exec(part);
+    if (!range) return false;
+    const value = range[2] === "width" ? width : height;
+    return range[1] === "min" ? value >= Number(range[3]) : value <= Number(range[3]);
+  };
+  const values = new Map<string, string>();
+  const key = (selector: string, property: string) => selector.replace(/\s*>\s*/g, ">") + "/" + property;
+  css.walkRules((rule: any) => {
+    for (let p = rule.parent; p?.type === "atrule"; p = p.parent) {
+      if (p.name !== "media" || !p.params.replace(/\s/g, "").split(/(?<=\))and(?=\()/).every(matches)) return;
+    }
+    rule.walkDecls((decl: any) => {
+      for (const selector of rule.selectors) values.set(key(selector, decl.prop),
+        decl.value.replace(/\s/g, "").replace(/^0\./, "."));
+    });
+  });
+  return (selector: string, property: string) => values.get(key(selector, property));
+}
+
+for (const [width, height] of [
+  [320, 740], [640, 1024], [641, 1024], [1100, 1400], [1101, 1400],
+  [640, 360], [641, 360], [1100, 560], [1100, 561], [1101, 560], [1280, 800],
+]) {
+  test("workspace layout: " + width + "x" + height + " preserves readable controls and the correct pane", () => {
+    const rule = workspaceDeclarations(width, height);
+    const local = (selector: string, key: string) => rule(workspaceScope + " " + selector, key);
+    assert.equal(rule(".app-view", "grid-template-columns"), width <= 1100
+      ? "minmax(0,1fr)" : "260pxminmax(320px,1fr)minmax(260px,300px)");
+    assert.equal(rule(".header-actions span", "display"), width <= 640 ? "none" : undefined);
+    assert.equal(local("#workspace-editor", "font-size") ?? rule("#workspace-editor", "font")?.split("/")[0], "1rem");
+    assert.equal(local(".header-actions span", "display"), "inline");
+    assert.equal(local(".context-header strong", "display"), width <= 1100 ? "none" : undefined);
+    assert.equal(local(".context-header", "flex-wrap"), "wrap");
+    assert.equal(local(".header-actions", "flex-wrap"), "wrap");
+    assert.equal(local(".context-header > div:first-child", "min-width"), "0");
+    for (const target of [".path-button", ".header-actions > *", ".mobile-context-header button"]) {
+      assert.equal(local(target, "min-height"), "44px");
+      assert.equal(local(target, "min-width"), "44px");
+    }
+    assert.equal(local(".workspace-item", "min-height"), "44px");
+    assert.equal(local(".header-actions > *", "font-size"), ".875rem");
+    assert.equal(local(".path-button", "font-size"), ".875rem");
+    assert.equal(local(".workspace-item span:nth-child(2)", "font-size"), ".9375rem");
+    assert.equal(local(".workspace-item small", "font-size"), ".8125rem");
+    assert.equal(local("#workspace-panel", "overflow"), "auto");
+    assert.equal(local(".workspace-editor-wrap", "overflow"), "auto");
+    assert.equal(local(".workspace-editor-wrap", "grid-template-rows"), "autominmax(6rem,1fr)auto");
+    const shortWide = width > 640 && width <= 1100 && height <= 560 && width > height;
+    assert.equal(local(".workspace-layout", "min-height"), shortWide ? "11rem" : "18rem");
+    assert.equal(local(".workspace-layout", "grid-template-columns"),
+      shortWide ? "minmax(0,2fr)minmax(0,3fr)" : "minmax(0,1fr)");
+    assert.equal(local(".workspace-layout", "grid-template-rows") ?? rule(".workspace-layout", "grid-template-rows"),
+      shortWide ? "minmax(0,1fr)" : width <= 640 ? "minmax(120px,35%)minmax(0,1fr)" : "minmax(130px,38%)minmax(0,1fr)");
+  });
+}
+
+test("workspace layout: the ordinary App owns the directly scoped pane and visible focus targets", () => {
+  const app = ts.createSourceFile("App.tsx", readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8"),
+    ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);
+  let count = 0;
+  function visit(node: ts.Node) {
+    if (ts.isJsxSelfClosingElement(node) && node.tagName.getText(app) === "ContextPane") {
+      assert.ok(ts.isJsxElement(node.parent));
+      const wrapper = node.parent.openingElement;
+      assert.equal(wrapper.tagName.getText(app), "div");
+      assert.match(wrapper.attributes.getText(app), /"app-view"/);
+      assert.doesNotMatch(node.attributes.getText(app), /workspacePreview/);
+      count++;
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(app);
+  assert.equal(count, 1);
+  const rule = workspaceDeclarations(640, 360);
+  for (const target of ["button", "a", "#workspace-editor"]) {
+    assert.equal(rule(workspaceScope + " " + target + ":focus-visible", "outline"), "2pxsolidvar(--text)");
+  }
+});
+
+test("workspace layout: real narrow long names, literal spaces and save warnings can wrap without shortening", () => {
+  const name = " 记录  +" + "a".repeat(175) + "🙂%2F.txt";
+  const directory = "/workspace/demo/" + "目录".repeat(24);
+  const path = directory + "/" + name;
+  const markup = renderToStaticMarkup(createElement(load("./ContextPane").ContextPane, {
+    workspacePath: directory, workspaceItems: [{ name, path, size: 1024, isDirectory: false, childStatus: "ready" }],
+    workspaceFilePath: path, workspaceContent: "draft", workspaceDirty: true, workspaceSaveStatus: "uncertain",
+    workspaceWriteUsage: { jsonUtf8Bytes: 60, contentUtf16Units: 5, allowed: true },
+  }));
+  assert.ok(markup.includes('<aside class="context-pane">'));
+  assert.ok(markup.includes("<span>" + name + "</span>"));
+  assert.ok(markup.includes("<p>" + path + "</p>"));
+  assert.match(markup, /再次保存工作区文件/);
+  assert.match(markup, /上次保存结果待确认/);
+  assert.doesNotMatch(markup, /只读预览/);
+  const rule = workspaceDeclarations(320, 740);
+  for (const item of [".path-button", ".workspace-item span:nth-child(2)", ".workspace-editor-wrap p"]) {
+    assert.equal(rule(workspaceScope + " " + item, "white-space"), "pre-wrap");
+    assert.equal(rule(workspaceScope + " " + item, "overflow-wrap"), "anywhere");
+  }
+  assert.equal(rule(workspaceScope + " .workspace-editor-wrap p", "overflow"), "auto");
+  assert.equal(rule(workspaceScope + " .workspace-file-issue", "font-size"), ".875rem");
+  assert.equal(rule(workspaceScope + " .workspace-save-result", "font-size"), ".875rem");
+});

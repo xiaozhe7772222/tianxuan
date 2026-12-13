@@ -2206,6 +2206,137 @@ button.conversation-section-header:hover {
   }
 }
 
+/* Active workspace only: the independent read-only preview is not a child of .app-view.
+ * When height is tight, allow the panel to scroll rather than collapsing the editor. */
+.app-view > .context-pane #workspace-panel {
+  grid-template-columns: minmax(0, 1fr);
+  overflow: auto;
+}
+
+.app-view > .context-pane .context-header {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.app-view > .context-pane .context-header > div:first-child {
+  flex: 1 1 11rem;
+  min-width: 0;
+  max-height: 7rem;
+  overflow: auto;
+}
+
+.app-view > .context-pane .context-header strong,
+.app-view > .context-pane .mobile-context-header strong {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.app-view > .context-pane .header-actions {
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.app-view > .context-pane .header-actions > *,
+.app-view > .context-pane .path-button,
+.app-view > .context-pane .mobile-context-header button {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: .875rem;
+}
+
+.app-view > .context-pane .header-actions span {
+  display: inline;
+  overflow-wrap: anywhere;
+}
+
+.app-view > .context-pane .path-button {
+  display: block;
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  color: var(--appbar-icon);
+}
+
+.app-view > .context-pane .workspace-layout {
+  min-height: 18rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-view > .context-pane .workspace-item {
+  min-height: 44px;
+}
+
+.app-view > .context-pane .workspace-item span:nth-child(2) {
+  font-size: .9375rem;
+}
+
+.app-view > .context-pane .workspace-item small {
+  font-size: .8125rem;
+  color: var(--appbar-icon);
+  overflow-wrap: anywhere;
+}
+
+.app-view > .context-pane .path-button,
+.app-view > .context-pane .workspace-item span:nth-child(2),
+.app-view > .context-pane .workspace-editor-wrap p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  line-height: 1.45;
+}
+
+.app-view > .context-pane .workspace-editor-wrap {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(6rem, 1fr) auto;
+  overflow: auto;
+}
+
+.app-view > .context-pane .workspace-editor-wrap p {
+  max-height: 4.5em;
+  overflow: auto;
+  color: var(--appbar-icon);
+}
+
+.app-view > .context-pane .workspace-editor-wrap p,
+.app-view > .context-pane .workspace-save-usage,
+.app-view > .context-pane .workspace-save-result,
+.app-view > .context-pane .workspace-file-issue {
+  font-size: .875rem;
+}
+
+.app-view > .context-pane #workspace-editor {
+  min-width: 0;
+  font-size: 1rem;
+}
+
+.app-view > .context-pane button:focus-visible,
+.app-view > .context-pane a:focus-visible,
+.app-view > .context-pane #workspace-editor:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+@media (max-width: 1100px) {
+  /* The mobile header already shows the same workspace title. */
+  .app-view > .context-pane .context-header strong {
+    display: none;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1100px) and (max-height: 560px) and (orientation: landscape) {
+  .app-view > .context-pane .workspace-layout {
+    min-height: 11rem;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .app-view > .context-pane .workspace-list {
+    border-bottom: 0;
+    border-inline-end: 1px solid var(--line);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
