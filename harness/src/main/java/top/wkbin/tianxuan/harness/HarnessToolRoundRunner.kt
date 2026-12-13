@@ -1,7 +1,6 @@
 package top.wkbin.tianxuan.harness
 
 import top.wkbin.tianxuan.core.database.HarnessSessionRepository
-import top.wkbin.tianxuan.harness.mcp.McpToolApiName
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
@@ -129,7 +128,7 @@ class HarnessToolRoundRunner(
             val tool = HarnessApiMapper.toolByName(spec.name)
             val toolNameTrimmed = spec.name.trim()
             // 工具名校验必须在参数解析之前：名字未知时（哪怕参数为空/非法）
-            // 也要第一时间回写真实工具清单，否则模型会在"解析失败"上盲目重试。
+            // 也要优先说明名称错误。内部回放别名与缓存并不代表本轮下发的工具定义。
             if (toolNameTrimmed.lowercase() !in KNOWN_TOOL_NAMES && !toolNameTrimmed.startsWith("mcp__")) {
                 appendToolCallAndResult(
                     sessId = sessId,
@@ -138,7 +137,7 @@ class HarnessToolRoundRunner(
                     args = buildJsonObject {},
                     reasoning = reasoning,
                     rawToolName = toolNameTrimmed,
-                    output = unknownToolGuidance(toolNameTrimmed, effectiveModel),
+                    output = "未知工具，本次调用未执行。请核对本轮收到的工具定义；若没有匹配项，请说明限制，不要猜测名称或重复尝试。",
                 )
                 loopDetector.recordSettled(toolNameTrimmed, buildJsonObject {}, success = false)
                 metrics.toolCallRecorded(failed = true)
@@ -294,64 +293,12 @@ class HarnessToolRoundRunner(
         return roundHadSuccess.get()
     }
 
-    /**
-     * 未知工具的可纠正错误：不写死固定话术，而是列出当前真实可用的全部工具名
-     * （原生工具 + 已启用 MCP 的实际 API 名），并按编辑距离提示最接近的候选。
-     * 模型幻觉出工具名（如 fetchWebContent）时能一次拿到正确名字，不再反复编造。
-     */
-    private fun unknownToolGuidance(called: String, model: ModelConfig): String {
-        val nativeTools = KNOWN_TOOL_NAMES.sorted()
-        val mcpTools = model.dynamicMcpTools
-        val mcpList = if (mcpTools.isEmpty()) {
-            "（当前没有已启用的 MCP 工具）"
-        } else {
-            mcpTools.joinToString("；") { tool ->
-                "${McpToolApiName.encode(tool)}（${tool.serverName}·${tool.name}）"
-            }
-        }
-        val target = called.lowercase()
-        val nearest = (nativeTools + mcpTools.map { McpToolApiName.encode(it) })
-            .mapNotNull { candidate ->
-                val distance = levenshtein(target, candidate.lowercase())
-                if (distance <= (target.length / 2).coerceAtLeast(3)) candidate to distance else null
-            }
-            .minByOrNull { it.second }
-            ?.first
-        return buildString {
-            append("未知工具：$called。工具名不可编造或猜测，必须从下列清单中原样选取。")
-            append("原生工具：${nativeTools.joinToString(" / ")}。")
-            append("已启用 MCP 工具：$mcpList。")
-            nearest?.let { append("最接近的候选是 $it，是否想调用它？") }
-        }
-    }
-
-    private fun levenshtein(a: String, b: String): Int {
-        if (a == b) return 0
-        if (a.isEmpty()) return b.length
-        if (b.isEmpty()) return a.length
-        var prev = IntArray(b.length + 1) { it }
-        for (i in 1..a.length) {
-            val current = IntArray(b.length + 1)
-            current[0] = i
-            for (j in 1..b.length) {
-                current[j] = minOf(
-                    prev[j] + 1,
-                    current[j - 1] + 1,
-                    prev[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1,
-                )
-            }
-            prev = current
-        }
-        return prev[b.length]
-    }
-
     private fun now(): Long = System.currentTimeMillis()
     private fun newId(): String = UUID.randomUUID().toString()
     private fun friendly(throwable: Throwable): String =
         throwable.message?.take(200) ?: throwable::class.simpleName.orEmpty()
     companion object {
-        // MCP 的 apiName "mcp" 只是历史回放别名，不是模型可直接调用的工具；
-        // 剔除后模型误调 "mcp" 会落入 unknownToolGuidance，拿到真实 mcp__ 工具清单自我纠正。
+        // MCP 的 apiName "mcp" 只是历史回放别名，不是模型可直接调用的工具。
         // "subagent"/"invoke_dual_agent" 是 invoke_subagent 的历史别名与双智能体变体
         // （ProviderClient 会向模型声明 invoke_dual_agent），必须一并放行，否则被自家拦截。
         val KNOWN_TOOL_NAMES: Set<String> = HarnessTool.entries
