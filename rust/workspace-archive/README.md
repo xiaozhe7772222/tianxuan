@@ -4,6 +4,7 @@
 
 ## 接口
 
+- `replay::replay_list` 串接[历史 listProjects 157–171 行的合成输入](evidence/REPLAY.md)。只有第二次读取成功且逐序四列完全匹配，才接受显示观察；拒绝失败后的伪结果。不提供写计划或权限。文末给出仅限内置样例的 APK 接口建议，未接入应用。
 - `receipts::review_receipts` 仅检查[合成复查、逐条操作及第二次读取的历史回执](evidence/RECEIPTS.md)。区分未到达、空、异常和已返回前缀；不能据此推定整批回滚、持久化、授权或可重试。没有写计划。
 - `first_read::review_discovery` 从[首次合成登记与独立规范观察推导候选](evidence/FIRST_READ.md)。保留失效路径的原名称和重复诊断；只比较候选，不复查或登记，不推导第二次读取结果。
 - `list::list_after_read` 组合[一次性列表第二次读取后的过滤、稳定排序、七字段转换](evidence/LIST.md)。保留原行号、实际访问顺序和逐行失败；不推测或执行前置重登记，不把过滤视为删除。
@@ -32,8 +33,8 @@
 在 crate 根目录，使用 Rust 1.85.1、Node 24 和已安装的 Android ARM64 Rust 标准库：
 
 ```sh
-node --check evidence/verify-receipts.mjs
-node evidence/verify-receipts.mjs /path/to/tianxuan-v0.46.0
+node --check evidence/verify-replay.mjs
+node evidence/verify-replay.mjs /path/to/tianxuan-v0.46.0
 cargo fmt --all -- --check
 cargo test --locked --offline
 cargo test --locked --offline --release

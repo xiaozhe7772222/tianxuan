@@ -499,3 +499,7 @@ fn projections_are_independent_across_emissions_and_empty_batches() {
 // Exercise both paths with the exact same synthetic row builders.
 #[path = "support/list.rs"]
 mod list;
+
+// Use the same post-read observations for the full synthetic call boundary.
+#[path = "support/replay.rs"]
+mod replay;
