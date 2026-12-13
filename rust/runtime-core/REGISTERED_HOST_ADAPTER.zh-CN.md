@@ -51,6 +51,41 @@ cargo build --locked --offline --release --target aarch64-linux-android --lib
 test -z "$(find "$CARGO_TARGET_DIR/tmp" -mindepth 1 -maxdepth 1 -name 'tx-metadata-*' -print -quit)"
 ```
 
-调试串行、发布四线程各 21/21；终止后复用的编译拒绝 1/1；ID 解析 5/5，回执门 16/16，目标保护 17/17。格式、Clippy、文档、ARM64 测试类型检查与 release 库交叉构建通过，独占夹具目录零残留。计数器记录适配器的定位读尝试，不是内核系统调用跟踪。
+首次移入库时，调试串行、发布四线程各 21/21（后续 Linux 宿主模型另加 12 项，见下）；终止后复用的编译拒绝 1/1；ID 解析 5/5，回执门 16/16，目标保护 17/17。格式、Clippy、文档、ARM64 测试类型检查与 release 库交叉构建通过，独占夹具目录零残留。计数器记录适配器的定位读尝试，不是内核系统调用跟踪。
 
 原 14 项覆盖两种指定来源、游标不动、同名跨实例句柄、无当前入口、目录/文件改名后旧句柄仍存活、三个观察点与显示前替换、同 inode 改长度、撤权和换轮次、失效后不重复调用、缺失不回退、已删除仍持有的文件、最终与中间链接、缺 ID/歧义/错误 ID、8192/8193 字节及读前过期。新增 7 项分别覆盖未读无结果和消费式终止、同对象不同来源或未知来源、入口元数据错误、同文件独立版本冲突、完整元数据不能覆盖十种身份或授权错误、交付时钟倒退或过期、与旧 probe 的限定结果和游标对照。旧 probe 对 8193 字节返回 Oversized，新入口在绑定时已因 RevisionInvalid 截断。
+
+## Linux 进程内的合成宿主模型
+
+[测试宿主](tests/support/registered_owner.rs)只在 Linux 集成测试中编译，不改生产库、应用或 Android。基线 `7ecbf92dd16b01753c46e21c470e19410f601fe0`，runtime-core 树 `6b427fe451ed2d536ebcdb42227b21c36bd8ba44`。原测试帧直接指定了模拟授权和 epoch 1；Reader 负责核对，**不负责**创建用户选择、推动时钟或撤下已显示的文本。这里单独验证调用方的这些责任。只抽出原夹具的 `current_entries`，不复用会填入肯定授权的 `empty_frame`，也不重写 Reader、Gate 或 ID 解析。
+
+**不提权边界**：这里的“同意”是测试里的一次合成选择，只对应当前夹具的发行版 ID。没有真实用户授权、系统权限检查、授权请求、权限变化或凭据。夹具先在私有 Cargo 临时目录准备文件和只读句柄，宿主只在明确选择后拿这些句柄送给 Reader。没有任意路径输入、目录搜索、真实系统镜像、设备、命令、chroot 执行、后台计时或界面。生成登记与准备夹具本身不代表已同意读 ID。
+
+| 输入或状态 | 只在本模型内发生的行为 |
+| --- | --- |
+| Unasked / Awaiting / Declined / Withdrawn | 未选、待回答、拒绝、撤回均无可用 Reader，刷新和出示不发帧、不读正文。 |
+| Question、Answer | 每次询问换独立的进程内身份。只消费本实例当前询问的回答；拒绝不绑定。过期、被替代、跨实例或 A→B→A 前的回答无效，也不能破坏当前有效显示。 |
+| AllowIdUntil、epoch、Generation | 仅明确的 AllowFixtureId 触发绑定。每次非终止状态切换都清屏、终止旧 Reader、递增 epoch 并更新 Generation；重新同意也不恢复旧回执。 |
+| tick、截止时间 | 测试显式推进单调毫秒，允许相同值；从提出选择起的 20 毫秒仅是合成窗口，不是产品策略。回答、刷新、出示都不延长窗口。到达截止点即撤下等待或显示，不用等下一次读取。 |
+| serial、Batch | 绑定和出示各预留一个序号，刷新一次预留三个，检查加法无溢出。各阶段独立取得当前入口，未用的序号不再复用。串行模拟调用内时刻和选择不变。 |
+| refresh、display、visible | 刷新先清屏。只有 Reader.current 的新鲜借用文本可交给同步渲染回调；模型不缓存文本。可出示也可能是 denied，不说明读成功或用户撤回。 |
+| replace、Invalidated、Expired | 切换夹具先撤下旧状态，要求新选择。刷新或显示时发现同名目标已替换，旧绑定立即作废；再次明确同意也不能覆盖旧句柄与新入口的错配。 |
+| Terminal | 时钟回退、截止时间加法溢出、epoch 或序号耗尽会清屏并终止该实例，不能回绕，也不开始半次刷新。 |
+
+该模型只验证单进程串行事件。测试主动驱动 tick，不能证明真实宿主会按时唤醒、跨线程原子地撤权、保护命名空间或阻止外部复制文本。生产接入仍要由可信宿主独立保证这些条件，不能将该测试模型作为系统授权实现。
+
+### 仅主机复现
+
+在此 crate 的 Linux 测试主机用 Rust 1.85.1 运行。第一组仅 12 项模型测试，后两组各含原 21 项与这 12 项，不把重复运行相加。
+
+```sh
+export CARGO_TARGET_DIR="$(mktemp -d)"
+cargo fmt --check
+cargo test --locked --offline --test registered_host_adapter owner:: -- --test-threads=1
+cargo test --locked --offline --test registered_host_adapter -- --test-threads=4
+cargo test --locked --offline --release --test registered_host_adapter -- --test-threads=4
+cargo clippy --locked --offline --test registered_host_adapter -- -D warnings
+test -z "$(find "$CARGO_TARGET_DIR/tmp" -mindepth 1 -maxdepth 1 -name 'tx-metadata-*' -print -quit)"
+```
+
+模型 12/12，完整集成调试和发布各 33/33。格式、Clippy 与夹具零残留检查通过。此步未构建或运行任何 Android 目标。

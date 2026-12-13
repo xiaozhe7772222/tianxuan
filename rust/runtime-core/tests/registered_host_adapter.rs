@@ -175,15 +175,19 @@ impl Fixture {
         self.frame_for(n, self.registration.source())
     }
 
-    fn frame_for(&self, n: u64, source: ReleaseSource) -> Frame<'_> {
+    fn current_entries(&self, source: ReleaseSource) -> Current {
         let root = fs::symlink_metadata(self.guest());
         let release = self.current_release(&root, source);
+        Current {
+            source,
+            root,
+            release,
+        }
+    }
+
+    fn frame_for(&self, n: u64, source: ReleaseSource) -> Frame<'_> {
         Frame {
-            current: Some(Current {
-                source,
-                root,
-                release,
-            }),
+            current: Some(self.current_entries(source)),
             ..self.empty_frame(n)
         }
     }
@@ -813,3 +817,7 @@ fn shared_reader_preserves_the_legacy_probe_boundary_without_publishing_extra_fa
         assert_eq!(cursor.stream_position().unwrap(), 3);
     }
 }
+
+#[cfg(target_os = "linux")]
+#[path = "support/registered_owner.rs"]
+mod owner;
