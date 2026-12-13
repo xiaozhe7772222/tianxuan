@@ -4,7 +4,7 @@
 
 **An Android development desk, guided by the Northern Dipper.** Review an agent's plan and tool results in chat, watch real processes in the terminal, and inspect changes in the workspace before building or shipping them.
 
-[Latest stable APK](https://github.com/xiaozhe7772222/tianxuan/releases/latest) · [0.45.0 release notes (中文)](docs/releases/v0.45.0.md) · [Issues](https://github.com/xiaozhe7772222/tianxuan/issues) · [简体中文](README.md)
+[Latest stable APK](https://github.com/xiaozhe7772222/tianxuan/releases/latest) · [0.46.0 release notes (中文)](docs/releases/v0.46.0.md) · [Issues](https://github.com/xiaozhe7772222/tianxuan/issues) · [简体中文](README.md)
 
 **Android 10+ · ARM64 · No Root required for the basic Linux workspace**
 
@@ -16,7 +16,7 @@
 
 ## Start here
 
-1. Download the **stable ARM64 APK** and its SHA-256 file. Versions 0.44.0 and 0.45.0 stable use the same package and certificate. Older builds with a different signer cannot be updated in place; back up your workspace before switching.
+1. Download the **stable ARM64 APK** and its SHA-256 file. Versions 0.45.0 and 0.46.0 stable use the same package and certificate. Older builds with a different signer cannot be updated in place; back up your workspace before switching.
 2. In setup, download a distribution or import a trusted compatible ARM64 RootFS archive. Connecting, downloading and unpacking are separate stages; unknown file sizes are not shown as a percentage.
 3. Open a workspace and check your distribution and path in the terminal. The terminal can be used without configuring a model.
 4. To use the agent, configure your model endpoint and credentials. Start with a read-only project summary before approving any changes. Enable MCP connections and device permissions only as needed.
@@ -28,6 +28,8 @@ To ask about your documents, [import plain text or Markdown into the knowledge l
 Optional semantic search only compares vectors that match the current model and source text. Old unverified vectors fall back to lexical search until you explicitly rebuild them.
 
 ## What to expect
+
+- Model catalog errors retain actionable status information without exposing the original response body. A crash report that cannot be safely redacted is not exported to public storage.
 
 - A workspace or distribution that no longer matches is reported instead of silently substituted.
 - Re-reading an existing session window does not add extra turns. An unknown tool outcome is not counted as an ordinary failure.
@@ -50,4 +52,4 @@ Run `./gradlew architectureCheck :app:assembleDebug` (or `gradlew.bat` on Window
 - **Release engineering support:** Codex. Model, division of work and verified scope are listed in individual release notes. This does not replace author attribution or copyright notices.
 - [GPLv3 and existing copyright notices](LICENSE) · [Third-party licenses](docs/THIRD_PARTY_LICENSES.md)
 
-When filing a bug, include the TianXuan version, device and Android version, Linux distribution and reproduction steps. Remove credentials and private data from logs first.
+See the [contribution guide](https://github.com/xiaozhe7772222/tianxuan/blob/main/CONTRIBUTING.md). When filing a bug, include the TianXuan version, device and Android version, Linux distribution and reproduction steps. Remove credentials and private data from logs first.
