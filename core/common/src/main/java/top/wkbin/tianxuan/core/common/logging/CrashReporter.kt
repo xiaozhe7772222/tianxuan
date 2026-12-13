@@ -6,10 +6,13 @@ import android.os.Build
 import android.os.Environment
 import android.os.Process
 import android.provider.MediaStore
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import top.wkbin.tianxuan.core.common.files.BoundedStreamCopy
+import top.wkbin.tianxuan.core.common.text.safeTake
 
 /** Stores redacted crash reports locally; no network upload is performed. */
 class CrashReporter(
@@ -27,9 +30,22 @@ class CrashReporter(
         }
     }
 
-    fun latestReport(): String? = File(context.filesDir, REPORT_PATH)
-        .takeIf { it.isFile }
-        ?.readText()
+    fun latestReport(): String? = readRedacted(File(context.filesDir, REPORT_PATH))
+
+    private fun redact(text: String): String? = runCatching {
+        secretRedactor.redact(text).safeTake(MAX_REPORT_CHARS).takeIf { it.isNotBlank() }
+    }.getOrNull()
+
+    // Older versions could persist the original report when redaction failed.
+    // Recheck the exact bytes we will return or publish, never a reopened file.
+    private fun readRedacted(file: File): String? = runCatching {
+        if (!file.isFile) return@runCatching null
+        val bytes = ByteArrayOutputStream()
+        file.inputStream().use { BoundedStreamCopy.copy(it, bytes, maxBytes = 3L * MAX_REPORT_CHARS) }
+        val text = bytes.toByteArray().decodeToString(throwOnInvalidSequence = true)
+        if (text.length > MAX_REPORT_CHARS) return@runCatching null
+        redact(text)
+    }.getOrNull()
 
     /** Copies reports to Download/TianXuan/crash-reports after the next successful launch. */
     fun exportPendingReports(): Int {
@@ -71,9 +87,7 @@ class CrashReporter(
                 appendLine()
                 appendLine(throwable.stackTraceToString())
             }
-            val report = runCatching { secretRedactor.redact(rawReport) }
-                .getOrElse { rawReport }
-                .take(MAX_REPORT_CHARS)
+            val report = redact(rawReport) ?: "TianXuan crash report\nDetails withheld: redaction unavailable."
             val reportDir = reportDirectory().also(File::mkdirs)
             File(context.filesDir, REPORT_PATH).apply {
                 parentFile?.mkdirs()
@@ -85,6 +99,7 @@ class CrashReporter(
     }
 
     private fun exportToDownloads(report: File): Boolean = runCatching {
+        val sanitized = readRedacted(report) ?: return@runCatching false
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, report.name)
@@ -96,14 +111,15 @@ class CrashReporter(
             ?: return@runCatching false
         try {
             resolver.openOutputStream(uri, "w")?.use { output ->
-                report.inputStream().use { input -> input.copyTo(output) }
+                output.write(sanitized.toByteArray(Charsets.UTF_8))
             } ?: error("Unable to open crash report destination")
-            resolver.update(
+            val published = resolver.update(
                 uri,
                 ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) },
                 null,
                 null,
             )
+            check(published == 1) { "Crash report publication was not confirmed" }
             true
         } catch (error: Throwable) {
             resolver.delete(uri, null, null)
