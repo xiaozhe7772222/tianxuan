@@ -575,3 +575,22 @@ flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/line_f
 ```
 
 同一用例 UI-27 为 0/1（退出码 1），UI-28 为 1/1（退出码 0）。再与已有行跳转、行索引和 LF 坐标的 24 项逐名复测，共 25 项通过。仅涉及这一类弹窗的 Flutter 合成事件，不是宿主存储、实体键盘或设备验收。
+
+## UI-29：放大后在短窗内保留一个完整正文行
+
+对照 UI-28（`6da8dd32a729d72218cdb6bccd8c403d2470dc78`）。独立的 Flutter 合成用例以 `Scaffold`、`SafeArea` 和 48dp 的替代底栏包住 IDE，内存端口列出示例目录和 `README.md`。这不是整应用或 Android 实机复现。
+
+1. 在逻辑尺寸 840×400、像素比 1、文字缩放 1.6 的窗口点开 `README.md`，通过“编辑器选项”将 13sp 放大到 14sp，双指放大到 28sp，输入 `A`。
+2. 模拟底部输入法占 304dp，工作台剩 96dp。UI-28 的编辑栏和分隔占了 49dp，正文容器只剩 47dp。实测 `RenderEditable` 高 39dp，行高 69dp，`A` 对应的选区矩形纵坐标 12.1–69.0，超出硬裁切边界。焦点、缓冲区、正文和选区未丢失，只有一次读取、没有写入。
+3. UI-29 用正文相同的字体与系统缩放测一行高度，不扫描草稿。优先减少纵向留白，仍放不下整行才把标签和操作移到右侧。按编辑区可用宽度排成两列或四列，窄栏上下滚动可找到查找和关闭，放弃修改在选项菜单里。编辑器节点仍是原节点，不缩小字号或系统文字。复测行高不超过正文视口，选区矩形完整落在纵向范围内。
+
+新增 9 项对照：五组宽度与文字倍率（320/1.6、600/2.0、840/2.0、960/1.6、1280/2.0）从 400dp 高进入 96dp 再展开；保留反向选区、28sp 和缩放值，明确点保存才写回一次。另测仅减留白、行高阈值与项目栏切换、窄栏滚动进入并退出查找、通过菜单恢复字号。该策略只覆盖文件就绪且没有打开查找栏或错误提示的普通编辑态。剩余总高度不足一行时不承诺完整显示，不据此推断真实输入法、系统字体或其他界面均无裁切。
+
+在准备好依赖的 UI-28 副本只加入 `test/zoom_line_test.dart`（SHA-256：`cf20566e8f1c2ccf2e16d02defa7620258a7794163c510b432c55c13dd83d75d`）。第一条在旧、新包分别执行，第二条仅在新包执行：
+
+```sh
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/zoom_line_test.dart
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/zoom_line_test.dart test/zoom_layout_test.dart test/short_layout_test.dart test/editor_layout_test.dart test/display_menu_input_test.dart test/display_menu_stale_test.dart test/editor_toolbar_input_test.dart test/editor_toolbar_stale_test.dart test/ide_shell_test.dart
+```
+
+同一新增红测 UI-28 为 0/1（退出码 1），UI-29 为 1/1（退出码 0）。连同 9 项新增对照和 82 项逐名核对的既有回归，专项共 92 项通过，不重复计数。这个红测不在之前 0.1.11 源候选的 528 项中，也没有回写旧候选。
