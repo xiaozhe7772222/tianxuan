@@ -96,9 +96,11 @@ export function ContextPane({
   return (
     <aside className="context-pane">
       <div className="mobile-context-header">
-        <button className="appbar-icon" type="button" aria-label="打开对话列表" onClick={onOpenConversations}>
-          <Icon name="menu" size={20} />
-        </button>
+        {workspacePreview ? <span aria-hidden="true" /> : (
+          <button className="appbar-icon" type="button" aria-label="打开对话列表" onClick={onOpenConversations}>
+            <Icon name="menu" size={20} />
+          </button>
+        )}
         <strong>Linux 工作区</strong>
         <span />
       </div>
@@ -107,9 +109,13 @@ export function ContextPane({
         <header className="context-header">
           <div>
             <strong>Linux 工作区</strong>
-            <button className="path-button" type="button" title={workspacePath} onClick={onWorkspacePath}>
-              {workspacePath || "/workspace"}
-            </button>
+            {workspacePreview ? (
+              <span className="preview-directory">{workspacePath || "/workspace"}</span>
+            ) : (
+              <button className="path-button" type="button" title={workspacePath} onClick={onWorkspacePath}>
+                {workspacePath || "/workspace"}
+              </button>
+            )}
           </div>
           <div className="header-actions">
             {!workspacePreview && workspaceFilePath && !workspaceTargetLost && (
@@ -117,7 +123,13 @@ export function ContextPane({
                 <Icon name="download" size={15} /><span>下载</span>
               </a>
             )}
-            <button className="quiet-button" type="button" onClick={onWorkspaceRefresh}>
+            <button
+              className="quiet-button"
+              type="button"
+              aria-label={workspacePreview ? "刷新预览" : undefined}
+              disabled={Boolean(workspacePreview)}
+              onClick={workspacePreview ? undefined : onWorkspaceRefresh}
+            >
               <Icon name="refresh" size={14} /><span>刷新</span>
             </button>
             {!workspacePreview && (
@@ -159,8 +171,8 @@ export function ContextPane({
             <div key="preview" className="workspace-editor-wrap">
               <div className="workspace-editor-heading">
                 {"issue" in workspacePreview
-                  ? <div id="workspace-preview-note" className="workspace-file-issue" role="alert">只读预览：{workspacePreview.issue}</div>
-                  : <p id="workspace-preview-note" role="status">{workspacePreview.caption}</p>}
+                  ? <div id="workspace-preview-note" className="workspace-file-issue" aria-atomic="true" role="alert">只读预览：{workspacePreview.issue}</div>
+                  : <p id="workspace-preview-note" aria-atomic="true" role="status">{workspacePreview.caption}</p>}
               </div>
               <textarea
                 id="workspace-editor"

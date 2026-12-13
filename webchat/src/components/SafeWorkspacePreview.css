@@ -1,0 +1,57 @@
+/* Imported only by the standalone preview. Keep the normal editor unchanged. */
+.safe-workspace-preview,
+.safe-workspace-preview .context-header > div,
+.safe-workspace-preview .workspace-editor-wrap {
+  min-width: 0;
+}
+
+.safe-workspace-preview .preview-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.safe-workspace-preview .preview-heading h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.safe-workspace-preview .preview-heading button,
+.safe-workspace-preview .header-actions button {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  font-size: 0.875rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.safe-workspace-preview .context-header {
+  flex-wrap: wrap;
+}
+
+.safe-workspace-preview .preview-directory,
+.safe-workspace-preview #workspace-preview-note {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: visible;
+  text-overflow: clip;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.safe-workspace-preview .workspace-editor-wrap {
+  grid-template-rows: auto minmax(5rem, 1fr) auto;
+  overflow: auto;
+}
+
+.safe-workspace-preview button:focus-visible,
+.safe-workspace-preview #workspace-editor:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}

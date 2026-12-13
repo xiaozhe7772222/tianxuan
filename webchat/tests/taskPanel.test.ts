@@ -20,6 +20,7 @@ const nodeRequire = createRequire(import.meta.url);
 const modules = new Map<string, any>();
 function load(name: string): any {
   if (name === "react" || name === "react/jsx-runtime") return nodeRequire(name);
+  if (name === "./SafeWorkspacePreview.css") return {}; // CSS rules are checked separately.
   if (modules.has(name)) return modules.get(name);
   const fileName = name.startsWith("../") ? name.slice(3) + ".ts" : "components/" + name.slice(2) + ".tsx";
   const file = name === "./api" ? "api.ts" : fileName;
@@ -1290,9 +1291,11 @@ function mountedPreview(entries: readonly WorkspacePreviewEntry[]) {
   component.setState = (update: object) => { component.state = { ...component.state, ...update }; };
   function render() {
     const tree = component.render();
-    const [toggle, child] = tree.props.children;
+    const [heading, child] = tree.props.children;
+    const toggle = heading.type === "button" ? heading : heading.props.children.find((item: any) => item?.type === "button");
+    if (toggle.props.ref) toggle.props.ref.current = events.trigger;
     const controls = child && workspaceControls(child.type(child.props));
-    return { toggle, controls, markup: renderToStaticMarkup(tree) };
+    return { toggle, controls, keyboard: tree.props.onKeyDown, markup: renderToStaticMarkup(tree) };
   }
   return {
     ...events, render,
@@ -1410,4 +1413,111 @@ test("safe preview: replacing a source or unmounting disarms a pending reader an
       instance.unmount();
     }
   }
+});
+
+function previewKey(instance: ReturnType<typeof mountedPreview>, extra: object = {}) {
+  const { panel, document } = instance.surface;
+  let prevented = 0;
+  let stopped = 0;
+  instance.render().keyboard?.({
+    key: "Escape", currentTarget: panel, target: document.activeElement,
+    nativeEvent: { isComposing: false, keyCode: 27 },
+    preventDefault() { prevented++; }, stopPropagation() { stopped++; }, ...extra,
+  });
+  return [prevented, stopped];
+}
+
+test("preview access: Escape exits a focused preview once and returns focus to the stable trigger", async () => {
+  const source = previewSource(new TextEncoder().encode("visible text"));
+  const instance = mountedPreview([previewEntry("a", async () => source.access)]);
+  const { document } = instance.surface;
+  document.activeElement = instance.trigger;
+  assert.deepEqual(previewKey(instance), [0, 0]);
+  instance.render().toggle.props.onClick();
+  document.activeElement = instance.inside;
+  await instance.render().controls.rows[0].props.onClick();
+  assert.deepEqual(instance.focusCalls, []);
+  assert.deepEqual(previewKey(instance), [1, 1]);
+  assert.equal(document.activeElement, instance.trigger);
+  assert.deepEqual(instance.focusCalls, [true]);
+  assert.doesNotMatch(instance.render().markup, /visible text|workspace-panel|aria-keyshortcuts/);
+  assert.deepEqual(previewKey(instance), [0, 0]);
+  instance.render().toggle.props.onClick();
+  assert.deepEqual(previewKey(instance), [1, 1]);
+  assert.deepEqual(instance.focusCalls, [true]);
+  instance.unmount();
+});
+
+test("preview access: no global shortcut, composition, modified, repeated, consumed or stale Escape", () => {
+  const instance = mountedPreview([]);
+  instance.render().toggle.props.onClick();
+  instance.surface.document.activeElement = instance.inside;
+  for (const extra of [
+    { key: "Enter" }, { key: "Tab" }, { altKey: true }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true },
+    { repeat: true }, { defaultPrevented: true }, { nativeEvent: { isComposing: true } },
+    { nativeEvent: { keyCode: 229 } }, { target: new EventTarget() },
+  ]) assert.deepEqual(previewKey(instance, extra), [0, 0]);
+  instance.surface.document.activeElement = new EventTarget();
+  assert.deepEqual(previewKey(instance), [0, 0]);
+  assert.match(instance.render().markup, /退出只读预览/);
+  assert.equal(getEventListeners(instance.surface.page, "keydown").length, 0);
+  instance.focus(false);
+  assert.deepEqual(instance.focusCalls, []);
+  assert.doesNotMatch(instance.render().markup, /workspace-panel/);
+  instance.unmount();
+});
+
+test("preview access: a pending read relinquishing focus during Escape does not take it back", async () => {
+  const delayed = Promise.withResolvers<PreviewAccess>();
+  const elsewhere = new EventTarget();
+  const instance = mountedPreview([{
+    row: previewRow("a"), acquire(signal) {
+      signal.addEventListener("abort", () => { instance.surface.document.activeElement = elsewhere; });
+      return delayed.promise;
+    },
+  }]);
+  instance.render().toggle.props.onClick();
+  instance.surface.document.activeElement = instance.inside;
+  const pending = instance.render().controls.rows[0].props.onClick();
+  assert.deepEqual(previewKey(instance), [1, 1]);
+  delayed.resolve({ kind: "denied" });
+  await pending;
+  assert.equal(instance.surface.document.activeElement, elsewhere);
+  assert.deepEqual(instance.focusCalls, []);
+  assert.doesNotMatch(instance.render().markup, /workspace-panel|没有读取权限/);
+  instance.unmount();
+});
+
+test("preview access: a named heading, keyboard hint and atomic note preserve long labels and the empty verdict", async () => {
+  const source = previewSource(new Uint8Array());
+  const name = " A  B<&" + "文".repeat(72);
+  const instance = mountedPreview([previewEntry(name, async () => source.access)]);
+  assert.match(instance.render().markup, /<h2[^>]*>工作区只读预览<\/h2>/);
+  instance.render().toggle.props.onClick();
+  assert.match(instance.render().markup, /aria-keyshortcuts="Escape"/);
+  await instance.render().controls.rows[0].props.onClick();
+  const { markup } = instance.render();
+  assert.match(markup, /id="workspace-preview-note"[^>]*aria-atomic="true"[^>]*role="status"/);
+  assert.ok(markup.includes("只读预览： A  B&lt;&amp;" + "文".repeat(72) + "（空文件）。不可编辑、保存或下载。"));
+  assert.match(markup, /aria-label="只读预览正文" aria-describedby="workspace-preview-note"/);
+  assert.doesNotMatch(markup, /autofocus|aria-modal|role="dialog"/i);
+  instance.unmount();
+});
+
+test("preview access: narrow icon and path are not anonymous controls, and scoped status rules can wrap", async () => {
+  const instance = mountedPreview([previewEntry("a", async () => ({ kind: "denied" }))]);
+  instance.render().toggle.props.onClick();
+  await instance.render().controls.rows[0].props.onClick();
+  const { markup } = instance.render();
+  assert.match(markup, /<button[^>]*aria-label="[^"]*预览[^"]*"[^>]*disabled/);
+  assert.doesNotMatch(markup, /<button[^>]*class="path-button"|打开对话列表/);
+  assert.match(markup, /id="workspace-preview-note"[^>]*aria-atomic="true"[^>]*role="alert"/);
+  const css = readFileSync(new URL("../src/components/SafeWorkspacePreview.css", import.meta.url), "utf8");
+  const note = css.split(".safe-workspace-preview #workspace-preview-note {")[1].split("}")[0];
+  assert.match(note, /white-space:\s*pre-wrap/);
+  assert.match(note, /overflow-wrap:\s*anywhere/);
+  assert.match(note, /text-overflow:\s*clip/);
+  assert.match(css, /\.safe-workspace-preview \.preview-heading\s*\{[^}]*flex-wrap:\s*wrap/);
+  assert.match(css, /\.safe-workspace-preview #workspace-editor:focus-visible\s*\{[^}]*outline:/);
+  instance.unmount();
 });
