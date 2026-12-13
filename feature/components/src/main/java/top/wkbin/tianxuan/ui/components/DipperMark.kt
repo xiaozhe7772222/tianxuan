@@ -25,7 +25,7 @@ private val dipper = listOf(
 
 /** Decorative mark. Labels and actions live in the surrounding UI, not the tiny stars. */
 @Composable
-fun TianXuanDipperMark(modifier: Modifier = Modifier, highlighted: BeiDou? = null) {
+fun TianXuanDipperMark(modifier: Modifier = Modifier, highlightedGate: String? = null) {
     val ink = MaterialTheme.colorScheme.primary
     val accent = MaterialTheme.colorScheme.tertiary
     Canvas(modifier.size(width = 104.dp, height = 48.dp)) {
@@ -41,7 +41,7 @@ fun TianXuanDipperMark(modifier: Modifier = Modifier, highlighted: BeiDou? = nul
             }
             drawLine(line, dipper[3].second, dipper.first().second, 1.3f, StrokeCap.Round)
             for ((gate, point) in dipper) {
-                val selected = gate == highlighted
+                val selected = gate.gateKey == highlightedGate
                 val color = if (selected) accent else ink
                 drawCircle(color.copy(alpha = 0.14f), if (selected) 7f else 5f, point)
                 drawCircle(color, if (selected) 3.4f else 2.3f, point)
