@@ -232,3 +232,41 @@ node tools/sse-audit-fixture.mjs | diff -u tests/fixtures/sse-audit.tsv -
 ```
 
 Rust 1.85.1。脚本固定 R16–R18 三份合成输入的 SHA-256，独立重算 7+4+5 个场景的 [258 条逐帧坐标和类别](tests/fixtures/sse-audit.tsv)。7 个测试另含错误后继续诊断、混合协议与冲突状态、跨段上限、非 ASCII 坐标及末行无换行等回归。
+
+## R20 · 历史消息顺序与工具结果来源
+
+`ProviderClient.kt:728–811` 定义了 3 个数据类和 `sanitizeApiTranscript`。普通与流式入口分别在 1022、1056 行先整理历史，然后才选择协议。`ProviderToolVisibilityMatrixTest.kt:254–261` 也先整理再分流。此处只转换内存里的历史记录，不进行协议选择、请求组装、权限判断、网络发送或工具执行。
+
+| 原字段 | Rust 对应与约束 |
+| --- | --- |
+| ApiMessage.role | role，必填；大小写敏感，只精确识别 assistant 和 tool。 |
+| content | content，可空正文。仅转写异常结果时将 null 内容当空串。 |
+| reasoning_content | reasoning_content，缺省 None；透传消息保持不变。 |
+| tool_calls | tool_calls，缺省 None，区分 None 和 Some(空列表)。 |
+| tool_call_id | tool_call_id，缺省 None；参与匹配前以空串代替 null，不 trim。 |
+| imageUrls | image_urls，缺省空列表，保留顺序与重复项。 |
+| ApiToolCall.id | id，必填；此函数不生成、清洗或截断 ID。 |
+| type | r#type，默认 function；原有其他类型照传。 |
+| function | function，嵌套必填对象。 |
+| ApiFunctionCall.name | name，必填字符串，不触发工具查找。 |
+| arguments | arguments，必填字符串；既不解析也不重新编码。 |
+
+`transcript::sanitize_v0460` 借用透传行，只有补位和转写行需要新建。与旧版相同：
+
+1. 每个带非空调用列表的 assistant 先结束上一组，再按首次出现顺序登记新 ID。重复调用仍留在原列表，但每个 ID 只待收一次。
+2. 结果 ID 非空且尚在待收集合中，原样保留并移除对应 ID。空白串是有效匹配键；空串不匹配，即便待收集合包含空串。
+3. 孤立、晚到、重复或无 ID 的 tool 转写为带原文前缀的 user 文本，其他字段回到默认值。此分支**不清空其余待收 ID**。
+4. 其他角色、无调用的 assistant 和输入结束都会按首次出现顺序为缺失项补 tool 消息。补位只设 role、content 和 tool_call_id，不再次发起工具调用。
+
+**旧版的邻接反例。** assistant(a,b,c) 后依次收到 a、重复 a、b。重复 a 被转写成 user，此时 b 与补位 c 在输出上已和原 assistant 隔开。R20 保留这个旧行为，没有声称原版总能修好。另增只读来源标记 Retained / MatchedTool / RewrittenTool / MissingTool（原输入下标、所属 assistant 下标、首个匹配调用下标，均从 0 起）；`detached_tool_indices` 单独报告输出中断开归属的结果下标。转写成 user 的工具输出不是用户指令，来源标记不能提供授权，未断开也不证明消息合法。
+
+### 离线 JVM 差分
+
+```sh
+cargo test --locked --offline --test transcript
+node tools/transcript-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/transcript.tsv -
+```
+
+使用 Rust 1.85.1、Node 24.24.0、OpenJDK 21、Gradle 9.5.0 的本地 lib 目录（Kotlin 编译器 2.3.20，不启动 Gradle）。脚本先固定 3 个 Kotlin Git blob 及 8 个 jar 的摘要，再隔离编译未改的 DTO 和原函数。原 6 个 TranscriptSanitizerTest 测试体以本地断言和记录包装器运行，不依赖 JUnit；并调用原测试的邻接谓词检查全部有界序列。没有构建或运行整个应用、可见性矩阵的模拟 HTTP 或实际模型。
+
+[固定差分记录](tests/fixtures/transcript.tsv)逐项保留 6 例全部输入、输出、11 个合成消息和矩阵摘要。长度 0 到 4，按输入列表顺序逐层枚举全部 1、11、121、1,331、14,641 条序列，共 16,105 条。每个长度按顺序对完整输出字段数组的 UTF-8 JSON 加 LF 求 SHA-256。Rust 与 JVM 各长度摘要一致，按旧版邻接断言失败的序列数分别为 0、0、9、222、3,724，合计 3,955。**只代表该有限输入空间，不是生产出错率。** 7 个 Rust 测试还核对借用语义、重写默认值、空/空白 ID、跨组重置和断开下标。

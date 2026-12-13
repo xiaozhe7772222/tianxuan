@@ -17,3 +17,4 @@ pub mod replay;
 pub mod status;
 pub mod task;
 pub mod tool;
+pub mod transcript;
