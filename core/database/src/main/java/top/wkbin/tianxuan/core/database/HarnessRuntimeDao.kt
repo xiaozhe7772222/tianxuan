@@ -34,6 +34,9 @@ interface HarnessRuntimeDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertUsage(usage: HarnessUsageEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertLaneIfMissing(lane: HarnessLaneEntity): Long
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertLane(lane: HarnessLaneEntity)
 
@@ -242,8 +245,17 @@ interface HarnessRuntimeDao {
     @Query("DELETE FROM harness_operations WHERE id = :operationId")
     suspend fun deleteOperation(operationId: String)
 
-    @Query("DELETE FROM harness_queue_items WHERE operationId = :operationId")
-    suspend fun deleteOperationQueue(operationId: String)
+    // A queued new turn belongs to the session, not to the operation it was entered during.
+    // Older builds associated NEXT_RUN with that operation. Detach these rows atomically
+    // before cleaning up its steering/follow-up instructions (TaiXu v1.18 queue lifecycle).
+    @Query("UPDATE harness_queue_items SET operationId = NULL WHERE sessionId = :sessionId AND laneName = :laneName AND operationId = :operationId AND queueType = 'next_run'")
+    suspend fun detachNextRunQueue(sessionId: String, laneName: String, operationId: String)
+
+    @Query("DELETE FROM harness_queue_items WHERE sessionId = :sessionId AND laneName = :laneName AND operationId = :operationId AND queueType != 'next_run'")
+    suspend fun deleteOperationQueue(sessionId: String, laneName: String, operationId: String)
+
+    @Query("DELETE FROM harness_queue_items WHERE id = :itemId AND sessionId = :sessionId AND laneName = :laneName AND (:type IS NULL OR queueType = :type)")
+    suspend fun claimQueueItem(itemId: String, sessionId: String, laneName: String, type: String?): Int
 
     @Query("DELETE FROM harness_entries WHERE sessionId = :sessionId")
     suspend fun deleteSessionEntries(sessionId: String)
@@ -277,10 +289,40 @@ interface HarnessRuntimeDao {
         lane: HarnessLaneEntity,
         operation: HarnessOperationEntity,
     ) {
-        insertEntryOrThrow(entry)
-        deleteQueueItem(queueItemId)
-        upsertOperation(operation)
-        upsertLane(lane)
+        check(claimQueueItem(queueItemId, lane.sessionId, lane.name, "next_run") == 1) {
+            "Queued prompt is no longer available on this lane"
+        }
+        acceptOperation(entry, lane, operation)
+    }
+
+    @Transaction
+    suspend fun takeOverRun(
+        expected: HarnessLaneEntity,
+        previousResult: HarnessLaneResultEntity?,
+        lane: HarnessLaneEntity,
+        operation: HarnessOperationEntity,
+        entry: HarnessEntryEntity?,
+        queueItemId: String?,
+    ) {
+        require(expected.sessionId == lane.sessionId && expected.name == lane.name)
+        require(operation.id == lane.currentOperationId && operation.sessionId == lane.sessionId &&
+            operation.laneName == lane.name && operation.startLeafId == expected.leafId)
+        require(queueItemId == null || entry != null)
+        if (entry == null) require(lane.leafId == expected.leafId)
+        else require(entry.sessionId == lane.sessionId && entry.parentId == expected.leafId && entry.id == lane.leafId)
+        check(findLane(lane.sessionId, lane.name) == expected) { "Lane changed during admission" }
+        check(findOperation(operation.id) == null) { "Operation already exists" }
+        val previous = expected.currentOperationId?.let { findOperation(it) }
+            ?.takeIf { it.sessionId == expected.sessionId && it.laneName == expected.name }
+        check(previous?.id == previousResult?.operationId) { "Takeover result does not match the old owner" }
+        if (previousResult != null) {
+            finishOperation(previousResult, expected.copy(currentOperationId = null, updatedAt = lane.updatedAt))
+        }
+        when {
+            entry == null -> beginOperation(lane, operation)
+            queueItemId == null -> acceptOperation(entry, lane, operation)
+            else -> acceptQueuedOperation(queueItemId, entry, lane, operation)
+        }
     }
 
     @Transaction
@@ -290,39 +332,64 @@ interface HarnessRuntimeDao {
     }
 
     @Transaction
+    suspend fun saveCurrentOperation(operation: HarnessOperationEntity) {
+        // Never revive a finished operation from a snapshot read before cancel/takeover.
+        val owner = findLane(operation.sessionId, operation.laneName)?.currentOperationId
+        val stored = findOperation(operation.id)
+        check(owner == operation.id && stored?.sessionId == operation.sessionId && stored.laneName == operation.laneName) {
+            "Stale operation for lane ${operation.laneName}"
+        }
+        upsertOperation(operation)
+    }
+
+    @Transaction
     suspend fun settleEffect(entry: HarnessEntryEntity?, usage: HarnessUsageEntity?, operation: HarnessOperationEntity, lane: HarnessLaneEntity) {
         // 调用方读取 lane 后，取消或新运行可能已接管。必须在同一写事务内复核，避免旧结果复活旧操作。
+        val current = findLane(lane.sessionId, lane.name)
         check(
             operation.sessionId == lane.sessionId && operation.laneName == lane.name &&
-                lane.currentOperationId == operation.id &&
-                findLane(lane.sessionId, lane.name)?.currentOperationId == operation.id
+                lane.currentOperationId == operation.id && current?.currentOperationId == operation.id &&
+                (if (entry == null) lane.leafId == current.leafId else
+                    entry.sessionId == lane.sessionId && entry.parentId == current.leafId && lane.leafId == entry.id) &&
+                (usage == null || (usage.operationId == operation.id && usage.sessionId == lane.sessionId))
         ) { "Stale effect for lane ${lane.name}" }
         if (entry != null) insertEntryOrThrow(entry)
         if (usage != null) insertUsage(usage)
-        upsertOperation(operation)
+        saveCurrentOperation(operation)
         upsertLane(lane)
     }
 
     @Transaction
     suspend fun finishOperation(result: HarnessLaneResultEntity, lane: HarnessLaneEntity) {
-        deleteOperationQueue(result.operationId)
+        require(result.sessionId == lane.sessionId && result.laneName == lane.name)
+        val operation = findOperation(result.operationId) ?: return
+        check(operation.sessionId == lane.sessionId && operation.laneName == lane.name) {
+            "Refusing to finish another lane's operation"
+        }
+        detachNextRunQueue(lane.sessionId, lane.name, result.operationId)
+        deleteOperationQueue(lane.sessionId, lane.name, result.operationId)
         deleteOperation(result.operationId)
-        upsertLaneResult(result)
-        // A later run may have claimed this lane since the caller read its snapshot.
-        clearLaneOperationIfCurrent(lane.sessionId, lane.name, result.operationId, lane.updatedAt, lane.faulted)
+        // A stale finalizer may clean its own row, never publish over a newer lane result.
+        if (clearLaneOperationIfCurrent(lane.sessionId, lane.name, result.operationId, lane.updatedAt, lane.faulted) == 1) {
+            upsertLaneResult(result)
+        }
     }
 
     @Transaction
     suspend fun consumeQueueItem(itemId: String, entry: HarnessEntryEntity, lane: HarnessLaneEntity) {
-        insertEntryOrThrow(entry)
-        deleteQueueItem(itemId)
-        upsertLane(lane)
+        check(claimQueueItem(itemId, lane.sessionId, lane.name, null) == 1) {
+            "Queued prompt is no longer available on this lane"
+        }
+        appendEntry(entry, lane)
     }
 
     @Transaction
     suspend fun appendEntry(entry: HarnessEntryEntity, lane: HarnessLaneEntity) {
         val current = findLane(lane.sessionId, lane.name)
-        check(current?.leafId == entry.parentId) { "Lane ${lane.name} moved while appending ${entry.id}" }
+        check(current != null && current.leafId == entry.parentId && current.currentOperationId == lane.currentOperationId) {
+            "Lane ${lane.name} moved while appending ${entry.id}"
+        }
+        require(entry.sessionId == lane.sessionId && lane.leafId == entry.id)
         insertEntryOrThrow(entry)
         upsertLane(lane)
     }

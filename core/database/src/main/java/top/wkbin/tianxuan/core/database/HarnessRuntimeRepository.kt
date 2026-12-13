@@ -47,6 +47,18 @@ interface HarnessRuntimeRepository {
     suspend fun listActiveOperations(sessionId: String): List<HarnessOperationEntity>
     suspend fun acceptOperation(entry: HarnessEntryEntity, lane: HarnessLaneEntity, operation: HarnessOperationEntity)
     suspend fun acceptQueuedOperation(queueItemId: String, entry: HarnessEntryEntity, lane: HarnessLaneEntity, operation: HarnessOperationEntity)
+    /** Atomic admission: close the old operation and claim any queued prompt in the same transaction. */
+    suspend fun takeOverRun(
+        expected: HarnessLaneEntity,
+        previousResult: HarnessLaneResultEntity?,
+        lane: HarnessLaneEntity,
+        operation: HarnessOperationEntity,
+        entry: HarnessEntryEntity?,
+        queueItemId: String?,
+    ) {
+        error("Atomic run takeover unsupported")
+    }
+
     suspend fun beginOperation(lane: HarnessLaneEntity, operation: HarnessOperationEntity)
     suspend fun saveOperation(operation: HarnessOperationEntity)
     suspend fun settleEffect(entry: HarnessEntryEntity?, usage: HarnessUsageEntity?, operation: HarnessOperationEntity, lane: HarnessLaneEntity)
@@ -90,8 +102,8 @@ class RoomHarnessRuntimeRepository(
             leafId = atEntryId,
             updatedAt = System.currentTimeMillis(),
         )
-        dao.upsertLane(lane)
-        return lane
+        if (dao.insertLaneIfMissing(lane) != -1L) return lane
+        return checkNotNull(dao.findLane(sessionId, laneName)) { "Lane removed while being initialized" }
     }
 
     override suspend fun findLane(sessionId: String, laneName: String) = dao.findLane(sessionId, laneName)
@@ -190,7 +202,9 @@ class RoomHarnessRuntimeRepository(
 
     override suspend fun clearLaneOperation(sessionId: String, laneName: String) {
         val lane = dao.findLane(sessionId, laneName) ?: return
-        dao.upsertLane(lane.copy(currentOperationId = null, updatedAt = System.currentTimeMillis()))
+        dao.clearLaneOperationIfCurrent(
+            sessionId, laneName, lane.currentOperationId ?: return, System.currentTimeMillis(), lane.faulted,
+        )
     }
 
     override suspend fun findOperation(operationId: String) = dao.findOperation(operationId)
@@ -217,9 +231,23 @@ class RoomHarnessRuntimeRepository(
         dao.acceptQueuedOperation(queueItemId, sanitized, updatedLane, operation)
     }
 
+    override suspend fun takeOverRun(
+        expected: HarnessLaneEntity,
+        previousResult: HarnessLaneResultEntity?,
+        lane: HarnessLaneEntity,
+        operation: HarnessOperationEntity,
+        entry: HarnessEntryEntity?,
+        queueItemId: String?,
+    ) {
+        require(entry == null || lane.leafId == entry.id)
+        val unique = entry?.let { ensureUniqueStorageEntry(it) }
+        val next = if (unique == null) lane else lane.copy(leafId = unique.id)
+        dao.takeOverRun(expected, previousResult, next, operation, unique?.let(::sanitizeForStorage), queueItemId)
+    }
+
     override suspend fun beginOperation(lane: HarnessLaneEntity, operation: HarnessOperationEntity) =
         dao.beginOperation(lane, operation)
-    override suspend fun saveOperation(operation: HarnessOperationEntity) = dao.upsertOperation(operation)
+    override suspend fun saveOperation(operation: HarnessOperationEntity) = dao.saveCurrentOperation(operation)
     override suspend fun settleEffect(entry: HarnessEntryEntity?, usage: HarnessUsageEntity?, operation: HarnessOperationEntity, lane: HarnessLaneEntity) {
         val uniqueEntry = entry?.let { ensureUniqueStorageEntry(it) }
         val sanitized = uniqueEntry?.let(::sanitizeForStorage)

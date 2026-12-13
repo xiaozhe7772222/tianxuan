@@ -125,6 +125,92 @@ class HarnessRuntimeRepositoryIntegrationTest {
     }
 
     @Test
+    fun `finishing a run preserves legacy next turn messages but clears its steering prompts`() = runBlocking {
+        val session = "old-queue"
+        val old = operation("previous", session)
+        val active = lane(session, currentOperationId = old.id)
+        repository.beginOperation(active, old)
+        val pending = HarnessQueueItemEntity("next", session, "main", old.id, "next_run", 1L, "{}")
+        repository.enqueue(pending)
+        repository.enqueue(pending.copy(id = "steer", queueType = "steer"))
+        repository.enqueue(pending.copy(id = "follow", queueType = "follow_up"))
+
+        repository.finishOperation(
+            HarnessLaneResultEntity(session, "main", old.id, "completed", null, null, 2L),
+            active.copy(currentOperationId = null),
+        )
+        assertEquals(listOf(pending.copy(operationId = null)), repository.listAllQueues(session, "main"))
+    }
+
+    @Test
+    fun `a withdrawn or foreign queued message cannot take over an existing run`() = runBlocking {
+        val session = "queue-rollback"
+        val old = operation("previous", session)
+        val active = lane(session, currentOperationId = old.id)
+        repository.beginOperation(active, old)
+        val pending = HarnessQueueItemEntity("next", session, "main", old.id, "next_run", 1L, "{}")
+        val other = pending.copy(id = "elsewhere", sessionId = "other", operationId = null)
+        repository.enqueue(pending)
+        repository.enqueue(other)
+        val replacement = operation("replacement", session)
+        val target = active.copy(leafId = "accepted", currentOperationId = replacement.id)
+        suspend fun admit(queueId: String) {
+            repository.takeOverRun(
+                active,
+                HarnessLaneResultEntity(session, "main", old.id, "aborted", null, null, 2L),
+                target, replacement, entry("accepted", session, null), queueId,
+            )
+        }
+
+        for (id in listOf("withdrawn", other.id)) {
+            assertTrue(runCatching { admit(id) }.exceptionOrNull() is IllegalStateException)
+            assertEquals(active, repository.findLane(session, "main"))
+            assertEquals(old, repository.findOperation(old.id))
+            assertNull(repository.findOperation(replacement.id))
+            assertTrue(repository.listEntries(session).isEmpty())
+            assertEquals(listOf(pending), repository.listAllQueues(session, "main"))
+            assertEquals(listOf(other), repository.listAllQueues("other", "main"))
+        }
+
+        admit(pending.id)
+        assertNull(repository.findOperation(old.id))
+        assertEquals(target, repository.findLane(session, "main"))
+        assertTrue(repository.listAllQueues(session, "main").isEmpty())
+        val duplicate = runCatching {
+            repository.consumeQueued(pending.id, entry("duplicate", session, "accepted"), target.copy(leafId = "duplicate"))
+        }
+        assertTrue(duplicate.exceptionOrNull() is IllegalStateException)
+        assertEquals(listOf("accepted"), repository.listEntries(session).map { it.id })
+    }
+
+    @Test
+    fun `stale checkpoints and effects do not overwrite a new owner or a newer leaf`() = runBlocking {
+        val session = "stale-checkpoint"
+        val previous = operation("previous", session)
+        val active = operation("new", session)
+        val current = lane(session, leafId = "first", currentOperationId = active.id)
+        dao.upsertOperation(previous)
+        repository.acceptOperation(entry("first", session, null), current, active)
+        val stale = runCatching { repository.saveOperation(previous.copy(status = "suspended")) }
+        assertTrue(stale.exceptionOrNull() is IllegalStateException)
+        val effect = runCatching {
+            repository.settleEffect(entry("second", session, null), null, active, current.copy(leafId = "second"))
+        }
+        assertTrue(effect.exceptionOrNull() is IllegalStateException)
+        val foreign = runCatching {
+            repository.finishOperation(
+                HarnessLaneResultEntity("other", "main", active.id, "aborted", null, null, 2L),
+                lane("other"),
+            )
+        }
+        assertTrue(foreign.exceptionOrNull() is IllegalStateException)
+        assertEquals(active, repository.findOperation(active.id))
+        assertEquals(previous, repository.findOperation(previous.id))
+        assertEquals(current, repository.findLane(session, "main"))
+        assertEquals(listOf("first"), repository.listEntries(session).map { it.id })
+    }
+
+    @Test
     fun `appendToLane rebases concurrent stale leaf writes into a chain`() = runBlocking {
         val sessionId = "s2"
         repository.ensureLane(sessionId, "main")
