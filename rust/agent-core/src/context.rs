@@ -1,6 +1,7 @@
 //! v0.46.0 local context metadata. This is the historical fallback table,
 //! not a claim about live providers or an instruction to fetch a catalog.
 mod jvm_letters;
+pub mod schema;
 pub mod tokens;
 use crate::task::jvm_whitespace;
 

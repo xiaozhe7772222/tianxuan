@@ -42,3 +42,26 @@ node tools/token-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tes
 ```
 
 固定 6 个 Kotlin blob 与 8 个本地 jar。运行旧版 CJK 全角标点测试体；脚本同时校验 [字符表](src/context/jvm_letters.rs)，传入 --rust-table 可单独重建。[差分记录](tests/fixtures/tokens.tsv)包括每个 UTF-16 单元重复 36 次和末尾追加 z 的两种场景，共 131,072 次 JVM 与 Rust 计数的顺序摘要；另测 105 个文本输入、11 个消息输入，以及 5 组消息 × 5 种 schema 数值 × 12 种窗口 × 7 种配置 × 4 种默认值，共 8,400 组输出预算。Rust 1.85.1，8 个测试。未调用厂商服务、工具、实时限额或设备。
+
+## R27 · 独立工具定义预算核对
+
+仅计数，不注册任何工具、不建立权限、不运行定义中的内容。静态原文不进入 Rust 库、已提交测试表或报告。
+
+| 固定源码 | 核对内容 |
+| --- | --- |
+| ProviderClient.kt:813–824,1388–1607 | ApiToolDefinition.type 默认 function；function 内的 name、description 和 parameters 必填。计数在两个数据类上进行，不推断工具权限。 |
+| A2uiSurfaceContract.kt:12–43；prompt/PromptRouter.kt:17–27,100–110 | 原列表的界面定义与规则选择定义来自这两处。本步只编译静态常量和枚举，不实例化路由器、不读取提示词资产、不渲染界面。 |
+| ContextWindowPolicy.kt:18,283–313 | 每个定义单独估算名称、描述和原 JsonObject.toString() 的参数文本，再加固定 4。type 不单独计费，名称重复也不去重。空列表为 0，保持 Int 回绕诊断。 |
+| ProviderClient.kt:395–400；ResponsesApi.kt:356–361；AnthropicApi.kt:406–411 | 三处计数分支均为非纯聊天且 NATIVE 时独立计入。JSON_TEXT 的描述可能已在消息文本中计入，此处的 0 不代表总成本为 0。 |
+| ContextWindowPolicyTest.kt:872–882 | 运行原工具定义预留断言体。原注释写 6,676；此版本的 25 项在 OpenJDK 21、Kotlin 2.3.20 实测为 **6,513**。保留预留常量 **6,700**，余量 187，不以该结果下调窗口。 |
+
+[只读核对表](tests/fixtures/tool-schema-audit.tsv)保留固定公开名称、顺序、三个字段估算、单项合计、单项与整批 SHA-256 和 18 组计数分支，无原始描述、参数正文或资产路径。固定 7 个 Kotlin blob 和 8 个本地 jar。三处原条件使用仅含 pureChatMode 与 toolCallMode 的测试对象。Rust 1.85.1，6 个集成测试；另以开发示例逐项核对真实静态定义。此示例只读标准输入，限定 128 KiB 并在解析前检查整批固定摘要，不接受任意目录。拒绝时不回显输入。
+
+```sh
+set -o pipefail
+cargo test --locked --offline --test schema
+node tools/schema-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/tool-schema-audit.tsv -
+node tools/schema-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" --catalog | cargo run --locked --offline --quiet --example schema_audit | diff -u tests/fixtures/tool-schema-audit.tsv -
+```
+
+第二条生成的是 JVM 只读报告；最后一条把同一批原字段仅经管道传到校验示例，并对照 Rust 结果。不要把 --catalog 的原始流保存为归档、日志或运行时工具表。没有真实请求、后台任务、设备或工具执行。
