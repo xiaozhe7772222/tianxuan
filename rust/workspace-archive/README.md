@@ -4,6 +4,7 @@
 
 ## 接口
 
+- `receipts::review_receipts` 仅检查[合成复查、逐条操作及第二次读取的历史回执](evidence/RECEIPTS.md)。区分未到达、空、异常和已返回前缀；不能据此推定整批回滚、持久化、授权或可重试。没有写计划。
 - `first_read::review_discovery` 从[首次合成登记与独立规范观察推导候选](evidence/FIRST_READ.md)。保留失效路径的原名称和重复诊断；只比较候选，不复查或登记，不推导第二次读取结果。
 - `list::list_after_read` 组合[一次性列表第二次读取后的过滤、稳定排序、七字段转换](evidence/LIST.md)。保留原行号、实际访问顺序和逐行失败；不推测或执行前置重登记，不把过滤视为删除。
 - `order::sorted_rows` 只复现 [listProjects 的稳定排序](evidence/ORDER.md)。接收已完成祖先过滤的投影，按离线 JRE 21 小写键的 UTF-16 顺序返回原行号。大写 Σ 需要明确的分词观察，不猜测；不登记、不改名，不用于观察流。
@@ -31,8 +32,8 @@
 在 crate 根目录，使用 Rust 1.85.1、Node 24 和已安装的 Android ARM64 Rust 标准库：
 
 ```sh
-node --check evidence/verify-first-read.mjs
-node evidence/verify-first-read.mjs /path/to/tianxuan-v0.46.0
+node --check evidence/verify-receipts.mjs
+node evidence/verify-receipts.mjs /path/to/tianxuan-v0.46.0
 cargo fmt --all -- --check
 cargo test --locked --offline
 cargo test --locked --offline --release

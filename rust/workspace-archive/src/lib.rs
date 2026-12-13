@@ -18,6 +18,7 @@ pub mod pipeline;
 pub mod progress;
 pub mod project;
 pub mod projection;
+pub mod receipts;
 pub mod reconciliation;
 pub mod size;
 pub mod streams;
