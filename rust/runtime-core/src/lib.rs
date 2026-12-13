@@ -3,3 +3,5 @@
 
 pub mod pty;
 pub mod shell;
+
+pub mod chroot_probe;

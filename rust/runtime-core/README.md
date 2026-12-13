@@ -106,3 +106,7 @@ cargo build --release --offline
 ## PTY 生命周期状态模型
 
 纯 Rust 的 `pty::lifecycle` 将启动预检、分代 I/O、关闭、回收与资源清理拆为独立确认步骤，不执行宿主操作。详见[逐字段与源码对应](PTY_LIFECYCLE.zh-CN.md)。
+
+## 已注册 chroot 的只读元数据
+
+`chroot_probe` 仅核对已授权的登记身份和发行版 ID，不推断执行、架构、挂载或工作区可写性。详见[开发者健康检查的字段映射与信任边界](REGISTERED_CHROOT_READ.zh-CN.md)。
