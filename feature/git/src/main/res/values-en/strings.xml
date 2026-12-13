@@ -77,6 +77,6 @@
     <string name="fgit_ai_share_title">Send staged changes?</string>
     <string name="fgit_ai_share_scope">The configured model receives your staged changes and their surrounding context, not unstaged edits. Check for sensitive text first. This only drafts the message; it does not commit or push.</string>
     <string name="fgit_ai_share_confirm">Send and draft</string>
-    <string name="fgit_ai_keep_draft">Draft already entered</string>
+    <string name="fgit_ai_keep_draft">Draft kept</string>
     <string name="fgit_ai_resolve_conflicts">Resolve conflicts first</string>
 </resources>
