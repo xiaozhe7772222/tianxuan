@@ -205,10 +205,25 @@ class _Notice extends StatelessWidget {
   }
 }
 
+/// One uninterrupted tab selection, independent of text and save revisions.
+/// A -> B -> A must retire A's old controls even without an intervening frame.
+class _EditorActivation {
+  _EditorActivation(this.work) : buffer = work.current;
+  final WorkspaceController work;
+  final EditorBuffer? buffer;
+  bool _retired = false;
+  bool get current => !_retired && identical(work.current, buffer);
+  void retire() => _retired = true;
+  VoidCallback guard(VoidCallback action) => () {
+    if (current) action();
+  };
+}
+
 class _Editor extends StatelessWidget {
   const _Editor({
-    required this.work,
+    required this.activation,
     required this.onClose,
+    required this.onRestore,
     required this.editorFocus,
     required this.search,
     required this.lines,
@@ -220,8 +235,9 @@ class _Editor extends StatelessWidget {
     required this.treeVisible,
     required this.onOpen,
   });
-  final WorkspaceController work;
+  final _EditorActivation activation;
   final ValueChanged<EditorBuffer> onClose;
+  final ValueChanged<EditorBuffer> onRestore;
   final FocusNode editorFocus;
   final _InFileSearch search;
   final _LineGuide lines;
@@ -235,7 +251,8 @@ class _Editor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final active = work.current;
+    final work = activation.work;
+    final active = activation.buffer;
     if (active == null) {
       final first = work.snapshot?.entries
           .where((e) => !e.isDirectory)
@@ -284,13 +301,15 @@ class _Editor extends StatelessWidget {
         ),
       );
     }
-    void save() {
+    final save = activation.guard(() {
       if (active.dirty && !active.saving) unawaited(work.save(active));
-    }
+    });
+    final jump = activation.guard(goToLine);
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final short = constraints.maxHeight < 240;
+        final inlineRestore = constraints.maxWidth >= 480;
         return Column(
           children: [
             SizedBox(
@@ -322,53 +341,84 @@ class _Editor extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (!short && constraints.maxWidth >= 440)
-                          IconButton(
-                            tooltip: '复制全文',
-                            onPressed: active.ready
-                                ? () => Clipboard.setData(
-                                    ClipboardData(text: active.text.text),
-                                  )
-                                : null,
-                            icon: const Icon(Icons.copy_outlined, size: 18),
-                          ),
-                        IconButton(
-                          key: const ValueKey('ide.inFile'),
-                          tooltip: '文件内查找（Ctrl+F / ⌘F）',
-                          onPressed: active.ready ? findInFile : null,
-                          icon: const Icon(Icons.find_in_page_outlined),
-                        ),
-                        _DisplayMenu(
-                          work: work,
-                          buffer: active,
-                          goToLine: goToLine,
-                        ),
-                        if (active.saving)
-                          const SizedBox(
-                            width: 48,
-                            child: Center(
-                              child: SizedBox.square(
-                                dimension: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
+                        // Cancel an in-flight tap across selection changes.
+                        // Keep the tab strip and editor outside this key.
+                        Row(
+                          key: ObjectKey(activation),
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (!short && constraints.maxWidth >= 440)
+                              IconButton(
+                                tooltip: '复制全文',
+                                onPressed: active.ready
+                                    ? activation.guard(
+                                        () => unawaited(
+                                          Clipboard.setData(
+                                            ClipboardData(
+                                              text: active.text.text,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    : null,
+                                icon: const Icon(Icons.copy_outlined, size: 18),
+                              ),
+                            IconButton(
+                              key: const ValueKey('ide.inFile'),
+                              tooltip: '文件内查找（Ctrl+F / ⌘F）',
+                              onPressed: active.ready
+                                  ? activation.guard(findInFile)
+                                  : null,
+                              icon: const Icon(Icons.find_in_page_outlined),
+                            ),
+                            _DisplayMenu(
+                              activation: activation,
+                              goToLine: jump,
+                              restore: inlineRestore ? null : onRestore,
+                            ),
+                            if (inlineRestore && active.dirty)
+                              ValueListenableBuilder(
+                                valueListenable: active.text,
+                                builder: (_, _, _) => IconButton(
+                                  key: const ValueKey('ide.restore'),
+                                  tooltip: '放弃修改，保留当前标签页',
+                                  icon: const Icon(Icons.restore_rounded),
+                                  color: const Color(0xffac2828),
+                                  onPressed: _canRestore(active)
+                                      ? activation.guard(
+                                          () => onRestore(active),
+                                        )
+                                      : null,
                                 ),
                               ),
+                            if (active.saving)
+                              const SizedBox(
+                                width: 48,
+                                child: Center(
+                                  child: SizedBox.square(
+                                    dimension: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else
+                              IconButton(
+                                key: const ValueKey('ide.save'),
+                                tooltip: '保存（Ctrl+S / ⌘S）',
+                                onPressed: active.dirty ? save : null,
+                                icon: const Icon(Icons.save_outlined),
+                              ),
+                            IconButton(
+                              key: const ValueKey('ide.close'),
+                              tooltip: '关闭当前文件',
+                              onPressed: active.saving
+                                  ? null
+                                  : activation.guard(() => onClose(active)),
+                              icon: const Icon(Icons.close_rounded),
                             ),
-                          )
-                        else
-                          IconButton(
-                            key: const ValueKey('ide.save'),
-                            tooltip: '保存（Ctrl+S / ⌘S）',
-                            onPressed: active.dirty ? save : null,
-                            icon: const Icon(Icons.save_outlined),
-                          ),
-                        IconButton(
-                          key: const ValueKey('ide.close'),
-                          tooltip: '关闭当前文件',
-                          onPressed: active.saving
-                              ? null
-                              : () => onClose(active),
-                          icon: const Icon(Icons.close_rounded),
+                          ],
                         ),
                       ],
                     ),
@@ -377,12 +427,17 @@ class _Editor extends StatelessWidget {
               const Divider(height: 1, thickness: 1, color: _border),
             if (active.fault != null)
               Flexible(
+                key: ObjectKey(activation),
                 flex: short ? 2 : 1,
                 fit: FlexFit.loose,
                 child: SingleChildScrollView(
                   child: _Notice(
                     text: active.fault!.message,
-                    retry: active.ready ? null : () => work.open(active.path),
+                    retry: active.ready
+                        ? null
+                        : activation.guard(
+                            () => unawaited(work.open(active.path)),
+                          ),
                   ),
                 ),
               ),
@@ -405,7 +460,7 @@ class _Editor extends StatelessWidget {
                         focusNode: editorFocus,
                         search: search,
                         lines: lines,
-                        goToLine: goToLine,
+                        goToLine: jump,
                         work: work,
                         buffer: active,
                       ),

@@ -1,7 +1,7 @@
 name: tianxuan_rewrite
 description: Isolated Android tablet preview for the TianXuan rewrite.
 publish_to: none
-version: 0.1.6+7
+version: 0.1.7+8
 environment:
   sdk: '>=3.14.3 <4.0.0'
 dependencies:

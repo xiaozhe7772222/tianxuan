@@ -1,81 +1,212 @@
 part of 'ide_shell.dart';
 
-enum _DisplayAction { wrap, larger, smaller, reset, copy, line }
-
-class _DisplayMenu extends StatelessWidget {
+class _DisplayMenu extends StatefulWidget {
   const _DisplayMenu({
-    required this.work,
-    required this.buffer,
+    required this.activation,
     required this.goToLine,
+    required this.restore,
   });
+  final ValueChanged<EditorBuffer>? restore;
   final VoidCallback goToLine;
-  final WorkspaceController work;
-  final EditorBuffer buffer;
+  final _EditorActivation activation;
+  EditorBuffer get buffer => activation.buffer!;
+
+  @override
+  State<_DisplayMenu> createState() => _DisplayMenuState();
+}
+
+/// A menu button's State can survive a tab change. Bind the items and their
+/// callbacks to the document that opened *this* route, not the current widget.
+class _DisplayLease extends ChangeNotifier {
+  _DisplayLease(this._work, this._buffer) : _text = _buffer.text.text {
+    _work.addListener(_check);
+    _buffer.text.addListener(_check);
+    _status?.addListener(_refresh);
+    _check();
+  }
+
+  final WorkspaceController _work;
+  final EditorBuffer _buffer;
+  String? _text;
+  ModalRoute<dynamic>? _route;
+
+  bool get current =>
+      _text != null &&
+      identical(_work.current, _buffer) &&
+      _buffer.ready &&
+      _buffer.text.text == _text;
+
+  ValueListenable<SyntaxStatus>? get _status => switch (_buffer.text) {
+    final SyntaxEditingController editor => editor.status,
+    _ => null,
+  };
+
+  // A menu lives in the navigator overlay, beyond the workbench's lifetime.
+  // Stop forwarding before the old workbench clears its syntax session.
+  void _refresh() {
+    if (current) notifyListeners();
+  }
+
+  void _check() {
+    if (!current) revoke();
+  }
+
+  void _detach() {
+    if (_text == null) return;
+    _text = null;
+    _work.removeListener(_check);
+    _buffer.text.removeListener(_check);
+    _status?.removeListener(_refresh);
+  }
+
+  void revoke() {
+    _detach();
+    final route = _route;
+    if (route == null) return;
+    _route = null;
+    // Never pop a newer dialog or change the navigator while it is building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (route.isActive) route.navigator?.removeRoute(route);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  @override
+  void dispose() {
+    revoke();
+    super.dispose();
+  }
+
+  void bind(BuildContext context) {
+    final route = ModalRoute.of(context);
+    if (route == null || identical(route, _route)) return;
+    _route = route;
+    if (!current) {
+      // The project may have been replaced before the first menu frame.
+      revoke();
+      return;
+    }
+    route.popped.then((_) {
+      _route = null;
+      _detach();
+    });
+  }
+
+  VoidCallback guard(VoidCallback action) => () {
+    // PopupMenuItem invokes onTap after Navigator.pop. A synchronous route
+    // observer may have switched documents in between, even A -> B -> A.
+    if (!current) return;
+    _detach();
+    action();
+  };
+}
+
+class _DisplayMenuState extends State<_DisplayMenu> {
+  _DisplayLease? _lease;
+
+  @override
+  void didUpdateWidget(_DisplayMenu oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(widget.activation, oldWidget.activation)) {
+      _lease?.dispose();
+      _lease = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _lease?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<_DisplayAction>(
+    return PopupMenuButton<void>(
       key: const ValueKey('ide.options'),
       tooltip: '编辑器选项',
-      enabled: buffer.ready,
+      enabled: widget.buffer.ready,
       icon: const Icon(Icons.tune_rounded),
-      onSelected: (action) {
-        switch (action) {
-          case _DisplayAction.wrap:
-            work.toggleEditorWrap(buffer);
-          case _DisplayAction.larger:
-            work.setEditorFont(buffer, buffer.font + 1);
-          case _DisplayAction.smaller:
-            work.setEditorFont(buffer, buffer.font - 1);
-          case _DisplayAction.reset:
-            work.setEditorFont(buffer, EditorBuffer.defaultFont);
-          case _DisplayAction.line:
-            if (identical(work.current, buffer)) goToLine();
-          case _DisplayAction.copy:
-            unawaited(Clipboard.setData(ClipboardData(text: buffer.text.text)));
-        }
-      },
-      itemBuilder: (context) => [
-        CheckedPopupMenuItem(
-          key: const ValueKey('ide.wrap'),
-          value: _DisplayAction.wrap,
-          checked: buffer.wrap,
-          child: const Text('自动换行'),
-        ),
-        PopupMenuItem(
-          key: const ValueKey('ide.larger'),
-          value: _DisplayAction.larger,
-          enabled: buffer.font < EditorBuffer.maxFont,
-          child: const Text('放大文字'),
-        ),
-        PopupMenuItem(
-          key: const ValueKey('ide.smaller'),
-          value: _DisplayAction.smaller,
-          enabled: buffer.font > EditorBuffer.minFont,
-          child: const Text('缩小文字'),
-        ),
-        PopupMenuItem(
-          key: const ValueKey('ide.resetSize'),
-          value: _DisplayAction.reset,
-          child: Text('恢复字号（当前 ' + buffer.font.toStringAsFixed(0) + '）'),
-        ),
-        const PopupMenuDivider(),
-        const PopupMenuItem(
-          key: const ValueKey('ide.line.menu'),
-          value: _DisplayAction.line,
-          child: Text('跳转到行…'),
-        ),
-        const PopupMenuItem(value: _DisplayAction.copy, child: Text('复制全文')),
-        if (buffer.text case final SyntaxEditingController code)
-          PopupMenuItem<_DisplayAction>(
-            enabled: false,
-            child: ValueListenableBuilder(
-              valueListenable: code.status,
-              builder: (context, status, _) => Text(status.label),
-            ),
-          ),
-      ],
+      itemBuilder: _items,
     );
+  }
+
+  List<PopupMenuEntry<void>> _items(BuildContext context) {
+    // No route or listener may be created for a retired toolbar. The text
+    // controller can already have been disposed before the next frame.
+    if (!mounted || !widget.activation.current || !widget.buffer.ready) {
+      return const [];
+    }
+    _lease?.dispose();
+    final owner = widget;
+    final work = owner.activation.work;
+    final buffer = owner.buffer;
+    final lease = _lease = _DisplayLease(work, buffer);
+    return [
+      CheckedPopupMenuItem<void>(
+        key: const ValueKey('ide.wrap'),
+        checked: buffer.wrap,
+        onTap: lease.guard(() => work.toggleEditorWrap(buffer)),
+        child: Builder(
+          builder: (context) {
+            lease.bind(context);
+            return const Text('自动换行');
+          },
+        ),
+      ),
+      PopupMenuItem<void>(
+        key: const ValueKey('ide.larger'),
+        enabled: buffer.font < EditorBuffer.maxFont,
+        onTap: lease.guard(() => work.setEditorFont(buffer, buffer.font + 1)),
+        child: const Text('放大文字'),
+      ),
+      PopupMenuItem<void>(
+        key: const ValueKey('ide.smaller'),
+        enabled: buffer.font > EditorBuffer.minFont,
+        onTap: lease.guard(() => work.setEditorFont(buffer, buffer.font - 1)),
+        child: const Text('缩小文字'),
+      ),
+      PopupMenuItem<void>(
+        key: const ValueKey('ide.resetSize'),
+        onTap: lease.guard(
+          () => work.setEditorFont(buffer, EditorBuffer.defaultFont),
+        ),
+        child: Text('恢复字号（当前 ' + buffer.font.toStringAsFixed(0) + '）'),
+      ),
+      const PopupMenuDivider(),
+      PopupMenuItem<void>(
+        key: const ValueKey('ide.line.menu'),
+        onTap: lease.guard(owner.goToLine),
+        child: const Text('跳转到行…'),
+      ),
+      PopupMenuItem<void>(
+        key: const ValueKey('ide.copy.menu'),
+        onTap: lease.guard(
+          () => unawaited(
+            Clipboard.setData(ClipboardData(text: buffer.text.text)),
+          ),
+        ),
+        child: const Text('复制全文'),
+      ),
+      if (owner.restore != null && buffer.dirty)
+        PopupMenuItem<void>(
+          key: const ValueKey('ide.restore'),
+          enabled: _canRestore(buffer),
+          onTap: lease.guard(() => owner.restore!(buffer)),
+          child: const Text('放弃修改…'),
+        ),
+      if (buffer.text case final SyntaxEditingController code)
+        PopupMenuItem<void>(
+          enabled: false,
+          child: Builder(
+            builder: (_) => !lease.current
+                ? const SizedBox.shrink()
+                : ListenableBuilder(
+                    listenable: lease,
+                    builder: (context, _) => Text(code.status.value.label),
+                  ),
+          ),
+        ),
+    ];
   }
 }
 

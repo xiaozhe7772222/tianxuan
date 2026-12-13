@@ -133,7 +133,7 @@ class _Workbench extends StatefulWidget {
   State<_Workbench> createState() => _WorkbenchState();
 }
 
-enum _Decision { save, discard }
+enum _Decision { save, discard, restore }
 
 class _WorkbenchState extends State<_Workbench> {
   WorkspaceController get work => widget.host.controller;
@@ -159,6 +159,7 @@ class _WorkbenchState extends State<_Workbench> {
   final _search = _InFileSearch();
   final _lines = _LineGuide();
   final _syntax = SyntaxSession();
+  late _EditorActivation _activation = _EditorActivation(work);
   bool _tree = true;
 
   Map<IdePanel, IdeSurfaceBuilder> get _builders => {
@@ -206,6 +207,7 @@ class _WorkbenchState extends State<_Workbench> {
         if (route.isActive) route.navigator?.removeRoute(route);
       });
     }
+    _activation.retire();
     work.removeListener(_workspaceChanged);
     _syntax.dispose();
     _lines.dispose();
@@ -247,6 +249,11 @@ class _WorkbenchState extends State<_Workbench> {
   }
 
   void _followEditor() {
+    // Invalidate commands now, not when the next frame is rendered.
+    if (!_activation.current) {
+      _activation.retire();
+      _activation = _EditorActivation(work);
+    }
     final current = work.current;
     _lines.follow(current);
     _syntax.follow(current != null && current.ready ? current.text : null);
@@ -310,7 +317,7 @@ class _WorkbenchState extends State<_Workbench> {
     if (restore && _editorFocus.canRequestFocus) _editorFocus.requestFocus();
   }
 
-  KeyEventResult _shortcuts(FocusNode node, KeyEvent event) {
+  KeyEventResult _shortcuts(_EditorActivation rendered, KeyEvent event) {
     if (_selected.isTool &&
         _selected != IdePanel.draft &&
         !_editorFocus.hasFocus &&
@@ -335,6 +342,7 @@ class _WorkbenchState extends State<_Workbench> {
       return KeyEventResult.ignored;
     }
     if (inFile || line) {
+      if (!rendered.current) return KeyEventResult.handled;
       if (line && _search.active) return KeyEventResult.ignored;
       if ((_selected != IdePanel.editor &&
               !_editorFocus.hasFocus &&
@@ -432,7 +440,29 @@ class _WorkbenchState extends State<_Workbench> {
   Future<bool> _resolve(EditorBuffer buffer) async {
     if (buffer.saving) return false;
     if (!buffer.dirty) return work.close(buffer);
-    final review = _DraftReview(work, buffer);
+    return _confirm(_DraftReview(work, buffer));
+  }
+
+  Future<void> _restore(EditorBuffer buffer) async {
+    // The compact action may outlive the tab that opened its menu.
+    if (!mounted ||
+        _closing ||
+        _finderVisible ||
+        _runtimeRoute != null ||
+        _lines.showing ||
+        _search.active ||
+        !identical(work.current, buffer) ||
+        !_canRestore(buffer))
+      return;
+    _closing = true;
+    try {
+      await _confirm(_DraftReview(work, buffer, restoreOnly: true));
+    } finally {
+      _closing = false;
+    }
+  }
+
+  Future<bool> _confirm(_DraftReview review) async {
     _review = review;
     try {
       return await review.resolve(context);
@@ -504,6 +534,7 @@ class _WorkbenchState extends State<_Workbench> {
     return ListenableBuilder(
       listenable: work,
       builder: (context, _) {
+        final rendered = _activation;
         final intercept =
             _search.active ||
             widget.host.onExit != null ||
@@ -518,7 +549,7 @@ class _WorkbenchState extends State<_Workbench> {
           child: FocusScope(
             node: _area,
             autofocus: true,
-            onKeyEvent: _shortcuts,
+            onKeyEvent: (_, event) => _shortcuts(rendered, event),
             child: _IdeHints(
               Scaffold(
                 body: SafeArea(child: LayoutBuilder(builder: _layout)),
@@ -798,7 +829,7 @@ class _WorkbenchState extends State<_Workbench> {
           left,
           editorWidth,
           _Editor(
-            work: work,
+            activation: _activation,
             search: _search,
             lines: _lines,
             goToLine: _goToLine,
@@ -807,6 +838,7 @@ class _WorkbenchState extends State<_Workbench> {
             headerHeight: headerHeight,
             editorFocus: _editorFocus,
             onClose: _closeTab,
+            onRestore: _restore,
             treeVisible: tree,
             onOpen: _open,
             onFiles: () => _select(IdePanel.files),

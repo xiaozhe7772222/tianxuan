@@ -9,7 +9,7 @@
 | feature/navigation · ui/navigation/TianXuanNavHost.kt:124–214、251–278、330–352。四个根栈独立；聊天能去文件或仓库；资源管理器可以进入编辑器或终端。 | 一个控制器对应一个已注册项目。已有文件时首屏进入编辑，否则展示目录，不自动读取第一个文件。已注入的工具首次选中才构建，失活时保留会话，隔离触摸、焦点和读屏。 | 宿主接入四栈、跨栈项目校验、终端进程、模型、WebView 和 Git。这里没有第五个应用根入口，也不应把手动访客终端改成普通工具。 |
 | feature/components · ui/components/TianXuanWidthClass.kt、TianXuanPaneLayout.kt；feature/chat · ui/chat/ChatSessionsPane.kt、ChatScreen.kt:390、481–608。旧会话栏另扣 240dp 导航宽度，栏宽 240–460dp，默认 320dp；内嵌工具判断的是剩余宽度。 | 以本地可用宽度而非设备方向决定布局。小于 600dp 为单面板和底栏，窄窗遇软键盘或低于 280dp 高切顶部菜单。600–839dp 使用 88dp 导航栏。840dp 起可折叠 240dp 文件栏；仅宽屏且剩余至少 720dp 时工具才与编辑器并排。960dp 展开栏可并排，840dp 须先折叠。 | 文件栏是独立设计，不假称实现了旧会话分割条及其持久化。多窗口、刘海和平台视图焦点需实机复测。 |
 | feature/workspace · ui/workspace/WorkspaceExplorerScreen.kt:82–144、157–248、274–301、456–496、538–598。旧版有上级、路径导航、创建、重命名、删除、终端和共享存储授权提示。 | 只读目录浏览、返回上级、刷新、受限或错误提示和显式选取文件。UI-6 在此基础上增加独立的文件选择器。 | 未移植创建、重命名、删除、授权流程；不因设备已有 Root 就略过项目校验。 |
-| 同模块 WorkspaceFileRequests.kt:47–187、CodeEditorScreen.kt:94–182、239–380、390–436。旧版有请求次序、编辑、换行、字号、语法颜色、行号、放弃确认与保存失败状态。runtime · runtime/WorkspaceTextDocument.kt 是版本化文档边界。 | 多标签按相对路径持有内存草稿，各自保留缩放（默认 13sp，10–28sp）及换行（默认关）。写入期间可继续编辑；迟到的保存只推进原快照，冲突不丢稿。文本受独立的 4 MiB UTF-8 限额约束。草稿对比只比内存基线，不替代 Git。 | UI-15b 已补行号栏与按行跳转；语法着色仍未迁移。宿主须核验路径、文件身份、写入版本和权限。进程重启恢复、Git 暂存及提交不由该部件提供。 |
+| 同模块 WorkspaceFileRequests.kt:47–187、CodeEditorScreen.kt:94–182、239–380、390–436。旧版有请求次序、编辑、换行、字号、语法颜色、行号、放弃确认与保存失败状态。runtime · runtime/WorkspaceTextDocument.kt 是版本化文档边界。 | 多标签按相对路径持有内存草稿，各自保留缩放（默认 13sp，10–28sp）及换行（默认关）。写入期间可继续编辑；迟到的保存只推进原快照，冲突不丢稿。文本受独立的 4 MiB UTF-8 限额约束。草稿对比只比内存基线，不替代 Git。 | UI-15b 已补行号栏与按行跳转，UI-17 接入[明亮语法着色](syntax-editor.md)，UI-18 补齐保留标签的放弃确认。宿主须核验路径、文件身份、写入版本和权限。进程重启恢复、Git 暂存及提交不由该部件提供。 |
 
 视觉层次：白色编辑区承载正文；浅灰色 #F7F8FA 留给导航；#E4E6EA 细线分区。#275483 是焦点与动作提示，当前项同时有背景、图标与选择语义。工具栏保留项目名和搜索入口，不依赖悬停或键盘，未提供的工具不留占位按钮。浅色、低干扰布局不使用其他产品的身份标识。
 
@@ -237,3 +237,115 @@ UI-15a 为 0 通过、10 失败（无行号与跳转控件，退出码 1）；UI
 ```sh
 flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/in_file_search_state_test.dart test/line_navigation_test.dart test/line_navigation_state_test.dart test/source_lines_test.dart
 ```
+
+## UI-18：恢复内存基线并保留当前标签
+
+这是原编辑器顶栏的“放弃修改”，**不是关闭或退出流程中的“放弃修改”**。前者丢弃当前未保存的正文但保留标签；后者在关闭确认后移除该标签。两个入口使用不同的确认结果，不能互相替代。
+
+### 原版逐项对照
+
+源目录 `feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/`，基线仍为 v0.46.0。
+
+| 原件 | 语义与本次处理 |
+| --- | --- |
+| `CodeEditorScreen.kt`（Git blob `699864531eac86830fa05492861248c46970945c`）第 145–154、204–211、418–437 行 | `isDirty` 为真才提供入口，`showDiscardDialog` 二次确认。确认后将正文替换为基线，插入点放到末尾，保持同一个编辑控制器、字号和换行设置。取消不重写正文或选区。 |
+| `WorkspaceViewModel.kt`（`7fb56df6f3e8a4cafd38351258e00b75139e0862`）第 587–595 行 | `resetContent()`、`saveFile()` 与 `closeFile()` 是三种操作。恢复只更新内存，不调用读取、写入、关闭、退出或外部回调。 |
+| `WorkspaceFileRequests.kt`（`af0ec345defef33e37f0fd58b641bafa48aa907c`）第 24–30、77–107、126–137 行 | `Document.version` 提供 `original`，原文允许为空。`change` 比对脏状态；`reset` 用原文替换草稿并推进内容通知。Flutter 仅在就绪的原缓冲区上一次设置 `TextEditingValue`，通过已有监听器更新脏标、行号、对比和语法着色。不重新读取文件。 |
+| 同一文件第 139–172 行 | 成功写入才推进保存基线；写入期间又输入时，新稿仍为未保存状态。后续重新确认只恢复上次成功写入的快照。失败不把失败稿提升为基线。外部版本冲突仍保留提示，恢复不能证明内存与磁盘一致。 |
+| `feature/workspace/src/main/res/values/strings.xml` 和 `values-en/strings.xml` 第 220、265–268 行 | 核对了 `workspace_cd_discard`、`workspace_discard_edits_title`、`workspace_discard_edits_message`、`workspace_discard_edits_confirm`、`workspace_keep_editing`。此切片使用中文，明确告知替换的内存版本、不重读、不关闭；不承诺系统撤销栈的行为，也不等于完成了双语界面。 |
+
+### 操作和保护
+
+- 编辑面板**实际可用宽度**至少 480dp 时使用工具栏恢复按钮；更窄时在“编辑器选项”中选择“放弃修改…”。无修改时不显示，保存中和有未提交的组合输入时不能恢复。菜单回调绑定打开时的缓冲区，后来的新标签不能接收旧菜单操作。
+- 确认框中显示完整相对路径和影响。仅点此框内的“放弃修改”才替换原稿；“继续编辑”、返回、Esc 均取消。标题、路径、说明和按钮可作为一组滚动，短窗也能看到确认按钮。恢复不影响其他未保存标签。
+- 提示以原工作区控制器、活动缓冲区对象、正文、保存基线为准。等待期间监听工作区及正文；一旦失效就永久撤销该提示，只移除它自己的弹层。切换回原标签、撤销到原正文或独立保存失败，均不能重新激活旧决定。光标移动、字号、换行及目录刷新不等于更换正文。
+- 关闭、换同名工程、同路径重开、正文变化、开始保存或开始组合输入会挡住旧确认。对话框返回后，写入编辑值前再次同步核对，中间无异步等待。无保存或关闭副作用；这次操作本身会舍弃明确确认的未保存文本。
+
+### 离线复验
+
+将 `test/restore_draft_test.dart` 单独放进冻结 UI-17 的副本，再与本提交使用同一测试文件。SHA-256 为 `0ff26608c26489a64233557d9f2f200a3e345627c40b784b40d35ee74fa8caef`。前两条命令分别用于旧、新副本；后两条用于新包。
+
+```sh
+dart pub get --offline
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/restore_draft_test.dart
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/restore_review_test.dart
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/restore_draft_test.dart test/restore_review_test.dart test/save_prompt_test.dart test/save_review_test.dart
+```
+
+- 旧包 0/9，均因缺少独立恢复入口而失败（退出码 1）；本次同文件 9/9（退出码 0）。核对只恢复此标签、反向选区取消、空基线与空稿、CRLF 与表情、成功和失败保存、冲突提示、缩窗与恢复后继续编辑。含 320dp 宽、模拟输入法后余高 96dp、1.6 倍文字和长路径。
+- 另 13 项核对旧画面尚未重绘时点确认、路由弹出回调内插入新稿、正文和标签分别 A→B→A、同路径重开、同名工程替换且保留更新的弹层、独立保存成功或失败、组合输入、布局变化、479/480dp 入口切换、窄窗菜单过时及原关闭流程。
+- 新旧确认组合 45 项包括上述 22 项和未改动的 UI-12/13 共 23 项。本次云端整包共 238 项，不重复累加。全部为内存夹具和 Flutter 合成输入，不代表已出 APK 或已在真实工作区、平板上执行恢复。
+
+## UI-19：编辑器选项不能跨稿件生效
+
+### 原因与边界
+
+v0.46.0 的 `CodeEditorScreen.kt` 第 116–124、184–203、375–382、441–509 行把换行、字号和复制绑定到当前编辑页。本工作台将这些操作组合到多标签上的同一个弹出菜单；这是 Flutter 组合界面的问题，不声称旧 Compose 页面有同一缺陷。
+
+在使用的 `material_ui 1.13.0` 中，`lib/src/popup_menu.dart` 第 1728–1766 行在打开时构建条目，待菜单路由返回后才读取按钮**当时**的 `widget.onSelected`。切换标签可复用同一个按钮状态，因此原来 A 的菜单在 B 已绘制后仍能执行 B 的回调。第 409–413 行则在弹出当前菜单路由后调用条目自身的 `onTap`。
+
+- 本次对每次菜单单独绑定工作区、缓冲区对象与当时的完整正文。自动换行、放大、缩小、恢复字号、跳行、复制全文、窄窗放弃修改都由原条目的一次性回调执行，不再读取后来的按钮目标。
+- 激活其他缓冲区、关闭或替换、换工作区、改变正文会同步撤销旧菜单，包括切回原标签或撤销到原文。仅移动选区、刷新目录、调整外部窗口宽度不撤销当前稿件的菜单。继续受 UI-18 的保存与组合输入保护约束。
+- 菜单弹出时即使同步的路由观察者切换标签，执行前仍会再次核对。取消、选择完成或控件销毁都会解绑。失效时只移除本菜单的路由，不弹出后来覆盖它的对话框；同名工作区在首帧前替换也能撤销旧菜单。
+- 状态提示只能在此次菜单仍有效时跟随语法状态。首轮修复解决了 8 项，但旧工作区销毁时，仍挂在导航浮层的提示监听器尝试在树锁定期间刷新。修复改由菜单转发当前状态，并在销毁旧工作区前停止转发，未屏蔽 Flutter 异常。
+- 本次只保护编辑器选项菜单，不更改宿主权限、工作区读写、剪贴板平台实现或原来的复制入口含义。
+
+### 合成红绿与交互回归
+
+把 `test/display_menu_stale_test.dart` 单独放入 UI-18 副本。以下前两条分别在旧、新包运行，第三条用于新包。该测试文件 SHA-256 为 `d04e4353f85e4ecb2163bfbf76495694aeb391c08602b36d9a4aee6d4c673591`。
+
+```sh
+dart pub get --offline
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/display_menu_stale_test.dart
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/display_menu_stale_test.dart test/display_menu_input_test.dart test/restore_draft_test.dart test/restore_review_test.dart test/syntax_editor_test.dart test/syntax_projection_test.dart test/ide_input_test.dart
+```
+
+| 合成操作 | UI-18 实际结果 | UI-19 验收 |
+| --- | --- | --- |
+| A 菜单打开后切到 B，分别点换行、放大、缩小、恢复字号 | B 换行打开；B 的 18sp 分别变成 19、17、13sp。 | 两个缓冲区的换行、字号、原文均不变。 |
+| 同样切换后点跳行、复制全文 | 在 B 打开跳行输入框；平台模拟通道收到 B 的合成草稿。 | 未开跳行框，模拟通道未收到写入。 |
+| 切标签后重绘前点击，或 A→B→A | 已失效操作仍可修改 A。 | 原操作立即失效，不依赖重绘。 |
+| 同名工作区替换 | 旧菜单仍留在浮层。 | 旧菜单消失，无异常，替换后的控制器不受影响。 |
+
+UI-18 为 0/9（退出码 1），UI-19 同一文件 9/9（退出码 0）。另 9 项覆盖正常触屏操作、Tab / Enter / 空格 / Esc、模拟复制的完整 CRLF 和表情、重开后过期回调、正文变化后撤销、同路径重建、弹出路由期间切换、新弹层以及菜单首帧前的项目替换。
+
+原 UI-18 窄窗恢复用例以前会点击重绘后仍挂着的旧选项。现在先捕获旧回调，切换后要求该选项已从界面消失，再直接触发捕获的回调，仍须保持新旧草稿不变、无确认框且零写入；没有删除旧安全断言。
+
+两份新增测试均在内存中截获整个 `SystemChannels.platform`，不透传任何平台请求。所有复制结论仅指模拟调用及其参数，不读取、写入或推断系统剪贴板。没有接入用户文件或真实设备。
+
+
+两份新增用例与恢复、语法和键盘输入的组合共 59 项通过。全部包含在云端 256 项回归内，不重复累加。
+
+## UI-20：标签切换时的旧工具栏操作
+
+### 与 UI-19 的区别
+
+UI-19 保护的是**已展开**的菜单。UI-20 保护**尚未打开菜单**的旧按钮、其他编辑栏命令、行号栏跳转与打开失败提示中的“重试”。原版 `CodeEditorScreen.kt:99–109,139–154,173–219,386–437` 用 `projectName`、`relativePath` 选择文档，复制需要已加载且当前路径相符，保存读取当时的 `editorState.text` 并检查脏状态和保存状态；退出、撤销各自确认。以下问题复现于新的 Flutter 多标签工作台，不归因于原 Compose 页面。
+
+切换工作区控制器的当前缓冲区与绘制新标签之间存在间隔。直接按钮和 Ctrl+S / ⌘S 可能仍持有 A，查找和跳行却会读取最新的 B。另一种路径是手指在 A 的按钮上按下，切换并绘制 B 后再抬起，此时原手势可落到复用该位置的 B 按钮。
+
+| 复现方式 | UI-19 的实际观测 | UI-20 的约束 |
+| --- | --- | --- |
+| 关闭 A 后，重绘前点旧“编辑器选项” | 抛出 `A SyntaxEditingController was used after being disposed`。仅切到 B 后点击，也会额外推入一个浮层。 | 未创建新路由，也未监听已销毁的控制器。 |
+| 切到 B，重绘前点旧复制、保存、关闭，或从旧输入框按 Ctrl+S / ⌘S | 模拟通道收到 A 文本；每个保存用例各发生一次内存写入；干净的 A 被关闭。 | 不产生写入和复制调用，不关闭标签，A 与 B 的内容不变。 |
+| 同一间隔触发文件内查找、行号栏、Ctrl+F、⌘G、旧“重试” | 打开查找框或跳行浮层；旧重试将内存读取次数从 3 增至 4。 | 不打开新输入界面；不读取旧路径。 |
+| A→B→A、关闭后同路径重开、换成同名工作区后调用旧保存 | 旧保存仍写入，或复制已关闭的 A。 | 以本次激活的对象为准，不能只比较名称、路径或最终选中项。 |
+| 在 A 按下，绘出 B 后抬起 | 复制传出合成的 B 文本，保存发生一次写入，关闭、选项、查找、放弃修改可误开界面。 | 六类手势全部作废。新按下的按钮仍能操作当前标签。 |
+
+- 工作台收到切换通知时同步撤销旧激活对象，卸载时也撤销。编辑栏回调检查当前激活；文件内查找和跳行快捷键核对其来源画面。菜单创建监听器前先检查，失效时返回空列表。
+- 操作按钮组和重试区按激活对象区分手势，文件标签条与编辑器正文不放入按钮组的键内。单纯输入、光标变化、目录刷新或窗口尺寸变化不撤销当前激活。UI-19 已展开菜单的正文校验仍单独生效。
+- 同一激活下保存以触发时的最新正文为准。既不缓存旧正文，也不改变 `WorkspaceController.save` 的显式单文档语义。保存已经提交后，切换标签或替换界面不取消已提交快照；后续修改仍是草稿。测试中的旧控制器保留到写入完成，不代表可以提前销毁宿主。
+- 没有改变项目授权、平台剪贴板实现、保存端口或关闭确认规则。所有新增用例仅使用 `MemoryFiles`，测试装载前完整拦截 `SystemChannels.platform`，不向系统转发。真实文件、真实剪贴板、实体键盘、IME 和平板均不在本次验证范围内。
+
+### 离线复测
+
+将 `test/editor_toolbar_stale_test.dart` 单独放入 UI-19 的独立副本。该文件 SHA-256 为 `7c86dfa3e4412164a304224330bdeb2441b82fee339723a79c05c392e77ec785`。前两条分别在旧、新包执行，后两条在新包执行：
+
+```sh
+dart pub get --offline
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/editor_toolbar_stale_test.dart
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/editor_toolbar_stale_test.dart test/editor_toolbar_input_test.dart
+flutter --no-version-check test --no-pub --concurrency=1 -r expanded test/display_menu_stale_test.dart test/display_menu_input_test.dart test/ide_input_test.dart test/editor_layout_test.dart test/short_layout_test.dart test/save_review_test.dart test/restore_review_test.dart
+```
+
+同一文件 UI-19 为 0/21（退出码 1），UI-20 为 21/21（退出码 0）。另 10 项验证当前帧刚输入的文字可立即保存、重新激活后的复制与关闭、按住按钮时刷新和调整窗口、查找跳行与恢复、重试、在途保存成功或冲突、同名工作区替换、已确认的保存并关闭。两份新增测试合计 31 项；先前的菜单、输入、布局和确认回归 72 项。均包含在 287 项云端 Flutter 整包测试中，不重复累加。
