@@ -107,6 +107,17 @@ class IdeShell extends StatelessWidget {
   }
 }
 
+/// Keep keyboard hints on IDE controls, not on injected native surfaces.
+class _IdeHints extends StatelessWidget {
+  const _IdeHints(this.child);
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => TooltipTheme(
+    data: TooltipTheme.of(context).copyWith(showOnFocus: true),
+    child: child,
+  );
+}
+
 class _Workbench extends StatefulWidget {
   const _Workbench({super.key, required this.host});
   final IdeShell host;
@@ -204,7 +215,8 @@ class _WorkbenchState extends State<_Workbench> {
     final route = DialogRoute<void>(
       context: context,
       themes: InheritedTheme.capture(from: context, to: nav.context),
-      builder: (_) => _RuntimeInspector(monitor: monitor, project: project),
+      builder: (_) =>
+          _IdeHints(_RuntimeInspector(monitor: monitor, project: project)),
     );
     _runtimeRoute = route;
     try {
@@ -247,7 +259,7 @@ class _WorkbenchState extends State<_Workbench> {
         context: context,
         builder: (dialog) {
           _finderRoute = ModalRoute.of(dialog);
-          return _QuickOpen(owner);
+          return _IdeHints(_QuickOpen(owner));
         },
       );
     } finally {
@@ -271,18 +283,27 @@ class _WorkbenchState extends State<_Workbench> {
       opened = work.current;
       await request;
     }
-    final requested = opened;
-    if (!mounted || requested == null || !selection.keyboard) return;
+    if (selection.keyboard) _focusAfterOpen(opened);
+  }
+
+  void _focusAfterOpen(EditorBuffer? requested) {
+    if (!mounted || requested == null || !requested.ready) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted &&
-          !_finderVisible &&
-          _runtimeRoute == null &&
-          _selected == IdePanel.editor &&
-          identical(work.current, requested) &&
-          requested.ready) {
+      if (!mounted ||
+          _finderVisible ||
+          _runtimeRoute != null ||
+          _selected != IdePanel.editor ||
+          !identical(work.current, requested) ||
+          !_editorFocus.canRequestFocus ||
+          _editorFocus.context == null ||
+          ModalRoute.of(context)?.isCurrent == false)
+        return;
+      // A late file read must not take focus back from the user's next target.
+      if (_area.hasPrimaryFocus || _editorFocus.hasFocus) {
         _editorFocus.requestFocus();
       }
     });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void _select(IdePanel panel) {
@@ -294,9 +315,12 @@ class _WorkbenchState extends State<_Workbench> {
     });
   }
 
-  void _open(String path) {
+  Future<void> _open(String path, {bool keyboard = false}) async {
     _select(IdePanel.editor);
-    unawaited(work.open(path));
+    final load = work.open(path);
+    final target = work.current;
+    await load;
+    if (keyboard) _focusAfterOpen(target);
   }
 
   Future<bool> _resolve(EditorBuffer buffer) async {
@@ -364,8 +388,12 @@ class _WorkbenchState extends State<_Workbench> {
       if (work.writing) return;
       final pending = work.tabs.where((b) => b.dirty).toList();
       for (final buffer in pending) {
+        // Leave the live editor as the dialog's return target. An unfocused
+        // field must stay unfocused on cancel, especially on touch screens.
+        final sameEditor =
+            _selected == IdePanel.editor && identical(work.current, buffer);
         work.select(buffer);
-        _select(IdePanel.editor);
+        if (!sameEditor) _select(IdePanel.editor);
         if (!await _resolve(buffer) || !mounted) return;
       }
       if (work.hasUnsaved) return;
@@ -402,8 +430,10 @@ class _WorkbenchState extends State<_Workbench> {
             node: _area,
             autofocus: true,
             onKeyEvent: _shortcuts,
-            child: Scaffold(
-              body: SafeArea(child: LayoutBuilder(builder: _layout)),
+            child: _IdeHints(
+              Scaffold(
+                body: SafeArea(child: LayoutBuilder(builder: _layout)),
+              ),
             ),
           ),
         );
@@ -689,7 +719,12 @@ class _WorkbenchState extends State<_Workbench> {
           excluding: !visible,
           child: TickerMode(
             enabled: visible,
-            child: ExcludeSemantics(excluding: !visible, child: child),
+            child: ExcludeSemantics(
+              excluding: !visible,
+              child: panel.isTool && panel != IdePanel.draft
+                  ? TooltipTheme(data: TooltipTheme.of(context), child: child)
+                  : child,
+            ),
           ),
         ),
       ),
