@@ -178,8 +178,11 @@ class HomeLaunchTest {
         show()
         compose.onNodeWithText("终端未就绪").performScrollTo().assertIsNotEnabled().performTouchInput { click() }
         compose.onNodeWithText("打开天玑终端").assertIsNotEnabled()
+        compose.onNodeWithText("Linux 沙箱已就绪").assertDoesNotExist()
+        compose.onNodeWithText("本次体检全部通过").assertDoesNotExist()
         compose.runOnIdle { snapshot = snapshot.copy(state = RuntimeState.Error(Exception("test")), switchingDistro = false) }
         compose.onNodeWithText("终端未就绪").performScrollTo().assertIsNotEnabled().performTouchInput { click() }
+        compose.onNodeWithText("本次体检全部通过").assertDoesNotExist()
         compose.onNodeWithText("重试初始化").performScrollTo().performClick()
         assertEquals(listOf("initialize"), events)
     }

@@ -744,6 +744,7 @@ internal fun RuntimeEngineStatusCard(
     val initializing = state as? RuntimeState.Initializing
 
     val statusColor = when {
+        switchingDistro && ready -> MaterialTheme.colorScheme.tertiary
         ready -> healthyStatusColor()
         error -> MaterialTheme.colorScheme.error
         initializing != null -> MaterialTheme.colorScheme.tertiary
@@ -772,6 +773,7 @@ internal fun RuntimeEngineStatusCard(
                     Column {
                         Text(
                             text = when {
+                                switchingDistro && ready -> stringResource(R.string.home_switching)
                                 ready -> stringResource(R.string.home_runtime_ready)
                                 error -> stringResource(R.string.home_runtime_error)
                                 initializing != null -> stringResource(R.string.home_runtime_initializing)

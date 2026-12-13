@@ -135,11 +135,14 @@ internal fun HomeDashboard(snapshot: HomeSnapshot, actions: HomeActions) {
                         onOpenModeSettings = { actions.onNavigate(MainDestination.Settings) },
                     )
                     EnvironmentDoctorCard(
-                        report = snapshot.doctorReport,
+                        // Do not carry a green check into a stopped or switching sandbox.
+                        report = snapshot.doctorReport?.takeUnless {
+                            it.isAllHealthy && (!ready || snapshot.switchingDistro)
+                        },
                         isChecking = snapshot.isCheckingDoctor,
                         isRepairing = snapshot.isRepairing,
                         repairProgress = snapshot.repairProgress,
-                        runtimeReady = ready,
+                        runtimeReady = ready && !snapshot.switchingDistro,
                         onStartAutoRepair = actions.onStartAutoRepair,
                         onCancelRepair = actions.onCancelRepair,
                         onRequestAllFilesAccess = actions.onRequestAllFilesAccess,

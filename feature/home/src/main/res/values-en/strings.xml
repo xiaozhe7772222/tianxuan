@@ -28,8 +28,8 @@
     <string name="home_gate_overview">Device and sharing</string>
     <string name="home_mode_settings">Open settings</string>
     <string name="home_mode_proot">Userspace Linux, no root required</string>
-    <string name="home_mode_shizuku">Uses access granted through Shizuku</string>
-    <string name="home_mode_root">Uses root access granted by this device</string>
+    <string name="home_mode_shizuku">Requires permission from Shizuku</string>
+    <string name="home_mode_root">Requires root access on this device</string>
     <string name="home_webchat_active">WebChat is on</string>
     <string name="home_system_resources">System resources</string>
     <string name="home_memory">System RAM</string>
