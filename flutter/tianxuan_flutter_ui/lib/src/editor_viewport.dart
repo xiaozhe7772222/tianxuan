@@ -210,6 +210,30 @@ class _DisplayMenuState extends State<_DisplayMenu> {
   }
 }
 
+TextStyle _editorStyle(EditorBuffer active) => TextStyle(
+  fontFamily: 'monospace',
+  fontFamilyFallback: const ['Roboto', 'sans-serif'],
+  fontSize: active.font,
+  height: 1.54,
+  color: SyntaxEditingController.baseColor,
+);
+
+// Match the editable's actual font and system scaler, including non-linear
+// scaling. Measure one empty line, never the draft or its syntax spans.
+double _editorLineHeight(BuildContext context, EditorBuffer active) {
+  final painter = TextPainter(
+    text: TextSpan(style: _editorStyle(active), text: ' '),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+  );
+  try {
+    return painter.preferredLineHeight;
+  } finally {
+    painter.dispose();
+  }
+}
+
 /// Keep the input connection, selection and controller stable on display changes.
 /// Two-finger scaling changes font size, not the whole Android/Flutter viewport.
 class _EditorViewport extends StatefulWidget {
@@ -218,11 +242,13 @@ class _EditorViewport extends StatefulWidget {
     required this.buffer,
     required this.work,
     required this.focusNode,
+    required this.lineHeight,
     required this.search,
     required this.lines,
     required this.goToLine,
   });
   final FocusNode focusNode;
+  final double lineHeight;
   final _InFileSearch search;
   final _LineGuide lines;
   final VoidCallback goToLine;
@@ -559,6 +585,12 @@ class _EditorViewportState extends State<_EditorViewport> {
     );
   }
 
+  double _padding(double height) {
+    final usual = height < 64 ? 4.0 : 16.0;
+    if (widget.lineHeight == 0) return usual;
+    return ((height - widget.lineHeight) / 2).clamp(0.0, usual).toDouble();
+  }
+
   Widget _surface() {
     final active = widget.buffer;
     return NotificationListener<ScrollMetricsNotification>(
@@ -598,16 +630,10 @@ class _EditorViewportState extends State<_EditorViewport> {
                     isCollapsed: true,
                     contentPadding: EdgeInsets.symmetric(
                       horizontal: 16,
-                      vertical: bounds.maxHeight < 64 ? 4 : 16,
+                      vertical: _padding(bounds.maxHeight),
                     ),
                   ),
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontFamilyFallback: const ['Roboto', 'sans-serif'],
-                    fontSize: active.font,
-                    height: 1.54,
-                    color: SyntaxEditingController.baseColor,
-                  ),
+                  style: _editorStyle(active),
                 ),
               ),
             ),

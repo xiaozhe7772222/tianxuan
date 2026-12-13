@@ -68,7 +68,12 @@ class _LineGuide extends ChangeNotifier {
     );
     _route = route;
     final line = await nav.push(route);
-    if (!identical(_route, route)) return;
+    if (!identical(_route, route)) {
+      // A tab change retired this prompt. Navigator can still restore the
+      // shared editor node, which now belongs to a different activation.
+      if (context.mounted && _route == null) editor.unfocus();
+      return;
+    }
     _route = null;
     if (line == null ||
         line < 1 ||

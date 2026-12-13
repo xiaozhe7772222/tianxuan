@@ -359,121 +359,164 @@ class _Editor extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final short = constraints.maxHeight < 240;
-        final inlineRestore = constraints.maxWidth >= 480;
-        return Column(
+        final finding = search.owns(active);
+        final lineHeight =
+            short && active.ready && !finding && active.fault == null
+            ? _editorLineHeight(context, active)
+            : 0.0;
+        // A 48dp header and divider can take more than half the space left
+        // above the keyboard. Keep the same editable in the same Flex slot;
+        // only move its controls when a whole line no longer fits.
+        final aside =
+            lineHeight > 0 &&
+            constraints.maxHeight - headerHeight - 1 < lineHeight;
+        final inlineRestore = !aside && constraints.maxWidth >= 480;
+        final tabs = LayoutBuilder(
+          builder: (context, strip) => SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final tab in work.tabs)
+                  _FileTab(
+                    key: ObjectKey(tab),
+                    buffer: tab,
+                    stripWidth: strip.maxWidth,
+                    selected: tab == active,
+                    select: () => work.select(tab),
+                  ),
+              ],
+            ),
+          ),
+        );
+        final findButton = IconButton(
+          key: const ValueKey('ide.inFile'),
+          tooltip: '文件内查找（Ctrl+F / ⌘F）',
+          onPressed: active.ready ? activation.guard(findInFile) : null,
+          icon: const Icon(Icons.find_in_page_outlined),
+        );
+        final displayButton = _DisplayMenu(
+          activation: activation,
+          goToLine: jump,
+          restore: inlineRestore ? null : onRestore,
+        );
+        final saveButton = active.saving
+            ? const SizedBox(
+                width: 48,
+                child: Center(
+                  child: SizedBox.square(
+                    dimension: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                ),
+              )
+            : IconButton(
+                key: const ValueKey('ide.save'),
+                tooltip: '保存（Ctrl+S / ⌘S）',
+                onPressed: active.dirty ? save : null,
+                icon: const Icon(Icons.save_outlined),
+              );
+        final closeButton = IconButton(
+          key: const ValueKey('ide.close'),
+          tooltip: '关闭当前文件',
+          onPressed: active.saving
+              ? null
+              : activation.guard(() => onClose(active)),
+          icon: const Icon(Icons.close_rounded),
+        );
+
+        return Flex(
+          direction: aside ? Axis.horizontal : Axis.vertical,
+          textDirection: aside ? TextDirection.rtl : null,
           children: [
-            SizedBox(
-              height: headerHeight,
-              child: search.owns(active)
-                  ? _FindBar(
-                      search: search,
-                      close: closeFind,
-                      detailed: constraints.maxWidth >= 520,
-                    )
-                  : Row(
-                      children: [
-                        Expanded(
-                          child: LayoutBuilder(
-                            builder: (context, strip) => SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: Row(
-                                children: [
-                                  for (final tab in work.tabs)
-                                    _FileTab(
-                                      key: ObjectKey(tab),
-                                      buffer: tab,
-                                      stripWidth: strip.maxWidth,
-                                      selected: tab == active,
-                                      select: () => work.select(tab),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        // Cancel an in-flight tap across selection changes.
-                        // Keep the tab strip and editor outside this key.
-                        Row(
-                          key: ObjectKey(activation),
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (!short && constraints.maxWidth >= 440)
-                              IconButton(
-                                tooltip: '复制全文',
-                                onPressed: active.ready
-                                    ? activation.guard(
-                                        () => unawaited(
-                                          Clipboard.setData(
-                                            ClipboardData(
-                                              text: active.text.text,
+            if (aside)
+              SizedBox(
+                width: constraints.maxWidth >= 384 ? 192 : 96,
+                child: SingleChildScrollView(
+                  key: const ValueKey('ide.shortEditorTools'),
+                  primary: false,
+                  child: Column(
+                    children: [
+                      SizedBox(height: 48, child: tabs),
+                      Wrap(
+                        key: ObjectKey(activation),
+                        children: [
+                          for (final action in [
+                            saveButton,
+                            displayButton,
+                            findButton,
+                            closeButton,
+                          ])
+                            SizedBox.square(dimension: 48, child: action),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else
+              SizedBox(
+                height: headerHeight,
+                child: finding
+                    ? _FindBar(
+                        search: search,
+                        close: closeFind,
+                        detailed: constraints.maxWidth >= 520,
+                      )
+                    : Row(
+                        children: [
+                          Expanded(child: tabs),
+                          // Cancel an in-flight tap across selection changes.
+                          // Keep the tab strip and editor outside this key.
+                          Row(
+                            key: ObjectKey(activation),
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (!short && constraints.maxWidth >= 440)
+                                IconButton(
+                                  tooltip: '复制全文',
+                                  onPressed: active.ready
+                                      ? activation.guard(
+                                          () => unawaited(
+                                            Clipboard.setData(
+                                              ClipboardData(
+                                                text: active.text.text,
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                      )
-                                    : null,
-                                icon: const Icon(Icons.copy_outlined, size: 18),
-                              ),
-                            IconButton(
-                              key: const ValueKey('ide.inFile'),
-                              tooltip: '文件内查找（Ctrl+F / ⌘F）',
-                              onPressed: active.ready
-                                  ? activation.guard(findInFile)
-                                  : null,
-                              icon: const Icon(Icons.find_in_page_outlined),
-                            ),
-                            _DisplayMenu(
-                              activation: activation,
-                              goToLine: jump,
-                              restore: inlineRestore ? null : onRestore,
-                            ),
-                            if (inlineRestore && active.dirty)
-                              ValueListenableBuilder(
-                                valueListenable: active.text,
-                                builder: (_, _, _) => IconButton(
-                                  key: const ValueKey('ide.restore'),
-                                  tooltip: '放弃修改，保留当前标签页',
-                                  icon: const Icon(Icons.restore_rounded),
-                                  color: const Color(0xffac2828),
-                                  onPressed: _canRestore(active)
-                                      ? activation.guard(
-                                          () => onRestore(active),
                                         )
                                       : null,
-                                ),
-                              ),
-                            if (active.saving)
-                              const SizedBox(
-                                width: 48,
-                                child: Center(
-                                  child: SizedBox.square(
-                                    dimension: 16,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
+                                  icon: const Icon(
+                                    Icons.copy_outlined,
+                                    size: 18,
                                   ),
                                 ),
-                              )
-                            else
-                              IconButton(
-                                key: const ValueKey('ide.save'),
-                                tooltip: '保存（Ctrl+S / ⌘S）',
-                                onPressed: active.dirty ? save : null,
-                                icon: const Icon(Icons.save_outlined),
-                              ),
-                            IconButton(
-                              key: const ValueKey('ide.close'),
-                              tooltip: '关闭当前文件',
-                              onPressed: active.saving
-                                  ? null
-                                  : activation.guard(() => onClose(active)),
-                              icon: const Icon(Icons.close_rounded),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-            ),
-            if (headerHeight >= 1)
+                              findButton,
+                              displayButton,
+                              if (inlineRestore && active.dirty)
+                                ValueListenableBuilder(
+                                  valueListenable: active.text,
+                                  builder: (_, _, _) => IconButton(
+                                    key: const ValueKey('ide.restore'),
+                                    tooltip: '放弃修改，保留当前标签页',
+                                    icon: const Icon(Icons.restore_rounded),
+                                    color: const Color(0xffac2828),
+                                    onPressed: _canRestore(active)
+                                        ? activation.guard(
+                                            () => onRestore(active),
+                                          )
+                                        : null,
+                                  ),
+                                ),
+                              saveButton,
+                              closeButton,
+                            ],
+                          ),
+                        ],
+                      ),
+              ),
+            if (aside)
+              const VerticalDivider(width: 1, thickness: 1, color: _border)
+            else if (headerHeight >= 1)
               const Divider(height: 1, thickness: 1, color: _border),
             if (active.fault != null)
               Flexible(
@@ -492,6 +535,7 @@ class _Editor extends StatelessWidget {
                 ),
               ),
             Expanded(
+              key: const ValueKey('ide.editor.body'),
               flex: short ? 3 : 4,
               child: active.ready
                   ? CallbackShortcuts(
@@ -508,6 +552,7 @@ class _Editor extends StatelessWidget {
                       child: _EditorViewport(
                         key: ObjectKey(active),
                         focusNode: editorFocus,
+                        lineHeight: lineHeight,
                         search: search,
                         lines: lines,
                         goToLine: jump,
