@@ -752,7 +752,7 @@ fun TianXuanNavHost(
             }
             entry<TerminalDestination> { destination ->
                 GuardedEntry(destination) {
-                    TerminalScreen(onBack = ::popBack, project = destination.project)
+                    StandaloneTerminal(onBack = ::popBack, project = destination.project)
                 }
             }
             entry<BrowserDestination> {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="onboarding_title">天玄 · 启程准备</string>
-    <string name="onboarding_description">正在为你准备纯用户空间 Linux PRoot 沙箱引擎与代码工作区。</string>
+    <string name="onboarding_description">已有本机 SSH 可连接原终端。使用天玄自带工作区，请在下方准备独立的 PRoot 环境。</string>
     <string name="onboarding_distribution">Linux 发行版</string>
     <string name="onboarding_mirror">镜像加速线路</string>
     <string name="onboarding_mirror_auto">自动择优线路 (Recommended)</string>
@@ -12,6 +12,7 @@
     <string name="onboarding_preparing">正在准备环境…</string>
     <string name="onboarding_initialize">一键初始化沙箱</string>
     <string name="onboarding_recheck">已装过环境？点此重试就绪（不重新下载）</string>
+    <string name="onboarding_guest">直连 DroidSpaces 终端 · 不导入</string>
     <string name="onboarding_import">导入本地 RootFS</string>
     <string name="onboarding_import_hint">先选对应的发行版，再选择可信的 ARM64 包（.tar、.tar.gz、.tgz、.tar.xz、.tar.zst）。即使已 Root，也只导入独立副本，不连接原容器，不支持 .img。</string>
     <string name="onboarding_connect_model">连接 AI 大模型</string>

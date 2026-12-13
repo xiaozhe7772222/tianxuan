@@ -91,18 +91,18 @@ private val distributionOptions = DistributionCatalog.supported.map { SetupOptio
  * 天玄 · 启程配置向导 (Onboarding Wizard)
  */
 @Composable
-fun OnboardingScreen(viewModel: OnboardingViewModel = koinViewModel()) {
+fun OnboardingScreen(viewModel: OnboardingViewModel = koinViewModel(), onGuest: () -> Unit) {
     val page by viewModel.page.collectAsStateWithLifecycle()
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         when (page) {
-            0 -> SystemSetupPage(viewModel, Modifier.fillMaxSize().padding(padding))
+            0 -> SystemSetupPage(viewModel, Modifier.fillMaxSize().padding(padding), onGuest)
             else -> ModelSetupPage(viewModel, Modifier.fillMaxSize().padding(padding))
         }
     }
 }
 
 @Composable
-private fun SystemSetupPage(viewModel: OnboardingViewModel, modifier: Modifier) {
+private fun SystemSetupPage(viewModel: OnboardingViewModel, modifier: Modifier, onGuest: () -> Unit) {
     val distribution by viewModel.distribution.collectAsStateWithLifecycle()
     val mirror by viewModel.mirror.collectAsStateWithLifecycle()
     val state by viewModel.runtimeState.collectAsStateWithLifecycle()
@@ -128,6 +128,11 @@ private fun SystemSetupPage(viewModel: OnboardingViewModel, modifier: Modifier) 
                 title = stringResource(R.string.onboarding_title),
                 description = stringResource(R.string.onboarding_description),
             )
+        }
+        item {
+            RuntimeOutlinedButton(onClick = onGuest, enabled = !installing, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.onboarding_guest), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         item {
             SetupDropdown(

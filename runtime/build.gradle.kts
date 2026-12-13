@@ -26,6 +26,8 @@ dependencies {
     implementation("com.github.luben:zstd-jni:${libs.versions.zstd.get()}@aar")
     implementation(libs.xz)
     implementation(libs.okhttp)
+    // Explicitly pinned, in-memory-key, manual loopback guest PTY only.
+    implementation("com.github.mwiede:jsch:2.28.9")
     implementation(libs.bundles.shizuku)
     implementation(libs.hiddenapi.bypass)
     implementation(libs.kadb)

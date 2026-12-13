@@ -7,6 +7,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.activity.compose)
     implementation(project(":feature:theme"))
     implementation(project(":feature:home"))
     implementation(project(":feature:chat"))

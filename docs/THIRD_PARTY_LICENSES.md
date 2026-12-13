@@ -18,6 +18,7 @@
 | Ktor Client | HTTP 客户端（Agent 流式）与下载 | Maven Central，版本见 `gradle/libs.versions.toml` | Apache License 2.0 |
 | Kotlin / Kotlinx Serialization / Coroutines | 应用基础运行库 | Maven Central，版本见 `gradle/libs.versions.toml` | 按各组件上游许可证与 NOTICE 要求分发 |
 | Koin | 依赖注入 | Maven Central，版本见 `gradle/libs.versions.toml` | Apache-2.0 |
+| JSch | 用户手动接入本机普通账号 SSH 终端 | [com.github.mwiede:jsch:2.28.9](https://github.com/mwiede/jsch/releases/tag/jsch-2.28.9)，[Maven Central JAR SHA-256](https://repo.maven.apache.org/maven2/com/github/mwiede/jsch/2.28.9/jsch-2.28.9.jar.sha256) `c474d2eaebc8b7d9ff019d9bec37ede5d8d9a102ceae5fcec39b79cee0402c98` | BSD-3-Clause（JSch、JZlib）及 ISC（jBCrypt）；JAR 中三份许可文本随 APK 置于 `assets/licenses/jsch-2.28.9-LICENSE*.txt`。 |
 | Eclipse JGit | 宿主 Git 仓库读写 | Maven Central，`6.10.1.202505221210-r` | Eclipse Distribution License v1.0，JAR 内原始归属及许可说明随 APK 置于 `assets/licenses/jgit-6.10.1-about.html`。 |
 | Room | 本地数据库 | Google Maven，版本见 `gradle/libs.versions.toml` | 按上游许可证与 NOTICE 要求分发 |
 | Agency Agents（软件研发精选目录） | 内置子智能体人格与专业工作流；按 9 个研发部门提供 136 个角色 | `msitarzewski/agency-agents`，固定提交 `3c9588880b7cafaec325a104899fd8bbe27e7d72` | MIT；原始 Markdown 与完整许可证随 APK 置于 `agency_agents/` assets，应用仅精选软件研发相关角色 |

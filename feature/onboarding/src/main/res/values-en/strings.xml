@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="onboarding_title">TianXuan · Getting started</string>
-    <string name="onboarding_description">Preparing a rootless Linux PRoot sandbox and code workspace.</string>
+    <string name="onboarding_description">Connect to your guest over local SSH or prepare a separate PRoot environment for the built-in workspace.</string>
     <string name="onboarding_distribution">Linux distribution</string>
     <string name="onboarding_mirror">Download mirror</string>
     <string name="onboarding_mirror_auto">Automatic mirror selection (Recommended)</string>
@@ -12,8 +12,9 @@
     <string name="onboarding_preparing">Preparing environment…</string>
     <string name="onboarding_initialize">Initialize sandbox</string>
     <string name="onboarding_recheck">Already installed? Recheck without downloading again</string>
+    <string name="onboarding_guest">Open DroidSpaces terminal · no import</string>
     <string name="onboarding_import">Import a local RootFS</string>
-    <string name="onboarding_import_hint">Select the matching distribution and a trusted ARM64 archive (.tar, .tar.gz, .tgz, .tar.xz or .tar.zst). This creates a separate copy, even on rooted devices. Live containers and .img files are not supported.</string>
+    <string name="onboarding_import_hint">Select the matching distribution and a trusted ARM64 archive (.tar, .tar.gz, .tgz, .tar.xz or .tar.zst). This creates a separate copy, even on rooted devices. This importer does not connect to running containers or read .img files.</string>
     <string name="onboarding_connect_model">Connect an AI model</string>
     <string name="onboarding_connect_model_description">Configure your preferred model provider and API key to start AI pair programming.</string>
     <string name="onboarding_base_url">Base URL</string>

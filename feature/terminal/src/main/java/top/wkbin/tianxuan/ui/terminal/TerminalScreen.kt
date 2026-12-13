@@ -84,6 +84,7 @@ fun TerminalScreen(
     project: String = "",
     showBackButton: Boolean = true,
     viewModel: TerminalViewModel = koinViewModel(),
+    onGuest: (() -> Unit)? = null,
 ) {
     val error by viewModel.error.collectAsStateWithLifecycle()
     val handles by viewModel.handles.collectAsStateWithLifecycle()
@@ -202,6 +203,9 @@ fun TerminalScreen(
                     onBack = if (showBackButton) navigateBack else null,
                     statusText = stringResource(R.string.terminal_engine_status, distributionName),
                 ) {
+                    if (onGuest != null) {
+                        TextButton(onClick = onGuest) { Text("DroidSpaces", maxLines = 1, style = MaterialTheme.typography.labelSmall) }
+                    }
                     IconButton(
                         onClick = { showSessions = true },
                         enabled = ready && error == null,

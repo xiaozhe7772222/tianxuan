@@ -63,6 +63,7 @@ import top.wkbin.tianxuan.ui.components.RuntimeIcon
 import top.wkbin.tianxuan.ui.components.RuntimeIconName
 import top.wkbin.tianxuan.ui.components.MarkdownText
 import top.wkbin.tianxuan.ui.navigation.TianXuanNavHost
+import top.wkbin.tianxuan.ui.navigation.GuestTerminalActivity
 import top.wkbin.tianxuan.ui.theme.TianXuanTheme
 import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -313,7 +314,7 @@ class MainActivity : AppCompatActivity() {
                         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     }
                     onboarding.completed -> TianXuanNavHost(globalNavigationBus = globalNavigationBus)
-                    else -> OnboardingScreen(onboardingViewModel)
+                    else -> OnboardingScreen(onboardingViewModel) { GuestTerminalActivity.open(this@MainActivity) }
                 }
                 }
             }
