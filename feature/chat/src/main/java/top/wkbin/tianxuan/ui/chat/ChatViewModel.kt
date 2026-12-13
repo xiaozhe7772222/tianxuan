@@ -520,10 +520,12 @@ class ChatViewModel(
     val notice: StateFlow<String?> = _notice.asStateFlow()
     fun clearNotice() { _notice.value = null }
 
+    private val attachmentStore = DraftAttachmentStore(context.noBackupFilesDir, pathManager.attachmentsDir)
+    init { viewModelScope.launch(Dispatchers.IO) { attachmentStore.cleanAbandoned() } }
     private val savedDrafts = SavedComposerDrafts(savedStateHandle)
     private val drafts = SessionComposerDrafts<ChatAttachment>(
         currentSessionId, viewModelScope, savedDrafts.restore(), savedDrafts::save,
-        release = { AttachmentHelper.release(context, it) },
+        release = { AttachmentHelper.release(attachmentStore, it) },
         onLimited = { _notice.value = context.getString(R.string.chat_draft_limit) },
     )
     internal val composerState = drafts.state
@@ -947,8 +949,8 @@ class ChatViewModel(
         viewModelScope, drafts,
         ownerExists = { sessionDao.findById(it) != null },
         size = { ImportSize(it.sizeBytes, it.base64DataUrl?.length ?: 0) },
-        copy = { uri, image, limit -> AttachmentHelper.processUri(context, uri, image, limit) },
-        release = { AttachmentHelper.release(context, it) },
+        copy = { uri, image, limit, owner -> AttachmentHelper.processUri(context, uri, image, limit, owner, attachmentStore) },
+        release = { AttachmentHelper.release(attachmentStore, it) },
         notify = { summary ->
             _notice.value = listOfNotNull(
                 if (summary.limited > 0) context.getString(R.string.chat_attachment_limit, summary.limited) else null,
@@ -962,7 +964,11 @@ class ChatViewModel(
 
     fun sendFromComposer(owner: String) {
         if (initializing.value) return
-        val submitted = drafts.takeForSend(owner) ?: return
+        val submitted = drafts.takeForSend(owner) { files ->
+            AttachmentHelper.publish(attachmentStore, owner, files).also {
+                if (it == null) _notice.value = context.getString(R.string.chat_attachment_publish_failed)
+            }
+        } ?: return
         val trimmedInput = submitted.text.trim()
         val attachments = submitted.attachments
         val imageUrls = attachments.mapNotNull { it.base64DataUrl }
@@ -1028,15 +1034,15 @@ class ChatViewModel(
         }
     }
 
-    /** 重新生成最后一次回复 */
-    fun regenerateLast() {
-        if (running.value) return
-        harnessLoop.regenerateLast()
+    private fun isForeground(owner: String) =
+        owner.isNotBlank() && !initializing.value && owner == currentSessionId.value
+
+    fun regenerateLast(owner: String) {
+        if (isForeground(owner) && !running.value) harnessLoop.regenerateLast(targetSessionId = owner)
     }
 
-    fun retryToolCall(toolCallId: String) {
-        if (running.value) return
-        harnessLoop.retryToolCall(toolCallId)
+    fun retryToolCall(toolCallId: String, owner: String) {
+        if (isForeground(owner) && !running.value) harnessLoop.retryToolCall(toolCallId, targetSessionId = owner)
     }
 
     fun createBranch(messageId: String, displayName: String) {
@@ -1073,7 +1079,7 @@ class ChatViewModel(
         }
     }
 
-    fun stop() = harnessLoop.cancel()
+    fun stop(owner: String) { if (isForeground(owner)) harnessLoop.cancel(targetSessionId = owner) }
 
     private val queueActions = QueuedPromptActions(
         viewModelScope, currentSessionId, initializing, queuedPrompts, drafts,

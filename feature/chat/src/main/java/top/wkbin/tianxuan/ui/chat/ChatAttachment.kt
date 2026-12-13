@@ -66,7 +66,9 @@ data class ChatAttachment(
 
 object AttachmentHelper {
     /** Use the provider only for metadata and a granted content stream, never for a path. */
-    internal suspend fun processUri(context: Context, uri: Uri, isImage: Boolean, limit: Long): ChatAttachment? {
+    internal suspend fun processUri(
+        context: Context, uri: Uri, isImage: Boolean, limit: Long, owner: String, store: DraftAttachmentStore,
+    ): ChatAttachment? {
         if (uri.scheme != "content") return null
         val resolver = context.contentResolver
         val cancellation = currentCoroutineContext()
@@ -90,9 +92,8 @@ object AttachmentHelper {
         if (declared > limit) throw top.wkbin.tianxuan.core.common.files.PayloadTooLargeException(limit, declared)
         name = name.safeTakeLast(160).filterNot { it.isISOControl() }.ifBlank { "attachment" }
         val suffix = name.replace(Regex("[^a-zA-Z0-9._-]"), "_")
-        val dir = File(context.filesDir, "linux-runtime/attachments").apply { mkdirs() }
-        val id = UUID.randomUUID().toString()
-        val file = File(dir, "${id}_$suffix")
+        val id = UUID.randomUUID()
+        val file = store.allocate(owner, id, suffix)
         var ready = false
         try {
             resolver.openInputStream(uri)?.use { input ->
@@ -102,8 +103,8 @@ object AttachmentHelper {
             val payload = if (isImage) encodeImage(file) ?: return null else null
             cancellation.ensureActive()
             val result = ChatAttachment(
-                id = id, name = name, isImage = isImage, sizeBytes = file.length(), uri = uri,
-                hostFilePath = file.absolutePath, guestFilePath = "/attachments/${file.name}", base64DataUrl = payload,
+                id = id.toString(), name = name, isImage = isImage, sizeBytes = file.length(), uri = uri,
+                hostFilePath = file.absolutePath, base64DataUrl = payload,
             )
             ready = true
             return result
@@ -137,12 +138,20 @@ object AttachmentHelper {
         }
     }
 
-    /** Only clear our own unsent temporary copy, never the provider's original. */
-    internal fun release(context: Context, item: ChatAttachment) {
-        val file = item.hostFilePath?.let(::File) ?: return
-        if (file.parentFile == File(context.filesDir, "linux-runtime/attachments") &&
-            file.name.startsWith("${item.id}_") && file.isFile
-        ) file.delete()
+    internal fun publish(
+        store: DraftAttachmentStore, owner: String, files: List<ChatAttachment>,
+    ): List<ChatAttachment>? {
+        if (files.isEmpty()) return files
+        val sources = files.map { File(it.hostFilePath ?: return null) }
+        val batch = store.publish(owner, sources) ?: return null
+        return files.mapIndexed { i, file ->
+            val target = File(batch, sources[i].name)
+            file.copy(hostFilePath = target.absolutePath, guestFilePath = "/attachments/${batch.name}/${target.name}")
+        }
+    }
+
+    internal fun release(store: DraftAttachmentStore, item: ChatAttachment) {
+        item.hostFilePath?.let { store.release(File(it)) }
     }
 
     fun formatFileSize(bytes: Long): String {

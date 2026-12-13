@@ -471,4 +471,5 @@
     <string name="chat_queue_edit_media">Images cannot be moved back to the composer. The message is still queued.</string>
     <string name="chat_queue_edit_draft">Send or clear the current draft before editing a queued message.</string>
     <string name="chat_queue_failed">The queue action failed. Refresh and try again.</string>
+    <string name="chat_attachment_publish_failed">Unable to mount attachments. Your draft was kept. Retry or remove and reattach the files.</string>
 </resources>

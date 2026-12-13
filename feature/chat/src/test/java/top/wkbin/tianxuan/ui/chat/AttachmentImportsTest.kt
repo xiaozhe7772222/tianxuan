@@ -31,7 +31,7 @@ class AttachmentImportsTest {
             "lie" -> ImportSize(51 * mb)
             else -> ImportSize(5)
         } },
-        copy = { item, _, limit ->
+        copy = { item, _, limit, _ ->
             calls += item to limit
             when (item) {
                 "hold" -> gate.await()

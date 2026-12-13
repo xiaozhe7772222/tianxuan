@@ -138,11 +138,12 @@ internal class SessionComposerDrafts<A>(
     }
 
     /** Only transfer the files to a message when the matching composer is ready. */
-    fun takeForSend(owner: String): DraftContent<A>? {
+    fun takeForSend(owner: String, publish: (List<A>) -> List<A>? = { it }): DraftContent<A>? {
         val current = current()
         if (owner != sessions.value || owner != current.owner || !current.canSend) return null
+        val published = publish(current.content.attachments) ?: return null
         change(owner) { it.copy(text = "", attachments = emptyList()) }
-        return current.content
+        return current.content.copy(attachments = published)
     }
 
     fun discard(owner: String) {

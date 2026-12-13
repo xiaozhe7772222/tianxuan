@@ -27,7 +27,7 @@ internal class AttachmentImports<U, A>(
     private val drafts: SessionComposerDrafts<A>,
     private val ownerExists: suspend (String) -> Boolean,
     private val size: (A) -> ImportSize,
-    private val copy: suspend (U, Boolean, Long) -> A?,
+    private val copy: suspend (U, Boolean, Long, String) -> A?,
     private val release: (A) -> Unit,
     private val notify: (ImportSummary) -> Unit,
     private val io: CoroutineDispatcher = Dispatchers.IO,
@@ -70,7 +70,7 @@ internal class AttachmentImports<U, A>(
                             }
                             val limit = minOf(bytesLeft, BoundedStreamCopy.DEFAULT_MAX_ATTACHMENT_BYTES)
                             val file = try {
-                                copy(uri, image, limit)
+                                copy(uri, image, limit, owner)
                             } catch (cancelled: CancellationException) {
                                 throw cancelled
                             } catch (_: top.wkbin.tianxuan.core.common.files.PayloadTooLargeException) {

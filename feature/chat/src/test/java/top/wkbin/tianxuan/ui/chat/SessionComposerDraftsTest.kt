@@ -40,6 +40,23 @@ class SessionComposerDraftsTest {
         assertTrue(released.isEmpty())
     }
 
+    @Test fun publicationOnlyHappensForReadyOwnerAndFailuresKeepDraft() {
+        val drafts = create()
+        drafts.input("retry me")
+        val pending = drafts.beginImport("s1")!!
+        assertNull(drafts.takeForSend("s1") { error("cannot send while pending") })
+        drafts.finish(pending, listOf("private"))
+        assertNull(drafts.takeForSend("s2") { error("never publish stale owner") })
+        assertNull(drafts.takeForSend("s1") { null })
+        assertEquals("retry me", drafts.current().content.text)
+        assertEquals(listOf("private"), drafts.current().content.attachments)
+        val submitted = drafts.takeForSend("s1") { it.map { "sent" } }
+        assertEquals(listOf("sent"), submitted?.attachments)
+        assertFalse(drafts.current().canSend)
+        drafts.close()
+        assertTrue(released.isEmpty())
+    }
+
     @Test fun staleCallbacksAreBoundToTheRenderedSession() {
         val drafts = create()
         ids.value = "s2"
