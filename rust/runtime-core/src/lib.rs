@@ -5,3 +5,5 @@ pub mod pty;
 pub mod shell;
 
 pub mod chroot_probe;
+
+pub mod read_only_request;

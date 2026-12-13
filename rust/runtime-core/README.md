@@ -110,3 +110,7 @@ cargo build --release --offline
 ## 已注册 chroot 的只读元数据
 
 `chroot_probe` 仅核对已授权的登记身份和发行版 ID，不推断执行、架构、挂载或工作区可写性。详见[开发者健康检查的字段映射与信任边界](REGISTERED_CHROOT_READ.zh-CN.md)。
+
+## 已登记 chroot 的非交互请求
+
+`read_only_request` 只比较受限请求与独立观测，不产生授权或启动命令。详见[旧版分流点、字段、合成测试与设备证据边界](READ_ONLY_REQUEST.zh-CN.md)。
