@@ -11,3 +11,5 @@ pub mod read_only_request;
 pub mod preview_report;
 
 pub mod preview_wire;
+
+pub mod registered_target;

@@ -122,3 +122,7 @@ cargo build --release --offline
 ## 只读报告封包
 
 `preview_wire` 用 32 字节固定格式核对普通应用报告的传输结果。输入字节不能生成报告或赋权。详见[现有桥边界、版本、字段与回包核验](PREVIEW_WIRE.zh-CN.md)。未变更 Android ABI 或接入应用。
+
+## 已登记运行时目录的目标替换保护
+
+`registered_target` 只比较宿主提供的登记、持有对象、当前目标、文件版本与生命周期。没有文件访问，不生成权限或运行结论。详见[目标替换与回调失效约定](REGISTERED_TARGET.zh-CN.md)。
