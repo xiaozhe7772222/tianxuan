@@ -1,5 +1,6 @@
 package top.wkbin.tianxuan.core.tools
 
+import top.wkbin.tianxuan.core.common.text.safeTake
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -49,7 +50,7 @@ class AgentModelConnectionTester(private val http: OkHttpClient) {
             // 限制响应体积：异常/恶意端点返回超大 body 会 OOM（错误信息只需前若干字符）
             if (response.body.contentLength() > 2L * 1024 * 1024) throw IllegalStateException("连接测试响应过大")
             val text = response.peekBody(2L * 1024 * 1024).string()
-            check(response.isSuccessful) { "连接失败 HTTP ${response.code}：${text.take(240)}" }
+            check(response.isSuccessful) { "连接失败 HTTP ${response.code}：${text.safeTake(240)}" }
         }
     }
 
@@ -63,7 +64,7 @@ class AgentModelConnectionTester(private val http: OkHttpClient) {
             // 限制响应体积：异常/恶意端点返回超大 body 会 OOM（错误信息只需前若干字符）
             if (response.body.contentLength() > 2L * 1024 * 1024) throw IllegalStateException("连接测试响应过大")
             val text = response.peekBody(2L * 1024 * 1024).string()
-            check(response.isSuccessful) { "连接失败 HTTP ${response.code}：${text.take(240)}" }
+            check(response.isSuccessful) { "连接失败 HTTP ${response.code}：${text.safeTake(240)}" }
         }
     }
 
@@ -79,7 +80,7 @@ class AgentModelConnectionTester(private val http: OkHttpClient) {
             // 限制响应体积：异常/恶意端点返回超大 body 会 OOM（错误信息只需前若干字符）
             if (response.body.contentLength() > 2L * 1024 * 1024) throw IllegalStateException("连接测试响应过大")
             val text = response.peekBody(2L * 1024 * 1024).string()
-            check(response.isSuccessful) { "连接失败 HTTP ${response.code}：${text.take(240)}" }
+            check(response.isSuccessful) { "连接失败 HTTP ${response.code}：${text.safeTake(240)}" }
         }
     }
 
@@ -94,7 +95,7 @@ class AgentModelConnectionTester(private val http: OkHttpClient) {
             // 限制响应体积：异常/恶意端点返回超大 body 会 OOM（错误信息只需前若干字符）
             if (response.body.contentLength() > 2L * 1024 * 1024) throw IllegalStateException("连接测试响应过大")
             val text = response.peekBody(2L * 1024 * 1024).string()
-            check(response.isSuccessful) { "连接失败 HTTP ${response.code}：${text.take(240)}" }
+            check(response.isSuccessful) { "连接失败 HTTP ${response.code}：${text.safeTake(240)}" }
         }
     }
 }

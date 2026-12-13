@@ -1,5 +1,6 @@
 package top.wkbin.tianxuan.core.tools
 
+import top.wkbin.tianxuan.core.common.text.safeTake
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -52,7 +53,7 @@ class AgentModelDiscovery(
             }
             val body = response.peekBody(4L * 1024 * 1024).string()
             if (!response.isSuccessful) {
-                throw ModelDiscoveryResponseException("获取模型失败 HTTP ${response.code}：${body.take(200)}")
+                throw ModelDiscoveryResponseException("获取模型失败 HTTP ${response.code}：${body.safeTake(200)}")
             }
             val mediaType = response.body.contentType()
             if (looksLikeHtml(body)) {
@@ -77,7 +78,7 @@ class AgentModelDiscovery(
     }
 
     private fun looksLikeHtml(body: String): Boolean {
-        val prefix = body.trimStart().take(32).lowercase()
+        val prefix = body.trimStart().safeTake(32).lowercase()
         return prefix.startsWith("<!doctype html") || prefix.startsWith("<html")
     }
 

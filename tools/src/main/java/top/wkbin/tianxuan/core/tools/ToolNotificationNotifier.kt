@@ -1,5 +1,6 @@
 package top.wkbin.tianxuan.core.tools
 
+import top.wkbin.tianxuan.core.common.text.safeTake
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -101,7 +102,7 @@ class ToolNotificationNotifier(
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(context.applicationInfo.icon)
             .setContentTitle("$toolName 安装失败")
-            .setContentText(error.take(120))
+            .setContentText(error.safeTake(120))
             .setLargeIcon(appLogo)
             .setOngoing(false)
             .setAutoCancel(true)
@@ -190,7 +191,7 @@ class ToolNotificationNotifier(
         val builder = NotificationCompat.Builder(context, buildChannelId)
             .setSmallIcon(context.applicationInfo.icon)
             .setContentTitle("❌ $projectName 编译失败")
-            .setContentText(error.take(120))
+            .setContentText(error.safeTake(120))
             .setLargeIcon(appLogo)
             .setOngoing(false)
             .setAutoCancel(true)

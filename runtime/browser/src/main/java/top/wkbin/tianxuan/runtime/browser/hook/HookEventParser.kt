@@ -1,5 +1,6 @@
 package top.wkbin.tianxuan.runtime.browser.hook
 
+import top.wkbin.tianxuan.core.common.text.safeTake
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -140,16 +141,16 @@ object HookEventParser {
     private fun JsonObject.long(key: String): Long? = this[key]?.jsonPrimitive?.longOrNull
 
     private fun JsonObject.clampStr(key: String, default: String = ""): String =
-        strOrNull(key)?.take(MAX_STRING_FIELD) ?: default
+        strOrNull(key) ?: default
 
     private fun JsonObject.strOrNull(key: String): String? =
-        str(key)?.takeIf { it.isNotEmpty() }?.take(MAX_STRING_FIELD)
+        str(key)?.takeIf { it.isNotEmpty() }?.safeTake(MAX_STRING_FIELD)
 
     private fun JsonObject.headers(key: String): Map<String, String> {
         val obj = this[key] as? JsonObject ?: return emptyMap()
         return obj.entries
             .take(MAX_HEADERS)
-            .mapNotNull { (k, v) -> v.jsonPrimitive.contentOrNull?.let { k to it.take(4096) } }
+            .mapNotNull { (k, v) -> v.jsonPrimitive.contentOrNull?.let { k to it.safeTake(4096) } }
             .toMap()
     }
 }
