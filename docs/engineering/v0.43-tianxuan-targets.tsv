@@ -1,0 +1,57 @@
+tianxuan	path_group	surface	paths	source_candidates	test_paths	anchor_path	git_object	line	anchor_hash16	depth	responsibility
+(root)	(root)	guidance	14	0	0	README.md	90180339efaad2cc065ad169c98359df182b43c5	3	7b907232ca91e35c	auto-metadata	项目说明、许可、历史与仓库级策略
+.agents	.agents	guidance	8	0	0	.agents/skills/material-3/.claude-plugin/plugin.json	c7f14a7529610a48bb250257dfbcd153ab662ad7	1	021fb596db81e6d0	auto-metadata	开发协作元数据，不作为执行指令
+.github/workflows/pages.yml	.github/workflows/pages.yml	build-release	1	0	0	.github/workflows/pages.yml	2bce9ff527406de841952069d1073a600d03410f	1	a9f733a928fe02cd	auto-metadata	静态站发布声明；主分支网站改动会部署，本次不触发
+.github/workflows/release.yml	.github/workflows/release.yml	build-release	1	0	0	.github/workflows/release.yml	d493e2382d5f693d6b52aeea60b3938652a1f96c	1	9e6e791f1b05cede	auto-metadata	正式分发声明；仅核对，不运行发布
+.github/workflows/tianxuandev-build.yml	.github/workflows/tianxuandev-build.yml	build-release	1	0	0	.github/workflows/tianxuandev-build.yml	19b2cadb699ebac68716a38055ed6164c8a4e68b	1	37f762a911c9fc3f	auto-metadata	开发版构建声明，不替代正式签名
+:app	app	gradle	120	48	26	app/src/main/java/top/wkbin/tianxuan/TianXuanApplication.kt	3ec14442f9e10ce5f183cebcfcb22021b7de6cc1	38	ae260dc9b1f4b921	auto-symbol	应用装配、进程启动与后台通知
+assets/logo	assets/logo	assets-or-vendor	8	0	0	assets/logo/README.md	5c96b1365b44ce3fb88e06868cc7749ca23e39e3	1	9411b47e35622c9c	auto-metadata	品牌素材与出处
+assets/plugins/android-suite-offline	assets/plugins/android-suite-offline	plugin	8	3	0	assets/plugins/android-suite-offline/manifest.json	0d62d36fce772df5eacf3e23c63887a25792a258	3	665d3234e116a7e3	auto-declaration	插件清单：android-suite-offline；仅核对声明，不安装载荷
+assets/plugins/cc-switch	assets/plugins/cc-switch	plugin	7	3	0	assets/plugins/cc-switch/manifest.json	fc1c3e9ebd07ad072f0fd3392dae34addbf081e2	3	5ceb7bed02d56486	auto-declaration	插件清单：cc-switch；仅核对声明，不安装载荷
+assets/plugins/qemu-x86-64-compat	assets/plugins/qemu-x86-64-compat	plugin	6	3	0	assets/plugins/qemu-x86-64-compat/manifest.json	1380d8f18375a1d735ef0997ab03b86022a338e9	3	af73be3769688ac7	auto-declaration	插件清单：qemu-x86-64-compat；仅核对声明，不安装载荷
+assets/plugins/qemu-x86_64-compat	assets/plugins/qemu-x86_64-compat	plugin	2	0	0	assets/plugins/qemu-x86_64-compat/manifest.json	bc182dd880dcb1126532d57389c03444e50b5f05	3	af73be3769688ac7	auto-declaration	插件清单：qemu-x86_64-compat；仅核对声明，不安装载荷
+assets/plugins/rtk-suite-offline	assets/plugins/rtk-suite-offline	plugin	8	4	0	assets/plugins/rtk-suite-offline/manifest.json	c508f7ba7ac22b7e2ae4e3aa6245c952bd6aa686	3	5dd2c57737e60be8	auto-declaration	插件清单：rtk-suite-offline；仅核对声明，不安装载荷
+:baselineprofile	baselineprofile	gradle	3	1	0	baselineprofile/src/main/java/top/wkbin/tianxuan/baselineprofile/StartupBaselineProfile.kt	44e163d2be108a721cc41206f5c73623d02ef3b4	20	ce3a482fcec40ec5	auto-symbol	启动基准采集，非设备性能结论
+build-logic	build-logic	build-release	12	11	0	build-logic/convention/src/main/kotlin/AndroidLibraryConventionPlugin.kt	9b41991206e697e11dd507778a8bc1708f9d0961	8	77bb21403ad470e5	auto-symbol	共享构建约定及编译设置
+build.gradle.kts	build.gradle.kts	build-release	1	0	0	build.gradle.kts	6503146e55d4362a845cbc150e2980d6cd830bf4	80	8d9c94fedfa9fb6d	auto-declaration	架构检查与项目级任务
+:core:browser	core/browser	gradle	10	7	2	core/browser/src/main/java/top/wkbin/tianxuan/core/browser/BrowserSelectionPolicy.kt	bc1df89f35a8527c1e0970188271805cb2d05e59	3	650c5fab933c410c	auto-symbol	浏览器候选与能力选择
+:core:common	core/common	gradle	22	16	5	core/common/src/main/java/top/wkbin/tianxuan/core/common/files/BoundedStreamCopy.kt	b33fd3a269e239f090cfb1af5d910ecba5c1d446	26	08e22726dca44487	auto-symbol	通用工具、日志及受限流复制
+:core:database	core/database	gradle	256	56	18	core/database/src/main/java/top/wkbin/tianxuan/core/database/KnowledgeRepository.kt	ef37941b3b5202f0155e52bc16bba63b4b9cca6c	6	55f118edd9bfb2af	auto-symbol	持久化、索引及仓储边界
+:core:datastore	core/datastore	gradle	8	7	0	core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt	79ca7170ee3392777a7cd6c828378708c3496366	19	e1170e212d884f9b	auto-symbol	偏好、会话与模型设置
+:core:model	core/model	gradle	42	39	2	core/model/src/main/java/top/wkbin/tianxuan/core/model/StorageMountBinding.kt	48fb9c1bd94b67582c40101f00c3d86bc19672f3	10	24dc26240096539f	auto-symbol	跨层数据契约、挂载身份与状态
+:core:network	core/network	gradle	17	11	5	core/network/src/main/java/top/wkbin/tianxuan/core/network/FileDownloader.kt	153e156734793b839ce0e0e84bc53063f909a3b9	44	455028bdcadfbc48	auto-symbol	文件传输与更新校验
+:core:security	core/security	gradle	5	3	1	core/security/src/main/java/top/wkbin/tianxuan/core/security/SecretRedactor.kt	0188e5f8c80b98c58ad500df91a0d9003fc963d1	5	f197dca49aeae06a	auto-symbol	敏感信息遮蔽；不读取凭据
+docs	docs	guidance	51	1	0	docs/ARCHITECTURE.md	0de0860ff67219b78c8713f4e7724301fac762a8	1	081e54b7f09a3ff3	auto-metadata	工程、迁移与历史发布资料
+:feature:a2uipoc	feature/a2uipoc	gradle	7	5	0	feature/a2uipoc/src/main/java/top/wkbin/tianxuan/feature/a2uipoc/A2uiPocScreen.kt	40fead28a0f5fef95bc9c43e6f07301343ea19aa	112	608d67d4aba87b89	auto-symbol	A2UI 原型；非通用第三方 UI 执行承诺
+:feature:browser	feature/browser	gradle	10	5	2	feature/browser/src/main/java/top/wkbin/tianxuan/ui/browser/BrowserScreen.kt	de4005962b7b016a661d38bc45ec89bfc7dea902	59	6abfafd9eeebd657	auto-symbol	应用内浏览界面
+:feature:chat	feature/chat	gradle	108	64	32	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ChatScreen.kt	1b20197d450b217a6661be71b2adeb7cd1ecb02a	129	962d49cfd9922d59	auto-symbol	会话、输入、工具回执和引用呈现
+:feature:components	feature/components	gradle	122	13	2	feature/components/src/main/java/top/wkbin/tianxuan/ui/components/TianXuanPaneLayout.kt	56c58bb620eefa5e7de6b897a62cff4ed37bbadc	32	eb62c2b675ebd280	auto-symbol	通用组件与自适应面板
+:feature:custom_iteration	feature/custom_iteration	gradle	10	5	0	feature/custom_iteration/src/main/java/top/wkbin/tianxuan/ui/iteration/CustomIterationScreen.kt	5648661531d7b6a9fde15cc6b825a236cb2f4407	42	0d05031cd3f17680	auto-symbol	自定义迭代界面，不触发构建或分发
+:feature:developer	feature/developer	gradle	8	5	0	feature/developer/src/main/java/top/wkbin/tianxuan/ui/developer/DeveloperLocalization.kt	8571cb40b9ca364e050d6923e12d4c5cf99927db	157	6d6b89b811272499	auto-symbol	开发者页面本地化；不扩展调试权限
+:feature:git	feature/git	gradle	16	10	3	feature/git/src/main/java/top/wkbin/tianxuan/ui/git/ExactGitWorktree.kt	a04b4adcc66136ca0bd1b49a95e2ee7171cbff3a	7	4184a29efe3f25bf	auto-symbol	Git 工作树核对与差异视图
+:feature:home	feature/home	gradle	13	8	1	feature/home/src/main/java/top/wkbin/tianxuan/ui/home/HomeScreen.kt	570f886c47ef79edd4b88c8109db5fcaeb9789b6	124	2c00caa2ab48ff78	auto-symbol	设备、项目和工具入口
+:feature:knowledge	feature/knowledge	gradle	6	5	0	feature/knowledge/src/main/java/top/wkbin/tianxuan/ui/knowledge/KnowledgeScreen.kt	0c7c01febc569258ee63a88344203ce26a45bda5	58	4dcceabd93a493e3	auto-symbol	资料录入、检索与引用入口
+:feature:navigation	feature/navigation	gradle	10	5	2	feature/navigation/src/main/java/top/wkbin/tianxuan/ui/navigation/TianXuanNavHost.kt	463d5651ecfd0e41945e1ef0f0f73199710ea78f	124	75bd36228a46b681	auto-symbol	路由与入口绑定
+:feature:onboarding	feature/onboarding	gradle	8	4	1	feature/onboarding/src/main/java/top/wkbin/tianxuan/ui/onboarding/OnboardingScreen.kt	76fee740c7f3e527812ec65096dd603253fbf689	94	54bd37d5b83c3a1c	auto-symbol	初始化、选择与导入发行版
+:feature:preview	feature/preview	gradle	2	1	0	feature/preview/src/main/java/top/wkbin/tianxuan/ui/preview/LiquidGlassCatalogScreen.kt	9e40a8d6cd6579340f386572a24bfe85b6185c07	112	654ada734649095c	auto-symbol	组件和玻璃风格预览
+:feature:settings	feature/settings	gradle	93	69	10	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/SettingsScreen.kt	e9f91306a998dcbf847cf1fab409968f30796af2	52	d70854de72b828eb	auto-symbol	模型与运行环境偏好入口
+:feature:terminal	feature/terminal	gradle	10	6	0	feature/terminal/src/main/java/top/wkbin/tianxuan/ui/terminal/TerminalSessionList.kt	e152d27b7a78bd292356fe4820a6c500c4e98958	44	505bc93ac34ed31b	auto-symbol	终端列表、切换和手动会话入口
+:feature:theme	feature/theme	gradle	6	5	0	feature/theme/src/main/java/top/wkbin/tianxuan/ui/theme/Theme.kt	bc234a2d114e1db1cc92eb9590fea4883534f6b0	225	aabf026fac69a86e	auto-symbol	颜色、字体与动态主题
+:feature:workflow	feature/workflow	gradle	19	11	4	feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorScreen.kt	5d103325e615d93f86802f7cea4c7dfd4181a2ea	95	66daa8b2ff2dc7bd	auto-symbol	工作流编辑、调度及运行结果
+:feature:workspace	feature/workspace	gradle	30	22	3	feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/CodeEditorScreen.kt	bc1302cb0a8fc608905a5c7bf4ccd68486fec5a1	99	1f6ef491d9c4016f	auto-symbol	项目、文件及编辑器保存
+gradle	gradle	build-release	4	1	0	gradle/libs.versions.toml	91c1b4592be8dad0352e2a8463aac8c899d25dd4	1	94ebac91ffaccebc	auto-entry	工具链、依赖清单与 Wrapper
+:harness	harness	gradle	306	164	117	harness/src/main/java/top/wkbin/tianxuan/harness/compaction/CompactionManager.kt	762a15657519e92ab8bd677a24fc25e5295a0cfe	29	489ec7ee7b2a3d51	auto-symbol	Agent 轮转、会话投影、摘要与审批
+ops	ops	build-release	19	7	6	ops/apkmanifest.py	b03581c640e19b8e83e503d2766954624d4b23af	94	943eed04886b8923	auto-symbol	分发辅助、清单与签名验收，不部署
+pi_docs	pi_docs	guidance	8	0	0	pi_docs/compaction.md	cdc94931e419ea16761c66a4a6d17115ae0d1d0e	1	06b6db63e1477c0a	auto-metadata	历史对照资料，非运行时实现
+:project-template	project-template	gradle	45	8	0	project-template/src/main/java/top/wkbin/tianxuan/template/ProjectTemplateEngine.kt	119ed9f8c39cb2e0668fdbc4a09a5cdd9e87aa10	7	fc7271ac491d5155	auto-symbol	工程模板清单、参数与生成
+release.sh	release.sh	build-release	1	1	0	release.sh	a661267e187c02b56925cdddaa34a71cd7883159	32	dd41ac8c79eea59e	auto-symbol	本地发布辅助，不执行脚本
+repo	repo	assets-or-vendor	4	0	0	repo/com/termux/terminal-emulator/0.118.0/terminal-emulator-0.118.0.pom	72a905868181613647786efbfbf7fa95566e00eb	1	12c29731e40adc0c	auto-declaration	既有本地 AAR 与声明，不重分发外部素材
+:runtime	runtime	gradle	137	102	32	runtime/src/main/java/top/wkbin/tianxuan/runtime/rootfs/RootfsInstaller.kt	1c91aa9174a4ad284b162ed8d783e98d775d5c3c	25	103ee0ee94658f0b	auto-symbol	PRoot 归档安装、路径与本地运行时
+:runtime:browser	runtime/browser	gradle	68	44	21	runtime/browser/src/main/java/top/wkbin/tianxuan/runtime/browser/BrowserRegistryImpl.kt	187708f006073d7f41c00f0dbd0feb41ecf710bd	20	0fccd9d88c1630c1	auto-symbol	浏览器实例的注册、路由与生命周期
+scripts	scripts	build-release	2	2	0	scripts/extract_kotlin_symbol.py	091be5af7e6c795972dda3c52b9a4affef2b31d2	196	7e2c65c52902611b	auto-symbol	开发索引与素材导入工具
+settings.gradle.kts	settings.gradle.kts	build-release	1	1	0	settings.gradle.kts	575ac105ae48dcffe0e44d3bfb04462340fa303f	80	ed1dc21005e184b5	auto-symbol	32 个主构建模块及插件源
+setup-env.sh	setup-env.sh	build-release	1	1	0	setup-env.sh	c02b2fb39e7d982820b64200eb71957cb965e5f1	1	e2b37d0fbeebd535	auto-symbol	开发环境设定辅助，不执行脚本
+:showerclient	showerclient	gradle	14	9	0	showerclient/build.gradle.kts	2a3921928d2b340ca71be370e2fe43b7ea03bab6	9	5c45c7579edb28b0	auto-declaration	既有独立客户端；保留出处，不运行设备控制
+:tools	tools	gradle	56	44	9	tools/src/main/java/top/wkbin/tianxuan/core/tools/InstallTransactionManager.kt	1eaf1a8ecb97520cbd500129e73805ad5f86b499	17	a08312f5846320d5	auto-symbol	工具注册、安装事务和供应商能力
+webchat	webchat	web-client	22	17	2	webchat/src/conversationDraft.ts	6cdb2d79c4811e707761342030652970a4964b3b	5	71449dd2f1e9e375	auto-symbol	网页会话草稿与连接前端
+website	website	website	16	6	0	website/index.html	a97da281189ac1532f879744aa89fe0f66699264	12	76694fbc386e318e	auto-symbol	静态文档站与导航，独立于 APK

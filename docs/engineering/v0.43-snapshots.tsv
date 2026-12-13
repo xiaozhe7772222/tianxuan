@@ -1,0 +1,5 @@
+repository	commit	tree_paths	path_groups	root_license
+tianxuan	0afbcaee59d52f667ce68db2a28cc8091da07b58	1793	56	GPL-3.0
+operit2	2e09e63497e2d86964e77a6b4e2189f8a2eaced9	7851	338	AGPL-3.0
+dsh-go	c38c48e12ca8f44ff39259394892c1704d144048	11271	300	AGPL-3.0
+deepseek-harness	bb6cdc38265d7e445b9ae6e18ff025cc918a9b87	26028	519	MIT

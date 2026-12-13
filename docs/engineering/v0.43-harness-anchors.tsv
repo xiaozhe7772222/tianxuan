@@ -1,0 +1,84 @@
+topic	upstream_path	upstream_lines	upstream_symbol	tianxuan_path	tianxuan_symbol	review_depth	limit
+压缩切口	packages/compaction/compaction/src/tool-pairing.ts	41-69	extendCache	harness/src/main/java/top/wkbin/tianxuan/harness/compaction/ToolPairingBalance.kt	cutBalanced	patch-tested	上游按前缀累计；本地另按调用 ID、等待标记保护未决工具，不自动补跑。
+摘要提交	packages/compaction/compaction-basic/src/region.ts	436-471	assertSelectedSpanStable	harness/src/main/java/top/wkbin/tianxuan/harness/compaction/CompactionManager.kt	compactReporting	patch-tested	提交前核对所选消息；可保留后追加，切换分支或摘要已变化时放弃旧结果。
+手动压缩	packages/compaction/command-compact/src/index.ts	24-79	executeCompact	harness/src/main/java/top/wkbin/tianxuan/harness/ToolExecutor.kt	executeCompress	patch-tested	工具入口只报告实际折叠量；没有移植上游斜杠指令解析。
+切换模型	packages/compaction/compaction-basic/src/index.ts	144-168	_registerAutomaticCompaction	harness/src/main/java/top/wkbin/tianxuan/harness/session/SessionModelSwitcher.kt	switchModel	patch-tested	触发策略不同；本地模型切换时按实际结果提示，不把零条折叠算成功。
+超长恢复	packages/compaction/compaction/src/index.ts	29-57	ManualCompactionError	harness/src/main/java/top/wkbin/tianxuan/harness/HarnessProviderRunner.kt	recoverFromContextOverflow	mechanism	按实际折叠量判断；仅验证错误分类、应急预算与底层计数，未从超限走完整重试。
+图片上下文	packages/compaction/compaction-image-offload/src/index.ts	25-41	apply	harness/src/main/java/top/wkbin/tianxuan/harness/ImagePayloadCompressor.kt	downscaleHarness	mechanism	上游卸载事件与本地请求前缩图不同，不声称跨会话还原等价。
+旧工具结果	packages/compaction/compaction-tool-result-pruner/src/index.ts	69-107	pruneContent	harness/src/main/java/top/wkbin/tianxuan/harness/ContextWindowPolicy.kt	truncateStaleToolResults	mechanism	旧结果预算和裁剪单位不同，未证明组合字符边界等价。
+恢复	packages/core/session/src/repair.ts	53-106	openTurnClosers	harness/src/main/java/top/wkbin/tianxuan/harness/recovery/RecoveryManager.kt	recoverSessionInternal	mechanism	事件收尾与 Room 状态修复不同；未确认副作用不能按新请求重放。
+持久化	packages/session/session-persistence-sqlite/src/persistence.ts	121-150	readMarker	harness/src/main/java/top/wkbin/tianxuan/harness/session/SessionTreeStore.kt	load	mechanism	上游路由标记与本地活动分支不同；文件重开不模拟强杀。
+会话快照	packages/session/session-persistence/src/index.ts	51-68	SessionPersistenceSnapshot	harness/src/main/java/top/wkbin/tianxuan/harness/compaction/CompactionManager.kt	latestSnapshot	mechanism	会话头与版本和本地压缩累计数分开，不能直接互换快照。
+投影	packages/session/session-projection-cache/src/index.ts	123-148	SessionProjectionCache	harness/src/main/java/top/wkbin/tianxuan/harness/session/SessionTreeStore.kt	decodedBranch	mechanism	上游按日志身份存投影，本地按叶节点软引用，不是同一失效策略。
+恢复	packages/experimental/session-auto-resume/src/index.ts	210-243	observe	harness/src/main/java/top/wkbin/tianxuan/harness/recovery/RecoveryManager.kt	recoverSession	mechanism	实验性自动续跑与本地恢复分开；不引入无人值守重试。
+工具可用性	packages/core/session-store/src/tool-history.ts	46-62	ToolHistoryState	harness/src/main/java/top/wkbin/tianxuan/harness/mcp/McpManager.kt	enabledServerSummaries	mechanism	历史记录不是本次连接或调用的可用性证明。
+工具可用性	packages/core/tools/src/pipeline.ts	19-49	ToolExecutionSource	harness/src/main/java/top/wkbin/tianxuan/harness/mcp/McpManager.kt	executeChecked	mechanism	来源声明与本地执行前校验服务器身份及代次分开。
+工具可用性	packages/core/tool-registry-native/src/index.ts	18-20	apply	harness/src/main/java/top/wkbin/tianxuan/harness/HarnessApiMapper.kt	toolByName	mechanism	原生注册与名称映射不同；模型看到工具不代表设备可执行。
+会话循环	packages/core/agent-loop/src/agent.ts	111-118	ReactLoopAgent	harness/src/main/java/top/wkbin/tianxuan/harness/HarnessLoop.kt	HarnessLoop	mechanism	上游收件箱与本地多阶段循环各有生命周期，不迁移驱动器。
+停用 MCP	packages/mcp/mcp-manager/src/server-row.ts	47-64	apply	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/SettingsViewModel.kt	toggleMcpServer	mechanism	上游行销毁与本地保存配置、刷新连接分开，不能拿偏好作连接状态。
+停用 MCP	packages/mcp/mcp-manager/src/index.ts	179-201	register	harness/src/main/java/top/wkbin/tianxuan/harness/mcp/McpToolCatalog.kt	current	mechanism	注册与卸载需对应当前目录代次；旧调用身份不因同名重建而有效。
+资源与工具	packages/mcp/mcp-resources/src/index.ts	26-33	McpResourceProvider	harness/src/main/java/top/wkbin/tianxuan/harness/mcp/McpManager.kt	resolveTool	mechanism	资源列表与工具解析是不同接口，不能互相代替。
+插件开关	packages/boot/plugin-manager/src/index.ts	1002-1018	setPluginEnabled	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/SettingsViewModel.kt	togglePlugin	mechanism	本地偏好更新不等于热装载或运行证据。
+插件开关	packages/boot/plugin-manager/src/patch.ts	25-78	writePluginEnabled	core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt	setPluginEnabled	mechanism	上游 YAML 覆盖和 Android 偏好持久化不是同一实现。
+插件设置	packages/client/ui-plugin-manager/src/client/PluginManagerPage.tsx	191-202	partsSummary	feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/PluginPreferenceHeader.kt	PluginPreferenceHeader	patch-tested	上游区分启用和活动；本地仅显示已启用，英文与中文标题各实测一例。
+插件清单	packages/host/plugin-inventory/src/index.ts	31-74	PluginInventoryGateway	core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt	allPlugins	mechanism	实时清单查询与偏好中的预置列表分开，不据此推断插件已启动。
+审批	packages/interaction/user-approval/src/index.ts	225-261	request	harness/src/main/java/top/wkbin/tianxuan/harness/approval/ApprovalResumePolicy.kt	invalidationOf	mechanism	请求与答复的对应关系不能代替本地过期、作用域及恢复校验；无全量审计结论。
+审批	packages/client/ui-approval/src/client/ApprovalCard.tsx	14-38	ApprovalFlow	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ApprovalRequestCard.kt	ApprovalRequestCard	mechanism	同一界面收到新请求时的状态须隔离；未做双端交互对等验证。
+计划审批	packages/plan/plan-mode/src/index.ts	375-404	PLAN_REVIEW_INTERRUPTED	harness/src/main/java/top/wkbin/tianxuan/harness/ApprovalPolicyEngine.kt	planBlock	mechanism	审阅中断与本地计划模式拦截分开；不放宽只读限制。
+上下文预算	packages/llm/token-meter/src/index.ts	150-175	measure	harness/src/main/java/top/wkbin/tianxuan/harness/ContextWindowPolicy.kt	computeKeepFromIndex	mechanism	用量计量与请求前估算不等价，不保证真实模型上下文上限。
+account	packages/account/deepseek-chat-import/src/index.ts	44-53	Config	tools/src/main/java/top/wkbin/tianxuan/core/tools/ProviderManager.kt	ProviderManager	interface	历史导入配额、体积和暂存不属于模型配置；不读取账号数据。
+acp	packages/acp/acp/src/index.ts	74-83	AcpConfig	app/src/main/java/top/wkbin/tianxuan/di/AppModule.kt	AppModule	interface	标准输入输出和模型提供商分开；未引入 ACP 适配层。
+api	packages/api/session-controller/src/index.ts	70-78	listWorkSliceMs	harness/src/main/java/top/wkbin/tianxuan/harness/session/SessionTurnCoordinatorImpl.kt	SessionTurnCoordinatorImpl	interface	会话列表时间片不是 Android 远程会话接口。
+attachment	packages/attachment/attachment/src/index.ts	77-86	AttachmentStore	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/AttachmentImports.kt	AttachmentImports	interface	入库前图片策略独立于选取附件的权限与寿命。
+boot	packages/boot/app-boot/src/index.ts	107-115	resolveConfigPath	app/src/main/java/top/wkbin/tianxuan/di/AppModule.kt	AppModule	interface	启动配置路径选择不与 Android 依赖装配互换。
+browser-use	packages/browser-use/browser-use/src/index.ts	16-25	BrowserUseRegistry	harness/src/main/java/top/wkbin/tianxuan/harness/browser/BrowserMcpBootstrap.kt	BrowserMcpBootstrap	interface	关闭期间保留名称与可用状态不同，未启动浏览器。
+bundle	packages/bundle/base/src/index.ts	1-9	export	app/src/main/java/top/wkbin/tianxuan/di/AppModule.kt	AppModule	interface	空导出由配置组合参与装配，并非独立宿主。
+computer-use	packages/computer-use/computer-use/src/index.ts	16-25	ComputerUseRegistry	app/src/main/java/top/wkbin/tianxuan/di/AppModule.kt	AppModule	interface	能力提供方注册不表示已获设备授权；不移植桌面控制。
+connector	packages/connector/notion/src/index.ts	29-34	toolLoading	harness/src/main/java/top/wkbin/tianxuan/harness/mcp/McpManager.kt	McpManager	interface	按需与预加载属于可见性策略，未连接外部服务。
+context	packages/context/session-reference/src/index.ts	102-111	SessionReferenceResolver	harness/src/main/java/top/wkbin/tianxuan/harness/session/SessionTreeStore.kt	SessionTreeStore	interface	单条字节上限与上下文占比各自约束。
+credentials	packages/credentials/credentials/src/index.ts	31-36	credentialRef	core/security/src/main/java/top/wkbin/tianxuan/core/security/SecretManager.kt	SecretManager	interface	引用格式不是凭据值；未接触用户凭据。
+deliverables	packages/deliverables/deliverable-file-references/src/index.ts	24-31	apply	harness/src/main/java/top/wkbin/tianxuan/harness/prompt/SystemPromptBuilder.kt	SystemPromptBuilder	interface	提示词中的文件引用要求不验证文件可交付。
+document	packages/document/tool-document/src/index.ts	44-53	activationSkills	runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceFileService.kt	WorkspaceFileService	interface	技能激活与渲染预算不能从文件读写能力推断。
+extensions	packages/extensions/plugin-recommendations/src/index.ts	84-93	PluginRecommendations	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolRegistry.kt	ToolRegistry	interface	推荐项待处理操作与卸载生命周期另验。
+feedback	packages/feedback/message-feedback/src/index.ts	38-46	maxNoteBytes	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ChatScreen.kt	ChatScreen	interface	备注字节上限不是外发授权，不增加上传。
+fs	packages/fs/fs-observation-policy/src/index.ts	115-123	apply	harness/src/main/java/top/wkbin/tianxuan/harness/WorkspaceFileAccess.kt	WorkspaceFileAccess	interface	销毁时清理观察状态；授权及文件作用域另验。
+goal	packages/goal/goal/src/index.ts	143-152	applyGoalProjection	harness/src/main/java/top/wkbin/tianxuan/harness/goal/GoalManager.kt	GoalManager	interface	按事件折叠与本地目标状态管理分开。
+guard	packages/guard/timeout-policy/src/index.ts	55-64	apply	harness/src/main/java/top/wkbin/tianxuan/harness/guard/ToolTimeoutPolicy.kt	ToolTimeoutPolicy	interface	按工具定义设置期限；未核对全工具超时。
+identity	packages/identity/anonymous-user-id/src/index.ts	34-41	AnonymousUserIdOptions	app/src/main/java/top/wkbin/tianxuan/di/AppModule.kt	AppModule	interface	按目录缓存身份不等于本地偏好，不引入标识追踪。
+jobs	packages/jobs/jobs/src/index.ts	89-96	JobRegistry	harness/src/main/java/top/wkbin/tianxuan/harness/jobs/JobRegistry.kt	JobRegistry	interface	任务注册接口不能证明进程仍在运行。
+lsp	packages/lsp/lsp/src/index.ts	51-58	LspError	feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/CodeEditorScreen.kt	CodeEditorScreen	interface	错误类型和编辑器存在均不证明语言服务已连接。
+preset	packages/preset/agent-preset-registry/src/index.ts	53-60	AgentPresetRegistry	harness/src/main/java/top/wkbin/tianxuan/harness/prompt/SystemPromptBuilder.kt	SystemPromptBuilder	interface	默认选择与可选预置投影是两项行为。
+ptc-runtime	packages/ptc-runtime/ptc-runtime/src/index.ts	78-85	PtcRuntimeError	harness/src/main/java/top/wkbin/tianxuan/harness/ptc/JsonPtcRuntime.kt	JsonPtcRuntime	interface	错误类型对照，不把本地结构化运行视为 Node 兼容。
+sandbox	packages/sandbox/sandbox/src/index.ts	56-63	SandboxExecutionPolicy	runtime/src/main/java/top/wkbin/tianxuan/runtime/LinuxRuntime.kt	LinuxRuntime	interface	工作区执行策略与隔离强度分开；不改变运行权限。
+schedule	packages/schedule/schedule/src/index.ts	87-94	deliveryHistoryDays	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowScheduler.kt	WorkflowScheduler	interface	交付历史保留与 Android 唤醒能力不同。
+sdk	packages/sdk/protocol/src/index.ts	11-18	JsonRpcLineTransport	app/src/main/java/top/wkbin/tianxuan/di/AppModule.kt	AppModule	interface	按行 JSON-RPC 不等于实现 ACP。
+session-query	packages/session-query/session-query/src/index.ts	102-109	SessionQueryEngine	harness/src/main/java/top/wkbin/tianxuan/harness/session/SessionTreeStore.kt	SessionTreeStore	interface	窗口、元数据与分支选取分开。
+settings	packages/settings/settings/src/index.ts	20-27	SettingsDescriptor	core/datastore/src/main/java/top/wkbin/tianxuan/core/datastore/SettingsDataStore.kt	SettingsDataStore	interface	设置描述、版本与偏好值分开。
+shared-texture	packages/shared-texture/shared-texture/src/index.ts	9-16	SharedTextureCapabilities	app/src/main/java/top/wkbin/tianxuan/MainActivity.kt	MainActivity	interface	宿主支持标记与失败原因分开，未引入桌面共享纹理。
+shell	packages/shell/shell/src/index.ts	66-73	ShellExecutor	runtime/src/main/java/top/wkbin/tianxuan/runtime/LinuxRuntime.kt	LinuxRuntime	interface	执行器与隔离策略分开，不执行命令。
+skill	packages/skill/skill/src/index.ts	39-45	SkillSource	harness/src/main/java/top/wkbin/tianxuan/harness/skill/SkillRegistry.kt	SkillRegistry	interface	来源标签不能证明加载优先级与隔离策略相同。
+spill	packages/spill/spill-policy/src/index.ts	26-33	maxInlineTokens	harness/src/main/java/top/wkbin/tianxuan/harness/effects/SpillPolicy.kt	SpillPolicy	interface	内联预算包含图片及省略信息，未验证相同计量。
+ssh	packages/ssh/ssh/src/index.ts	33-40	HelperLaunch	runtime/src/main/java/top/wkbin/tianxuan/runtime/SshServiceManager.kt	SshServiceManager	interface	远端辅助进程与本地服务管理分开，未建立连接。
+storage	packages/storage/storage/src/index.ts	26-33	storageBackendServiceKey	core/database/src/main/java/top/wkbin/tianxuan/core/database/AppDatabase.kt	AppDatabase	interface	存储服务命名空间不同于实际表结构和迁移。
+subagent	packages/subagent/subagent/src/index.ts	189-196	maxActiveSubagents	harness/src/main/java/top/wkbin/tianxuan/harness/SubagentOrchestrator.kt	SubagentOrchestrator	interface	活跃数量与嵌套深度是不同上限。
+subprocess	packages/subprocess/subprocess/src/index.ts	73-80	scrubbedParentEnv	runtime/src/main/java/top/wkbin/tianxuan/runtime/shell/ProcessRegistry.kt	ProcessRegistry	interface	子进程环境处理不能由进程归属推断。
+team	packages/team/agent-team/src/index.ts	46-53	TeamService	harness/src/main/java/top/wkbin/tianxuan/harness/dual/DualAgentCoordinator.kt	DualAgentCoordinator	interface	团队服务默认开关与本地双角色协作不同。
+telemetry	packages/telemetry/host-environment/src/index.ts	6-7	collectEnvironment	core/common/src/main/java/top/wkbin/tianxuan/core/common/logging/AppLogger.kt	AppLogger	interface	环境采集不属于本地日志等价实现，未引入遥测。
+terminal	packages/terminal/terminal/src/index.ts	61-68	SessionRecord	runtime/src/main/java/top/wkbin/tianxuan/runtime/terminal/TerminalSessionManager.kt	TerminalSessionManager	interface	区分会话标识和所有者。
+test-support	packages/test-support/agent-loop-testkit/src/index.ts	40-47	AgentLoopTestHarness	harness/src/test/java/top/wkbin/tianxuan/harness/compaction/CompactionBoundaryIntegrationTest.kt	CompactionBoundaryIntegrationTest	interface	生产对象与模拟端口组合；不把夹具当作产品模块。
+todo	packages/todo/tool-todo/src/index.ts	44-51	ReminderConfig	harness/src/main/java/top/wkbin/tianxuan/harness/AgentContextExecutor.kt	AgentContextExecutor	interface	提醒频率与待办列表状态分开。
+typert	packages/typert/registry/src/index.ts	14-21	TypertRegistryContract	app/src/main/java/top/wkbin/tianxuan/di/AppModule.kt	AppModule	interface	运行时类型映射不是 Kotlin 编译期服务。
+util	packages/util/output-retention/src/index.ts	48-53	PushDecision	harness/src/main/java/top/wkbin/tianxuan/harness/effects/ToolOutputRetention.kt	ToolOutputRetention	interface	单块保留和累计省略需分别验证。
+web	packages/web/web/src/index.ts	77-84	WebRuntimeConfig	harness/src/main/java/top/wkbin/tianxuan/harness/mcp/McpManager.kt	McpManager	interface	提供商选择不代表当前能用，未访问网页。
+workflow	packages/workflow/workflow/src/index.ts	134-141	WorkflowError	harness/src/main/java/top/wkbin/tianxuan/harness/workflow/WorkflowRunManager.kt	WorkflowRunManager	interface	工作流失败与单节点错误区分。
+workspace	packages/workspace/workspace/src/index.ts	41-48	WorkspaceId	runtime/src/main/java/top/wkbin/tianxuan/runtime/WorkspaceManager.kt	WorkspaceManager	interface	归档缺失与存储故障应区分。
+apps	apps/cli/src/bin.ts	26-33	runCli	app/src/main/java/top/wkbin/tianxuan/MainActivity.kt	MainActivity	interface	命令行参数入口与 Android 生命周期分离。
+apps	apps/desktop-host/src/index.ts	23-39	main	app/src/main/java/top/wkbin/tianxuan/di/AppModule.kt	AppModule	interface	独立桌面宿主有自己的生命周期。
+apps	apps/desktop/src/main.ts	388-404	main	app/src/main/java/top/wkbin/tianxuan/MainActivity.kt	MainActivity	interface	桌面窗口与资源路径不是 Android 入口。
+apps	apps/desktop-publisher/src/desktop-publish.ts	10-17	DesktopPublishTransport	app/src/main/java/top/wkbin/tianxuan/di/AppModule.kt	AppModule	interface	桌面发布传输不参与 APK 构建。
+apps	apps/plugin-market-generator/src/bin.ts	1-4	main	tools/src/main/java/top/wkbin/tianxuan/core/tools/ToolRegistry.kt	ToolRegistry	interface	静态生成市场索引不同于安装和运行。
+apps	apps/web/src/main.ts	15-37	AppWebEntry	feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ChatScreen.kt	ChatScreen	interface	网页注入入口与原生 Compose 展示分离。
+native	native/system/packages/entry/src/index.ts	47-52	LauncherGrants	runtime/src/main/java/top/wkbin/tianxuan/runtime/LinuxRuntime.kt	LinuxRuntime	interface	宿主原生授权结构不可直接换用 Android 权限。
+python	python/sdk/src/deepseek_harness/client.py	45-64	HarnessClient	app/src/main/java/top/wkbin/tianxuan/di/AppModule.kt	AppModule	interface	同步 JSON-RPC 客户端不打入 APK。
+python	python/sdk-runtime/src/deepseek_harness_runtime/__init__.py	58-86	bundled_runtime_path	tools/src/main/java/top/wkbin/tianxuan/core/tools/RuntimeManager.kt	RuntimeManager	interface	随包运行时定位不同于 Android 侧环境。
+website	website/build.ts	34-41	cleanDocSiteOutput	app/src/main/java/top/wkbin/tianxuan/di/AppModule.kt	AppModule	interface	文档站构建不是产品入口。
