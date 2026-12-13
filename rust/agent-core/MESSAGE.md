@@ -33,3 +33,24 @@ node tools/transcript-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -
 ```
 
 固定 6 个 Kotlin 源码 blob 和 8 个本地 jar；Node 24.24.0、OpenJDK 21、Gradle 9.5.0 的 lib 目录，Kotlin 编译器 2.3.20。临时合并源码时仅对跨包 DTO 引用缩短包名，使用本地断言运行 HarnessApiMapperTest 的 5 个原测试体，不启动 JUnit 或 Gradle。按原构造参数顺序输出 7 类消息的 58 个字段、2 个嵌套类型的 11 个字段及 3 个目标 DTO 的 11 个字段。6 个 Rust 测试比较 16 份合成消息的原值与映射结果、31 个名称及反查、局部信息隔离、参数字面量和有序元数据。没有运行 Room、Android、真实模型或工具。
+
+## R23 · 多行投影前的文本转换
+
+`message::text` 是离线兼容实现，**不是隐私脱敏器、工具解析器或发送入口**。
+
+| 来源 | 核对行为 |
+| --- | --- |
+| ContextWindowPolicy.kt:918–953 | 按出现顺序查找 data:image/ 和带双引号的 b64_json。前者以本段最近的有效 Markdown 起点和 HTML img 起点中较晚者为替换起点；未找到时从 data 起。结束时吞掉首个右括号、双引号、单引号、大于号、普通空格、换行、回车或制表符，不含其他空白。 |
+| 同上，JSON 分支 | 从键后向前搜索下一个冒号，再找两次双引号，不解释反斜线转义。缺分隔符时丢弃剩余后缀。使用固定占位文字；这不保证剩余内容是有效 JSON。 |
+| ProviderClient.kt:1660–1666；session/ApiMessageProjector.kt:100–102,119–121 | 先复用 R14 的 strip_think_tags，再省略图片。若去掉标签后为空，旧投影会回退到原文，**仅含思考标签的原文可能保留**。兼容函数不应单独充当隐私边界。 |
+| JsonTextToolCallCodec.kt:94–96；session/ApiMessageProjector.kt:79–82 | encode_call_v0460 仅对名称做 JSON 字符串转义。参数按 JVM 空白裁边，空白回落空对象，其他内容按原文插入，包括无效 JSON。仅编码历史文本，不执行其中任何指令。 |
+
+Rust 对每个已消费片段向前扫描，避免反复扫描全部前缀，使用 UTF-8 字节边界。三个标记共 19 种目标字符；由 JVM 逐个比较所有 65,536 个 Char，确认除 ASCII 大小写外，这个有限字母表还匹配 İ、ı、ſ。此规则不推广到其他 Unicode 字母表。
+
+```sh
+cargo test --locked --offline --lib message::text::
+cargo test --locked --offline --test message_text
+node tools/message-text-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/message-text.tsv -
+```
+
+固定 6 个 Kotlin 源码 blob 及 R20 的 8 个本地 jar，运行 ContextWindowPolicyTest 的百万字符图片用例和 ProviderClientThinkTagTest 的 stripThinkTags 测试体，断言由本地函数提供。JVM 夹具为原用例引入 estimateTokens，但本步没有迁移估算器。[差分输入与结果](tests/fixtures/message-text.tsv)另含 46 组文本、9 组编码、10 种片段长度 0 到 4 的全部 11,111 种组合的分长度摘要。Rust 1 项单元和 6 项集成测试，另含 8,192 组连续标记和旧版异常回退。没有图片解码、真实调用、宿主执行或运行路径变更。
