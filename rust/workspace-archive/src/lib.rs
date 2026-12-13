@@ -6,6 +6,7 @@
 pub mod entries;
 mod name_units;
 pub mod pipeline;
+pub mod progress;
 pub mod streams;
 pub mod transaction;
 

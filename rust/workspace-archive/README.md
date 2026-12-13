@@ -4,6 +4,7 @@
 
 ## 接口
 
+- `progress::Timeline` 单独复现[进度节流与取消时序](evidence/PROGRESS.md)。只消费事件和合成的带符号纳秒值。回调既不是校验凭据，也不是提交成功信号。
 - `pipeline::begin` 是本地导入流程的组合入口。接收宿主已核实空目标的事务记录，依次核对输入关闭、预检、各文件实际长度与 CRC、归档关闭和目标复核。只有全部通过后才提供只读提升布局；必须按宿主实际顺序登记直接子项、确认暂存清理，再交回事务记录。见 [内存全流程验证](evidence/PIPELINE.md)。
 - `transaction::Import` 和 `ExportPhase` 单独描述成功回执与 [失败清理尝试](evidence/TRANSACTION.md)，不验证字节也不执行清理。不可手工补一条 `TreeValidated` 代替组合流程。
 - `entries::preflight` 接收实际压缩字节计数、ZIP 全局注释和中央目录各项的原始名称、声明大小、CRC，校验路径/预算/包装层，按输入顺序返回可提升的相对路径。**不能据此直接写文件**，详见 [预检边界](evidence/LAYOUT.md)。
@@ -18,8 +19,8 @@
 在 crate 根目录，使用 Rust 1.85.1、Node 24 和已安装的 Android ARM64 Rust 标准库：
 
 ```sh
-node --check evidence/verify-streams.mjs
-node evidence/verify-streams.mjs /path/to/tianxuan-v0.46.0
+node --check evidence/verify-progress.mjs
+node evidence/verify-progress.mjs /path/to/tianxuan-v0.46.0
 cargo fmt --all -- --check
 cargo test --locked --offline
 cargo test --locked --offline --release
