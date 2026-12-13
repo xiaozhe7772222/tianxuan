@@ -86,6 +86,16 @@ class EditorBuffer {
   WorkspaceFault? _fault;
   bool _saving = false;
   bool _dirty = false;
+  bool _wrap = false;
+  double _font = defaultFont;
+  static const double minFont = 10;
+  static const double defaultFont = 13;
+  static const double maxFont = 28;
+
+  /// In-memory base of the current host version, not an assertion about disk.
+  String? get savedText => _base?.text;
+  bool get wrap => _wrap;
+  double get font => _font;
   bool get ready => _base != null;
   bool get dirty => _dirty;
   bool get saving => _saving;
@@ -170,6 +180,20 @@ class WorkspaceController extends ChangeNotifier {
 
   bool _owns(EditorBuffer buffer) =>
       !_disposed && identical(_tabs[buffer.path], buffer);
+
+  void setEditorFont(EditorBuffer buffer, double size) {
+    if (!_owns(buffer) || !size.isFinite) return;
+    final next = size.clamp(EditorBuffer.minFont, EditorBuffer.maxFont);
+    if (buffer._font == next) return;
+    buffer._font = next;
+    notifyListeners();
+  }
+
+  void toggleEditorWrap(EditorBuffer buffer) {
+    if (!_owns(buffer)) return;
+    buffer._wrap = !buffer._wrap;
+    notifyListeners();
+  }
 
   void select(EditorBuffer buffer) {
     if (!_owns(buffer) || _selected == buffer.path) return;

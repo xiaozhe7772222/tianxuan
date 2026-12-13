@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'draft_comparison.dart';
 import 'workspace.dart';
 
 part 'workspace_views.dart';
+part 'draft_panel.dart';
+part 'editor_viewport.dart';
 
 /// Host-owned runtime sessions outlive their surface widgets. The shell never
 /// invents a process, a provider, browser history or repository state.
@@ -45,6 +48,7 @@ class IdeSurfaces {
 enum IdePanel {
   files('文件', Icons.folder_outlined),
   editor('编辑', Icons.code_rounded),
+  draft('草稿对比', Icons.compare_arrows_rounded),
   chat('对话', Icons.chat_bubble_outline_rounded),
   terminal('终端', Icons.terminal_rounded),
   browser('浏览器', Icons.language_rounded),
@@ -117,6 +121,9 @@ class _WorkbenchState extends State<_Workbench> {
   bool _tree = true;
 
   Map<IdePanel, IdeSurfaceBuilder> get _builders => {
+    if (work.current?.ready == true || _selected == IdePanel.draft)
+      IdePanel.draft: (_, session) =>
+          _DraftPanel(buffer: work.current, visible: session.visible),
     if (surfaces.chat != null) IdePanel.chat: surfaces.chat!,
     if (surfaces.terminal != null) IdePanel.terminal: surfaces.terminal!,
     if (surfaces.browser != null) IdePanel.browser: surfaces.browser!,
@@ -274,8 +281,12 @@ class _WorkbenchState extends State<_Workbench> {
         (_selected == IdePanel.files && work.directory.isNotEmpty);
     final rail = !compact && !wide;
     final tree = wide && _tree;
-    final menu =
-        compact && (short || MediaQuery.viewInsetsOf(context).bottom > 0);
+    // A parent Scaffold can consume the MediaQuery insets while resizing its
+    // body. Also check this exact Flutter view, not a global display or device.
+    final imeVisible =
+        MediaQuery.viewInsetsOf(context).bottom > 0 ||
+        View.of(context).viewInsets.bottom > 0;
+    final menu = compact && (short || imeVisible);
     return Column(
       children: [
         SizedBox(
@@ -310,7 +321,7 @@ class _WorkbenchState extends State<_Workbench> {
                   ),
                 ),
               ),
-              if (wide)
+              if (wide && panels.length > 2)
                 for (final panel in panels.skip(1)) _action(panel, label: true),
               if (menu)
                 PopupMenuButton<IdePanel>(
@@ -362,7 +373,10 @@ class _WorkbenchState extends State<_Workbench> {
             height: 52,
             child: Row(
               children: [
-                for (final panel in panels) Expanded(child: _action(panel)),
+                for (final panel in panels)
+                  Expanded(
+                    child: _action(panel, label: width >= panels.length * 100),
+                  ),
               ],
             ),
           ),
@@ -455,6 +469,8 @@ class _WorkbenchState extends State<_Workbench> {
           _Editor(
             work: work,
             onClose: _closeTab,
+            treeVisible: tree,
+            onOpen: _open,
             onFiles: () => _select(IdePanel.files),
           ),
         ),
