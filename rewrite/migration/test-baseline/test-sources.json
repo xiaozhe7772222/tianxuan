@@ -1,0 +1,3248 @@
+{
+  "schema": 1,
+  "baselineCommit": "4fd6a503b33ec1888824957bfdbbd71735716024",
+  "gitTree": "1ec4c5201cabde36703f4a2186d5df461a1b37be",
+  "execution": "not-run",
+  "scope": "Static declarations only. SDK alternatives expanded from explicit annotations. No executed-case or parity claims.",
+  "config": [
+    {
+      "path": "architecture-policy.json",
+      "oid": "8a66e42108c9faaa972ba772f38774fcb0518ed9"
+    },
+    {
+      "path": "settings.gradle.kts",
+      "oid": "575ac105ae48dcffe0e44d3bfb04462340fa303f"
+    }
+  ],
+  "suites": {
+    "unit": {
+      "files": 313,
+      "declarations": 2004,
+      "rows": 2041
+    },
+    "device": {
+      "files": 1,
+      "declarations": 1,
+      "rows": 1
+    },
+    "profile": {
+      "files": 1,
+      "declarations": 1,
+      "rows": 1
+    },
+    "ops": {
+      "files": 6,
+      "declarations": 43,
+      "rows": 43
+    },
+    "web": {
+      "files": 2,
+      "declarations": 4,
+      "rows": 4
+    }
+  },
+  "moduleCount": 32,
+  "unitModuleCount": 22,
+  "sdkAlternatives": {
+    "29": 37,
+    "34": 267,
+    "35": 98,
+    "unspecified": 1639
+  },
+  "modules": [
+    {
+      "id": "app",
+      "path": "app",
+      "unit": {
+        "files": 31,
+        "declarations": 155,
+        "rows": 192
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "baselineprofile",
+      "path": "baselineprofile",
+      "unit": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 1,
+        "declarations": 1,
+        "rows": 1
+      }
+    },
+    {
+      "id": "core.common",
+      "path": "core/common",
+      "unit": {
+        "files": 5,
+        "declarations": 32,
+        "rows": 32
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "core.model",
+      "path": "core/model",
+      "unit": {
+        "files": 2,
+        "declarations": 16,
+        "rows": 16
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "core.database",
+      "path": "core/database",
+      "unit": {
+        "files": 18,
+        "declarations": 66,
+        "rows": 66
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "core.datastore",
+      "path": "core/datastore",
+      "unit": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "core.network",
+      "path": "core/network",
+      "unit": {
+        "files": 5,
+        "declarations": 37,
+        "rows": 37
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "core.security",
+      "path": "core/security",
+      "unit": {
+        "files": 1,
+        "declarations": 7,
+        "rows": 7
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "core.browser",
+      "path": "core/browser",
+      "unit": {
+        "files": 2,
+        "declarations": 7,
+        "rows": 7
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "runtime",
+      "path": "runtime",
+      "unit": {
+        "files": 34,
+        "declarations": 282,
+        "rows": 282
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "runtime.browser",
+      "path": "runtime/browser",
+      "unit": {
+        "files": 19,
+        "declarations": 117,
+        "rows": 117
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "project-template",
+      "path": "project-template",
+      "unit": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "tools",
+      "path": "tools",
+      "unit": {
+        "files": 11,
+        "declarations": 52,
+        "rows": 52
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "harness",
+      "path": "harness",
+      "unit": {
+        "files": 123,
+        "declarations": 919,
+        "rows": 919
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "showerclient",
+      "path": "showerclient",
+      "unit": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.theme",
+      "path": "feature/theme",
+      "unit": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.components",
+      "path": "feature/components",
+      "unit": {
+        "files": 2,
+        "declarations": 26,
+        "rows": 26
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.home",
+      "path": "feature/home",
+      "unit": {
+        "files": 1,
+        "declarations": 8,
+        "rows": 8
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.chat",
+      "path": "feature/chat",
+      "unit": {
+        "files": 32,
+        "declarations": 170,
+        "rows": 170
+      },
+      "device": {
+        "files": 1,
+        "declarations": 1,
+        "rows": 1
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.terminal",
+      "path": "feature/terminal",
+      "unit": {
+        "files": 1,
+        "declarations": 2,
+        "rows": 2
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.workspace",
+      "path": "feature/workspace",
+      "unit": {
+        "files": 3,
+        "declarations": 18,
+        "rows": 18
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.workflow",
+      "path": "feature/workflow",
+      "unit": {
+        "files": 4,
+        "declarations": 14,
+        "rows": 14
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.settings",
+      "path": "feature/settings",
+      "unit": {
+        "files": 12,
+        "declarations": 46,
+        "rows": 46
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.developer",
+      "path": "feature/developer",
+      "unit": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.custom_iteration",
+      "path": "feature/custom_iteration",
+      "unit": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.onboarding",
+      "path": "feature/onboarding",
+      "unit": {
+        "files": 1,
+        "declarations": 3,
+        "rows": 3
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.navigation",
+      "path": "feature/navigation",
+      "unit": {
+        "files": 2,
+        "declarations": 15,
+        "rows": 15
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.browser",
+      "path": "feature/browser",
+      "unit": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.git",
+      "path": "feature/git",
+      "unit": {
+        "files": 3,
+        "declarations": 10,
+        "rows": 10
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.preview",
+      "path": "feature/preview",
+      "unit": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.a2uipoc",
+      "path": "feature/a2uipoc",
+      "unit": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    },
+    {
+      "id": "feature.knowledge",
+      "path": "feature/knowledge",
+      "unit": {
+        "files": 1,
+        "declarations": 2,
+        "rows": 2
+      },
+      "device": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      },
+      "profile": {
+        "files": 0,
+        "declarations": 0,
+        "rows": 0
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/LauncherIconTest.kt",
+      "oid": "f7cefa42075c90f7d4c756a0c57fc4b2476c1811",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 2
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/WorkflowLaunchLifecycleTest.kt",
+      "oid": "857060a5e89be6f63a88a86e6c0da8d5b954cc62",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 14,
+      "rows": 28
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/app/CrashReportPrivacyTest.kt",
+      "oid": "5d9f227e76d0016390338b7451cee4ec363a0443",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 11,
+      "rows": 22
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/app/ReleasePackageCleanlinessTest.kt",
+      "oid": "b7d595a5091e2dbaf5c9724673ab5d0ff75b038b",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 8,
+      "rows": 8
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/core/tools/DependencyResolverTest.kt",
+      "oid": "eeac85f0733a5fcc1c5f7252377ddd4a650dc4de",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/core/tools/ProviderEndpointPolicyTest.kt",
+      "oid": "bf1bc67bdc113aad68472b6b27b00e9c25d39d98",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/core/tools/ToolManifestValidatorTest.kt",
+      "oid": "a808131a321d861c77fd0c2762bf40015a7f3b9e",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/core/tools/ToolManifestVersionPatternTest.kt",
+      "oid": "a446e749837e0f40fdb3bd70fdb896f051dccdb2",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/di/KnowledgeFlowTest.kt",
+      "oid": "6ea20d2a0fa43e0a9001142af76f1d919bfddf79",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/di/KoinAndroidIntegrationTest.kt",
+      "oid": "4497b29059e41a2ddf59d97641e7f5aba53ca8c9",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/di/TianXuanModulesTest.kt",
+      "oid": "2d81610c0eefb3d9d4f742130d1899abb03f631d",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/harness/SlashCommandsTest.kt",
+      "oid": "dc58acdabf467de5f67cd8ed8ea57ff6124f9fb8",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/harness/StreamBufferTest.kt",
+      "oid": "1d4d00b3dc2ddf2967ce3c469f0af3a1133a2c0f",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/harness/ToolExecutorTest.kt",
+      "oid": "bf07347e6e415a9410d6dbd7bd33443693a1c28d",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 15,
+      "rows": 15
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/harness/WorkspaceFileAccessTest.kt",
+      "oid": "b26ac04f76690ed14e73eccbe0ecad343fccfc51",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 15,
+      "rows": 15
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/lifecycle/RuntimeLifecycleSupervisorTest.kt",
+      "oid": "38e11d2472a99f59166a29a4aef094fc88872008",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/runtime/ElfInspectorTest.kt",
+      "oid": "75632d568700c12634e8e0887f264af90c2c38a4",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/runtime/EnvironmentDoctorTest.kt",
+      "oid": "a0df4c01e89aede1d8b46a64728d9b47924df914",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 8,
+      "rows": 8
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/runtime/FakeLinuxRuntime.kt",
+      "oid": "ae39f8a740bded5dcff941839b047e61de704824",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 0,
+      "rows": 0
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/runtime/FakeLinuxRuntimeTest.kt",
+      "oid": "150017c82820f9e7492d08e0dffb10bb0be6c098",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/runtime/RuntimeHealthCheckerTest.kt",
+      "oid": "79644bc4d2d3ef3e2eeea14355505a85781ebe78",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/runtime/rootfs/RootfsValidatorTest.kt",
+      "oid": "437e0babf5152f5aec35c891829799aa80e323a0",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/runtime/service/LocalServiceLauncherTest.kt",
+      "oid": "5c25409858c578c9c9d99128d7b2e41ccd42898d",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/runtime/tools/AuthUrlDetectorTest.kt",
+      "oid": "8b6cfa8cb8c340097a338f73b24cb6c7d3aaa99a",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/runtime/tools/GenericRecipeInstallerTest.kt",
+      "oid": "b1de17e89fea38f027cd1c2f4daf7ecbfa2387dd",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/runtime/tools/RemoteScriptRunnerTest.kt",
+      "oid": "b60786d0f17ce2c2d558e342d621e2fcd2e03d2c",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/runtime/tools/ToolCommandLinkerTest.kt",
+      "oid": "22cca29dafc4fc253e48c157252c58f1341b49a8",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/runtime/tools/ToolLayoutTest.kt",
+      "oid": "705babad7febcc8311f2f8413ecb737456ea53cb",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/service/AgentNotificationTest.kt",
+      "oid": "bc4c93b13bc05a52efc1fe12f86b026523dd25d5",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 7
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/service/AgentServiceLifecycleTest.kt",
+      "oid": "149f4b6b6a3453a06067ddb70f7c7e5b322eae06",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 9
+    },
+    {
+      "path": "app/src/test/java/top/wkbin/tianxuan/workflow/WorkflowApprovalNotifierTest.kt",
+      "oid": "9c105ca91e436a7329dac761944172ffbe330e64",
+      "module": "app",
+      "suite": "unit",
+      "declarations": 8,
+      "rows": 15
+    },
+    {
+      "path": "baselineprofile/src/main/java/top/wkbin/tianxuan/baselineprofile/StartupBaselineProfile.kt",
+      "oid": "44e163d2be108a721cc41206f5c73623d02ef3b4",
+      "module": "baselineprofile",
+      "suite": "profile",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "core/browser/src/test/java/top/wkbin/tianxuan/core/browser/BrowserSelectionPolicyTest.kt",
+      "oid": "70954eab9ee992fff18709cfcba00a7d30d6e514",
+      "module": "core.browser",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "core/browser/src/test/java/top/wkbin/tianxuan/core/browser/SnapshotRefTest.kt",
+      "oid": "6673e1fe877565b24ccdabb80b36a78976fe8d83",
+      "module": "core.browser",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "core/common/src/test/java/top/wkbin/tianxuan/core/common/astronomy/AstronomyTest.kt",
+      "oid": "64181b6016aac55e0d8d893ad8c36db0b1a67f19",
+      "module": "core.common",
+      "suite": "unit",
+      "declarations": 14,
+      "rows": 14
+    },
+    {
+      "path": "core/common/src/test/java/top/wkbin/tianxuan/core/common/files/BoundedStreamCopyTest.kt",
+      "oid": "6d8bafa2cc28abd8c7166d01d804f663bf5cc68b",
+      "module": "core.common",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "core/common/src/test/java/top/wkbin/tianxuan/core/common/memory/MemoryWatchdogTest.kt",
+      "oid": "84be99add742939b1775714caf7d8aac548059a6",
+      "module": "core.common",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "core/common/src/test/java/top/wkbin/tianxuan/core/common/result/AppResultTest.kt",
+      "oid": "e72ab1e1413fd56d2d7d1b94d56e70e76e322384",
+      "module": "core.common",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "core/common/src/test/java/top/wkbin/tianxuan/core/common/text/SafeTextClipTest.kt",
+      "oid": "5cce82007b362048903c0aaa146cd0eb1b482a1f",
+      "module": "core.common",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/AgencyAgentCatalogLoaderTest.kt",
+      "oid": "5b3effa6ac58c8849d1fc515a745586480b46146",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/AgentSkillFrontmatterTest.kt",
+      "oid": "bebd470099b83dda860790051c3b50bf1c4cfcb4",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/AgentSkillScanRootsTest.kt",
+      "oid": "cc796e861e82afbf08803bfac5bb24077b9071a7",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/BuildScriptRepositoryTest.kt",
+      "oid": "43622347ce136a34ab59b18b80132726f71bacf6",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/EntryTreeTest.kt",
+      "oid": "89f058dd9890074d88cc1b10b2eadc024ca1e777",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/FullChainMigrationTest.kt",
+      "oid": "03a5f7a223b62632f4924137cc19d7eedc214876",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/FusionDataContinuityTest.kt",
+      "oid": "f6ff77b07ffdb4803cb1e90a9cac0f967fec0c9b",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/HarnessDailyAggregateSqlTest.kt",
+      "oid": "9f872997c1f1f016983dd2010b08e9e248fb685c",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/HarnessMigration29To30Test.kt",
+      "oid": "1b56ff39d0dd2f6650e2f810ea3e05d0d7aac3d0",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/HarnessRuntimeRepositoryIntegrationTest.kt",
+      "oid": "4ad1252d2554e649edfba5676320453772a81a21",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 18,
+      "rows": 18
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/HarnessSessionModelBindingTest.kt",
+      "oid": "1fccd4d8c5b1082c809213bf8561dd758f683a46",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/McpOAuthMigration49To50Test.kt",
+      "oid": "401ca31b717f7eef31bcd8cfdeae2b084570f0c0",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/MigrationChainTest.kt",
+      "oid": "a27558823ac3fcf4cb2106f778ea72b2f5e0f870",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/PromptCachingMigration51To52Test.kt",
+      "oid": "24e8308775144bbc0661ec0c74b2da31907e546a",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/RunModeMigration52To53Test.kt",
+      "oid": "759004e126f2728ba72db578a823bdda89c6a502",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/SkillMigration32To33Test.kt",
+      "oid": "6197b5e502cd982f70bcbe0dd87f66b067e27d16",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/WorkflowMigration48To49Test.kt",
+      "oid": "fbf987c39242d51676d5d1efb01e63332898ba07",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "core/database/src/test/java/top/wkbin/tianxuan/core/database/WorkflowRepositoryIntegrationTest.kt",
+      "oid": "5063947b4b02cbd241c9cc39454846312c084377",
+      "module": "core.database",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "core/model/src/test/java/top/wkbin/tianxuan/core/model/CommunityTest.kt",
+      "oid": "5cd47063b3d5edbc9764c6b5441580420163a73c",
+      "module": "core.model",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "core/model/src/test/java/top/wkbin/tianxuan/core/model/StorageMountBindingTest.kt",
+      "oid": "4f8f9133ec36aed8784bf5f29fdcd9084f7163cf",
+      "module": "core.model",
+      "suite": "unit",
+      "declarations": 11,
+      "rows": 11
+    },
+    {
+      "path": "core/network/src/test/java/top/wkbin/tianxuan/core/network/CcSwitchClientTest.kt",
+      "oid": "38a4cbe2e2a99a3e2c499161b54c67af79406d48",
+      "module": "core.network",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "core/network/src/test/java/top/wkbin/tianxuan/core/network/ChecksumVerifierTest.kt",
+      "oid": "691adbaebadd21de5b06cdb2aa2c0dd692662834",
+      "module": "core.network",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "core/network/src/test/java/top/wkbin/tianxuan/core/network/UpdateAssetSelectionTest.kt",
+      "oid": "61e8422d4cfa09c4faf17a765c712be959fa6767",
+      "module": "core.network",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "core/network/src/test/java/top/wkbin/tianxuan/core/network/UpdateManifestParserTest.kt",
+      "oid": "125344355c3eb2d3339a379bfac500a0eee7ab06",
+      "module": "core.network",
+      "suite": "unit",
+      "declarations": 14,
+      "rows": 14
+    },
+    {
+      "path": "core/network/src/test/java/top/wkbin/tianxuan/core/network/UpdateTransferTest.kt",
+      "oid": "ce387c47c30da75b67ccad34ec65757564ee449c",
+      "module": "core.network",
+      "suite": "unit",
+      "declarations": 13,
+      "rows": 13
+    },
+    {
+      "path": "core/security/src/test/java/top/wkbin/tianxuan/core/security/SecretRedactorTest.kt",
+      "oid": "7d6cf78b58d8f86b91c87bd498fd1b2d8cd8867c",
+      "module": "core.security",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "feature/chat/src/androidTest/java/top/wkbin/tianxuan/ui/chat/PdfWorkerDeviceTest.kt",
+      "oid": "95269503f780b107c4aad1062c9c7211bbcd214e",
+      "module": "feature.chat",
+      "suite": "device",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/ApprovalRequestCardTest.kt",
+      "oid": "1ac4566cd5690812ad341449ea70ed7c7ac35f94",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/AttachmentImportsTest.kt",
+      "oid": "e3d1b1e56eca995d746792836050159e7970bd7c",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 10,
+      "rows": 10
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/BranchBrowserProjectionTest.kt",
+      "oid": "64bc07c63c130325f732d2edf8f9148721480870",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/ChatDeskTest.kt",
+      "oid": "51be53649c2e7ff0dc773075a80ddb2af4dbd25a",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/ChatKnowledgeTest.kt",
+      "oid": "f8b59c85e62fd70bc78b19e733a1419dca890624",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/ChatListScrollTest.kt",
+      "oid": "ae2f4514ae6e69461d5765bfdd1eddd1dcc2ad4a",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/ChatMentionTextTest.kt",
+      "oid": "171e91fb6aabd1fefe3fe4b0c10f48909fe55633",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/ChatScrollHostTest.kt",
+      "oid": "51aabc5672426abe8e06ee64e08329fc987f4e86",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/ChatScrollPolicyTest.kt",
+      "oid": "f6c2b35dea470ba6c48bee971a6658016f9dbe04",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/ChatSessionNavigationTest.kt",
+      "oid": "2cdf78d4c587a136d2dc2c51abc6e32de84a02ab",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/ChatStartTest.kt",
+      "oid": "a32c3bbfdfb22feb34d21977d2f038a4d42e6399",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/ChatStarterPolicyTest.kt",
+      "oid": "1582598f52393bd3500b2cd048372513939383f3",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/ChatToolLifecycleTest.kt",
+      "oid": "3b046934896d6c66297d54fb6b33f24086fb8407",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/ChatToolLifecycleUiTest.kt",
+      "oid": "eb1f15e58e38c154576c85d353f7d15c174701fc",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/ChatToolPresentationTest.kt",
+      "oid": "e0150e1660cce96838784d5b48027ca4e37d80cd",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/ComposerOwnershipTest.kt",
+      "oid": "b68fae5d3bce922d168daea5c1ee0fe9d48abc8b",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/DraftAttachmentStoreTest.kt",
+      "oid": "ccbf158cb7b7290e5b5dc7047e8ec6c8667f5bb2",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/MarkdownCacheTest.kt",
+      "oid": "d81ad8ea269bc1529fa15c56da7c82c748e6e9f5",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/PdfPreviewConnectionTest.kt",
+      "oid": "d57fe9f1d515816dfb272dff08c63185f5e79828",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/PdfPreviewPolicyTest.kt",
+      "oid": "498c70da720e0a0694aca8fa3c24cd63c6c5ae21",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/PdfPreviewTest.kt",
+      "oid": "04b7c735faeaa9eed4950567e2c0dfb12544dc44",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 8,
+      "rows": 8
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/PlanStepParserTest.kt",
+      "oid": "92d63caa1fffacf5ff4a59417efea4f4e105334b",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/QueuedPromptActionsTest.kt",
+      "oid": "1cab9394b2adef7facf2d5ad5ba54cd3d2f7a2bb",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/RoundCollapseTest.kt",
+      "oid": "4e8c5c21638fbd31091b9be32bc5630510b9d8de",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 14,
+      "rows": 14
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/RuntimeTimelineGroupTest.kt",
+      "oid": "6eda650f2b5c3bb49f926fd577e7a64388968f5b",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/SavedComposerDraftsTest.kt",
+      "oid": "addecedb2464648998efcba0810910109212152c",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/SessionComposerDraftsTest.kt",
+      "oid": "f37a9f21bdcdfdc86728936be51da1f9027bd5de",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 12,
+      "rows": 12
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/SessionPartitionTest.kt",
+      "oid": "831fe7a42bc857cb37786bcff2355ebadd1cd965",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/SessionsPaneInteractionTest.kt",
+      "oid": "c9ab7f64aba2278361db605bd4d501fd8999ff84",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/SessionsPaneLayoutTest.kt",
+      "oid": "d796d130c03e3c0d53530e2c2826faea28a1560e",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/ShouldPinSessionsPaneTest.kt",
+      "oid": "5599606f34123dca67abb204a130dc0c3ec7e005",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "feature/chat/src/test/java/top/wkbin/tianxuan/ui/chat/SkillSuggestionActionsTest.kt",
+      "oid": "bad5d12befe39ca75e73cda8a061a0624218d693",
+      "module": "feature.chat",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "feature/components/src/test/java/top/wkbin/tianxuan/ui/components/TianXuanPaneMetricsTest.kt",
+      "oid": "97c24a553563ecf537d3f3637dd93a6d612d74ac",
+      "module": "feature.components",
+      "suite": "unit",
+      "declarations": 13,
+      "rows": 13
+    },
+    {
+      "path": "feature/components/src/test/java/top/wkbin/tianxuan/ui/components/TianXuanWidthClassTest.kt",
+      "oid": "3809a99f9db0ee81991b1a199e74b838c7982873",
+      "module": "feature.components",
+      "suite": "unit",
+      "declarations": 13,
+      "rows": 13
+    },
+    {
+      "path": "feature/git/src/test/java/top/wkbin/tianxuan/ui/git/ExactGitWorktreeTest.kt",
+      "oid": "ab8d61ade0457622c18853a99c02a0bdd054e6d1",
+      "module": "feature.git",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "feature/git/src/test/java/top/wkbin/tianxuan/ui/git/GitAiProposalTest.kt",
+      "oid": "4f0988997f2c3e15210bc75252ba718fbaec4a79",
+      "module": "feature.git",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "feature/git/src/test/java/top/wkbin/tianxuan/ui/git/TrackedWorkingDiffTest.kt",
+      "oid": "d4b99190bdcf1930a722f98279e4b035c00d3606",
+      "module": "feature.git",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "feature/home/src/test/java/top/wkbin/tianxuan/ui/home/HomeLaunchTest.kt",
+      "oid": "e0eb666fc8093ceaf88883446fcb34b882ee515c",
+      "module": "feature.home",
+      "suite": "unit",
+      "declarations": 8,
+      "rows": 8
+    },
+    {
+      "path": "feature/knowledge/src/test/java/top/wkbin/tianxuan/ui/knowledge/KnowledgeScreenTest.kt",
+      "oid": "76b10526e6eb27934e16a23a1c1bf493d5a8af58",
+      "module": "feature.knowledge",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "feature/navigation/src/test/java/top/wkbin/tianxuan/ui/navigation/AdaptiveAppShellTest.kt",
+      "oid": "0d0c84feae44ce86a7231463d5695d9b031c673d",
+      "module": "feature.navigation",
+      "suite": "unit",
+      "declarations": 13,
+      "rows": 13
+    },
+    {
+      "path": "feature/navigation/src/test/java/top/wkbin/tianxuan/ui/navigation/HomeStarGateNavigatorTest.kt",
+      "oid": "7cf269109276c80c46f1e7e6ad3fe55dcf9f01a8",
+      "module": "feature.navigation",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "feature/onboarding/src/test/java/top/wkbin/tianxuan/ui/onboarding/SetupProgressCardTest.kt",
+      "oid": "7e6ddc7ab8b69a962a77a9e287338f5c19d7feab",
+      "module": "feature.onboarding",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/settings/src/test/java/top/wkbin/tianxuan/ui/settings/AboutReleaseNotesTest.kt",
+      "oid": "f981c4175badb7adf7d52c5d9a6ca8dfb8d7a37a",
+      "module": "feature.settings",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/settings/src/test/java/top/wkbin/tianxuan/ui/settings/CcSwitchCredentialsTest.kt",
+      "oid": "2b23308ec5a8946677bc0db7eb93aae024730628",
+      "module": "feature.settings",
+      "suite": "unit",
+      "declarations": 10,
+      "rows": 10
+    },
+    {
+      "path": "feature/settings/src/test/java/top/wkbin/tianxuan/ui/settings/ClipboardUnificationTest.kt",
+      "oid": "75a1796304535fab9802a3b1a03689a7f0504c56",
+      "module": "feature.settings",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/settings/src/test/java/top/wkbin/tianxuan/ui/settings/CommunityNoHardcodedGroupIdTest.kt",
+      "oid": "d297b6262baf47d7938ca6d8e10eebd11f18d446",
+      "module": "feature.settings",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "feature/settings/src/test/java/top/wkbin/tianxuan/ui/settings/ModelCandidateFilterTest.kt",
+      "oid": "d81e19f821c60f41042a2201c104dc343dc8c477",
+      "module": "feature.settings",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/settings/src/test/java/top/wkbin/tianxuan/ui/settings/ModelConnectionNoticeTest.kt",
+      "oid": "89e669299a9cc5730f96b86d19567f5cd0033fdc",
+      "module": "feature.settings",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/settings/src/test/java/top/wkbin/tianxuan/ui/settings/ModelProfileImportExportTest.kt",
+      "oid": "a1891356134045abd6ef71409c09bb20c59d1bf8",
+      "module": "feature.settings",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/settings/src/test/java/top/wkbin/tianxuan/ui/settings/PluginPreferenceHeaderTest.kt",
+      "oid": "fd2614f02df3aaf48eaed21669d50a737316dfab",
+      "module": "feature.settings",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "feature/settings/src/test/java/top/wkbin/tianxuan/ui/settings/TianXuanBrandTest.kt",
+      "oid": "b61894b241a5787643bde3427f88f105d72e26e3",
+      "module": "feature.settings",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "feature/settings/src/test/java/top/wkbin/tianxuan/ui/settings/TianXuanPromptExampleTest.kt",
+      "oid": "fc281f3f1c45d0b34814689c907b28428602c143",
+      "module": "feature.settings",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/settings/src/test/java/top/wkbin/tianxuan/ui/settings/search/SettingsSearchRegistryTest.kt",
+      "oid": "c23fdae5e43c3c619a3543d0689f61eb062e8dcd",
+      "module": "feature.settings",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "feature/settings/src/test/java/top/wkbin/tianxuan/ui/settings/stats/StatsUsageMappingTest.kt",
+      "oid": "c9433a5c1247e2a3035ee2887014520e7fd97b44",
+      "module": "feature.settings",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "feature/terminal/src/test/java/top/wkbin/tianxuan/ui/terminal/GuestTerminalPageTest.kt",
+      "oid": "14f9c9698c88845fbf916aefaa464ad0ee59b247",
+      "module": "feature.terminal",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "feature/workflow/src/test/java/top/wkbin/tianxuan/ui/workflow/WorkflowApkScannerTest.kt",
+      "oid": "8e9234279740894dc493231fa48257bb983ffe05",
+      "module": "feature.workflow",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/workflow/src/test/java/top/wkbin/tianxuan/ui/workflow/WorkflowCanvasTransformTest.kt",
+      "oid": "956b8cf7ede5e015c79ca6b2db206333719c1b98",
+      "module": "feature.workflow",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "feature/workflow/src/test/java/top/wkbin/tianxuan/ui/workflow/WorkflowEditorStateTest.kt",
+      "oid": "2c1002100de710581cf41dd2865362cfa75007af",
+      "module": "feature.workflow",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "feature/workflow/src/test/java/top/wkbin/tianxuan/ui/workflow/WorkflowLayoutTest.kt",
+      "oid": "5aa52329409b8d4c84584798f58e9e9d6309ebbf",
+      "module": "feature.workflow",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "feature/workspace/src/test/java/top/wkbin/tianxuan/ui/workspace/WorkshopSigningDraftTest.kt",
+      "oid": "860f7b2bc2e5ac6afc7c80d854cb72bf27931762",
+      "module": "feature.workspace",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "feature/workspace/src/test/java/top/wkbin/tianxuan/ui/workspace/WorkspaceExplorerNavigationTest.kt",
+      "oid": "164352d56954e72998d64bb3de1d769c76eb6f8c",
+      "module": "feature.workspace",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "feature/workspace/src/test/java/top/wkbin/tianxuan/ui/workspace/WorkspaceFileRequestsTest.kt",
+      "oid": "b4a8f83c3676fee1f880d2a1c866ed0daaa60fcb",
+      "module": "feature.workspace",
+      "suite": "unit",
+      "declarations": 8,
+      "rows": 8
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/A2uiSurfaceBusTest.kt",
+      "oid": "806235e2e0050de0d8b61a3e8570ab0d132f20fd",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 14,
+      "rows": 14
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/AgentContextTest.kt",
+      "oid": "f9ee3816bc966114cdbb5f5e7250677906c714ce",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/AgentSkillPluginSerializationTest.kt",
+      "oid": "ca9b656460db4474c3d3a8870d1e1a1cb3230f65",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/AnthropicApiTest.kt",
+      "oid": "eb0bdd65da14ca3a7dd17e717cdd57419158dd38",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 26,
+      "rows": 26
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ApiKeySchedulerTest.kt",
+      "oid": "4fe9114fc57c83a9c1c8fb7e6b63674feb28b5b0",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ApprovalPolicyEngineTest.kt",
+      "oid": "eee884938a8195e7b561b5f0b994f81873fd34c1",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 19,
+      "rows": 19
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ApprovalTimeoutJobsTest.kt",
+      "oid": "95eb326acce74f90c95b481946907310019343b2",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/AskUserQuestionsTest.kt",
+      "oid": "6db6f59acbd0ec85202fb5c7cdcf1e283d5434db",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/BuildScriptToolExecutorTest.kt",
+      "oid": "872bffee6416410d7e9e3b000bf511eb615f177a",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/BuiltinToolContractTest.kt",
+      "oid": "352a79a20d15599b4430d7243a9eb8d34766a1fe",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ChatApiTest.kt",
+      "oid": "8299cd8fae1a39514e1fc815537e1c8e22e69e8f",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 25,
+      "rows": 25
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ContextWindowPolicyTest.kt",
+      "oid": "6cc9e454f8aa152a7835a66109f6fce13d12beb8",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 42,
+      "rows": 42
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/FirstStreamEventTimeoutTest.kt",
+      "oid": "1a363d4526f73d76edab2971afc521f9950c026e",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/HarnessApiMapperTest.kt",
+      "oid": "b0c1e7ab8a6a98f83444b6ccb0a9a6c66b771fdb",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/HarnessLoopStormHintTest.kt",
+      "oid": "a3880a32519732ae1b64982f223006f1c1a1672e",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/HarnessMessageSerializationTest.kt",
+      "oid": "5ea14496f704cb20872605049de7ffe5f329fc33",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/HarnessPathResolverTest.kt",
+      "oid": "f37617fc6a8683c9699791a7681831254f196709",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 12,
+      "rows": 12
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/HarnessRetryPolicyTest.kt",
+      "oid": "2323bf9ce6d58700b3255ef481b2915f2334e17d",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/HarnessRuntimePolicyTest.kt",
+      "oid": "13de391b6815439fa78b41f8cca6c2e17aa678bc",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/HarnessToolArgumentsTest.kt",
+      "oid": "60a77636dce8d60ad2e064c5c1d1298838690612",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/HarnessTransientFailureTest.kt",
+      "oid": "380a36dbdbec048c482adf77eb11e4242765c6e9",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 10,
+      "rows": 10
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/HarnessWorkspaceRecommendationsTest.kt",
+      "oid": "232e63e1b0301c6a3ab962415f22eac75fd7dd73",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ImagePayloadCompressorTest.kt",
+      "oid": "6d273d3c67fd8b9cd69ffdc7baa0dd7b972c5154",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/JsonTextToolCallCodecTest.kt",
+      "oid": "4b02c00486b821593495cfb746d214b3259bb5d1",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 12,
+      "rows": 12
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/LoadSkillToolContractTest.kt",
+      "oid": "c14c28342e874b4e990a101dbfa13b5ec77c7686",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/MentionExtractorTest.kt",
+      "oid": "9440ea410b83c899bf24837459be6ef54544cc03",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 13,
+      "rows": 13
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ProviderClientThinkTagTest.kt",
+      "oid": "d36323d8c7fe42632db7450ebdfa31b4fa7124bb",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ProviderContextOverflowTest.kt",
+      "oid": "cfac70ac1ee02a739d88a0c0b3961c8b0d7b723c",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ProviderResponseNormalizerTest.kt",
+      "oid": "56d62a12c6e6457159efb43d4c7d416d96cacee2",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ProviderToolVisibilityMatrixTest.kt",
+      "oid": "40b6d6ec147d7214527fc1988eabb9a2e536477d",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 16,
+      "rows": 16
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ReasoningTimingTrackerTest.kt",
+      "oid": "5a2ca6a76b56bb706706da57f7f064a8d8ab07da",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/RequestedModelSelectionTest.kt",
+      "oid": "e533f6c0567d1d817890975de71fa9e94f8474bc",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ResponsesApiTest.kt",
+      "oid": "fa5216550c618a23179331da5b797353b5952ce0",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 13,
+      "rows": 13
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/RoundBudgetTest.kt",
+      "oid": "032ac51339fcd57967cb2030c2bd3639935d7c50",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/RtkCommandOptimizerTest.kt",
+      "oid": "c176664f9568e0eeafc305ed5c94d5e90bb51cfb",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 10,
+      "rows": 10
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/SkillCatalogTest.kt",
+      "oid": "ea791459bb4ed7433857ccf3883188fbde7f4d00",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/SkillEvolutionAdvisorTest.kt",
+      "oid": "fcbd9c2af5370cafa2ffcf8c40b2f22c35fdabac",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/SubagentArgsParserTest.kt",
+      "oid": "ba2ad47dd84cb3afa15634436770c9608b95045c",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 13,
+      "rows": 13
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/SubagentBackgroundTextTest.kt",
+      "oid": "52ea8a2d21adee470dda01552a14a125bd8b87c8",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/SubagentConcurrencyGateTest.kt",
+      "oid": "7167328e47ba300a6426e449d0b11a53e27a1833",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/SubagentModelSelectionTest.kt",
+      "oid": "c70b53d66bb7733e790fba06890e310ac0c9a956",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/SubagentProfileMatcherTest.kt",
+      "oid": "da7ce69dc3fb09b5f2c569557a1bde527451e11d",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/SubagentSummaryPaginationTest.kt",
+      "oid": "b64c5487a6569600bfdd29fb11e47dae97e10454",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/SubagentToolCallCountTest.kt",
+      "oid": "1e801deec229253204b2d5a5ee30d472a1f1559e",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/SubagentWritePathTest.kt",
+      "oid": "55cadeeae0aa4892f51f562c7f3e72a0d9ba20a9",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 8,
+      "rows": 8
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ToolCallIdNormalizerTest.kt",
+      "oid": "1f62efaa74d3c74b824a35c5d74a241a7f7edb47",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ToolCallStreamProgressTest.kt",
+      "oid": "21f82431c69b8f04afd4a23fc5981b313c68b4dc",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ToolOutputSpillStoreTest.kt",
+      "oid": "51beb93a47b9bc9399056214e44780c1d6cfe5e0",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ToolRoundDispatcherLockRecyclingTest.kt",
+      "oid": "0c48565a37af49709187dfcc83dc6509fb6ec9e1",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ToolRoundDispatcherRegistryInvariantTest.kt",
+      "oid": "7010f28b64088c57a378d1f2e37c8c7da4e742a4",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/ToolRoundDispatcherTest.kt",
+      "oid": "ff9b82f3215d02673aa49ee1c80780754d408599",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 8,
+      "rows": 8
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/TranscriptSanitizerTest.kt",
+      "oid": "e345b4fa1dec9f78aeb3f71e69d463d013baeb83",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/TurnRunnerTest.kt",
+      "oid": "1f808fdb2f4f6cf319ad53756acd73bf49165c4f",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 13,
+      "rows": 13
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/WorkspaceFileAccessTest.kt",
+      "oid": "478f80d22bdea5e0da325a52c0b919fbd4bd52f7",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/approval/ApprovalResumePolicyTest.kt",
+      "oid": "c52a3811906da509a4744960ce69e3e03863679c",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 13,
+      "rows": 13
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/approval/HarnessApprovalTimeoutTest.kt",
+      "oid": "89a2395f9b9ecac1ad359ba86d029cfcd3d7ba30",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/approval/SessionApprovalExecutionTest.kt",
+      "oid": "73ae43eb44cd276e7280d0068cde9e3b6e4052ca",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/approval/SessionApprovalGrantsTest.kt",
+      "oid": "838f62b3500ef883cdaa41aeacd3b0f199b2c006",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 8,
+      "rows": 8
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/checkpoint/CheckpointByteBudgetTest.kt",
+      "oid": "62a14e687a28d3c66df7f770710c06864c65188c",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/checkpoint/CheckpointPersistenceTest.kt",
+      "oid": "7c3014fe532fd86ee0d66ed3c7e22be1438c970a",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/checkpoint/CheckpointStoreTest.kt",
+      "oid": "6b4bb3ef4235faa5ee29ac309124e707728dd90a",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 10,
+      "rows": 10
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/checkpoint/RewindControllerTest.kt",
+      "oid": "cdc1594b1a026ec9d36156e5ac1fdf3e257d8e80",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 10,
+      "rows": 10
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/checkpoint/SessionForkConversationRewinderTest.kt",
+      "oid": "6166782618f72dc8d576152b7407288686d12282",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/compaction/BranchSummarizerTest.kt",
+      "oid": "1a73af7971ea930f3ce3584f042f49f4ebb0aaec",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/compaction/CompactionBoundaryIntegrationTest.kt",
+      "oid": "3cb44e8154eee33495921cd43fe036c5622b13ad",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/compaction/CompactionSnapshotTest.kt",
+      "oid": "307fc829b5f7f4e473145b44cbc00e63ea32c0b7",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/compaction/CompactionSummarizerReplayTest.kt",
+      "oid": "ccf7c5d3233a39d11718e8b73bd55dc5552b35ff",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/compaction/CompressAnchorTest.kt",
+      "oid": "d4e5a9e2d1b55ac01fd9da0a099227ccdc417ef0",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/compaction/ConversationTextTest.kt",
+      "oid": "247d8a119a064d27750133829039a33c2737cef2",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/compaction/HarnessCompactionAndQueueIntegrationTest.kt",
+      "oid": "781695f1ac7784161c57b45b91ceeff63967c956",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 10,
+      "rows": 10
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/dual/DualAgentCoordinatorTest.kt",
+      "oid": "e4917f3f93b778a7edca10a734951d78adc9b7a8",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/effects/DanglingToolCallPlannerTest.kt",
+      "oid": "addac29e47f7f81661290d7be2e6cfae761f9a4e",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/effects/ToolOutputRetentionTest.kt",
+      "oid": "6b0abc7638bd083950505cd0a12b2606e3dd2e00",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/events/AgentLogPrivacyTest.kt",
+      "oid": "ff2cff62691b5ea9d6cac1621bcd817cbd073c2c",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/events/CapabilityEventWriterTest.kt",
+      "oid": "0e722d6c82f00a11f77c1e049779dd75c5254902",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 8,
+      "rows": 8
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/knowledge/EmbeddingCacheTest.kt",
+      "oid": "82764169cc5971b245d54b88abde76c950d54817",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/knowledge/EmbeddingIdentityTest.kt",
+      "oid": "4260c7d07dfdb6f883b197064f7894af56cf93d4",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/knowledge/KnowledgeBoundaryTest.kt",
+      "oid": "0ba09489eeb1d39800bb1ab5ba5f8e124342ab03",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/mcp/LinuxMcpStdioChannelTest.kt",
+      "oid": "b4034a2cf2cc74ca8d44f9e84eb55925b41d84bd",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/mcp/McpBrowserSchemaStabilityTest.kt",
+      "oid": "657859ef1294d4ee7edcdc35b9dfe02aee023898",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/mcp/McpCatalogBindingTest.kt",
+      "oid": "b58cfd02ab80886fbd9cdf7a9a47376310ff838b",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 11,
+      "rows": 11
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/mcp/McpCommandBuilderTest.kt",
+      "oid": "e20470a07129e3e7cd8095f43b4d0e1e69417b7a",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/mcp/McpEndpointPolicyTest.kt",
+      "oid": "a2e38fdd58f8a85304824b8ba476d441f89af483",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/mcp/McpHttpTransportTest.kt",
+      "oid": "df0207989317172b9c2bde5cda653084331a8039",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/mcp/McpResponseSizeLimiterTest.kt",
+      "oid": "e80b394b96b0523e4792a2cf1445b83d7fed9154",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/mcp/McpRuntimeReadyTest.kt",
+      "oid": "03af1a5566d3bda47f0155a606eaf034ff1a7c03",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/mcp/McpStdioTransportLifecycleTest.kt",
+      "oid": "3302ef81b1984058166dd11bdf6d1390230e7962",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 12,
+      "rows": 12
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/mcp/McpToolApiNameTest.kt",
+      "oid": "6d2d27704ba7bae87833a015359ac7ea9c56d911",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/mcp/McpWorkspaceRecommenderTest.kt",
+      "oid": "ab992f009a667cf61a18bcc40b57c33354f03123",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 8,
+      "rows": 8
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/mcp/oauth/OAuthPkceTest.kt",
+      "oid": "dbb1909a73e38ffe2a9b52c35420fa12eca1ae43",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/mcp/server/McpToolDispatcherTest.kt",
+      "oid": "3e8c3b749ec19144dde70d79534e6503d9f9b7f5",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/metrics/RunMetricsTest.kt",
+      "oid": "733a74951679fcc57f53ef567478db472d3bcc3d",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/operation/OperationCoordinatorTest.kt",
+      "oid": "a2893d3d0be4295e4b369fb3b19e7186813224dd",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 14,
+      "rows": 14
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/projection/SessionMessageProjectorTest.kt",
+      "oid": "052e36d597fb0975de1a41e171fb45b91b20f48b",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 11,
+      "rows": 11
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/projection/SessionProjectionRoomTest.kt",
+      "oid": "e7ece8415a607cfd448dfedb3417aab10ad69ad2",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 11,
+      "rows": 11
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/projection/SessionProjectionWindowTest.kt",
+      "oid": "e19003099c76fa22f12a00136deab4756ed279c8",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 8,
+      "rows": 8
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/projection/SessionStateMirrorsTest.kt",
+      "oid": "777fe41456a770b3d8914f88ee7c8d35543225b3",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 8,
+      "rows": 8
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/projection/ToolStatusDescriberTest.kt",
+      "oid": "40964cb10b423b7adeb4ae0e5f49d8972c452309",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/prompt/MemoryRecallSelectorTest.kt",
+      "oid": "dbae165d619314a69f22852edc33efb3139a8d1c",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/prompt/PromptAssetLoaderTest.kt",
+      "oid": "6f0a3ae2ade02c5cf2b55bb88235a0e1e3ae3184",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 10,
+      "rows": 10
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/prompt/SkillCatalogFallbackTest.kt",
+      "oid": "cec72867c37f0c2daed7058132b913bdd43b423f",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/recovery/HarnessRecoveryIntegrationTest.kt",
+      "oid": "eaa3f8db47970711e1a7a22b2e27b0fe59d30dc9",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 16,
+      "rows": 16
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/session/ApiContextAssemblerTest.kt",
+      "oid": "7e8ee37fa2e14441198247e31400e75024fc701b",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 30,
+      "rows": 30
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/session/ApiMessageProjectorTest.kt",
+      "oid": "c200e5d85c385ebbc0b2ace7262c0ca259a92cad",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/session/BranchPreviewTextTest.kt",
+      "oid": "8bb8947a48d033685f0106bab2f3e910eb7812d4",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/session/SessionModelSwitcherTest.kt",
+      "oid": "534245b5e1e243ca91521b9cb02e5f44cf3753df",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/session/SessionTurnCoordinatorTest.kt",
+      "oid": "5c4f196aae97010d6a4168ae932f13b04ed19964",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/skill/SkillResourceReaderTest.kt",
+      "oid": "ba217787fdf16b2865d8ea3433e082867420d2f2",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/subagent/SubagentClaimTest.kt",
+      "oid": "173fa9e68df1d519c4e768a0c53e9710baa69140",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 12,
+      "rows": 12
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/subagent/SubagentLaneContractsTest.kt",
+      "oid": "4c498e26e63f9f44b4fff81817f6b31277900cbc",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 35,
+      "rows": 35
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/subagent/SubagentLaneRunnerTest.kt",
+      "oid": "f07a748bf98c2393f3abd1a72cdf288d63183722",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/subagent/SubagentTokenUsageTest.kt",
+      "oid": "be124a9e580b11693137434769afa74dd3a8c096",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/task/AgentStateMachineTest.kt",
+      "oid": "7c04481b40a76d5cc457a2067dc1c00ff9224af5",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/text/TextReplacersTest.kt",
+      "oid": "606f6d469498f079ab44eb4de6025c3c567c8cbe",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 8,
+      "rows": 8
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/text/UnifiedDiffGeneratorTest.kt",
+      "oid": "5000c9a57140c372618f3715f5ce537296a785ed",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/validation/ToolCallLoopDetectorTest.kt",
+      "oid": "b51362ace4b3d2b2d92b2b7480cf274bfbdffc23",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/validation/ToolSchemaValidatorTest.kt",
+      "oid": "eca891d707db77bec35c7ef4a673238e00e7b043",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 19,
+      "rows": 19
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/workflow/AgentNodeExecutorTest.kt",
+      "oid": "c3c92c1752995143cef9d91f6c218b6749bacfe8",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/workflow/ProactiveWorkflowAdvisorTest.kt",
+      "oid": "e2c82582495caa69b078c35ceadfc37e2fe19556",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/workflow/WorkflowApprovalBrokerTest.kt",
+      "oid": "a04756033def8aa386f7f78ff9367a7a71a14d40",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/workflow/WorkflowConditionEvaluatorTest.kt",
+      "oid": "d3b4d7ea354c195e13d5749b376447fb85b60f7d",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/workflow/WorkflowRunManagerTest.kt",
+      "oid": "4c887639053c3d85e2f0303a0bcbd7320669545d",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "harness/src/test/java/top/wkbin/tianxuan/harness/workflow/WorkflowSchedulerTest.kt",
+      "oid": "cebf1a84dc60c739cdfc01cbcaa0cb6fb79ea546",
+      "module": "harness",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "ops/apkmanifest_test.py",
+      "oid": "44a705e66c13490b77abf6442b0b49f794c63be2",
+      "module": null,
+      "suite": "ops",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "ops/ftp_auth_guard_test.py",
+      "oid": "f5892dae67c0166ab745506f1d863abbbfd5296e",
+      "module": null,
+      "suite": "ops",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "ops/gen_manifest_test.py",
+      "oid": "62001a5d80bb7dbbd31123a74b5eb4d6e22f8a9c",
+      "module": null,
+      "suite": "ops",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "ops/publish_preview_test.py",
+      "oid": "af65ae3d50b5ab22957f9ea0d72375ab7bd9a488",
+      "module": null,
+      "suite": "ops",
+      "declarations": 11,
+      "rows": 11
+    },
+    {
+      "path": "ops/release_guard_test.py",
+      "oid": "8f73efe3fde2a61862aec1f786405bdcce409779",
+      "module": null,
+      "suite": "ops",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "ops/verify_signed_release_test.py",
+      "oid": "8879272b0382407455c7aef92aa8c83f05564da7",
+      "module": null,
+      "suite": "ops",
+      "declarations": 11,
+      "rows": 11
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/cdp/CdpDebugControllerTest.kt",
+      "oid": "34ad2c372a2fbaa876ff70d58ad1d684eabbf989",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/cdp/CdpFetchDecisionTest.kt",
+      "oid": "b5e228cb13b3ef313300855e684ec3961801b687",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 11,
+      "rows": 11
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/cdp/CdpFetchInterceptorTest.kt",
+      "oid": "e09bf69a77b8b0fe0cc137b80a0e0ce68822760f",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/cdp/CdpSessionTest.kt",
+      "oid": "5370383ad42a94d143e41d01829b363cde3a389b",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/cdp/CdpTargetMatcherTest.kt",
+      "oid": "2f460520e3413b583de0cff3c0c586bf0a66bab7",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/cdp/DevToolsSocketResolverTest.kt",
+      "oid": "6bb1a103a277982e7f6ca55e38c8ceeb668270b0",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/cdp/LocalSocketCdpTransportTest.kt",
+      "oid": "08c20b7564e849c8830b3c24f6ba186feb6d99ec",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/cdp/WebViewDebuggingTest.kt",
+      "oid": "da0f32bfc3d86e21909c7b79084b284e883decd0",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/cdp/WsFrameCodecTest.kt",
+      "oid": "51a89888e5c7f7a89325624a4cd91facdee736e2",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 10,
+      "rows": 10
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParserTest.kt",
+      "oid": "cb4f2ac81dbb5bcad97bfda7d12d3bd90c210f35",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 10,
+      "rows": 10
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/hook/HookEventParserUnicodeTest.kt",
+      "oid": "7e2c5549dc426c3368c442cd2c247d00a3d5f8e3",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/hook/HookModelsTest.kt",
+      "oid": "5c0ef40d00f52798dd16a5fef04a5e67c1a85ceb",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/hook/HookRuleStoreTest.kt",
+      "oid": "0dda9504abcd02a9768bb32be2d1c0551b8fee73",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/hook/NetworkBodyStoreTest.kt",
+      "oid": "634984848350020c1b01438ff03e24aceeba9ff0",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/inject/VConsoleInstallerTest.kt",
+      "oid": "9e08cf81d44ad809e11cda623ba3f108769e3307",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/screenshot/ScreenshotRecorderTest.kt",
+      "oid": "27edc539a66ac29368450b6dbc8c3cfe0e557f51",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/tools/BrowserMcpToolsDebugSpecTest.kt",
+      "oid": "2d51977f3be71614d969afb8bb96c2a29a2cd186",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 10,
+      "rows": 10
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/tools/BrowserMcpToolsHookSpecTest.kt",
+      "oid": "df5c7077ab8b969d64815fc66ff9c01b42f4a827",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 11,
+      "rows": 11
+    },
+    {
+      "path": "runtime/browser/src/test/java/top/wkbin/tianxuan/runtime/browser/tools/BrowserMcpToolsVisibilityTest.kt",
+      "oid": "04c2b9ab7c0a6fcf23721ff87de8a84fd87773b0",
+      "module": "runtime.browser",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/ApkArtifactVerifierTest.kt",
+      "oid": "f1ecde302ba8341e44e3160489b6e4b801f2c703",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/BuildEnvironmentPreflightTest.kt",
+      "oid": "2f7c69380ba4b2ecb066f4c16903c1880da70856",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/BuildGuardAssetTest.kt",
+      "oid": "5d31bb2576562947783ce0778417b5a5414a09ed",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 18,
+      "rows": 18
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/DistributionProgressTest.kt",
+      "oid": "c91c7dcb2affb9ec2ea2425a7c4203e3368296fb",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/LinuxEnvironmentProfileTest.kt",
+      "oid": "06635064fd06d3d67fdb9da61c689b1a672e52d7",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/SshCommandFactoryTest.kt",
+      "oid": "f9390bd66ab9bb4e4b3099c094bb01fb7fa03ac0",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/StorageManagerTest.kt",
+      "oid": "107d052c1bfd2e82a1420bfe50b63f0c2552f4a4",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 10,
+      "rows": 10
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/WorkspaceApkInstallTest.kt",
+      "oid": "053925a655618c1d68aea6c0f324922ac2cee5c9",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/WorkspaceArchiveTest.kt",
+      "oid": "bb14fc5204c7ada102eda3c1fe714056b978d0d4",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 24,
+      "rows": 24
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/WorkspaceBuildInvocationTest.kt",
+      "oid": "0b3be1e41d5aa4eaeec353ccceeb2aac962228a3",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/WorkspaceBuildProductsTest.kt",
+      "oid": "b9942beb96e6b64b7ad878d7f99184c44f496b2d",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 12,
+      "rows": 12
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/WorkspaceManagerTest.kt",
+      "oid": "f5a7bce536590c7dbb5873b4ee9e86efd040ff44",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 32,
+      "rows": 32
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/WorkspaceProjectIndexTest.kt",
+      "oid": "435829a241eeaba6ad4d18a31ddacf6103624b81",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/bridge/adb/EmbeddedAdbContractTest.kt",
+      "oid": "6a7bb4fdd8155ec95dd4580d88176846d162f3d5",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/ftp/ActiveTargetParserTest.kt",
+      "oid": "1f62e7af7f7063293f47e431b8036d94a1b13758",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/ftp/AndroidFtpServerTest.kt",
+      "oid": "db5fb1a95255c1309477488d8404d4020dbe0ded",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/ftp/FtpBounceGuardTest.kt",
+      "oid": "6cb5ec246efa4c3c3f9190d5b3e6833c7875ea7a",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 9,
+      "rows": 9
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/ftp/FtpCredentialVerifierTest.kt",
+      "oid": "e5ee713e82117d9cad6354a6d570d9c9f5499044",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/guest/GuestOpenSshTest.kt",
+      "oid": "7267cfeb97db826504effcf4561fee7b4f99024f",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/guest/GuestTerminalTest.kt",
+      "oid": "c7bd67cb0a65173095589970574c5659aed92c5a",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/gui/GuiPrimitiveTest.kt",
+      "oid": "618e372068d34471927b33f71bc603bf32d5478a",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/privilege/HostProcessRunnerTest.kt",
+      "oid": "0a1855e99c41f6c9221d79373e120b331c76b4fd",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/privilege/PhantomProcessLimitParserTest.kt",
+      "oid": "34e6f5c6c11a4db4bc5eb1daffe93b09affcdeea",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/proot/GuestGroupsTest.kt",
+      "oid": "a18a387f2d8a1331e63892628bf9b73c57c912fb",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/proot/ProotCommandBuilderTest.kt",
+      "oid": "42527d6faed9a1a3d0dd6d14d82b722c32ec579c",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 11,
+      "rows": 11
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/pty/IncrementalUtf8DecoderTest.kt",
+      "oid": "f151fa5ffa75789320aa370256cd7e095e8d1cd0",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/rootfs/MirrorFailureTest.kt",
+      "oid": "d5c78cdd7596f1e6314b926873e7945487785d0e",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/rootfs/RootfsResetTest.kt",
+      "oid": "d961b2749cc1075e4f4758e187a0520dc68bf4c9",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 6,
+      "rows": 6
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/rootfs/TarStreamExtractorTest.kt",
+      "oid": "7f17ee8f62772a4657836b19ddddd0e5baa83d9c",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 10,
+      "rows": 10
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/signing/WorkshopSigningManagerTest.kt",
+      "oid": "bc7108ccc1a54898b5899c902b8bbc40067962cf",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/terminal/TerminalSessionManagerTest.kt",
+      "oid": "b2dab3f63240b0c19d181b9d574c6f98557560b7",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 23,
+      "rows": 23
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/terminal/TerminalWorkspaceTest.kt",
+      "oid": "1b6b2415a06ff3aa3ff2331cbd3813735bd9f7b9",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 13,
+      "rows": 13
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/webchat/AndroidHttpServerTest.kt",
+      "oid": "35e7280a3cfe6bf45da710c1660dc9e4e99420e7",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "runtime/src/test/java/top/wkbin/tianxuan/runtime/webchat/PinVerifierTest.kt",
+      "oid": "5b3965b640721c156349514f643834fb477ea7b2",
+      "module": "runtime",
+      "suite": "unit",
+      "declarations": 12,
+      "rows": 12
+    },
+    {
+      "path": "tools/src/test/java/top/wkbin/tianxuan/core/tools/AgentModelConnectionTesterTest.kt",
+      "oid": "4b1443ae1ca2b4e80c6956d2bc70ad1060911da5",
+      "module": "tools",
+      "suite": "unit",
+      "declarations": 7,
+      "rows": 7
+    },
+    {
+      "path": "tools/src/test/java/top/wkbin/tianxuan/core/tools/AgentModelDiscoveryTest.kt",
+      "oid": "16bb7beff653852b32e1d6132d1c497897f05e5f",
+      "module": "tools",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "tools/src/test/java/top/wkbin/tianxuan/core/tools/ModelConnectionBoundaryTest.kt",
+      "oid": "0f2c31e6e70640a128986e8c4fb205267e7db022",
+      "module": "tools",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "tools/src/test/java/top/wkbin/tianxuan/core/tools/ModelDiscoveryBoundaryTest.kt",
+      "oid": "8654e692cffcedb5e699f9898df9bab32e0223ce",
+      "module": "tools",
+      "suite": "unit",
+      "declarations": 10,
+      "rows": 10
+    },
+    {
+      "path": "tools/src/test/java/top/wkbin/tianxuan/core/tools/ToolManagerInstallJobsConcurrencyTest.kt",
+      "oid": "ffceb556913dc3fa930975c94b95d441b56ce673",
+      "module": "tools",
+      "suite": "unit",
+      "declarations": 4,
+      "rows": 4
+    },
+    {
+      "path": "tools/src/test/java/top/wkbin/tianxuan/core/tools/ToolVersionOrderingTest.kt",
+      "oid": "40f8ee9650ba00c4492e40c05b44654b9ea554e4",
+      "module": "tools",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "tools/src/test/java/top/wkbin/tianxuan/core/tools/ToolsUnicodeSafetyTest.kt",
+      "oid": "37eb5815fcb975dfb5be07770e6d18119a3abf08",
+      "module": "tools",
+      "suite": "unit",
+      "declarations": 1,
+      "rows": 1
+    },
+    {
+      "path": "tools/src/test/java/top/wkbin/tianxuan/core/tools/skill/ClawHubClientTest.kt",
+      "oid": "82282e5c49669e9bbec9d367237d56ba9a6e69c3",
+      "module": "tools",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "tools/src/test/java/top/wkbin/tianxuan/core/tools/skill/SkillCompatibilityEvaluatorTest.kt",
+      "oid": "289fd35cf46e631603ab6f939b729463ffe4a945",
+      "module": "tools",
+      "suite": "unit",
+      "declarations": 3,
+      "rows": 3
+    },
+    {
+      "path": "tools/src/test/java/top/wkbin/tianxuan/core/tools/skill/SkillPackageInspectorTest.kt",
+      "oid": "29082ecf8b42901a98a95d579ce809eff7ead848",
+      "module": "tools",
+      "suite": "unit",
+      "declarations": 8,
+      "rows": 8
+    },
+    {
+      "path": "tools/src/test/java/top/wkbin/tianxuan/core/tools/skill/SkillPackageParserTest.kt",
+      "oid": "17e0a76a9f522ce8506c965d6488085ab602e040",
+      "module": "tools",
+      "suite": "unit",
+      "declarations": 5,
+      "rows": 5
+    },
+    {
+      "path": "webchat/tests/conversationDraft.test.ts",
+      "oid": "3f52354c76ac40c9d14a3695aac6c1e25bb44f03",
+      "module": null,
+      "suite": "web",
+      "declarations": 2,
+      "rows": 2
+    },
+    {
+      "path": "webchat/tests/quickPhrases.test.ts",
+      "oid": "299ee666aa3adc9e14210e0351e90b04ffee1fb4",
+      "module": null,
+      "suite": "web",
+      "declarations": 2,
+      "rows": 2
+    }
+  ]
+}
