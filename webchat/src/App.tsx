@@ -116,7 +116,7 @@ export default function App() {
   const [workspaceSaveStatus, setWorkspaceSaveStatus] = useState<WorkspaceSaveStatus>("idle");
   const latestSave = useRef<WorkspaceSaveStatus>("idle");
   const latestEditor = useRef<WorkspaceEditor | null>(null);
-  const pendingFileRead = useRef<{ path: string } | null>(null);
+  const pendingFileRead = useRef<{ path: string; notified: boolean } | null>(null);
   const pendingListing = useRef<{ foreground: boolean } | null>(null);
   const workspaceFilePath = workspaceEditor?.file.path ?? null;
   const workspaceProjectContext = useMemo(
@@ -623,21 +623,21 @@ export default function App() {
     if (latestEditor.current?.dirty
         && !window.confirm("当前文件有未保存的修改。成功打开所选文件后将放弃这些修改，继续吗？")) return;
     pendingListing.current = null;
-    const ticket = { path };
+    const ticket = { path, notified: false };
     pendingFileRead.current = ticket;
     setWorkspaceFileIssue("");
     try {
       const payload = await request<WorkspaceFilePayload>("/workspaces/file", {
         query: { path, maxChars: 64_000 },
       });
-      if (pendingFileRead.current !== ticket) return;
+      if (pendingFileRead.current !== ticket || ticket.notified) return;
       if (typeof payload?.content !== "string") {
         setWorkspaceFileIssue("未收到有效的文件内容，编辑器内容未变。");
         return;
       }
       replaceWorkspaceEditor({ file: { path }, content: payload.content, dirty: false });
     } catch {
-      if (pendingFileRead.current === ticket) setWorkspaceFileIssue("读取文件失败，编辑器内容未变。");
+      if (pendingFileRead.current === ticket && !ticket.notified) setWorkspaceFileIssue("读取文件失败，编辑器内容未变。");
     } finally {
       if (pendingFileRead.current === ticket) pendingFileRead.current = null;
     }
@@ -709,6 +709,13 @@ export default function App() {
       return;
     }
     if (eventName === "workspace_changed" && workspacePathRef.current) {
+      const pending = pendingFileRead.current;
+      if (pending && !pending.notified && data?.path === pending.path) {
+        // The host supplies neither a version nor an ordering between GET and SSE.
+        // A matching listing cannot establish which snapshot is in flight.
+        pending.notified = true;
+        setWorkspaceFileIssue("读取时收到所选文件的变更通知，未打开该文件。请重新选择。");
+      }
       void loadWorkspace(workspacePathRef.current, false);
       return;
     }

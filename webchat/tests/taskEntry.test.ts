@@ -2578,3 +2578,149 @@ test("workspace UTF-16: a blocked file draft does not pause an unrelated chat re
   assert.equal(ui.files.length, 1);
   assert.equal(pane(ui).workspaceContent, "retained\udc00");
 });
+
+test("workspace read notice: a matching change disqualifies success, empty, invalid and failed replies", async () => {
+  for (const listFirst of [true, false]) {
+    for (const result of [{ content: "old" }, { content: "" }, {}, new Error("late failure")]) {
+      const ui = await pendingSwitch();
+      ui.emit({ path: pendingChoice.path }, "workspace_changed");
+      if (listFirst) await replyListing(ui, demoFolder, [note, { ...pendingChoice, size: 3 }]);
+      if (result instanceof Error) ui.files[1].reply.reject(result);
+      else ui.files[1].reply.resolve(result);
+      await flush();
+      if (!listFirst) await replyListing(ui, demoFolder, [note, { ...pendingChoice, size: 3 }]);
+      const view = pane(ui);
+      assert.equal(view.workspaceFilePath, note.path);
+      assert.equal(view.workspaceContent, "retain this unsaved text");
+      assert.equal(view.workspaceDirty, true);
+      assert.equal(view.workspaceTargetLost, false);
+      assert.match(view.workspaceFileIssue, /读取.*变更通知.*未打开.*重新选择/);
+      assert.doesNotMatch(view.workspaceFileIssue, /retain|old|notes\.txt|other\.txt|失败|已删除|他人/);
+      assert.deepEqual(ui.files.map(file => file.method), ["GET", "GET"]);
+      assert.equal(ui.confirmations.length, 1);
+    }
+  }
+});
+
+test("workspace read notice: the first open can be retried manually even after duplicate notices", async () => {
+  const ui = await childView([note]);
+  selectListed(pane(ui), note.path);
+  for (let i = 0; i < 2; i++) {
+    ui.emit({ path: note.path }, "workspace_changed");
+    await replyListing(ui, demoFolder, [note]);
+  }
+  ui.files[0].reply.resolve({ content: "old" });
+  await flush();
+  assert.equal(pane(ui).workspaceFilePath, null);
+  assert.equal(pane(ui).workspaceContent, "");
+  assert.match(pane(ui).workspaceFileIssue, /重新选择/);
+  assert.equal(ui.files.length, 1);
+  selectListed(pane(ui), note.path);
+  ui.files[1].reply.resolve({ content: "manual reopen" });
+  await flush();
+  assert.equal(pane(ui).workspaceContent, "manual reopen");
+  assert.equal(pane(ui).workspaceFileIssue, "");
+  assert.equal(ui.confirmations.length, 0);
+  assert.deepEqual(ui.files.map(file => file.method), ["GET", "GET"]);
+});
+
+test("workspace read notice: the previous request cannot invalidate a fresh same-path choice", async () => {
+  for (const firstSettlesFirst of [false, true]) {
+    const ui = await pendingSwitch();
+    ui.emit({ path: pendingChoice.path }, "workspace_changed");
+    await replyListing(ui, demoFolder, [note, pendingChoice]);
+    assert.match(pane(ui).workspaceFileIssue, /变更通知/);
+    ui.allowDiscard(false);
+    selectListed(pane(ui), pendingChoice.path);
+    assert.equal(ui.files.length, 2);
+    assert.equal(pane(ui).workspaceContent, "retain this unsaved text");
+    ui.allowDiscard(true);
+    selectListed(pane(ui), pendingChoice.path);
+    assert.equal(ui.files.length, 3);
+    if (firstSettlesFirst) ui.files[1].reply.resolve({ content: "late old reply" });
+    await flush();
+    assert.equal(pane(ui).workspaceContent, "retain this unsaved text");
+    ui.files[2].reply.resolve({ content: "new response" });
+    await flush();
+    if (!firstSettlesFirst) ui.files[1].reply.reject(new Error("late old failure"));
+    await flush();
+    assert.equal(pane(ui).workspaceContent, "new response");
+    assert.equal(pane(ui).workspaceFilePath, pendingChoice.path);
+    assert.equal(pane(ui).workspaceDirty, false);
+    assert.equal(pane(ui).workspaceFileIssue, "");
+    assert.equal(ui.confirmations.length, 3);
+    assert.deepEqual(ui.files.map(file => file.method), ["GET", "GET", "GET"]);
+  }
+});
+
+test("workspace read notice: no normalization, guessing or prefix match can cancel an unrelated GET", async () => {
+  const ui = await pendingSwitch();
+  for (const data of [
+    null, {}, { path: null }, { path: [pendingChoice.path] }, { path: 1 },
+    { path: note.path }, { path: demoFolder }, { path: pendingChoice.path + "-backup" },
+    { path: pendingChoice.path + "/" }, { path: pendingChoice.path + " " },
+    { path: pendingChoice.path.toUpperCase() }, { path: encodeURIComponent(pendingChoice.path) },
+  ]) {
+    ui.emit(data, "workspace_changed");
+    await replyListing(ui, demoFolder, [note, pendingChoice]);
+    assert.equal(pane(ui).workspaceFileIssue, "");
+  }
+  ui.files[1].reply.resolve({ content: "chosen" });
+  await flush();
+  assert.equal(pane(ui).workspaceFilePath, pendingChoice.path);
+  assert.equal(pane(ui).workspaceContent, "chosen");
+  assert.equal(ui.confirmations.length, 1);
+  assert.deepEqual(ui.files.map(file => file.method), ["GET", "GET"]);
+});
+
+test("workspace read notice: an event for the superseded choice cannot cancel the current read", async () => {
+  const ui = await editor();
+  selectFile(ui, otherPath);
+  const slow = childEntry("slow");
+  selectFile(ui, slow.path);
+  ui.emit({ path: otherPath }, "workspace_changed");
+  await replyListing(ui, demoFolder, [
+    childEntry(syntheticPath.slice(demoFolder.length + 1)), childEntry("second.txt"), slow,
+  ]);
+  ui.files[1].reply.resolve({ content: "discarded" });
+  await flush();
+  ui.files[2].reply.resolve({ content: "current" });
+  await flush();
+  assert.equal(pane(ui).workspaceFilePath, slow.path);
+  assert.equal(pane(ui).workspaceContent, "current");
+  assert.equal(pane(ui).workspaceFileIssue, "");
+  assert.deepEqual(ui.files.map(file => file.method), ["GET", "GET", "GET"]);
+});
+
+test("workspace read notice: a failed or malformed listing cannot re-enable the earlier snapshot", async () => {
+  for (const fail of [true, false]) {
+    const ui = await pendingSwitch(false);
+    ui.emit({ path: pendingChoice.path }, "workspace_changed");
+    if (fail) ui.listings.at(-1)!.reject(new Error("list failed"));
+    else ui.listings.at(-1)!.resolve({ path: demoFolder, items: null });
+    await flush();
+    ui.files[1].reply.resolve({ content: "obsolete" });
+    await flush();
+    assert.equal(pane(ui).workspaceFilePath, note.path);
+    assert.equal(pane(ui).workspaceContent, "original");
+    assert.equal(pane(ui).workspaceDirty, false);
+    assert.equal(pane(ui).workspaceTargetLost, false);
+    assert.match(pane(ui).workspaceFileIssue, /变更通知/);
+    assert.notEqual(pane(ui).workspaceListIssue, "");
+    assert.deepEqual(ui.files.map(file => file.method), ["GET", "GET"]);
+  }
+});
+
+test("workspace read notice: same-file reopening also keeps the draft when the snapshot is in doubt", async () => {
+  const ui = await openNote();
+  ui.allowDiscard(true);
+  selectListed(pane(ui), note.path);
+  ui.emit({ path: note.path }, "workspace_changed");
+  await replyListing(ui, demoFolder, [note]);
+  ui.files[1].reply.resolve({ content: "possibly stale" });
+  await flush();
+  assert.equal(pane(ui).workspaceContent, "local draft");
+  assert.equal(pane(ui).workspaceDirty, true);
+  assert.match(pane(ui).workspaceFileIssue, /变更通知/);
+  assert.deepEqual(ui.files.map(file => file.method), ["GET", "GET"]);
+});
