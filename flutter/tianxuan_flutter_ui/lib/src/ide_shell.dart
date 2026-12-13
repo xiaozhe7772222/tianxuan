@@ -135,6 +135,37 @@ class _Workbench extends StatefulWidget {
 
 enum _Decision { save, discard, restore }
 
+// PopScope updates its notifier on a widget rebuild. A first edit can arrive
+// and a framework Back can be dispatched before then. Register the same kind
+// of route entry directly so the decision tracks the synchronous model.
+class _WorkbenchBack extends PopEntry<Object?> {
+  _WorkbenchBack(this._handle);
+  final Future<void> Function() _handle;
+  @override
+  final ValueNotifier<bool> canPopNotifier = ValueNotifier<bool>(true);
+  ModalRoute<dynamic>? _route;
+
+  void attach(ModalRoute<dynamic>? next) {
+    if (identical(next, _route)) return;
+    _route?.unregisterPopEntry(this);
+    _route = next;
+    _route?.registerPopEntry(this);
+  }
+
+  @override
+  void onPopInvokedWithResult(bool didPop, Object? result) {
+    // Another pop entry may have vetoed a clean route. Do not override it.
+    if (!didPop && !canPopNotifier.value && _route?.isCurrent == true) {
+      unawaited(_handle());
+    }
+  }
+
+  void dispose() {
+    attach(null);
+    canPopNotifier.dispose();
+  }
+}
+
 class _WorkbenchState extends State<_Workbench> {
   WorkspaceController get work => widget.host.controller;
   IdeSurfaces get surfaces => widget.host.surfaces;
@@ -162,6 +193,22 @@ class _WorkbenchState extends State<_Workbench> {
   late _EditorActivation _activation = _EditorActivation(work);
   late _DirectoryActivation _listing = _DirectoryActivation(work);
   bool _tree = true;
+  late final _backEntry = _WorkbenchBack(_back);
+
+  void _syncBack() {
+    final intercept =
+        _search.active ||
+        widget.host.onExit != null ||
+        work.hasUnsaved ||
+        _selected.isTool ||
+        (_selected == IdePanel.files && work.directory.isNotEmpty);
+    _backEntry.canPopNotifier.value = !intercept;
+  }
+
+  void _setNavigation(VoidCallback update) {
+    setState(update);
+    _syncBack();
+  }
 
   Map<IdePanel, IdeSurfaceBuilder> get _builders => {
     if (work.current?.ready == true || _selected == IdePanel.draft)
@@ -186,6 +233,13 @@ class _WorkbenchState extends State<_Workbench> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncBack();
+    _backEntry.attach(ModalRoute.of(context));
+  }
+
+  @override
   void didUpdateWidget(_Workbench oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(_source, _runtime.source)) {
@@ -196,10 +250,12 @@ class _WorkbenchState extends State<_Workbench> {
     if (_selected.isTool && !_builders.containsKey(_selected)) {
       _selected = IdePanel.editor;
     }
+    _syncBack();
   }
 
   @override
   void dispose() {
+    _backEntry.dispose();
     // A parent can replace its registered project while this modal is open.
     // Remove only this workbench's dialog, never a newer route above it.
     final route = _finderRoute;
@@ -268,6 +324,7 @@ class _WorkbenchState extends State<_Workbench> {
       _listing = _DirectoryActivation(work);
     }
     if (_search.active && !_search.owns(work.current)) _search.stop();
+    _syncBack();
     _followEditor();
   }
 
@@ -277,7 +334,7 @@ class _WorkbenchState extends State<_Workbench> {
     final composing = work.current?.text.value.composing;
     if (composing == null || (composing.isValid && !composing.isCollapsed))
       return;
-    if (_search.active) setState(_search.stop);
+    if (_search.active) _setNavigation(_search.stop);
     unawaited(
       _lines.jump(
         context,
@@ -300,7 +357,7 @@ class _WorkbenchState extends State<_Workbench> {
       return;
     final composing = buffer.text.value.composing;
     if (composing.isValid && !composing.isCollapsed) return;
-    setState(
+    _setNavigation(
       () => _search.start(buffer, returnToEditor: _editorFocus.hasFocus),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -315,7 +372,7 @@ class _WorkbenchState extends State<_Workbench> {
     final buffer = work.current;
     final selection = _search.range(buffer);
     final restore = _search.restoreFocus && _search.owns(buffer);
-    setState(_search.stop);
+    _setNavigation(_search.stop);
     if (buffer != null && selection != null) {
       final composing = buffer.text.value.composing;
       if (!composing.isValid || composing.isCollapsed)
@@ -429,7 +486,7 @@ class _WorkbenchState extends State<_Workbench> {
   void _select(IdePanel panel) {
     _search.stop();
     _area.focusedChild?.unfocus();
-    setState(() {
+    _setNavigation(() {
       _selected = panel;
       if (panel == IdePanel.files) _tree = true;
       if (panel.isTool) _visited.add(panel);
@@ -525,7 +582,7 @@ class _WorkbenchState extends State<_Workbench> {
       if (widget.host.onExit != null) {
         widget.host.onExit!();
       } else {
-        // Let PopScope observe the final successful save before trying to pop.
+        // Recheck after the frame in case a new draft appeared while closing.
         await WidgetsBinding.instance.endOfFrame;
         if (mounted && !work.hasUnsaved) {
           await Navigator.of(context).maybePop();
@@ -542,25 +599,13 @@ class _WorkbenchState extends State<_Workbench> {
       listenable: work,
       builder: (context, _) {
         final rendered = _activation;
-        final intercept =
-            _search.active ||
-            widget.host.onExit != null ||
-            work.hasUnsaved ||
-            _selected.isTool ||
-            (_selected == IdePanel.files && work.directory.isNotEmpty);
-        return PopScope<Object?>(
-          canPop: !intercept,
-          onPopInvokedWithResult: (popped, _) {
-            if (!popped && intercept) unawaited(_back());
-          },
-          child: FocusScope(
-            node: _area,
-            autofocus: true,
-            onKeyEvent: (_, event) => _shortcuts(rendered, event),
-            child: _IdeHints(
-              Scaffold(
-                body: SafeArea(child: LayoutBuilder(builder: _layout)),
-              ),
+        return FocusScope(
+          node: _area,
+          autofocus: true,
+          onKeyEvent: (_, event) => _shortcuts(rendered, event),
+          child: _IdeHints(
+            Scaffold(
+              body: SafeArea(child: LayoutBuilder(builder: _layout)),
             ),
           ),
         );
