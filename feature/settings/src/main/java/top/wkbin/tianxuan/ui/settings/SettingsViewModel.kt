@@ -31,6 +31,7 @@ import top.wkbin.tianxuan.core.model.McpConnectionState
 import top.wkbin.tianxuan.core.model.McpAuthState
 import top.wkbin.tianxuan.core.model.McpAuthMode
 import top.wkbin.tianxuan.core.model.RuntimeState
+import top.wkbin.tianxuan.core.model.TransferPhase
 import top.wkbin.tianxuan.runtime.LinuxEnvironmentManager
 import top.wkbin.tianxuan.runtime.RuntimePathManager
 import top.wkbin.tianxuan.runtime.proot.QemuCompatibilityLayout
@@ -333,7 +334,7 @@ class SettingsViewModel(
     data class DistroInstallUiState(
         val isInstalling: Boolean = false,
         val progressText: String? = null,
-        val progressFraction: Float = 0f,
+        val progressFraction: Float? = null,
         val errorMessage: String? = null,
     )
 
@@ -350,16 +351,15 @@ class SettingsViewModel(
             _distroInstallState.value = DistroInstallUiState(
                 isInstalling = true,
                 progressText = "准备拉取镜像...",
-                progressFraction = 0.05f,
             )
             val res = linuxRuntime.installDistro(request) { p ->
                 _distroInstallState.value = _distroInstallState.value.copy(
-                    progressText = if (p.totalMegabytes != null) {
-                        "下载中：${p.downloadedMegabytes} / ${p.totalMegabytes} MB"
-                    } else {
-                        "已下载：${p.downloadedMegabytes} MB"
+                    progressText = when (p.phase) {
+                        TransferPhase.CONNECTING -> "正在连接镜像源…"
+                        TransferPhase.DOWNLOADING -> "下载中：${p.sizeLabel()}"
+                        TransferPhase.EXTRACTING -> "正在解压并配置系统…"
                     },
-                    progressFraction = (p.fraction ?: 0f) * 0.8f + 0.1f,
+                    progressFraction = p.fraction,
                 )
             }
             if (res is top.wkbin.tianxuan.core.common.result.AppResult.Success) {

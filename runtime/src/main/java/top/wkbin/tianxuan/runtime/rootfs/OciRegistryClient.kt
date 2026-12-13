@@ -72,6 +72,7 @@ class OciRegistryClient(
         for ((index, endpoint) in endpoints.withIndex()) {
             try {
                 if (index > 0) resetDestination()
+                onProgress(DownloadProgress.connecting())
                 val metadataClient = if (route == RegistryRoute.AUTO && index == 0) {
                     http.newBuilder()
                         .connectTimeout(6, TimeUnit.SECONDS)
@@ -131,13 +132,12 @@ class OciRegistryClient(
             manifest = response.body
         }
         val layers = manifest["layers"]?.jsonArray ?: error("OCI manifest 没有文件系统层")
-        val total = layers.sumOf { it.jsonObject["size"]?.jsonPrimitive?.content?.toLongOrNull() ?: 0L }
+        val transfer = LayerTransfer(layers.map { it.jsonObject["size"]?.jsonPrimitive?.content?.toLongOrNull() }, onProgress)
 
         // 阶段一：受控并发下载全部层（移动网络单连接常被限速，3 路并发可显著提速；
         //         已校验缓存的层直接命中；进度按各层已下载字节汇总）
         data class LayerDownload(val file: File, val mediaType: String)
         val semaphore = Semaphore(MAX_PARALLEL_LAYER_DOWNLOADS)
-        val downloaded = LongArray(layers.size)
         val blobs = coroutineScope {
             layers.mapIndexed { index, element ->
                 async(Dispatchers.IO) {
@@ -146,9 +146,9 @@ class OciRegistryClient(
                         val layerDigest = layer.getValue("digest").jsonPrimitive.content
                         val mediaType = layer["mediaType"]?.jsonPrimitive?.content.orEmpty()
                         val blob = downloadBlob(endpoint, repo, layerDigest, token, cacheDir) { current ->
-                            downloaded[index] = current
-                            onProgress(DownloadProgress(downloaded.sum(), total.takeIf { it > 0 }))
+                            transfer.report(index, current)
                         }
+                        transfer.report(index, blob.length()) // Includes verified cache hits and HTTP 416.
                         LayerDownload(blob, mediaType)
                     }
                 }
@@ -156,9 +156,9 @@ class OciRegistryClient(
         }
 
         // 阶段二：按层顺序解包（whiteout/硬链接语义依赖层顺序，不能并发）
+        onProgress(DownloadProgress.extracting())
         blobs.forEachIndexed { index, blob ->
             applyLayer(blob.file, blob.mediaType)
-            onProgress(DownloadProgress(total, total.takeIf { it > 0 }))
             logger.i("Applied OCI layer ${index + 1}/${layers.size}: ${blob.file.name.takeLast(16)}")
         }
         return ImageInfo("oci-5.9.0-${distribution.id}-${parsed.tag}", digest ?: error("OCI manifest 未返回 digest"))

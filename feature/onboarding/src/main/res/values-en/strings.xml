@@ -24,4 +24,19 @@
     <string name="onboarding_later">Configure later</string>
     <string name="onboarding_enter">Enter TianXuan</string>
     <string name="onboarding_provider_preset">Provider preset</string>
+    <string name="setup_connecting">Connecting to the %1$s mirror</string>
+    <string name="setup_downloading">Downloading %1$s</string>
+    <string name="setup_extracting">Unpacking and checking %1$s</string>
+    <string name="setup_received">Received %1$s · Size unknown</string>
+    <string name="setup_architecture">Checking device architecture</string>
+    <string name="setup_storage">Checking free space</string>
+    <string name="setup_directories">Creating folders</string>
+    <string name="setup_engine">Checking the runtime</string>
+    <string name="setup_prepare">Preparing the image</string>
+    <string name="setup_configure">Configuring Linux</string>
+    <string name="setup_dns">Configuring DNS</string>
+    <string name="setup_environment">Setting environment variables</string>
+    <string name="setup_workspace">Creating your workspace</string>
+    <string name="setup_health">Checking the environment</string>
+    <string name="setup_import">Importing Linux</string>
 </resources>

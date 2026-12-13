@@ -296,11 +296,11 @@ class LinuxRuntimeImpl(
 
                 val distroId = request.distributionId.lowercase().trim()
                 val distribution = DistributionCatalog.require(distroId)
-                updateInitializing("下载 ${distribution.displayName}", 0.2f, "通过 proot-distro 5.9.0 OCI 机制下载 linux/arm64 镜像")
+                updateInitializing("准备镜像", 0.2f, distribution.displayName)
                 val rootfsResult = rootfsInstaller.installOci(
                     distribution,
                     request.registryRoute,
-                ) { progress -> updateDownloadProgress("下载 ${distribution.displayName}", 0.2f, 0.55f, progress) }
+                ) { progress -> _state.value = progress.initialization(distribution.displayName, 0.2f, 0.55f) }
                 val rootfsError = rootfsResult.errorOrNull()
                 if (rootfsError != null) {
                     failInitialization(rootfsError)
@@ -424,7 +424,7 @@ class LinuxRuntimeImpl(
                 val result = rootfsInstaller.updateOci(
                     distribution,
                     RegistryRoute.AUTO,
-                ) { progress -> updateDownloadProgress("更新 ${distribution.displayName}", 0.1f, 0.65f, progress) }
+                ) { progress -> _state.value = progress.initialization(distribution.displayName, 0.1f, 0.65f) }
                 result.errorOrNull()?.let { error ->
                     _state.value = RuntimeState.Error(error.cause ?: IllegalStateException(error.message))
                     return@withContext AppResult.Failure(error)
@@ -908,22 +908,6 @@ class LinuxRuntimeImpl(
             progress = progress.coerceIn(0f, 1f),
             detail = detail,
         )
-    }
-
-    private fun updateDownloadProgress(
-        step: String,
-        baseProgress: Float,
-        progressSpan: Float,
-        progress: DownloadProgress,
-    ) {
-        val fraction = progress.fraction ?: 0f
-        val scaled = baseProgress + fraction * progressSpan
-        val detail = if (progress.totalMegabytes != null) {
-            "${progress.downloadedMegabytes} / ${progress.totalMegabytes} MB"
-        } else {
-            "已下载 ${progress.downloadedMegabytes} MB"
-        }
-        updateInitializing(step, scaled, detail)
     }
 
     private fun failInitialization(error: AppError) {

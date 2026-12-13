@@ -53,7 +53,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -80,7 +79,6 @@ import top.wkbin.tianxuan.ui.components.RuntimeFilledTonalButton
 import top.wkbin.tianxuan.ui.components.RuntimeIcon
 import top.wkbin.tianxuan.ui.components.RuntimeIconButton
 import top.wkbin.tianxuan.ui.components.RuntimeIconName
-import top.wkbin.tianxuan.ui.components.RuntimeLinearProgressIndicator
 import top.wkbin.tianxuan.ui.components.RuntimeOutlinedButton
 import top.wkbin.tianxuan.ui.components.RuntimeTextButton
 import top.wkbin.tianxuan.ui.components.TianXuanBrandBadge
@@ -149,53 +147,8 @@ private fun SystemSetupPage(viewModel: OnboardingViewModel, modifier: Modifier) 
                 onSelected = viewModel::selectMirror,
             )
         }
-        if (state is RuntimeState.Initializing) {
-            val progress = state as RuntimeState.Initializing
-            item {
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = progress.step,
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                modifier = Modifier.weight(1f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = "${(progress.progress * 100).toInt()}%",
-                                style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(start = 8.dp),
-                                maxLines = 1,
-                                softWrap = false,
-                            )
-                        }
-                        RuntimeLinearProgressIndicator(
-                            progress = { progress.progress },
-                            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(4.dp)),
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        progress.detail?.let {
-                            Text(
-                                text = it,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                }
-            }
+        (state as? RuntimeState.Initializing)?.let { progress ->
+            item { SetupProgressCard(progress) }
         }
         (state as? RuntimeState.Error)?.let { error ->
             item {
@@ -234,7 +187,7 @@ private fun SystemSetupPage(viewModel: OnboardingViewModel, modifier: Modifier) 
         }
         item {
             RuntimeTextButton(
-                onClick = { importLauncher.launch(arrayOf("application/gzip", "application/x-gzip", "application/x-tar", "application/x-xz", "application/octet-stream")) },
+                onClick = { importLauncher.launch(rootfsArchiveMimeTypes()) },
                 enabled = !installing,
                 modifier = Modifier.fillMaxWidth(),
             ) {

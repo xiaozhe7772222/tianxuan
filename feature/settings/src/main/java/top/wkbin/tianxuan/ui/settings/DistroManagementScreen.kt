@@ -524,7 +524,7 @@ private fun InstallDistroDialog(
     installedIds: Set<String>,
     isInstalling: Boolean,
     progressText: String?,
-    progressFraction: Float,
+    progressFraction: Float?,
     errorMessage: String?,
     onDismiss: () -> Unit,
     onConfirmInstall: (DistributionSpec, RegistryRoute) -> Unit,
@@ -559,7 +559,7 @@ private fun InstallDistroDialog(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         LinearProgressIndicator(
-                            progress = { progressFraction.coerceIn(0f, 1f) },
+                            progress = progressFraction?.let { fraction -> { fraction } },
                             modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
                         )
                         Text(

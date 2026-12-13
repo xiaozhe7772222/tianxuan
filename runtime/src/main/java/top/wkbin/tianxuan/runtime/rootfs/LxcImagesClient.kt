@@ -39,9 +39,11 @@ class LxcImagesClient(
         var lastFailure: Throwable? = null
         for (base in MIRROR_BASES) {
             try {
+                onProgress(DownloadProgress.connecting())
                 val buildDir = resolveLatestBuild(base, lxcPath)
                 val expectedSha = fetchExpectedSha256(base, lxcPath, buildDir)
                 val blob = downloadRootfs(base, lxcPath, buildDir, expectedSha, cacheDir, onProgress)
+                onProgress(DownloadProgress.extracting())
                 applyLayer(blob, MEDIA_TYPE_ROOTFS_TAR_XZ)
                 return@withContext "lxc-5.9.0-${distribution.id}-$buildDir"
             } catch (failure: Throwable) {

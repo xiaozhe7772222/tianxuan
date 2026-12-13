@@ -24,4 +24,19 @@
     <string name="onboarding_later">稍后配置</string>
     <string name="onboarding_enter">进入天玄</string>
     <string name="onboarding_provider_preset">服务商预设</string>
+    <string name="setup_connecting">正在连接 %1$s 镜像源</string>
+    <string name="setup_downloading">下载 %1$s</string>
+    <string name="setup_extracting">解压并校验 %1$s</string>
+    <string name="setup_received">已接收 %1$s · 总大小未知</string>
+    <string name="setup_architecture">检测设备架构</string>
+    <string name="setup_storage">检查可用空间</string>
+    <string name="setup_directories">创建运行目录</string>
+    <string name="setup_engine">校验运行引擎</string>
+    <string name="setup_prepare">准备镜像</string>
+    <string name="setup_configure">配置 Linux 系统</string>
+    <string name="setup_dns">配置 DNS</string>
+    <string name="setup_environment">配置环境变量</string>
+    <string name="setup_workspace">创建工作区</string>
+    <string name="setup_health">检查运行环境</string>
+    <string name="setup_import">导入 Linux 系统</string>
 </resources>
