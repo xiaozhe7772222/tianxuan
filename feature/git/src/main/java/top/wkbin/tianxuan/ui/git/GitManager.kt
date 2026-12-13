@@ -202,26 +202,8 @@ class GitManager(
         }
 
     /** 工作区 unified diff 文本；单文件 1500 字符截断、总量 [maxTotalChars] 截断 */
-    private fun formatWorkingDiff(hostPath: String, maxTotalChars: Int): String {
-        withGit(hostPath) { git ->
-            val sb = StringBuilder()
-            val entries = runCatching { git.diff().call() }.getOrDefault(emptyList())
-            for (entry in entries) {
-                if (sb.length >= maxTotalChars) break
-                val entryOut = ByteArrayOutputStream()
-                DiffFormatter(entryOut).use { formatter ->
-                    formatter.setRepository(git.repository)
-                    formatter.setDetectRenames(true)
-                    runCatching { formatter.format(entry) }
-                }
-                var chunk = entryOut.toString("UTF-8")
-                if (chunk.length > 1500) chunk = chunk.take(1500) + "\n…（该文件 diff 已截断）\n"
-                sb.append(chunk)
-            }
-            return sb.toString().take(maxTotalChars)
-        }
-        return ""
-    }
+    private fun formatWorkingDiff(hostPath: String, maxTotalChars: Int): String =
+        withGit(hostPath) { formatTrackedWorkingDiff(it.repository, maxTotalChars) }
 
     /** 单个提交的完整信息（含 diff：与第一父提交比较；根提交与空树比较） */
     suspend fun getCommitDetail(hostPath: String, hash: String): String = withContext(Dispatchers.IO) {
