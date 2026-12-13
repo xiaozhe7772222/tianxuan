@@ -47,3 +47,11 @@ flutter --suppress-analytics --no-version-check test --no-pub --concurrency=1 --
 ```sh
 flutter --suppress-analytics --no-version-check test --no-pub --concurrency=1 --reporter expanded diagnostics/fixture_behavior_test.dart
 ```
+
+## 后续修复 1：保留开头的 U+FEFF
+
+此节基于测试提交 `6bc166c24bd74906e4a46a766691478367f88990`，不属于已打包的 0.1.2。以上 0.1.1 结果是历史基线。
+
+Dart 的严格 UTF-8 解码会消费一个开头的 EF BB BF。示例工作区使用文本作为快照，故在严格解码成功后按实际字节补回一个 U+FEFF，不改变其他位置的字符，也不额外添加标记。这样重开、继续写入、保存前和替换前的文本核对都能看到原内容。首字符也计入 4 MiB 上限。
+
+新增四项常规测试：单独、重复、内嵌标记及正常文本的连续字节往返；暂存后只添加或移除开头标记的外部冲突；包含标记的 4 MiB 与多 1 字节；不完整标记及标记后的损坏输入。修复前 1/4 通过，失败项分别为重开丢字符、外部改动失守和边界文本不等；修复后 4/4 通过。普通全套及乱序种子 83501 的全套各 21/21，`dart analyze --fatal-infos lib test diagnostics` 无问题。原始诊断未改断言，1/2 通过；A → B → A 在本步仍失败。

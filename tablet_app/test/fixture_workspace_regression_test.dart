@@ -524,4 +524,86 @@ void main() {
       expect(exact.entries.map((e) => e.name), expected);
     },
   );
+
+  test(
+    'leading U+FEFF remains text on disk, through reopen, and on the next save',
+    () async {
+      final f = await _fixture();
+      var doc = await f.files.open(_project, _readme);
+      for (final text in [
+        '\uFEFF',
+        '\uFEFFabc',
+        '\uFEFF\uFEFF多字节 🧪\r\n',
+        'before\uFEFFafter',
+        '\uFEFEnear miss',
+        'plain',
+        '',
+      ]) {
+        doc = await doc.save(text);
+        expect(doc.text, text);
+        expect(await f.file.readAsBytes(), utf8.encode(text));
+        expect((await f.files.open(_project, _readme)).text, text);
+      }
+      expect(_staging(f.root), isEmpty);
+    },
+  );
+
+  test('adding or removing just the leading U+FEFF after staging prevents replacement', () async {
+    final f = await _fixture();
+    for (final (start, external) in [
+      ('abc', '\uFEFFabc'),
+      ('\uFEFFabc', 'abc'),
+    ]) {
+      await f.file.writeAsBytes(utf8.encode(start), flush: true);
+      final doc = await f.files.open(_project, _readme);
+      expect(doc.text, start);
+      await expectLater(
+        _whileStaged(f, doc, 'draft', () async {
+          await f.file.writeAsBytes(utf8.encode(external), flush: true);
+        }),
+        throwsA(WorkspaceFault.conflict),
+      );
+      expect(await f.file.readAsBytes(), utf8.encode(external));
+      expect(_staging(f.root), isEmpty);
+    }
+  });
+
+  test(
+    'leading U+FEFF counts as three bytes at the exact UTF-8 size limit',
+    () async {
+      final f = await _fixture();
+      final doc = await f.files.open(_project, _readme);
+      final body = 'x' * (_maxBytes - 3);
+      final text = '\uFEFF$body';
+      final saved = await doc.save(text);
+      expect(await f.file.length(), _maxBytes);
+      expect((await f.files.open(_project, _readme)).text == text, isTrue);
+      await expectLater(saved.save('${text}x'), throwsA(WorkspaceFault.limit));
+      expect(await f.file.length(), _maxBytes);
+      await saved.save('ok');
+      expect(await f.file.readAsString(), 'ok');
+    },
+  );
+
+  test(
+    'partial UTF-8 markers and malformed bytes after a marker stay invalid',
+    () async {
+      final f = await _fixture();
+      final doc = await f.files.open(_project, _readme);
+      for (final bytes in const <List<int>>[
+        [0xef],
+        [0xef, 0xbb],
+        [0xef, 0xbb, 0xbf, 0x80],
+        [0xef, 0xbb, 0xbf, 0xed, 0xa0, 0x80],
+      ]) {
+        await f.file.writeAsBytes(bytes, flush: true);
+        await expectLater(
+          f.files.open(_project, _readme),
+          throwsA(WorkspaceFault.nonText),
+        );
+        await expectLater(doc.save('blocked'), throwsA(WorkspaceFault.nonText));
+        expect(await f.file.readAsBytes(), bytes);
+      }
+    },
+  );
 }

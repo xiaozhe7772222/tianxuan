@@ -82,7 +82,16 @@ final class FixtureWorkspace implements WorkspaceFiles {
     final bytes = await file.readAsBytes();
     if (bytes.length > 4 * 1024 * 1024) throw WorkspaceFault.limit;
     try {
-      return _FixtureDocument(this, relativePath, utf8.decode(bytes));
+      // Dart's strict UTF-8 decoder consumes one leading BOM. Keep it as
+      // editable text so save, reopen, and both conflict checks see the same bytes.
+      final decoded = utf8.decode(bytes);
+      final hasBom =
+          bytes.length >= 3 &&
+          bytes[0] == 0xef &&
+          bytes[1] == 0xbb &&
+          bytes[2] == 0xbf;
+      final text = hasBom ? '\uFEFF$decoded' : decoded;
+      return _FixtureDocument(this, relativePath, text);
     } on FormatException {
       throw WorkspaceFault.nonText;
     }
