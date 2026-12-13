@@ -467,12 +467,7 @@ function previewSource(bytes: Uint8Array) {
   return { access, fixture, opens: () => opens };
 }
 
-function previewScreen(session: Preview) {
-  const { ContextPane } = load("./ContextPane");
-  const { kind, caption, pane } = session.snapshot();
-  const tree = ContextPane(pane);
-  const markup = renderToStaticMarkup(createElement("section", { "aria-label": "只读预览" },
-    caption && createElement("p", { role: "status" }, caption), tree));
+function workspaceControls(tree: any) {
   const controls: any[] = [];
   function walk(value: any) {
     if (Array.isArray(value)) { value.forEach(walk); return; }
@@ -484,6 +479,16 @@ function previewScreen(session: Preview) {
   const rows = controls.filter(node => node.props.className?.startsWith("workspace-item"));
   const save = controls.find(node => node.props.className === "primary-small-button");
   const editor = controls.find(node => node.type === "textarea");
+  return { controls, rows, save, editor };
+}
+
+function previewScreen(session: Preview) {
+  const { ContextPane } = load("./ContextPane");
+  const { kind, caption, pane } = session.snapshot();
+  const tree = ContextPane(pane);
+  const markup = renderToStaticMarkup(createElement("section", { "aria-label": "只读预览" },
+    caption && createElement("p", { role: "status" }, caption), tree));
+  const { controls, rows, save, editor } = workspaceControls(tree);
   assert.equal(save.props.disabled, true);
   assert.equal(editor.props.disabled, true);
   assert.equal(pane.workspaceFilePath, null);
@@ -708,5 +713,125 @@ test("workspace preview: opening depends on an explicit trusted reader, not a pr
     blocked.save.props.onClick();
   }
   assert.equal(decisions, 3);
+  assert.equal(source.fixture.stages(), 0);
+});
+
+// Display-only mapping. An issue wins over any stale or empty editor content.
+function previewDisplay({ kind, caption, pane }: ReturnType<Preview["snapshot"]>) {
+  return pane.workspaceFileIssue
+    ? { issue: pane.workspaceFileIssue }
+    : { caption, text: kind === "opened" ? pane.workspaceContent : null };
+}
+
+function displayedPreview(session: Preview, extra: object = {}) {
+  const { ContextPane } = load("./ContextPane");
+  const snapshot = session.snapshot();
+  const tree = ContextPane({ ...snapshot.pane, ...extra, workspacePreview: previewDisplay(snapshot) });
+  const markup = renderToStaticMarkup(tree);
+  const { rows, editor, save } = workspaceControls(tree);
+  assert.equal(save, undefined);
+  assert.equal(editor.props.onChange, undefined);
+  assert.equal(editor.props.readOnly, true);
+  assert.equal(editor.props.disabled, snapshot.kind !== "opened");
+  assert.equal(editor.props["aria-label"], "只读预览正文");
+  assert.equal(editor.props["aria-describedby"], "workspace-preview-note");
+  assert.equal(markup.match(/id="workspace-preview-note"/g)?.length, 1);
+  assert.match(markup, /<textarea[^>]*readonly=""/i);
+  assert.doesNotMatch(markup, /选择文件以查看或编辑|href=|下载文件|workspace-save-usage|保存工作区文件/);
+  return { kind: snapshot.kind, markup, editor, rows };
+}
+
+test("workspace preview prop: omission leaves the existing editor and save and download actions intact", () => {
+  const { ContextPane } = load("./ContextPane");
+  const actions: string[] = [];
+  const props = {
+    ...readonlyPreview(previewDirectory, []).snapshot().pane,
+    workspaceFilePath: previewDirectory + "/a", workspaceContent: "draft", workspaceDirty: true,
+    workspaceWriteUsage: { allowed: true, jsonUtf8Bytes: 60, contentUtf16Units: 5 },
+    onWorkspaceContent: (value: string) => actions.push(value), onWorkspaceSave: () => actions.push("saved"),
+  };
+  const tree = ContextPane(props);
+  const markup = renderToStaticMarkup(tree);
+  assert.equal(markup, renderToStaticMarkup(ContextPane({ ...props, workspacePreview: undefined })));
+  assert.match(markup, /href="\/webchat\/api\/workspaces\/download\?path=%2Fworkspace%2Fdemo%2Fa&amp;token="/);
+  assert.match(markup, /workspace-save-usage/);
+  assert.doesNotMatch(markup, /只读预览|readonly=|workspace-preview-note/i);
+  const { editor, save } = workspaceControls(tree);
+  assert.equal(editor.props.disabled, false);
+  assert.equal(editor.props.value, "draft");
+  assert.equal(save.props.disabled, false);
+  editor.props.onChange({ target: { value: "new" } });
+  save.props.onClick();
+  assert.deepEqual(actions, ["new", "saved"]);
+});
+
+test("workspace preview prop: explicit selection moves from idle and waiting to a labelled read-only text area", async () => {
+  const source = previewSource(new TextEncoder().encode("A\ufffdB🙂"));
+  const session = readonlyPreview(previewDirectory, [previewEntry("a", async () => source.access)]);
+  const idle = displayedPreview(session);
+  assert.match(idle.markup, /role="status">只读预览：请选择文件。/);
+  assert.equal(source.opens(), 0);
+  const pending = idle.rows[0].props.onClick();
+  const waiting = displayedPreview(session);
+  assert.match(waiting.markup, /role="status">正在打开只读预览。/);
+  assert.equal(waiting.editor.props.value, "");
+  await pending;
+  const opened = displayedPreview(session);
+  assert.match(opened.markup, /role="status">只读预览：a。不可编辑、保存或下载。/);
+  assert.doesNotMatch(opened.markup, /role="alert"|<textarea[^>]*disabled/);
+  assert.equal(opened.editor.props.value, "A\ufffdB🙂");
+  assert.equal(source.opens(), 1);
+  assert.equal(source.fixture.stages(), 0);
+});
+
+test("workspace preview prop: an empty success remains enabled; names and text stay escaped", async () => {
+  for (const text of ["", "\ufeff</textarea><script>"]) {
+    const source = previewSource(new TextEncoder().encode(text));
+    const session = readonlyPreview(previewDirectory, [previewEntry("A&B.txt", async () => source.access)]);
+    await displayedPreview(session).rows[0].props.onClick();
+    const result = displayedPreview(session);
+    assert.equal(result.editor.props.value, text);
+    assert.equal(result.markup.includes("（空文件）"), text === "");
+    assert.match(result.markup, /只读预览：A&amp;B\.txt/);
+    assert.doesNotMatch(result.markup, /<script>|<textarea[^>]*disabled|role="alert"/);
+  }
+});
+
+test("workspace preview prop: denied, invalid, unsupported and stale are alerts without previous text", async () => {
+  const source = previewSource(new TextEncoder().encode("previous text"));
+  const invalid = previewSource(Uint8Array.of(0x80));
+  const cases: [PreviewAccess, RegExp][] = [
+    [{ kind: "denied" }, /没有读取权限/],
+    [invalid.access, /原文未通过 UTF-8 严格校验/],
+    [{ kind: "unsupported" }, /暂不支持经过验证的只读预览/],
+    [source.access, /这次读取已失效/],
+  ];
+  for (const [access, reason] of cases) {
+    const session = readonlyPreview(previewDirectory, [previewEntry("a", async () => access)]);
+    await displayedPreview(session).rows[0].props.onClick();
+    if (access === source.access) source.fixture.replace(Uint8Array.of(0x80));
+    const view = displayedPreview(session, { workspaceContent: "stale draft" });
+    assert.match(view.markup, /role="alert">只读预览：/);
+    assert.match(view.markup, reason);
+    assert.equal(view.editor.props.value, "");
+    assert.doesNotMatch(view.markup, /previous text|stale draft|空文件|role="status"/);
+  }
+});
+
+test("workspace preview prop: stale writable props cannot expose a target, handlers, or draft notices", async () => {
+  const source = previewSource(new TextEncoder().encode("preview body"));
+  const session = readonlyPreview(previewDirectory, [previewEntry("a", async () => source.access)]);
+  await displayedPreview(session).rows[0].props.onClick();
+  for (const workspaceTargetLost of [true, false]) {
+    const result = displayedPreview(session, {
+      workspaceFilePath: previewDirectory + "/a", workspaceContent: "hidden draft", workspaceDirty: true,
+      workspaceFileIssue: "old warning", workspaceTargetLost, workspaceSaveStatus: "uncertain",
+      workspaceProjectContext: { source: "old project", current: "elsewhere" },
+      workspaceWriteUsage: { allowed: true, jsonUtf8Bytes: 70, contentUtf16Units: 8 },
+      onWorkspaceContent: assert.fail, onWorkspaceSave: assert.fail,
+    });
+    assert.equal(result.editor.props.value, "preview body");
+    assert.doesNotMatch(result.markup, /hidden draft|old warning|old project|无法核对原文件|待确认|workspace-item active/);
+  }
   assert.equal(source.fixture.stages(), 0);
 });

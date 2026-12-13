@@ -20,6 +20,8 @@ interface ContextPaneProps {
   workspacePath: string;
   workspaceItems: WorkspaceListItem[];
   workspaceListIssue: string;
+  // Display only, not an authorization or decoding result. Null text is not an empty file.
+  workspacePreview?: Readonly<{ caption: string; text: string | null } | { issue: string }>;
   workspaceFilePath: string | null;
   workspaceTargetLost: boolean;
   workspaceProjectContext: WorkspaceProjectContext | null;
@@ -71,6 +73,7 @@ export function ContextPane({
   workspacePath,
   workspaceItems,
   workspaceListIssue,
+  workspacePreview,
   workspaceFilePath,
   workspaceTargetLost,
   workspaceProjectContext,
@@ -86,6 +89,7 @@ export function ContextPane({
   onWorkspaceContent,
   onWorkspaceSave,
 }: ContextPaneProps) {
+  const previewText = workspacePreview && !("issue" in workspacePreview) ? workspacePreview.text : null;
   const saving = workspaceSaveStatus === "saving";
   const uncertain = workspaceSaveStatus === "uncertain";
   const saveButton = saving ? "保存中" : uncertain && !workspaceTargetLost ? "再次保存" : "保存";
@@ -108,7 +112,7 @@ export function ContextPane({
             </button>
           </div>
           <div className="header-actions">
-            {workspaceFilePath && !workspaceTargetLost && (
+            {!workspacePreview && workspaceFilePath && !workspaceTargetLost && (
               <a className="quiet-link" href={workspaceDownloadUrl(workspaceFilePath)} title="下载文件">
                 <Icon name="download" size={15} /><span>下载</span>
               </a>
@@ -116,14 +120,16 @@ export function ContextPane({
             <button className="quiet-button" type="button" onClick={onWorkspaceRefresh}>
               <Icon name="refresh" size={14} /><span>刷新</span>
             </button>
-            <button
-              className="primary-small-button"
-              type="button"
-              aria-label={saving ? "正在保存工作区文件" : `${saveButton}工作区文件`}
-              aria-describedby={workspaceWriteUsage ? "workspace-save-usage" : undefined}
-              disabled={saving || workspaceTargetLost || !workspaceDirty || !workspaceFilePath || !workspaceWriteUsage?.allowed}
-              onClick={onWorkspaceSave}
-            ><Icon name="save" size={14} /><span>{saveButton}</span></button>
+            {!workspacePreview && (
+              <button
+                className="primary-small-button"
+                type="button"
+                aria-label={saving ? "正在保存工作区文件" : `${saveButton}工作区文件`}
+                aria-describedby={workspaceWriteUsage ? "workspace-save-usage" : undefined}
+                disabled={saving || workspaceTargetLost || !workspaceDirty || !workspaceFilePath || !workspaceWriteUsage?.allowed}
+                onClick={onWorkspaceSave}
+              ><Icon name="save" size={14} /><span>{saveButton}</span></button>
+            )}
           </div>
         </header>
         <div className="workspace-layout">
@@ -136,7 +142,7 @@ export function ContextPane({
               const hint = root ? rootHint(item.rootStatus) : childHint(item.childStatus);
               return (
                 <button
-                  className={`workspace-item${item.path === workspaceFilePath ? " active" : ""}${hint ? " unavailable" : ""}`}
+                  className={`workspace-item${!workspacePreview && item.path === workspaceFilePath ? " active" : ""}${hint ? " unavailable" : ""}`}
                   type="button"
                   disabled={Boolean(hint) || (saving && !item.isDirectory)}
                   onClick={() => onWorkspaceItem(item)}
@@ -149,7 +155,24 @@ export function ContextPane({
               );
             })}
           </div>
-          <div className="workspace-editor-wrap">
+          {workspacePreview ? (
+            <div key="preview" className="workspace-editor-wrap">
+              <div className="workspace-editor-heading">
+                {"issue" in workspacePreview
+                  ? <div id="workspace-preview-note" className="workspace-file-issue" role="alert">只读预览：{workspacePreview.issue}</div>
+                  : <p id="workspace-preview-note" role="status">{workspacePreview.caption}</p>}
+              </div>
+              <textarea
+                id="workspace-editor"
+                aria-label="只读预览正文"
+                aria-describedby="workspace-preview-note"
+                spellCheck={false}
+                readOnly
+                disabled={previewText === null}
+                value={previewText ?? ""}
+              />
+            </div>
+          ) : <div className="workspace-editor-wrap">
             <div className="workspace-editor-heading">
               <p>{workspaceFilePath || "选择文件以查看或编辑"}</p>
               {!workspaceTargetLost && workspaceProjectContext && (
@@ -181,7 +204,7 @@ export function ContextPane({
               onChange={(event) => onWorkspaceContent(event.target.value)}
             />
             {workspaceWriteUsage && <WorkspaceSaveUsage usage={workspaceWriteUsage} />}
-          </div>
+          </div>}
         </div>
       </section>
     </aside>
