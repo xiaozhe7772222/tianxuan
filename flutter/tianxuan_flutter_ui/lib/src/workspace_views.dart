@@ -17,7 +17,12 @@ Widget _fileKeys(String path, _OpenFile open, Widget child) {
 }
 
 class _Files extends StatelessWidget {
-  const _Files({required this.work, required this.onOpen});
+  const _Files({
+    required this.work,
+    required this.onOpen,
+    required this.headerHeight,
+  });
+  final double headerHeight;
   final WorkspaceController work;
   final _OpenFile onOpen;
 
@@ -33,7 +38,7 @@ class _Files extends StatelessWidget {
       child: Column(
         children: [
           SizedBox(
-            height: 48,
+            height: headerHeight,
             child: Row(
               children: [
                 if (work.directory.isNotEmpty)
@@ -205,6 +210,7 @@ class _Editor extends StatelessWidget {
     required this.work,
     required this.onClose,
     required this.editorFocus,
+    required this.headerHeight,
     required this.onFiles,
     required this.treeVisible,
     required this.onOpen,
@@ -212,6 +218,7 @@ class _Editor extends StatelessWidget {
   final WorkspaceController work;
   final ValueChanged<EditorBuffer> onClose;
   final FocusNode editorFocus;
+  final double headerHeight;
   final VoidCallback onFiles;
   final bool treeVisible;
   final _OpenFile onOpen;
@@ -277,22 +284,25 @@ class _Editor extends StatelessWidget {
         return Column(
           children: [
             SizedBox(
-              height: 48,
+              height: headerHeight,
               child: Row(
                 children: [
                   Expanded(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          for (final tab in work.tabs)
-                            _FileTab(
-                              key: ObjectKey(tab),
-                              buffer: tab,
-                              selected: tab == active,
-                              select: () => work.select(tab),
-                            ),
-                        ],
+                    child: LayoutBuilder(
+                      builder: (context, strip) => SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final tab in work.tabs)
+                              _FileTab(
+                                key: ObjectKey(tab),
+                                buffer: tab,
+                                stripWidth: strip.maxWidth,
+                                selected: tab == active,
+                                select: () => work.select(tab),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -333,7 +343,8 @@ class _Editor extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(height: 1, thickness: 1, color: _border),
+            if (headerHeight >= 1)
+              const Divider(height: 1, thickness: 1, color: _border),
             if (active.fault != null)
               Flexible(
                 flex: short ? 2 : 1,
@@ -412,10 +423,12 @@ class _FileTab extends StatefulWidget {
   const _FileTab({
     super.key,
     required this.buffer,
+    required this.stripWidth,
     required this.selected,
     required this.select,
   });
   final EditorBuffer buffer;
+  final double stripWidth;
   final bool selected;
   final VoidCallback select;
 
@@ -433,7 +446,11 @@ class _FileTabState extends State<_FileTab> {
   @override
   void didUpdateWidget(_FileTab oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.selected != oldWidget.selected) _reveal();
+    // Real strip width includes the space consumed by the editor actions.
+    // Do not jump back on unrelated rebuilds while browsing other tabs.
+    if (widget.selected != oldWidget.selected ||
+        widget.stripWidth != oldWidget.stripWidth)
+      _reveal();
   }
 
   void _reveal() {
