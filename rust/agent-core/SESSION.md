@@ -47,3 +47,38 @@ node tools/assembly-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u 
 固定 A59–76 和 A159–173 的原语句、实际预算函数与 8 个模型字段。用同步 `first()` 替身按开关、比例、预算的次序返回值或抛模拟异常；这不是实际 Flow、协程调度或设备取消测试。10 套模型 × 6 套偏好 × 2 个纯聊天状态 × 3 种工具模式 × 27 种读取状态，共 9,720 次旧数值对照。211 个去重结果按每条输入的独立索引还原。严格路径中 6,840 组遇取消停止，余下 2,880 组交给 R32 并对照原保留起点。另测含未读状态的 64 种组合。未把旧取消路径的后续动作接入 Rust。
 
 `ApiContextAssemblerTest.kt`（`7e8ee37fa2e14441198247e31400e75024fc701b`）的 30 个测试只登记名称和位置，全部标为 `not-run`。其应用环境、Room、资源、仓库、工具注册、工作目录和提示构建依赖并未启动。本步的 7 项 Rust 集成测试和 1 项示例测试不等同于这些 Android 测试。
+
+## R44 · 输入路线：只看最后一条用户行
+
+[`session::route`](src/session/route.rs) 接收已投影的有序 `HarnessMessage` 切片，不读取会话树。`route_prepared(prepare_assembly(model, reads), rows)` 先原样返回 R43 的未读或取消错误；成功才判断本次快照。结果不带输入、历史、引用原文、消息 ID、附件位置或原始模型标识。仅 `ordinary()` 为 `Some` 时可取上一阶段的数值元数据。本阶段不冻结历史，也不证明另一次调用的历史相同；只要快照改变，就须重新判定。
+
+### 旧分支与新增诊断
+
+A78–79 的历史获取仍由宿主负责。A80–84 按列表顺序找最后一条 `UserMessage`；不按 ID、时间或最后一条任意类型消息选择。`KnowledgeRetrieval.kt:18`（`84c48bec79435c368c25f3acea80a5d6093cf403`）使用 Kotlin `trimStart()` 后大小写敏感的 ASCII `@kb:` 前缀。助手文本、工具调用、工具结果、技能建议、能力事件、模型切换都不能触发，其他用户行也不能覆盖最后的用户行。
+
+| 顺序码 | `InputRoute` | 条件 | `legacy_branch()` 对应旧行为 |
+| --- | --- | --- | --- |
+| E | EmptyHistory | 没有行 | Continue |
+| N | NoUserMessage | 有行但没有用户行 | Continue |
+| B | BlankUser | 最后用户文本全空白，且无图片 | Continue |
+| O | Ordinary | 其他非显式引用，包括空白文本加图片 | Continue |
+| K | KnowledgeRequested | 显式引用，图片列表空 | Knowledge |
+| I | KnowledgeImageConflict | 显式引用，图片列表非空，即便条目是空字符串 | RejectImages |
+
+**E、N、B 是新增的诊断和暂停条件，旧 Kotlin 只会继续。** 只有 O 交给普通分支。K 是请求信号，不代表文档存在、选择器有效、问题非空或能够查询。单独的前缀、缺引号和重复引用也不回落 O。I 对应旧 `require` 拒绝，不是移除图片后继续。此步不根据纯聊天、工具模式、视觉或压缩开关放宽任何路线。
+
+- `HarnessProviderRunner.kt:56–61、116`（`da1c51d425db47b4443b9b4e2faecb7a89e3f108`）在另一快照上取得有效模型，并在来源回调检查工具模式。`KnowledgeTurn.kt:27–29`（`7a430bf9c890b2572571214279024d744571cf18`）对显式请求禁用工具、清空动态工具。以上只校验固定源码位置，不复制模型，也不把工具禁用状态当作会话身份或并发一致性的证明。
+- A85 与 `KnowledgeTurn.kt:31–40` 之后的独立投影、管理器检查、选择器与问题验证、检索、引用和回调未接。A88 之后的普通召回、系统提示与持久化亦未接。R43 → R44 → R32 的组合测试只在纯合成普通历史上验证保留起点，并非完整组装；不执行工具，不请求模型，未改变 APK 接入范围。
+
+### 离线核验
+
+```sh
+cargo test --locked --offline --test route
+node tools/route-fixture.mjs "$TIANXUAN_V0460" "$GRADLE_9_5_0_LIB" | diff -u tests/fixtures/route.tsv -
+```
+
+[夹具](tests/fixtures/route.tsv)编译固定 DTO、A80–84 和 `requested` 原实现，在 A85 前截断。旧分支 K、I 直接取自前缀命中与附件异常；E、N、B、O 是夹具在旧 Continue 上追加的细分标签。只保存合成输入的摘要、类别、计数、轴顺序和逐项结果，不导出消息文本。
+
+- 7 类、15 个合成行，长度 0 至 4 的所有有序可重复排列，合计 54,241 组；E/N/B/O/K/I 为 1 / 1,554 / 11,708 / 17,562 / 11,708 / 11,708。每组直接消费 R43 输出并逐项比对分支，不是只看计数。
+- 12 个前缀 × 9 个标记 × 6 个后缀 × 3 种图片数量，合计 1,944 组；依次为 0 / 0 / 12 / 1,698 / 78 / 156。另枚举 `@kb:` 前单个 Unicode 标量的 1,112,064 种情况，逐项核对 28 个被裁去的前导空白；Rust `str` 不表示孤立 UTF-16 代理项。
+- [7 项 Rust 测试](tests/route.rs)另覆盖上游错误优先、模式组合、重复 ID 与时间、非用户尾行、输入不变、普通历史接入 R32。固定域内的对照不等于任意文本、真实 Android 会话或并发切换已验证。
