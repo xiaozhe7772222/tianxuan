@@ -10,6 +10,7 @@ pub mod provider_http;
 pub mod provider_pool;
 pub mod provider_response;
 pub mod provider_retry;
+pub mod provider_stream;
 pub mod recovery;
 pub mod replay;
 pub mod status;

@@ -125,3 +125,23 @@ node tools/response-fixture.mjs "$TIANXUAN_V0460" --synthetic "$TX_PAYLOADS" | d
 ```
 
 Rust 1.85.1。11 份上游 Kotlin 及测试文件按 Git blob 校验。复现最后一张表时，TX_PAYLOADS 为并行验收分支 `xuan/rewrite-parity-build` 提交 `11979bbf327124c1ebab87470e25d818ab7b87b9` 的 `tests/fixtures/openai-loopback/payloads.mjs`，先验 SHA-256。Chat 与 Responses 各两份，Anthropic 为另写的两份本地合成回复。[全部 6 份](tests/fixtures/response-bodies.tsv)已纳入独立离线测试，不需其他分支即可运行 Cargo。10 个测试未启动服务器、操作设备或调用真实模型。流式解析、文本标记工具协议、持久化和实际请求仍未接入。
+
+## R15 · 流式缓冲、推理分流与取消
+
+| 原版位置 | Rust 行为 |
+| --- | --- |
+| `StreamBuffer.kt:13–46`、`HarnessProviderRunner.kt:80–90,163–203` | 用 UTF-16 单元累计。只在有新增且距离上次发布达到 100 ms 时提供完整快照；清空时重置长度和时钟。结束时宿主仍须强制刷新。默认上限为 Int.MAX_VALUE，推理为 131,072 单元。可读原始单元；需要 UTF-8 字符串时，截断到半个代理对会用替换字符。 |
+| `ReasoningTimingTracker.kt`、`ProviderClient.kt:1046–1084` | 首个推理增量开始计时，之后首个正文增量结束，或在流结束时封口；无推理则没有时长，倒走时钟下不返回负时长。 |
+| `ProviderClient.kt:884–897,1100–1128,1384` | 非流式总超时与读取超时各为 300 秒；流式不设总超时。估算输入 ≤40,000 的首事件期限 90 秒，40,001–80,000 为 150 秒，再大为 240 秒。 |
+| `ProviderClient.kt:139–155,198–210,299–309`、`ResponsesApi.kt:83–96,118–127,213–222`、`AnthropicApi.kt:150–163,187–196,265–275` | 每个请求单独的原子门在首个合法 SSE JSON 对象与超时之间只选一次。心跳、无效 JSON 和 DONE 不等于合法对象。加入显式 close 阻止结束后误触发。宿主仍须从连接前计时，取消定时任务并关闭实际 socket，区分超时与用户停止。 |
+| `ProviderClient.kt:1675–1821` | Chat 和 Responses 使用 Demux，按原顺序切换标签和显式推理通道；跨块只保留待确认的标签前缀，末尾按当前通道刷新。Anthropic 走独立块协议。 |
+| 重复保护 | 推理累计至少 200 单元后，检查末尾 12–40 单元的模式是否连续重复 4 次。原版保留最近 300 再加新块，比较只读末尾至多 160 个单元；Rust 只构造相同的 160 单元尾窗。确认重复后只通知一次，不影响正文。容量不够时通知仍发送但不追加。一般情况下回调看到完整增量，累计文本有上限。 |
+
+回调取消或本地写入异常将阻止此实例继续发布，映射到 R10 的取消或本地错误分支，不触发 IO 重发。这里只实现逻辑与原子竞争，不代表已启动网络、计时线程、SSE 传输或 UI 更新。
+
+```sh
+cargo test --locked --offline --test provider_stream
+node tools/stream-fixture.mjs "$TIANXUAN_V0460" | diff -u tests/fixtures/stream.tsv -
+```
+
+Rust 1.85.1。9 个固定 blob；[6 个上游超时向量和 198 组独立重复检测](tests/fixtures/stream.tsv)。10 个测试还覆盖并发竞争、UTF-16 截断、分时发布、混合中英文和表情文本的所有三段切分、未闭合标签、容量到顶、回调失败及取消。
