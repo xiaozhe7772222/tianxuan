@@ -19,6 +19,7 @@ export interface WorkspacePreviewEntry {
 const issues = {
   denied: "没有读取权限，未打开文件。",
   invalid: "原文未通过 UTF-8 严格校验，未打开文件。",
+  nonText: "内容含空字符（NUL），无法作为文本预览。",
   unsupported: "当前入口暂不支持经过验证的只读预览。",
   tooLarge: "文件超过只读预览的大小限制，未打开文件。",
   stale: "这次读取已失效，请重新选择文件。",
@@ -101,9 +102,12 @@ export function workspacePreviewController(
       } catch { /* no fallback to unverified text or exception details */ }
       if (closed) return null;
       if (opened !== view) text = null; // never display across a synchronous selection change
-      else if (text === null) {
+      else if (text === null || text.includes("\0")) {
+        // U+0000 is valid UTF-8 but not displayable under the Dart preview policy.
+        // Retire the whole opening, including on a later local recheck.
         revision = Symbol();
-        view = { kind: "stale" }; // require another explicit selection from this new view
+        view = { kind: text === null ? "stale" : "nonText" };
+        text = null;
       }
     }
     const rendered = revision;

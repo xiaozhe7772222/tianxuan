@@ -1788,3 +1788,130 @@ test("preview rows: a missing directory or project root is not a child file sour
   }
   instance.unmount();
 });
+
+test("preview NUL: the Dart 41 00 42 counterexample decodes strictly but cannot enter the text pane", async () => {
+  const bytes = Uint8Array.of(65, 0, 66);
+  const { boundary } = syntheticUtf8File(bytes, limits);
+  const receipt = boundary.open();
+  assert.equal(receipt.kind, "checked");
+  assert.equal(boundary.editorText(receipt), "A\0B"); // valid UTF-8, narrower preview policy
+  const source = previewSource(bytes);
+  const controller = workspacePreviewController(previewDirectory, [previewEntry("a", async () => source.access)]);
+  const initial = controlledPanel(controller);
+  await initial.rows[0].props.onClick();
+  const denied = controlledPanel(controller);
+  assert.equal(denied.kind, "nonText");
+  assert.match(denied.markup, /role="alert">只读预览：[^<]*空字符（NUL）/);
+  assert.doesNotMatch(denied.markup, /UTF-8|没有读取权限|空文件|\0|A�B/);
+  assert.equal("text" in denied.pane.workspacePreview, false);
+  assert.equal(denied.editor.props.disabled, true);
+  assert.equal(denied.editor.props.value, "");
+  assert.equal(denied.pane.workspaceContent, "");
+  assert.deepEqual(source.fixture.bytes(), bytes);
+  assert.deepEqual([source.opens(), source.fixture.stages()], [1, 0]);
+});
+
+test("preview NUL: reject the whole body at every scalar boundary, without truncation or replacement", async () => {
+  const chars = [..."\ufeffnonpublic🙂\ufffd"];
+  const cases = ["\0", "\0\0", ...Array.from({ length: chars.length + 1 }, (_, i) =>
+    [...chars.slice(0, i), "\0", ...chars.slice(i)].join(""))];
+  for (const body of cases) {
+    const source = previewSource(new TextEncoder().encode(body));
+    const instance = mountedPreview([previewEntry("a", async () => source.access)]);
+    instance.render().toggle.props.onClick();
+    await instance.render().controls.rows[0].props.onClick();
+    const denied = instance.render();
+    assert.equal(denied.controls.editor.props.value, "");
+    assert.equal(denied.controls.editor.props.disabled, true);
+    assert.equal(denied.controls.save, undefined);
+    assert.equal(recheckButton(denied).onClick, undefined);
+    assert.match(denied.markup, /空字符（NUL）/);
+    assert.doesNotMatch(denied.markup, /nonpublic|🙂|�|\0|href=|空文件/);
+    assert.deepEqual([source.opens(), source.fixture.stages()], [1, 0]);
+    instance.unmount();
+  }
+});
+
+test("preview NUL: a failed recheck withdraws prior text until a new explicit selection", async () => {
+  const source = previewSource(new TextEncoder().encode("prior body"));
+  let requests = 0, checks = 0;
+  const instance = mountedPreview([previewEntry("a", async () => {
+    requests++;
+    return { kind: "reader", reader: {
+      open: source.access.reader.open,
+      editorText(receipt: unknown) {
+        const verified = source.access.reader.editorText(receipt);
+        return ++checks === 2 && verified !== null ? verified + "\0suffix" : verified;
+      },
+    } };
+  })]);
+  instance.render().toggle.props.onClick();
+  await instance.render().controls.rows[0].props.onClick();
+  const prior = instance.render();
+  assert.equal(prior.controls.editor.props.value, "prior body");
+  recheckButton(prior).onClick();
+  const blocked = instance.render();
+  assert.equal(blocked.controls.editor.props.value, "");
+  assert.match(blocked.markup, /空字符（NUL）/);
+  assert.doesNotMatch(blocked.markup, /prior body|suffix|已复核本地回执/);
+  assert.equal(recheckButton(blocked).onClick, undefined);
+  recheckButton(prior).onClick();
+  await prior.controls.rows[0].props.onClick();
+  assert.deepEqual([requests, source.opens(), checks], [1, 1, 2]);
+  await blocked.controls.rows[0].props.onClick();
+  assert.equal(instance.render().controls.editor.props.value, "prior body");
+  assert.deepEqual([requests, source.opens(), checks, source.fixture.stages()], [2, 2, 3, 0]);
+  instance.unmount();
+});
+
+test("preview NUL: the last byte is checked; oversized or malformed sources retain their own errors", async () => {
+  const atLimit = new Uint8Array(limits.fileReadBytes).fill(65);
+  atLimit[atLimit.length - 1] = 0;
+  for (const [bytes, expected] of [
+    [new Uint8Array(limits.fileReadBytes + 1), "tooLarge"],
+    [Uint8Array.of(0, 0xff), "invalid"], [atLimit, "nonText"],
+  ] as const) {
+    const source = previewSource(bytes);
+    const controller = workspacePreviewController(previewDirectory, [previewEntry("a", async () => source.access)]);
+    await controlledPanel(controller).rows[0].props.onClick();
+    assert.equal(controller.snapshot()?.kind, expected);
+    assert.deepEqual([source.opens(), source.fixture.stages()], [1, 0]);
+  }
+});
+
+test("preview NUL: empty text, literal escapes, the NUL symbol, BOM and real U+FFFD stay exact", async () => {
+  for (const body of ["", "\\0", "\\u0000", "␀", "\ufeffA\ufffd🙂\t\n"]) {
+    const source = previewSource(new TextEncoder().encode(body));
+    const controller = workspacePreviewController(previewDirectory, [previewEntry("a", async () => source.access)]);
+    await controlledPanel(controller).rows[0].props.onClick();
+    const result = controlledPanel(controller);
+    assert.equal(result.kind, "opened");
+    assert.equal(result.editor.props.value, body);
+    assert.equal(result.editor.props.disabled, false);
+    assert.doesNotMatch(result.markup, /空字符（NUL）|role="alert"/);
+    assert.equal(source.fixture.stages(), 0);
+  }
+});
+
+test("preview NUL: preserve all nonzero Unicode scalars in batches and reject the same batches plus NUL", async () => {
+  let scalars = 0;
+  for (let start = 0; start < 0x110000; start += 0x800) {
+    if (start === 0xd800) continue; // surrogate code units are not scalar values
+    const first = Math.max(start, 1);
+    const length = start + 0x800 - first;
+    const text = String.fromCodePoint(...Array.from({ length }, (_, offset) => first + offset));
+    scalars += length;
+    for (const [value, expected] of [[text, "opened"], [text + "\0", "nonText"]] as const) {
+      const source = previewSource(new TextEncoder().encode(value));
+      const controller = workspacePreviewController(previewDirectory, [previewEntry("a", async () => source.access)]);
+      const { pane } = controller.snapshot()!;
+      await pane.onWorkspaceItem(pane.workspaceItems[0]);
+      const result = controller.snapshot()!;
+      assert.equal(result.kind, expected);
+      assert.equal(result.pane.workspacePreview.text, expected === "opened" ? text : undefined);
+      assert.deepEqual([source.opens(), source.fixture.stages()], [1, 0]);
+      controller.close();
+    }
+  }
+  assert.equal(scalars, 1_112_063);
+});
