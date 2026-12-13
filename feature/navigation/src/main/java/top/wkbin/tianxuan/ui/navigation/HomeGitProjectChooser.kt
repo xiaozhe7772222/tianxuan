@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import top.wkbin.tianxuan.feature.navigation.R
 import top.wkbin.tianxuan.ui.components.RuntimeCard
+import top.wkbin.tianxuan.ui.components.RuntimeLinearProgressIndicator
 import top.wkbin.tianxuan.ui.components.RuntimeFilledTonalButton
 import top.wkbin.tianxuan.ui.components.RuntimeTopBar
 import top.wkbin.tianxuan.ui.workspace.WorkspaceViewModel
@@ -31,7 +32,8 @@ internal fun HomeGitProjectChooser(
     onOpenProjects: () -> Unit,
     viewModel: WorkspaceViewModel = koinViewModel(),
 ) {
-    val projects by viewModel.projects.collectAsStateWithLifecycle()
+    val projects by viewModel.projectNames.collectAsStateWithLifecycle(initialValue = emptyList())
+    val loading by viewModel.loadingProjects.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) { viewModel.refresh() }
 
     Scaffold(topBar = {
@@ -42,6 +44,10 @@ internal fun HomeGitProjectChooser(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (loading && projects.isEmpty()) {
+                item { RuntimeLinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
+                return@LazyColumn
+            }
             item {
                 Text(
                     stringResource(
@@ -58,9 +64,9 @@ internal fun HomeGitProjectChooser(
                     }
                 }
             }
-            items(projects, key = { it.name }) { project ->
-                RuntimeCard(modifier = Modifier.fillMaxWidth(), onClick = { onOpenProject(project.name) }) {
-                    Text(project.name, style = MaterialTheme.typography.titleMedium)
+            items(projects, key = { it }) { project ->
+                RuntimeCard(modifier = Modifier.fillMaxWidth(), onClick = { onOpenProject(project) }) {
+                    Text(project, style = MaterialTheme.typography.titleMedium)
                 }
             }
         }

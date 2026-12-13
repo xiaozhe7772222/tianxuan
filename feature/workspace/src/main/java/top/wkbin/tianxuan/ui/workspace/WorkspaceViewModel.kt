@@ -227,6 +227,7 @@ class WorkspaceViewModel(
         .onEach { if (_loadingProjects.value) _loadingProjects.value = false }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    val projectNames = projects.map { it.map(WorkspaceProject::name) }
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
