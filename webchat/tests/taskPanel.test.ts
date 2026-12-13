@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { limits } from "./contracts/workspaceBoundary.ts";
 import { syntheticUtf8File } from "./contracts/workspaceUtf8.ts";
+import { workspacePreviewController } from "./support/workspacePreviewController.ts";
 import { readonlyPreview, type PreviewEntry } from "./contracts/workspacePreview.ts";
 
 const nodeRequire = createRequire(import.meta.url);
@@ -449,12 +450,16 @@ const previewDirectory = "/workspace/demo";
 type Preview = ReturnType<typeof readonlyPreview>;
 type PreviewAccess = Awaited<ReturnType<PreviewEntry["acquire"]>>;
 
-function previewEntry(name: string, acquire: PreviewEntry["acquire"]): PreviewEntry {
+function previewRow(name: string): PreviewEntry["row"] {
   const { reviewWorkspaceChildren } = load("../workspaceChildren");
   const [row] = reviewWorkspaceChildren(previewDirectory, [
     { name, path: previewDirectory + "/" + name, isDirectory: false },
   ]);
-  return { row, acquire };
+  return row;
+}
+
+function previewEntry(name: string, acquire: PreviewEntry["acquire"]): PreviewEntry {
+  return { row: previewRow(name), acquire };
 }
 
 function previewSource(bytes: Uint8Array) {
@@ -834,4 +839,174 @@ test("workspace preview prop: stale writable props cannot expose a target, handl
     assert.doesNotMatch(result.markup, /hidden draft|old warning|old project|无法核对原文件|待确认|workspace-item active/);
   }
   assert.equal(source.fixture.stages(), 0);
+});
+
+// Render exactly what the controller returns; no edits to the props in this helper.
+function controlledPanel(controller: ReturnType<typeof workspacePreviewController>) {
+  const state = controller.snapshot();
+  assert.ok(state);
+  const tree = load("./ContextPane").ContextPane(state.pane);
+  const { rows, editor, save } = workspaceControls(tree);
+  const markup = renderToStaticMarkup(tree);
+  assert.equal(editor.props.readOnly, true);
+  assert.equal(editor.props.onChange, undefined);
+  assert.equal(save, undefined);
+  assert.doesNotMatch(markup, /href=|保存工作区文件|workspace-save-usage|选择文件以查看或编辑/);
+  return { ...state, rows, editor, markup };
+}
+
+test("preview controller: only a row click publishes opening and checked text, never a draft", async () => {
+  const source = previewSource(new TextEncoder().encode("A\ufffdB"));
+  const observed: string[] = [];
+  const controller = workspacePreviewController(previewDirectory, [
+    previewEntry("a", async () => source.access),
+  ], () => observed.push(controller.snapshot()!.kind));
+  const idle = controlledPanel(controller);
+  idle.pane.onWorkspaceRefresh();
+  idle.pane.onWorkspaceSave();
+  assert.equal(source.opens(), 0);
+  assert.deepEqual(observed, []);
+  const pending = idle.rows[0].props.onClick();
+  assert.equal(controlledPanel(controller).kind, "opening");
+  await pending;
+  const view = controlledPanel(controller);
+  assert.deepEqual(observed, ["opening", "opened"]);
+  assert.equal(view.pane.workspaceContent, "");
+  assert.equal(view.pane.workspaceFilePath, null);
+  assert.equal(view.pane.workspaceWriteUsage, null);
+  assert.equal(view.editor.props.value, "A\ufffdB");
+  assert.equal(view.cancel, null);
+  assert.equal(source.opens(), 1);
+  assert.equal(source.fixture.stages(), 0);
+});
+
+test("preview controller: cancelling a pending read retires its rows before signalling an uncooperative driver", async () => {
+  const late = Promise.withResolvers<PreviewAccess>();
+  const old = previewSource(new TextEncoder().encode("older"));
+  const next = previewSource(new Uint8Array());
+  let calls = 0;
+  let aborted = 0;
+  const controller = workspacePreviewController(previewDirectory, [{
+    row: previewRow("a"), acquire: signal => {
+      if (++calls > 1) return Promise.resolve(next.access);
+      signal.addEventListener("abort", () => { aborted++; void first.rows[0].props.onClick(); });
+      return late.promise;
+    },
+  }]);
+  const first = controlledPanel(controller);
+  const pending = first.rows[0].props.onClick();
+  const cancel = controlledPanel(controller).cancel;
+  assert.ok(cancel);
+  assert.equal(cancel(), true);
+  assert.equal(cancel(), false);
+  assert.equal(aborted, 1);
+  assert.equal(controlledPanel(controller).kind, "idle");
+  await first.rows[0].props.onClick();
+  assert.equal(calls, 1);
+  await controlledPanel(controller).rows[0].props.onClick();
+  late.resolve(old.access);
+  await pending;
+  const now = controlledPanel(controller);
+  assert.match(now.markup, /空文件/);
+  assert.doesNotMatch(now.markup, /older/);
+  assert.equal(old.opens(), 0);
+  assert.equal(next.opens(), 1);
+});
+
+test("preview controller: stale cancel and late success or failure cannot displace A to B to A", async () => {
+  const requests = Array.from({ length: 3 }, () => Promise.withResolvers<PreviewAccess>());
+  const signals: AbortSignal[] = [];
+  const old = previewSource(new TextEncoder().encode("old"));
+  const last = previewSource(new TextEncoder().encode("last"));
+  const states: string[] = [];
+  const controller = workspacePreviewController(previewDirectory, ["a", "b"].map(name => ({
+    row: previewRow(name), acquire(signal: AbortSignal) { return requests[signals.push(signal) - 1].promise; },
+  })), () => states.push(controller.snapshot()!.kind));
+  const a = controlledPanel(controller).rows[0].props.onClick();
+  const first = controlledPanel(controller);
+  const b = first.rows[1].props.onClick();
+  const second = controlledPanel(controller);
+  const current = second.rows[0].props.onClick();
+  const latest = controlledPanel(controller);
+  assert.equal(first.cancel!(), false);
+  assert.equal(second.cancel!(), false);
+  assert.deepEqual(signals.map(s => s.aborted), [true, true, false]);
+  requests[2].resolve(last.access);
+  await current;
+  assert.equal(latest.cancel!(), false);
+  requests[0].resolve(old.access);
+  requests[1].reject(new Error("ignored"));
+  await Promise.all([a, b]);
+  assert.deepEqual(states, ["opening", "opening", "opening", "opened"]);
+  assert.equal(controlledPanel(controller).editor.props.value, "last");
+  assert.equal(old.opens(), 0);
+  assert.equal(last.opens(), 1);
+});
+
+test("preview controller: forged rows and folders cannot abort a pending request, close retires it", async () => {
+  const pending = Promise.withResolvers<PreviewAccess>();
+  const signals: AbortSignal[] = [];
+  let notifications = 0;
+  const controller = workspacePreviewController(previewDirectory, [
+    previewRow("a"), previewRow("bad "), { ...previewRow("folder"), isDirectory: true },
+  ].map(row => ({ row, acquire(signal: AbortSignal) { signals.push(signal); return pending.promise; } })),
+  () => { notifications++; });
+  const view = controlledPanel(controller);
+  const current = view.rows[0].props.onClick();
+  const cancel = controlledPanel(controller).cancel;
+  await view.pane.onWorkspaceItem({ ...view.pane.workspaceItems[0] });
+  await view.rows[1].props.onClick();
+  await view.rows[2].props.onClick();
+  assert.equal(signals.length, 1);
+  assert.equal(signals[0].aborted, false);
+  controller.close();
+  controller.close();
+  assert.equal(signals[0].aborted, true);
+  assert.equal(cancel!(), false);
+  await view.rows[0].props.onClick();
+  pending.reject(new Error("late failure"));
+  await current;
+  assert.equal(controller.snapshot(), null);
+  assert.equal(signals.length, 1);
+  assert.equal(notifications, 1);
+});
+
+test("preview controller: denial, invalid original and unsupported are not editable empty files", async () => {
+  const invalid = previewSource(Uint8Array.of(0x80));
+  for (const access of [{ kind: "denied" }, invalid.access, { kind: "unsupported" }] as const) {
+    const controller = workspacePreviewController(previewDirectory, [previewEntry("a", async () => access)]);
+    await controlledPanel(controller).rows[0].props.onClick();
+    const result = controlledPanel(controller);
+    assert.equal(result.kind, access.kind === "reader" ? "invalid" : access.kind);
+    assert.equal(result.editor.props.disabled, true);
+    assert.equal(result.editor.props.value, "");
+    assert.equal(result.pane.workspaceFileIssue, "");
+    assert.match(result.markup, /role="alert">只读预览：/);
+    assert.doesNotMatch(result.markup, /空文件|申请权限/);
+  }
+});
+
+test("preview controller: an abort listener or a retired render cannot silently restart the prior choice", async () => {
+  const late = Promise.withResolvers<PreviewAccess>();
+  const old = previewSource(new TextEncoder().encode("old"));
+  const chosen = previewSource(new TextEncoder().encode("chosen"));
+  let calls = 0;
+  const controller = workspacePreviewController(previewDirectory, [{
+    row: previewRow("a"), acquire(signal) {
+      if (++calls > 1) return Promise.resolve(old.access);
+      signal.addEventListener("abort", () => { void waiting.rows[0].props.onClick(); });
+      return late.promise;
+    },
+  }, previewEntry("b", async () => chosen.access)]);
+  const before = controlledPanel(controller);
+  const a = before.rows[0].props.onClick();
+  const waiting = controlledPanel(controller);
+  await waiting.rows[1].props.onClick();
+  late.resolve(old.access);
+  await a;
+  await before.rows[0].props.onClick();
+  await waiting.rows[0].props.onClick();
+  assert.equal(calls, 1);
+  assert.equal(old.opens(), 0);
+  assert.equal(controlledPanel(controller).editor.props.value, "chosen");
 });
