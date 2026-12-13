@@ -147,6 +147,7 @@ class _WorkbenchState extends State<_Workbench> {
 
   final _area = FocusScopeNode(debugLabel: 'IDE shortcuts');
   final _editorFocus = FocusNode(debugLabel: 'IDE editor');
+  final _tools = ScrollController(keepScrollOffset: false);
   bool _tree = true;
 
   Map<IdePanel, IdeSurfaceBuilder> get _builders => {
@@ -195,6 +196,7 @@ class _WorkbenchState extends State<_Workbench> {
     _dismissRuntime();
     _runtime.dispose();
     _area.dispose();
+    _tools.dispose();
     _editorFocus.dispose();
     super.dispose();
   }
@@ -468,76 +470,117 @@ class _WorkbenchState extends State<_Workbench> {
     final toolLabels = normalText && budget >= topTools * 94 + 48;
     final runtimeLabel =
         !compact && normalText && budget >= topTools * 94 + 142;
+
+    // Two 48dp rows, two dividers and one usable line of editing space.
+    // Move project actions to a scrollable side strip before the second row
+    // squeezes out the document. Use the actual post-inset height.
+    final narrowHeight = bounds.maxHeight < 146;
+    final navigation = <Widget>[
+      if (showBack)
+        IconButton(
+          tooltip: '返回',
+          onPressed: _back,
+          icon: const Icon(Icons.arrow_back_rounded),
+        )
+      else if (!narrowHeight)
+        const SizedBox(width: 16),
+      if (wide)
+        IconButton(
+          tooltip: tree ? '收起文件栏' : '展开文件栏',
+          onPressed: () => setState(() => _tree = !_tree),
+          icon: const Icon(Icons.view_sidebar_outlined),
+        ),
+    ];
+    final commands = <Widget>[
+      IconButton(
+        key: const ValueKey('ide.find'),
+        tooltip: '快速打开（Ctrl+P / ⌘P）',
+        onPressed: _findFile,
+        icon: const Icon(Icons.search_rounded),
+      ),
+      _RuntimeButton(
+        monitor: _runtime,
+        label: !narrowHeight && runtimeLabel,
+        onPressed: _inspectRuntime,
+      ),
+    ];
     return Column(
       children: [
-        SizedBox(
-          height: 48,
-          child: Row(
-            children: [
-              if (showBack)
-                IconButton(
-                  tooltip: '返回',
-                  onPressed: _back,
-                  icon: const Icon(Icons.arrow_back_rounded),
-                )
-              else
-                const SizedBox(width: 16),
-              if (wide)
-                IconButton(
-                  tooltip: tree ? '收起文件栏' : '展开文件栏',
-                  onPressed: () => setState(() => _tree = !_tree),
-                  icon: const Icon(Icons.view_sidebar_outlined),
-                ),
-              const Icon(Icons.folder_open_rounded, size: 19, color: _accent),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  work.project,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: _ink,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+        if (!narrowHeight) ...[
+          SizedBox(
+            height: 48,
+            child: Row(
+              children: [
+                ...navigation,
+                const Icon(Icons.folder_open_rounded, size: 19, color: _accent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    work.project,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: _ink,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-              IconButton(
-                key: const ValueKey('ide.find'),
-                tooltip: '快速打开（Ctrl+P / ⌘P）',
-                onPressed: _findFile,
-                icon: const Icon(Icons.search_rounded),
-              ),
-              _RuntimeButton(
-                monitor: _runtime,
-                label: runtimeLabel,
-                onPressed: _inspectRuntime,
-              ),
-              if (topTools != 0)
-                for (final panel in panels.skip(1))
-                  SizedBox(
-                    width: toolLabels ? 94 : 48,
-                    child: _action(panel, label: toolLabels),
+                ...commands,
+                if (topTools != 0)
+                  for (final panel in panels.skip(1))
+                    SizedBox(
+                      width: toolLabels ? 94 : 48,
+                      child: _action(panel, label: toolLabels),
+                    ),
+                if (menu)
+                  PopupMenuButton<IdePanel>(
+                    tooltip: '切换面板',
+                    initialValue: _selected,
+                    onSelected: _select,
+                    itemBuilder: (_) => [
+                      for (final p in panels)
+                        PopupMenuItem(value: p, child: Text(p.label)),
+                    ],
                   ),
-              if (menu)
-                PopupMenuButton<IdePanel>(
-                  tooltip: '切换面板',
-                  initialValue: _selected,
-                  onSelected: _select,
-                  itemBuilder: (_) => [
-                    for (final p in panels)
-                      PopupMenuItem(value: p, child: Text(p.label)),
-                  ],
-                ),
-              const SizedBox(width: 8),
-            ],
+                const SizedBox(width: 8),
+              ],
+            ),
           ),
-        ),
-        const Divider(height: 1, thickness: 1, color: _border),
+          const Divider(height: 1, thickness: 1, color: _border),
+        ],
         Expanded(
+          key: const ValueKey('ide.workArea'),
           child: Row(
             children: [
-              if (rail)
+              if (narrowHeight)
+                SizedBox(
+                  width: 48,
+                  child: ColoredBox(
+                    color: _side,
+                    child: Semantics(
+                      container: true,
+                      label: work.project + '，上下滚动选择工作区工具',
+                      child: Scrollbar(
+                        controller: _tools,
+                        thumbVisibility: true,
+                        child: SingleChildScrollView(
+                          key: const ValueKey('ide.shortTools'),
+                          controller: _tools,
+                          child: Column(
+                            children: [
+                              ...commands,
+                              ...navigation,
+                              for (final panel in panels)
+                                SizedBox(height: 48, child: _action(panel)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else if (rail)
                 SizedBox(
                   width: 88,
                   child: ColoredBox(
@@ -557,7 +600,8 @@ class _WorkbenchState extends State<_Workbench> {
               Expanded(
                 key: const ValueKey('ide.body'),
                 child: LayoutBuilder(
-                  builder: (_, box) => _panes(box.maxWidth, wide, tree),
+                  builder: (_, box) =>
+                      _panes(box.biggest, wide, tree, narrowHeight),
                 ),
               ),
             ],
@@ -635,8 +679,12 @@ class _WorkbenchState extends State<_Workbench> {
     );
   }
 
-  Widget _panes(double width, bool wide, bool tree) {
-    final left = tree ? 240.0 : 0.0;
+  Widget _panes(Size size, bool wide, bool tree, bool narrowHeight) {
+    final width = size.width;
+    // In short mode the rail borrows from the tree, not the editor/tool
+    // split. Below two touch rows, share transitional space with content.
+    final left = tree ? (narrowHeight ? 192.0 : 240.0) : 0.0;
+    final headerHeight = (size.height / 2).clamp(0.0, 48.0);
     final available = width - left;
     final split = wide && _selected.isTool && available >= 720;
     final right = split ? (available * .40).clamp(360.0, 480.0) : 0.0;
@@ -655,7 +703,7 @@ class _WorkbenchState extends State<_Workbench> {
           showFiles,
           0,
           tree ? left : width,
-          _Files(work: work, onOpen: _open),
+          _Files(work: work, onOpen: _open, headerHeight: headerHeight),
         ),
         _pane(
           IdePanel.editor,
@@ -664,6 +712,7 @@ class _WorkbenchState extends State<_Workbench> {
           editorWidth,
           _Editor(
             work: work,
+            headerHeight: headerHeight,
             editorFocus: _editorFocus,
             onClose: _closeTab,
             treeVisible: tree,

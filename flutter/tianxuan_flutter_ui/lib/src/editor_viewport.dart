@@ -232,10 +232,13 @@ class _EditorViewportState extends State<_EditorViewport> {
                   enableSuggestions: false,
                   smartQuotesType: SmartQuotesType.disabled,
                   smartDashesType: SmartDashesType.disabled,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     border: InputBorder.none,
                     isCollapsed: true,
-                    contentPadding: EdgeInsets.all(16),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: bounds.maxHeight < 64 ? 4 : 16,
+                    ),
                   ),
                   style: TextStyle(
                     fontFamily: 'monospace',

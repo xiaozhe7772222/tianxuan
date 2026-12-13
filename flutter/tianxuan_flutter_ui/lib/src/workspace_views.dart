@@ -17,7 +17,12 @@ Widget _fileKeys(String path, _OpenFile open, Widget child) {
 }
 
 class _Files extends StatelessWidget {
-  const _Files({required this.work, required this.onOpen});
+  const _Files({
+    required this.work,
+    required this.onOpen,
+    required this.headerHeight,
+  });
+  final double headerHeight;
   final WorkspaceController work;
   final _OpenFile onOpen;
 
@@ -33,7 +38,7 @@ class _Files extends StatelessWidget {
       child: Column(
         children: [
           SizedBox(
-            height: 48,
+            height: headerHeight,
             child: Row(
               children: [
                 if (work.directory.isNotEmpty)
@@ -205,6 +210,7 @@ class _Editor extends StatelessWidget {
     required this.work,
     required this.onClose,
     required this.editorFocus,
+    required this.headerHeight,
     required this.onFiles,
     required this.treeVisible,
     required this.onOpen,
@@ -212,6 +218,7 @@ class _Editor extends StatelessWidget {
   final WorkspaceController work;
   final ValueChanged<EditorBuffer> onClose;
   final FocusNode editorFocus;
+  final double headerHeight;
   final VoidCallback onFiles;
   final bool treeVisible;
   final _OpenFile onOpen;
@@ -277,7 +284,7 @@ class _Editor extends StatelessWidget {
         return Column(
           children: [
             SizedBox(
-              height: 48,
+              height: headerHeight,
               child: Row(
                 children: [
                   Expanded(
@@ -336,7 +343,8 @@ class _Editor extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(height: 1, thickness: 1, color: _border),
+            if (headerHeight >= 1)
+              const Divider(height: 1, thickness: 1, color: _border),
             if (active.fault != null)
               Flexible(
                 flex: short ? 2 : 1,
