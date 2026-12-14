@@ -7,6 +7,8 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.yield
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -114,7 +116,14 @@ class BrowserSurfaceTest {
         val view = engine.activeWebView()!!
         coroutineScope {
             val result = async(start = CoroutineStart.UNDISPATCHED) { send("closeTab", key) }
-            shadowOf(Looper.getMainLooper()).idle()
+            // closeTab suspends for IO before posting destruction to the Android main looper.
+            // Yield to the coroutine and pump the paused looper before the engine timeout.
+            withTimeout(1_500L) {
+                while (!result.isCompleted) {
+                    yield()
+                    shadowOf(Looper.getMainLooper()).idle()
+                }
+            }
             assertEquals(true, result.await()["accepted"])
         }
         assertTrue(engine.listTabs().isEmpty())
