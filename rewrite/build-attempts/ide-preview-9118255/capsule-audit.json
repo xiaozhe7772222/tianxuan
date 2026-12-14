@@ -1,0 +1,158 @@
+{
+  "scope": "raw, uninstalled ARM64 intermediates only",
+  "capsuleSha256": "7f7e8504324fefe7f586d0541162e863ceba07620da97782a1bb6fa2df3149a2",
+  "directories": 16,
+  "metadataFiles": 2,
+  "payloadFiles": 11,
+  "knownPrivateMarkersChecked": 21,
+  "markerEncodings": [
+    "utf-8",
+    "utf-16-le",
+    "utf-16-be"
+  ],
+  "knownPrivateMarkerHits": 0,
+  "elf": {
+    "aot/arm64-v8a/app.so": {
+      "sha256": "14f2a6f0e59f967c7123123a9234fe52641195002f3ffc3d73028b6e3339675a",
+      "bytes": 7540016,
+      "loads": [
+        {
+          "index": 1,
+          "flags": 4,
+          "offset": 0,
+          "vaddr": 0,
+          "fileBytes": 1908973,
+          "memBytes": 1908973,
+          "align": 65536
+        },
+        {
+          "index": 2,
+          "flags": 5,
+          "offset": 1966080,
+          "vaddr": 1966080,
+          "fileBytes": 3260352,
+          "memBytes": 3260352,
+          "align": 65536
+        },
+        {
+          "index": 3,
+          "flags": 6,
+          "offset": 5242880,
+          "vaddr": 5242880,
+          "fileBytes": 104,
+          "memBytes": 104,
+          "align": 65536
+        }
+      ]
+    },
+    "tablet_app/android/app/src/main/jniLibs/arm64-v8a/libtianxuan_android_bridge.so": {
+      "sha256": "d4cb8cfbb0ff3656b7989b7b61336ecd987d8774ffc123b963e4cfe7ec6887a6",
+      "bytes": 716488,
+      "loads": [
+        {
+          "index": 1,
+          "flags": 4,
+          "offset": 0,
+          "vaddr": 0,
+          "fileBytes": 123516,
+          "memBytes": 123516,
+          "align": 16384
+        },
+        {
+          "index": 2,
+          "flags": 5,
+          "offset": 123516,
+          "vaddr": 139900,
+          "fileBytes": 365620,
+          "memBytes": 365620,
+          "align": 16384
+        },
+        {
+          "index": 3,
+          "flags": 6,
+          "offset": 489136,
+          "vaddr": 521904,
+          "fileBytes": 16064,
+          "memBytes": 18768,
+          "align": 16384
+        },
+        {
+          "index": 4,
+          "flags": 6,
+          "offset": 505200,
+          "vaddr": 554352,
+          "fileBytes": 168,
+          "memBytes": 2528,
+          "align": 16384
+        }
+      ]
+    }
+  },
+  "apk": null,
+  "verifiedOnDevice": false,
+  "checkedUncompressedNoticesBytes": 1365764,
+  "broadPrefixReview": {
+    "method": "derive current offsets from pinned public literals, then require exact all-member and full-tar matches",
+    "kind": "generic workspace root with leading and trailing slash",
+    "prefixSha256": "f2cbe9efc4745621ac1921dc8ca6f149e1e02652a6f4055f79c34884e72eb357",
+    "encoding": "utf-8",
+    "artifact": "tablet_app/android/app/src/main/jniLibs/arm64-v8a/libtianxuan_android_bridge.so",
+    "uniqueMatches": 3,
+    "decompressedTarOffsets": [
+      9380616,
+      9380698,
+      9383154
+    ],
+    "classifiedFromPublicLiterals": [
+      {
+        "offset": 11528,
+        "section": ".rodata",
+        "source": "rust/workspace-archive/src/samples.rs",
+        "lines": [
+          121
+        ],
+        "literalBytes": [
+          15
+        ],
+        "literalSha256": [
+          "4de1d2f8b60db00ae8307a6fe19690b23893974b259297719107bb84e767148a"
+        ],
+        "exactConcatenationSha256": "4de1d2f8b60db00ae8307a6fe19690b23893974b259297719107bb84e767148a"
+      },
+      {
+        "offset": 11610,
+        "section": ".rodata",
+        "source": "rust/workspace-archive/src/samples.rs",
+        "lines": [
+          145
+        ],
+        "literalBytes": [
+          27
+        ],
+        "literalSha256": [
+          "4c1a9eed246146430075d9af26c7fe4e263193f4c74c059048792e488aa4a4e3"
+        ],
+        "exactConcatenationSha256": "4c1a9eed246146430075d9af26c7fe4e263193f4c74c059048792e488aa4a4e3"
+      },
+      {
+        "offset": 14066,
+        "section": ".rodata",
+        "source": "rust/workspace-archive/src/guest_display.rs",
+        "lines": [
+          73,
+          74
+        ],
+        "literalBytes": [
+          10,
+          7
+        ],
+        "literalSha256": [
+          "c52ddf65534b7b46035084358ab7902be4bfef220bdb503ac7039cc861905b05",
+          "0ebed1cf5608177672c6220a51a4186312cde3205d6fd420d716964b9850d943"
+        ],
+        "exactConcatenationSha256": "d0c05d2bd7758cd0b523f8c53a4bb92d77d77a0b3137e5b4a704be30e0bdd6fa"
+      }
+    ],
+    "unexplainedMatches": 0
+  }
+}
