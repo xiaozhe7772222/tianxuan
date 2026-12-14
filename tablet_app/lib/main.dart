@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tianxuan_flutter_ui/tianxuan_flutter_ui.dart';
 
@@ -21,7 +24,12 @@ Future<void> main() async {
     nativeStatus = 'Rust 原生库未就绪';
   }
   try {
-    final files = await FixtureWorkspace.create();
+    const host = MethodChannel('top.wkbin.tianxuan.rewrite/workspace');
+    final path = await host.invokeMethod<String>('appFilesDirectory');
+    if (path == null || path.isEmpty) {
+      throw StateError('The application files directory is unavailable.');
+    }
+    final files = await FixtureWorkspace.openPrivate(Directory(path));
     runApp(TianXuanPreview(files: files, nativeStatus: nativeStatus));
   } on Object {
     runApp(

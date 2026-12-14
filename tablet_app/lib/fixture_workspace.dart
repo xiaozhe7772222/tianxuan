@@ -3,8 +3,7 @@ import 'dart:io';
 
 import 'package:tianxuan_flutter_ui/tianxuan_flutter_ui.dart';
 
-/// First-install preview fixture. It is confined to a new app-private sandbox
-/// directory and intentionally cannot open an existing TianXuan workspace.
+/// Preview fixture confined to an application-owned directory.
 final class FixtureWorkspace implements WorkspaceFiles {
   FixtureWorkspace._(this._root);
   final Directory _root;
@@ -14,18 +13,34 @@ final class FixtureWorkspace implements WorkspaceFiles {
   final Map<String, Object> _revisions = {};
   static const project = '示例工作区';
 
+  /// Isolated fresh fixture for tests.
   static Future<FixtureWorkspace> create() async {
     final root = await Directory.systemTemp.createTemp('tianxuan-ide-preview-');
+    return _prepare(root);
+  }
+
+  /// Reopens the same private example after the Android process restarts.
+  static Future<FixtureWorkspace> openPrivate(Directory appFiles) =>
+      _prepare(Directory('${appFiles.path}/tianxuan-preview-workspace'));
+
+  static Future<FixtureWorkspace> _prepare(Directory root) async {
+    await root.create(recursive: true);
     final layout = Directory('${root.path}/src');
     await layout.create();
-    await File('${root.path}/README.md').writeAsString(
-      '# 天玄 IDE 迁移预览\n\n在这一份隔离的示例里编辑、保存、重新打开文件。不会修改现有天玄。\n',
-      flush: true,
-    );
-    await File('${layout.path}/main.rs').writeAsString(
-      'fn main() {\n    println!("TianXuan IDE preview");\n}\n',
-      flush: true,
-    );
+    final readme = File('${root.path}/README.md');
+    if (!await readme.exists()) {
+      await readme.writeAsString(
+        '# 天玄 IDE 迁移预览\n\n在这一份隔离的示例里编辑、保存、重新打开文件。不会修改现有天玄。\n',
+        flush: true,
+      );
+    }
+    final main = File('${layout.path}/main.rs');
+    if (!await main.exists()) {
+      await main.writeAsString(
+        'fn main() {\n    println!("TianXuan IDE preview");\n}\n',
+        flush: true,
+      );
+    }
     return FixtureWorkspace._(Directory(await root.resolveSymbolicLinks()));
   }
 
