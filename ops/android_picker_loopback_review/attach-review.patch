@@ -1,0 +1,20 @@
+--- a/test/android_picker.dart
++++ b/test/android_picker.dart
+@@ -1,5 +1,6 @@
+-// Synthetic Android boundary ONLY. No platform channel, OS picker, path,
+-// ContentResolver, persistence, model or process is used by this review.
++// Test copy only. SyntheticResult and AndroidPickerReview remain test doubles.
++// The optional channel client below shares the checked wire and memory input.
++// No application startup, Android provider or device access.
+ import 'dart:async';
+ import 'dart:convert';
+ import 'dart:typed_data' show Endian;
+@@ -9,5 +10,7 @@
+ import 'single_file.dart';
+-
++
++part 'channel_picker.dart';
++
+ /// Immutable plan. Outgoing flags grant nothing to the destination.
+ final class PickerPlan {
+   const PickerPlan._(this.id);

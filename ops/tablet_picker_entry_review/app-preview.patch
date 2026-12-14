@@ -1,0 +1,123 @@
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -1,3 +1,4 @@
++import 'package:flutter/foundation.dart' show ValueListenable;
+ import 'package:material_ui/material_ui.dart';
+ import 'package:tianxuan_flutter_ui/tianxuan_flutter_ui.dart';
+
+@@ -91,6 +92,30 @@
+   }
+
+   @override
++  Widget build(BuildContext context) => PreviewSurface(
++    controller: controller,
++    totals: _totals,
++    nativeStatus: widget.preview.nativeStatus,
++  );
++}
++
++/// Separate the existing presentation from startup and the concrete fixture.
++/// The detached review injects an action; the default app has no picker.
++class PreviewSurface extends StatelessWidget {
++  const PreviewSurface({
++    super.key,
++    required this.controller,
++    required this.totals,
++    required this.nativeStatus,
++    this.selection,
++  });
++
++  final WorkspaceController controller;
++  final ValueListenable<({int opens, int saves})> totals;
++  final String nativeStatus;
++  final Widget Function(WorkspaceController)? selection;
++
++  @override
+   Widget build(BuildContext context) => MaterialApp(
+     title: '天玄 · 重写预览',
+     debugShowCheckedModeBanner: false,
+@@ -105,25 +130,39 @@
+         top: false,
+         child: Padding(
+           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+-          child: SingleChildScrollView(
+-            scrollDirection: Axis.horizontal,
+-            child: Row(
+-              children: [
+-                ValueListenableBuilder(
+-                  valueListenable: _totals,
+-                  builder: (context, totals, _) => Semantics(
+-                    liveRegion: true,
+-                    child: Text(
+-                      '本次临时示例 · 打开 ${totals.opens} 次 · 保存修改 ${totals.saves} 次',
+-                      key: const ValueKey('preview.fixtureCounts'),
+-                      style: const TextStyle(fontWeight: FontWeight.w600),
+-                    ),
++          child: Row(
++            children: [
++              if (selection case final action?) ...[
++                action(controller),
++                const SizedBox(width: 12),
++              ],
++              Expanded(
++                child: SingleChildScrollView(
++                  scrollDirection: Axis.horizontal,
++                  child: Row(
++                    children: [
++                      ValueListenableBuilder(
++                        valueListenable: totals,
++                        builder: (context, totals, _) => Semantics(
++                          liveRegion: true,
++                          child: Text(
++                            '本次临时示例 · 打开 ${totals.opens} 次 · 保存修改 ${totals.saves} 次',
++                            key: const ValueKey('preview.fixtureCounts'),
++                            style: const TextStyle(fontWeight: FontWeight.w600),
++                          ),
++                        ),
++                      ),
++                      const SizedBox(width: 24),
++                      Text(
++                        selection == null
++                            ? '迁移预览 · 仅操作隔离示例 · $nativeStatus'
++                            : '迁移预览 · 仅示例可保存 · $nativeStatus',
++                      ),
++                    ],
+                   ),
+                 ),
+-                const SizedBox(width: 24),
+-                Text('迁移预览 · 仅操作隔离示例 · ${widget.preview.nativeStatus}'),
+-              ],
+-            ),
++              ),
++            ],
+           ),
+         ),
+       ),
+--- a/test/android_picker.dart
++++ b/test/android_picker.dart
+@@ -6,10 +6,13 @@
+ import 'dart:typed_data' show Endian;
+
+ import 'package:flutter/services.dart';
++import 'package:material_ui/material_ui.dart';
++import 'package:tianxuan_flutter_ui/tianxuan_flutter_ui.dart';
+
+ import 'single_file.dart';
+
+ part 'channel_picker.dart';
++part 'review_entry.dart';
+
+ /// Immutable plan. Outgoing flags grant nothing to the destination.
+ final class PickerPlan {
+--- a/test/single_file.dart
++++ b/test/single_file.dart
+@@ -383,6 +383,9 @@
+   );
+ }
+
++Widget snapshotViewer(SingleFileSnapshot snapshot) =>
++    _SingleFileViewer(snapshot);
++
+ final class _SingleFileViewer extends StatefulWidget {
+   const _SingleFileViewer(this.snapshot);
+   final SingleFileSnapshot snapshot;
