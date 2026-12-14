@@ -1,139 +1,177 @@
 part of 'zhuque_dock.dart';
 
-typedef _Track = (int columns, int primary);
-typedef _Handle = ({Axis axis, int index, Rect rect});
+/// Only the layout is a tree. Pages remain siblings, never cloned or reparented.
+sealed class _Node {
+  const _Node();
+  Iterable<DockStar> get leaves sync* {
+    switch (this) {
+      case _Page(:final star):
+        yield star;
+      case _Split(:final first, :final second):
+        yield* first.leaves;
+        yield* second.leaves;
+    }
+  }
 
-/// Store shares of surplus room, not rounded physical pixels. A drag can
-/// reverse immediately at an edge. Growing the window restores preferences.
-class _DockGeometry {
-  static const _gap = 16.0;
-  static const _primary = 360.0;
-  static const _secondary = 280.0;
-  static const _row = 288.0;
+  _Node? without(DockStar star) {
+    if (this case _Page(star: final current))
+      return current == star ? null : this;
+    final split = this as _Split;
+    final first = split.first.without(star);
+    final second = split.second.without(star);
+    if (first == null) return second;
+    if (second == null) return first;
+    return split.copy(first: first, second: second);
+  }
 
-  final _columns = <_Track, List<double>>{};
-  final _rows = <(_Track, int), double>{};
-
-  List<double> _defaults(_Track track) => switch (track) {
-    (1, _) => [1],
-    (2, 0) => [.69, .31],
-    (2, 1) => [.23, .77],
-    (3, _) => [.10, .64, .26],
-    _ => [.12, .52, .18, .18],
+  _Node mapPages(_Node Function(DockStar) fn) => switch (this) {
+    _Page(:final star) => fn(star),
+    final _Split pair => pair.copy(
+      first: pair.first.mapPages(fn),
+      second: pair.second.mapPages(fn),
+    ),
   };
 
-  void adjust(_Frame frame, _Handle handle, double delta) {
-    final index = handle.index;
-    if (handle.axis == Axis.vertical) {
-      if (frame.rowSurplus <= 0) return;
-      final key = (frame.track, index);
-      _rows[key] = ((_rows[key] ?? .5) + delta / frame.rowSurplus).clamp(
-        0.0,
-        1.0,
+  _Node adjust(_Grip grip, double? delta) {
+    if (this is _Page) return this;
+    final p = this as _Split;
+    if (p.id != grip.id) {
+      return p.copy(
+        first: p.first.adjust(grip, delta),
+        second: p.second.adjust(grip, delta),
       );
-    } else {
-      if (frame.colSurplus <= 0) return;
-      final shares = _columns[frame.track] ??= _defaults(frame.track);
-      final shift = (delta / frame.colSurplus).clamp(
-        -shares[index],
-        shares[index + 1],
-      );
-      shares[index] += shift;
-      shares[index + 1] -= shift;
     }
-  }
-
-  void reset(_Frame frame, _Handle handle) {
-    if (handle.axis == Axis.vertical) {
-      _rows.remove((frame.track, handle.index));
-    } else {
-      _columns.remove(frame.track);
-    }
-  }
-
-  _Frame layout({
-    required Size size,
-    required bool rtl,
-    required DockStar main,
-    required List<DockStar> candidates,
-  }) {
-    final fit = (1 + ((size.width - _primary) / (_secondary + _gap)).floor())
-        .clamp(1, 4);
-    final rows = size.height >= 2 * _row + _gap ? 2 : 1;
-    final shown = candidates.take(fit * rows).toList();
-    if (shown.length < 2) {
-      final single = _Frame((1, 0), 0, 0);
-      if (shown.isNotEmpty) single.panes[shown.first] = Offset.zero & size;
-      return single;
-    }
-
-    // Keep a tall editor/message history when three columns already suffice.
-    final count = math.min(
-      fit,
-      rows == 2 && shown.length <= 5 ? math.min(3, shown.length) : shown.length,
+    // Include multiple sub-pixel pointer events received before a frame.
+    final start = grip.clamp(p.ratio * grip.available);
+    return p.copy(
+      ratio: delta == null
+          ? p.initial
+          : grip.clamp(start + delta) / grip.available,
     );
-    final primary = shown.contains(main) ? main : shown.first;
-    final others = shown.where((star) => star != primary).toList()
-      ..sort((a, b) => a.index.compareTo(b.index));
-    final middle =
-        count > 2 || (count == 2 && others.first == DockStar.workspace) ? 1 : 0;
-    final lanes = List.generate(count, (_) => <DockStar>[]);
-    lanes[middle].add(primary);
-    for (int i = 0; i < count; i++) {
-      if (i != middle) lanes[i].add(others.removeAt(0));
-    }
-    for (int i = count - 1; i >= 0 && others.isNotEmpty; i--) {
-      if (i != middle) lanes[i].add(others.removeAt(0));
-    }
-    if (others.isNotEmpty) lanes[middle].add(others.single);
-
-    final track = (count, middle);
-    final rowSurplus = size.height - _row * 2 - _gap;
-    final colSurplus = math.max(
-      0.0,
-      size.width - _primary - (count - 1) * (_secondary + _gap),
-    );
-    final frame = _Frame(track, colSurplus, rowSurplus);
-    final shares = _columns[track] ?? _defaults(track);
-    double x = 0;
-    Rect at(double start, double top, double w, double h) =>
-        Rect.fromLTWH(rtl ? size.width - start - w : start, top, w, h);
-    for (int i = 0; i < count; i++) {
-      final lane = lanes[i];
-      final w = count == 1
-          ? size.width
-          : (i == middle ? _primary : _secondary) + shares[i] * colSurplus;
-      if (lane.length == 1) {
-        frame.panes[lane.first] = at(x, 0, w, size.height);
-      } else {
-        final h = _row + rowSurplus * (_rows[(track, i)] ?? .5);
-        frame.panes[lane.first] = at(x, 0, w, h);
-        frame.handles.add((
-          axis: Axis.vertical,
-          index: i,
-          rect: at(x, h, w, _gap),
-        ));
-        frame.panes[lane.last] = at(x, h + _gap, w, size.height - h - _gap);
-      }
-      x += w;
-      if (i < count - 1) {
-        frame.handles.add((
-          axis: Axis.horizontal,
-          index: i,
-          rect: at(x, 0, _gap, size.height),
-        ));
-        x += _gap;
-      }
-    }
-    return frame;
   }
 }
 
+final class _Page extends _Node {
+  const _Page(this.star);
+  final DockStar star;
+}
+
+final class _Split extends _Node {
+  const _Split(
+    this.id,
+    this.axis,
+    this.first,
+    this.second,
+    this.initial,
+    this.ratio,
+  );
+  final int id;
+  final Axis axis;
+  final _Node first;
+  final _Node second;
+  final double initial;
+  final double ratio;
+  _Split copy({_Node? first, _Node? second, double? ratio}) => _Split(
+    id,
+    axis,
+    first ?? this.first,
+    second ?? this.second,
+    initial,
+    ratio ?? this.ratio,
+  );
+}
+
+class _Grip {
+  const _Grip(
+    this.id,
+    this.axis,
+    this.rect,
+    this.available,
+    this.min,
+    this.max,
+  );
+  final int id;
+  final Axis axis;
+  final Rect rect;
+  final double available, min, max;
+  double clamp(double x) => x.clamp(min, max).toDouble();
+}
+
+/// One-pixel dividers; the invisible drag target overlaps the adjacent edges.
 class _Frame {
-  _Frame(this.track, this.colSurplus, this.rowSurplus);
-  final _Track track;
-  final double colSurplus;
-  final double rowSurplus;
+  _Frame(this.stage, this.rtl);
+  final DockStar stage;
+  final bool rtl;
   final panes = <DockStar, Rect>{};
-  final handles = <_Handle>[];
+  final grips = <_Grip>[];
+
+  static const _line = 1.0;
+  static const _touch = 18.0;
+  static const _row = 208.0;
+  static const stageWidth = 360.0;
+  static const sideWidth = 280.0;
+
+  Size minimum(_Node node) {
+    if (node case _Page(:final star))
+      return Size(star == stage ? stageWidth : sideWidth, _row);
+    final split = node as _Split;
+    final a = minimum(split.first);
+    final b = minimum(split.second);
+    return split.axis == Axis.horizontal
+        ? Size(a.width + b.width + _line, math.max(a.height, b.height))
+        : Size(math.max(a.width, b.width), a.height + b.height + _line);
+  }
+
+  void layout(Size size, _Node root, DockStar selected) {
+    var visible = root;
+    while (visible is _Split) {
+      final min = minimum(visible);
+      if (min.width <= size.width && min.height <= size.height) break;
+      // Compress only this render. Restore the user's exact tree after rotation.
+      final others = visible.leaves.where((s) => s != selected);
+      final victim =
+          others.where((s) => s != stage).firstOrNull ?? others.first;
+      visible = visible.without(victim)!;
+    }
+    _place(visible, Offset.zero & size);
+  }
+
+  void _place(_Node node, Rect box) {
+    if (node case _Page(:final star)) {
+      panes[star] = box;
+      return;
+    }
+    final p = node as _Split;
+    final x = p.axis == Axis.horizontal;
+    double extent(Size size) => x ? size.width : size.height;
+    final total = extent(box.size) - _line;
+    final min = extent(minimum(p.first));
+    final max = math.max(min, total - extent(minimum(p.second)));
+    final before = (total * p.ratio).clamp(min, max).toDouble();
+    final after = total - before;
+    final edge = x ? box.left + (rtl ? after : before) : box.top + before;
+    final center = x
+        ? Offset(edge + .5, box.center.dy)
+        : Offset(box.center.dx, edge + .5);
+    final hit = Rect.fromCenter(
+      center: center,
+      width: x ? _touch : box.width,
+      height: x ? box.height : _touch,
+    );
+    grips.add(_Grip(p.id, p.axis, hit, total, min, max));
+    final left = Rect.fromLTRB(
+      box.left,
+      box.top,
+      x ? edge : box.right,
+      x ? box.bottom : edge,
+    );
+    final right = Rect.fromLTRB(
+      x ? edge + _line : box.left,
+      x ? box.top : edge + _line,
+      box.right,
+      box.bottom,
+    );
+    _place(p.first, x && rtl ? right : left);
+    _place(p.second, x && rtl ? left : right);
+  }
 }

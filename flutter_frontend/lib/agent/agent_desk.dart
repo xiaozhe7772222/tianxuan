@@ -8,9 +8,17 @@ export 'knowledge_desk.dart' show KnowledgeDesk;
 export 'workflow_desk.dart' show WorkflowDesk;
 
 class AgentDesk extends StatelessWidget {
-  const AgentDesk({required this.controller, this.onOpenNative, super.key});
+  const AgentDesk({
+    required this.controller,
+    this.onOpenNative,
+    this.externalSessions = false,
+    super.key,
+  });
   final ChatController controller;
   final VoidCallback? onOpenNative;
+
+  /// Set only while a separate [SessionRail] is visible alongside this pane.
+  final bool externalSessions;
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
@@ -32,7 +40,9 @@ class AgentDesk extends StatelessWidget {
                 children: [
                   Column(
                     children: [
-                      Expanded(child: _SessionPane(controller)),
+                      Expanded(
+                        child: _SessionPane(controller, externalSessions),
+                      ),
                       if (dimensions.maxHeight >= 216)
                         NativeEntry('发送／审批请打开原工作台', onOpenNative),
                     ],
@@ -48,17 +58,70 @@ class AgentDesk extends StatelessWidget {
   );
 }
 
-class _SessionPane extends StatelessWidget {
-  const _SessionPane(this.controller);
+/// A second view of the shell-owned catalog, not a new channel or VM.
+/// Mounting, filtering and resizing never open a session. Only an explicit tap
+/// may request a preview; a host acknowledgement is not an optimistic update.
+class SessionRail extends StatelessWidget {
+  const SessionRail({required this.controller, this.onSelect, super.key});
+
   final ChatController controller;
-  IconData _icon(SessionItem row) => switch (row.state) {
+  final VoidCallback? onSelect;
+
+  Future<void> _preview(BuildContext context, SessionItem row) async {
+    if (controller.sessions?.selected?.id != row.id &&
+        !await controller.watchSession(row.id)) {
+      if (context.mounted) deskNotice(context, '列表已变化，请重新选择。');
+      return;
+    }
+    if (context.mounted &&
+        controller.sessions?.items.any((item) => item.id == row.id) == true) {
+      onSelect?.call();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Avoid rebuilding or filtering the index on every transcript chunk.
+    DeskCatalog<SessionItem>? catalog;
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final index = controller.sessions;
+        if (index == null) {
+          catalog = null;
+          return pendingDesk(controller, DeskPane.sessions);
+        }
+        if (index.selected == null) {
+          catalog = null;
+          return const DeskNote(Icons.inbox_outlined, '暂无会话');
+        }
+        if (!identical(catalog?.index, index)) {
+          catalog = DeskCatalog(
+            index: index,
+            noun: '会话',
+            icon: _SessionPane._icon,
+            caption: _SessionPane._state,
+            onSelect: (row) => _preview(context, row),
+          );
+        }
+        return catalog!;
+      },
+    );
+  }
+}
+
+class _SessionPane extends StatelessWidget {
+  const _SessionPane(this.controller, this.externalSessions);
+  final ChatController controller;
+  final bool externalSessions;
+  static IconData _icon(SessionItem row) => switch (row.state) {
     SessionState.idle => Icons.chat_bubble_outline_rounded,
     SessionState.running => Icons.pending_outlined,
     SessionState.waitingApproval => Icons.front_hand_outlined,
     SessionState.completed => Icons.check_circle_outline,
     SessionState.failed => Icons.error_outline_rounded,
   };
-  String _state(SessionItem row) => switch (row.state) {
+  static String _state(SessionItem row) => switch (row.state) {
     SessionState.idle => '对话记录',
     SessionState.running => '运行中',
     SessionState.waitingApproval => '等待审批或回答',
@@ -86,6 +149,7 @@ class _SessionPane extends StatelessWidget {
       final transcript = controller.transcript;
       return IndexPane(
         index: index,
+        externalCatalog: externalSessions,
         noun: '会话',
         icon: _icon,
         caption: _state,

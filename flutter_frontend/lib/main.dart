@@ -66,10 +66,15 @@ class _TianXuanWorkbenchState extends State<_TianXuanWorkbench> {
         title: project?.name,
         initialStar: DockStar.workspace,
         onTitleTap: _openOriginalWorkbench,
+        sessionRailBuilder: (openChat) =>
+            SessionRail(controller: _chat, onSelect: openChat),
         panes: {
-          DockStar.chat: AgentDesk(
-            controller: _chat,
-            onOpenNative: _openOriginalWorkbench,
+          DockStar.chat: Builder(
+            builder: (context) => AgentDesk(
+              controller: _chat,
+              onOpenNative: _openOriginalWorkbench,
+              externalSessions: ZhuqueDock.sessionsVisibleOf(context),
+            ),
           ),
           DockStar.workspace: WorkspaceDesk(
             controller: _workspace,

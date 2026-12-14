@@ -14,7 +14,7 @@ Future<void> _mount(
   TextDirection direction = TextDirection.ltr,
   Brightness brightness = Brightness.dark,
   Map<DockStar, Widget>? panes,
-  List<DockStar> pins = const [DockStar.terminal, DockStar.workspace],
+  List<DockStar> pins = const [],
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -31,6 +31,11 @@ Future<void> _mount(
             child: ZhuqueDock(
               initialStar: initial,
               initialPins: pins,
+              sessionRailBuilder: (openChat) => TextButton(
+                key: const ValueKey('catalog-probe'),
+                onPressed: openChat,
+                child: const Text('目录'),
+              ),
               title: '试验工作区/中文超长名称_αβγ_sufficiently_long_to_ellipsis',
               panes:
                   panes ??
@@ -57,11 +62,13 @@ class _ProbeState extends State<_Probe> {
   int builds = 0;
   int presses = 0;
   bool visible = false;
+  final transitions = <bool>[];
 
   @override
   Widget build(BuildContext context) {
     builds++;
     visible = TickerMode.valuesOf(context).enabled;
+    if (transitions.lastOrNull != visible) transitions.add(visible);
     final name = widget.star.name;
     return ListView(
       key: ValueKey('scroll-$name'),
@@ -84,7 +91,156 @@ Future<void> _tap(WidgetTester tester, String key) async {
   expect(tester.takeException(), isNull);
 }
 
+Future<void> _move(
+  WidgetTester t,
+  String source,
+  String target,
+  String edge,
+) async {
+  final gesture = await t.startGesture(t.getCenter(_by('dock-drag-$source')));
+  await gesture.moveBy(const Offset(28, 20));
+  await t.pump();
+  final zone = _by('dock-drop-$target-$edge');
+  expect(zone, findsOneWidget);
+  await gesture.moveTo(t.getCenter(zone));
+  await t.pump();
+  await gesture.up();
+  await t.pumpAndSettle();
+  expect(t.takeException(), isNull);
+}
+
 void main() {
+  testWidgets(
+    'rotation interrupts a dragged header or rail without a stranded overlay',
+    (t) async {
+      await _mount(t, const Size(1280, 800));
+      for (final rail in [false, true]) {
+        final handle = rail
+            ? find.descendant(
+                of: _by('dock-rail'),
+                matching: _by('dock-tab-browser'),
+              )
+            : _by('dock-drag-chat');
+        final gesture = await t.startGesture(t.getCenter(handle));
+        if (rail) await t.pump(const Duration(milliseconds: 600));
+        await gesture.moveBy(const Offset(32, 24));
+        await t.pump();
+        expect(
+          _by('dock-drop-chat-leading'),
+          findsOneWidget,
+          reason: 'activate drag: rail=$rail',
+        );
+        // The drag source unmounts before Flutter delivers the pointer-up.
+        t.view.physicalSize = const Size(412, 915);
+        await t.pump();
+        expect(handle, findsNothing);
+        await gesture.up();
+        await t.pumpAndSettle();
+        t.view.physicalSize = const Size(1280, 800);
+        await t.pumpAndSettle();
+        expect(
+          _by('dock-drop-chat-leading'),
+          findsNothing,
+          reason: 'release drag: rail=$rail',
+        );
+        expect(_by('press-chat').hitTestable(), findsOneWidget);
+        expect(t.takeException(), isNull);
+      }
+    },
+  );
+
+  for (final size in const [Size(1280, 800), Size(1600, 1000)]) {
+    testWidgets('all eight tool identities: solo, pair and restore at $size', (
+      t,
+    ) async {
+      await _mount(t, size);
+      final dock = t.state<ZhuqueDockState>(find.byType(ZhuqueDock));
+      for (final star in DockStar.values) {
+        final name = star.name;
+        final other = star == DockStar.workspace ? 'chat' : 'workspace';
+        dock.place(star, DockPlacement.stage);
+        await t.pumpAndSettle();
+        final old = t.getRect(_pane(name));
+        final probe = t.state<_ProbeState>(
+          find.descendant(of: _pane(name), matching: find.byType(_Probe)),
+        );
+        await _tap(t, 'dock-solo-$name');
+        expect(t.getRect(_pane(name)), Offset.zero & size);
+        expect(_by('dock-rail'), findsNothing);
+        await _tap(t, 'dock-pair-$name');
+        await t.ensureVisible(_by('dock-add-$other'));
+        await _tap(t, 'dock-add-$other');
+        expect(
+          t.getRect(_pane(name)).right,
+          lessThan(t.getRect(_pane(other)).left),
+        );
+        await _tap(t, 'dock-solo-$name');
+        expect(t.getRect(_pane(name)), old);
+        expect(_pane(other), findsNothing);
+        expect(_by('dock-pane-$name', hidden: true), findsOneWidget);
+        expect(
+          t.state<_ProbeState>(
+            find.descendant(of: _pane(name), matching: find.byType(_Probe)),
+          ),
+          same(probe),
+        );
+      }
+    });
+  }
+
+  testWidgets('real pointer drop, one browser state, focus return and scroll', (
+    t,
+  ) async {
+    await _mount(t, const Size(1280, 800), pins: const [DockStar.browser]);
+    final browser = _pane('browser'), chat = _pane('chat');
+    final state = t.state<_ProbeState>(
+      find.descendant(of: browser, matching: find.byType(_Probe)),
+    );
+    final list = find
+        .descendant(
+          of: _by('scroll-browser'),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final old = t.state<ScrollableState>(list);
+    old.position.jumpTo(182);
+    await t.pump();
+    await t.drag(_by('dock-grip-horizontal-0'), const Offset(-90, 0));
+    await t.pumpAndSettle();
+    final before = t.getRect(browser);
+    await _tap(t, 'dock-solo-browser');
+    await _tap(t, 'dock-pair-browser');
+    await _tap(t, 'dock-add-chat');
+    await _move(t, 'browser', 'chat', 'below');
+    expect(t.getRect(browser).top, greaterThan(t.getRect(chat).bottom));
+    await _move(t, 'browser', 'chat', 'above');
+    expect(t.getRect(browser).bottom, lessThan(t.getRect(chat).top));
+    await _move(t, 'browser', 'chat', 'leading');
+    expect(t.getRect(browser).right, lessThan(t.getRect(chat).left));
+    await _move(t, 'browser', 'chat', 'trailing');
+    expect(t.getRect(browser).left, greaterThan(t.getRect(chat).right));
+    await _move(t, 'browser', 'chat', 'stage');
+    expect(t.getRect(browser).right, lessThan(t.getRect(chat).left));
+    await _tap(t, 'dock-solo-browser');
+    expect(t.getRect(browser), before);
+    expect(t.state<ScrollableState>(list), same(old));
+    expect(old.position.pixels, closeTo(182, .1));
+    expect(state.transitions, [true]);
+    await _tap(t, 'dock-tab-browser');
+    t.view.physicalSize = const Size(412, 915);
+    await t.pumpAndSettle();
+    expect(browser, findsOneWidget);
+    expect(state.transitions, [true]);
+    await _tap(t, 'dock-tab-chat');
+    expect(state.transitions, [true, false]);
+    t.view.physicalSize = const Size(1600, 1000);
+    await t.pumpAndSettle();
+    expect(state.transitions, [true, false, true]);
+    expect(_by('dock-pane-browser', hidden: true), findsOneWidget);
+    expect(t.state<ScrollableState>(list), same(old));
+    expect(old.position.pixels, closeTo(182, .1));
+  });
+
   for (final size in const [
     Size(360, 800),
     Size(412, 915),
@@ -102,8 +258,9 @@ void main() {
         expect(tester.getSize(target).height, greaterThanOrEqualTo(48));
       }
       expect(_pane('chat'), findsOneWidget);
-      expect(_pane('workspace'), wide ? findsOneWidget : findsNothing);
-      expect(_pane('terminal'), wide ? findsOneWidget : findsNothing);
+      expect(_pane('workspace'), findsNothing);
+      expect(_pane('terminal'), findsNothing);
+      expect(_by('catalog-probe'), wide ? findsOneWidget : findsNothing);
       expect(_by('dock-pane-browser', hidden: true), findsNothing);
       if (wide) {
         final initial = tester.getSize(_pane('chat')).width;
@@ -121,19 +278,33 @@ void main() {
     });
   }
 
-  testWidgets('workspace-first host opens three panes only in landscape', (
-    tester,
-  ) async {
-    await _mount(tester, const Size(360, 800), initial: DockStar.workspace);
-    expect(_pane('workspace'), findsOneWidget);
-    expect(_pane('chat'), findsNothing);
-    tester.view.physicalSize = const Size(1280, 800);
-    await tester.pumpAndSettle();
-    expect(_pane('workspace'), findsOneWidget);
-    expect(_pane('chat'), findsOneWidget);
-    expect(_pane('terminal'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'workspace-first host remains one full stage with an optional catalog',
+    (tester) async {
+      await _mount(tester, const Size(360, 800), initial: DockStar.workspace);
+      expect(_pane('workspace'), findsOneWidget);
+      expect(_pane('chat'), findsNothing);
+      tester.view.physicalSize = const Size(1280, 800);
+      await tester.pumpAndSettle();
+      expect(_pane('workspace'), findsOneWidget);
+      expect(_pane('chat'), findsNothing);
+      expect(_pane('terminal'), findsNothing);
+      expect(_by('catalog-probe'), findsOneWidget);
+      await _tap(tester, 'catalog-probe');
+      expect(_pane('chat'), findsOneWidget);
+      expect(_pane('workspace'), findsNothing);
+      await _tap(tester, 'dock-current-project');
+      expect(_pane('workspace'), findsOneWidget);
+      await _tap(tester, 'dock-terminal');
+      expect(
+        tester.getRect(_pane('terminal')).top,
+        greaterThan(tester.getRect(_pane('workspace')).bottom),
+      );
+      await _tap(tester, 'dock-terminal');
+      expect(_pane('terminal'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'retains the same state, disables tickers when hidden and rotates',
@@ -151,6 +322,7 @@ void main() {
       tester.view.physicalSize = const Size(1280, 800);
       await tester.pumpAndSettle();
       expect(find.text('chat:1'), findsOneWidget);
+      await _tap(tester, 'dock-terminal');
       await _tap(tester, 'dock-solo-terminal');
       expect(_pane('terminal'), findsOneWidget);
       expect(_pane('chat'), findsNothing);
@@ -164,7 +336,12 @@ void main() {
     testWidgets(
       '$direction drag respects minimums, rebound and pane isolation',
       (tester) async {
-        await _mount(tester, const Size(1280, 800), direction: direction);
+        await _mount(
+          tester,
+          const Size(1280, 800),
+          direction: direction,
+          pins: const [DockStar.workspace, DockStar.terminal],
+        );
         final grip = _by('dock-grip-horizontal-0');
         final first = tester.getSize(_pane('workspace')).width;
         final probe = tester.state<_ProbeState>(
@@ -197,21 +374,20 @@ void main() {
     );
   }
 
-  testWidgets('pin browser, Git and diagnostics; resize a secondary row', (
+  testWidgets('arbitrary splits can place six panes, with a resizable row', (
     tester,
   ) async {
     await _mount(tester, const Size(1280, 800));
-    await _tap(tester, 'dock-capsule');
-    for (final name in ['browser', 'git', 'diagnostics']) {
-      final pin = find.descendant(
-        of: _by('dock-sheet'),
-        matching: _by('dock-pin-$name'),
-      );
-      await tester.ensureVisible(pin);
-      await tester.tap(pin);
-      await tester.pumpAndSettle();
-    }
-    await tester.tapAt(const Offset(2, 2));
+    final dock = tester.state<ZhuqueDockState>(find.byType(ZhuqueDock));
+    dock.place(DockStar.workspace, DockPlacement.leading);
+    dock.place(DockStar.browser, DockPlacement.trailing);
+    dock.place(DockStar.git, DockPlacement.below, target: DockStar.workspace);
+    dock.place(DockStar.terminal, DockPlacement.below, target: DockStar.chat);
+    dock.place(
+      DockStar.diagnostics,
+      DockPlacement.below,
+      target: DockStar.browser,
+    );
     await tester.pumpAndSettle();
     final rects = <Rect>[];
     for (final name in [
@@ -224,13 +400,13 @@ void main() {
     ]) {
       final rect = tester.getRect(_pane(name));
       expect(rect.width, greaterThanOrEqualTo(name == 'chat' ? 360 : 280));
-      expect(rect.height, greaterThanOrEqualTo(288));
+      expect(rect.height, greaterThanOrEqualTo(208));
       for (final other in rects) {
         expect(rect.overlaps(other), isFalse);
       }
       rects.add(rect);
     }
-    await tester.drag(_by('dock-grip-vertical-0'), const Offset(0, 120));
+    await tester.drag(_by('dock-grip-vertical-2'), const Offset(0, 120));
     await tester.pumpAndSettle();
     expect(
       tester.getSize(_pane('workspace')).height,
@@ -240,7 +416,11 @@ void main() {
   });
 
   testWidgets('each pane has its own scroll position', (tester) async {
-    await _mount(tester, const Size(1600, 1000));
+    await _mount(
+      tester,
+      const Size(1600, 1000),
+      pins: const [DockStar.workspace],
+    );
     final first = tester.getTopLeft(find.text('chat-1'));
     await tester.drag(_by('scroll-workspace'), const Offset(0, -280));
     await tester.pumpAndSettle();

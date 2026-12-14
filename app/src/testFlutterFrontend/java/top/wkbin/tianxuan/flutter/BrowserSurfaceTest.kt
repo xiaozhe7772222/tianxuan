@@ -27,7 +27,7 @@ import top.wkbin.tianxuan.runtime.browser.engine.WebViewTabPool
 
 /** Production engine + pool + PlatformView with shadowed Android WebView. No external loading. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], manifest = Config.NONE, shadows = [BrowserSurfaceTest.LoadedWebView::class])
+@Config(sdk = [34], application = android.app.Application::class, manifest = Config.NONE, shadows = [BrowserSurfaceTest.LoadedWebView::class])
 class BrowserSurfaceTest {
     @Implements(WebView::class)
     class LoadedWebView : ShadowWebView() {

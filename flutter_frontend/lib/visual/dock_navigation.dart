@@ -139,71 +139,262 @@ class _DockHeader extends StatelessWidget {
   }
 }
 
-class _StarRail extends StatelessWidget {
-  const _StarRail({
-    required this.labels,
-    required this.toggle,
-    required this.selected,
-    required this.panes,
-    required this.onOpen,
-  });
-  final bool labels;
-  final VoidCallback toggle;
-  final DockStar selected;
-  final Map<DockStar, Widget> panes;
-  final ValueChanged<DockStar> onOpen;
+class _ActivityStrip extends StatelessWidget {
+  const _ActivityStrip({required this.dock});
+  final ZhuqueDockState dock;
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      key: const ValueKey('dock-rail'),
+      color: colors.surfaceContainerLow.withValues(alpha: .76),
+      child: SingleChildScrollView(
+        primary: false,
+        child: Column(
+          children: [
+            const SizedBox(
+              height: 54,
+              child: Center(child: ZhuqueMark(size: 32)),
+            ),
+            const SizedBox(height: 8),
+            for (final star in _seven)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: _tool(context, star, colors),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _tool(BuildContext context, DockStar star, ColorScheme colors) {
+    final active = dock._selected == star;
+    final available = dock.widget.panes.containsKey(star);
+    final icon = IconButton(
+      key: ValueKey('dock-tab-${star.name}'),
+      tooltip: available ? star.description : '${star.description}，未接',
+      isSelected: active,
+      onPressed: available ? () => dock.open(star) : null,
+      style: IconButton.styleFrom(
+        minimumSize: const Size.square(48),
+        fixedSize: const Size.square(48),
+        foregroundColor: active ? colors.primary : colors.onSurfaceVariant,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+      icon: Icon(star.icon, size: 21),
+    );
+    final tile = Stack(
+      alignment: AlignmentDirectional.centerStart,
+      children: [
+        icon,
+        if (active)
+          IgnorePointer(
+            child: Container(
+              width: 3,
+              height: 20,
+              decoration: BoxDecoration(
+                color: colors.primary,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+      ],
+    );
+    if (!available) return tile;
+    // Let touch long-press start the drag; a competing IconButton tooltip
+    // otherwise wins the gesture. Hover and accessibility labels remain.
+    return TooltipTheme(
+      data: TooltipTheme.of(context)
+          .copyWith(triggerMode: TooltipTriggerMode.manual),
+      child: _Lift(dock: dock, star: star, hold: true, child: tile),
+    );
+  }
+}
+
+class _ProjectShelf extends StatelessWidget {
+  const _ProjectShelf({required this.dock});
+  final ZhuqueDockState dock;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final title = dock.widget.title?.trim();
+    final active = dock._selected == DockStar.workspace;
     return Material(
-      key: const ValueKey('dock-rail'),
-      color: theme.colorScheme.surfaceContainerLowest.withValues(alpha: .58),
-      child: SingleChildScrollView(
-        primary: false,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Column(
-          children: [
-            SizedBox(
-              height: 64,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const ZhuqueMark(size: 36),
-                  if (labels) ...[
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        '天玄',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          letterSpacing: 3,
-                          fontWeight: FontWeight.w700,
+      key: const ValueKey('dock-shelf'),
+      color: colors.surfaceContainerLow,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: BorderDirectional(
+            end: BorderSide(color: colors.outlineVariant),
+          ),
+        ),
+        child: LayoutBuilder(
+          builder: (context, box) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (box.maxHeight >= 160 &&
+                  dock.widget.panes.containsKey(DockStar.workspace))
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 12, 10, 8),
+                  child: Material(
+                    color: active
+                        ? colors.surfaceContainerHighest
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    child: InkWell(
+                      key: const ValueKey('dock-current-project'),
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () =>
+                          dock.place(DockStar.workspace, DockPlacement.stage),
+                      child: SizedBox(
+                        height: 48,
+                        child: Row(
+                          children: [
+                            const SizedBox(width: 12),
+                            Icon(
+                              Icons.folder_open_outlined,
+                              color: colors.primary,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                title == null || title.isEmpty ? '我的项目' : title,
+                                style: theme.textTheme.titleSmall,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              size: 17,
+                              color: colors.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 8),
+                          ],
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  ],
-                ],
-              ),
-            ),
-            IconButton(
-              key: const ValueKey('dock-fold'),
-              tooltip: labels ? '收起星轨' : '展开星轨',
-              icon: Icon(labels ? Icons.menu_open_rounded : Icons.menu_rounded),
-              onPressed: toggle,
-            ),
-            const SizedBox(height: 12),
-            for (final star in _seven)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: _StarTab(
-                  star: star,
-                  selected: selected == star,
-                  showNames: labels,
-                  onTap: panes.containsKey(star) ? () => onOpen(star) : null,
+                  ),
+                ),
+              if (box.maxHeight >= 180)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 10, 12, 2),
+                  child: Text(
+                    '会话',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              Expanded(
+                key: const ValueKey('dock-sessions'),
+                child: dock.widget.sessionRailBuilder!(
+                  () => dock.place(DockStar.chat, DockPlacement.stage),
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DesktopHeader extends StatelessWidget {
+  const _DesktopHeader({required this.dock, required this.canFold});
+  final ZhuqueDockState dock;
+  final bool canFold;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final selected = dock._selected;
+    final hasTerminal = dock.widget.panes.containsKey(DockStar.terminal);
+    final terminal = dock._root.leaves.contains(DockStar.terminal);
+    return Material(
+      color: colors.surfaceContainerLow.withValues(alpha: .66),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: colors.outlineVariant)),
+        ),
+        child: Row(
+          children: [
+            if (canFold)
+              IconButton(
+                key: const ValueKey('dock-fold'),
+                tooltip: dock._folded ? '展开项目与会话' : '收起项目与会话',
+                icon: Icon(
+                  dock._folded ? Icons.menu_rounded : Icons.menu_open_rounded,
+                  size: 20,
+                ),
+                onPressed: dock._toggleShelf,
+              )
+            else
+              const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                '天玄',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 2),
+              ),
+            ),
+            if (dock.widget.onTitleTap != null)
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 180),
+                child: TextButton.icon(
+                  key: const ValueKey('dock-project'),
+                  onPressed: dock.widget.onTitleTap,
+                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                  label: Text(
+                    dock.widget.titleActionLabel ?? '原工作台',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            if (hasTerminal && dock._main != DockStar.terminal)
+              IconButton(
+                key: const ValueKey('dock-terminal'),
+                tooltip: terminal ? '收起终端' : '在下方打开终端',
+                isSelected: terminal,
+                icon: Icon(
+                  Icons.terminal_rounded,
+                  size: 20,
+                  color: terminal ? colors.primary : null,
+                ),
+                onPressed: () => terminal
+                    ? dock._dismiss(DockStar.terminal)
+                    : dock.place(DockStar.terminal, DockPlacement.below),
+              ),
+            IconButton(
+              key: const ValueKey('dock-capsule'),
+              tooltip: '打开工具或调整布局',
+              icon: const Icon(Icons.dashboard_customize_outlined, size: 20),
+              onPressed: () => dock._sheet(true),
+            ),
+            if (dock.widget.panes.containsKey(DockStar.diagnostics))
+              IconButton(
+                key: const ValueKey('dock-diagnostics'),
+                tooltip: DockStar.diagnostics.description,
+                icon: Icon(
+                  Icons.hub_outlined,
+                  size: 20,
+                  color: selected == DockStar.diagnostics
+                      ? colors.primary
+                      : null,
+                ),
+                onPressed: () => dock.open(DockStar.diagnostics),
+              ),
+            const SizedBox(width: 8),
           ],
         ),
       ),
@@ -262,13 +453,11 @@ class _StarTab extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.bottom = false,
-    this.showNames = false,
   });
   final DockStar star;
   final bool selected;
   final VoidCallback? onTap;
   final bool bottom;
-  final bool showNames;
 
   @override
   Widget build(BuildContext context) {
@@ -313,58 +502,24 @@ class _StarTab extends StatelessWidget {
                     minHeight: bottom ? 68 : 56,
                     minWidth: 48,
                   ),
-                  child: showNames
-                      ? Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (bottom) const SizedBox(height: 6),
+                      icon,
+                      if (bottom) ...[
+                        const SizedBox(height: 3),
+                        Flexible(
+                          child: Text(
+                            star.compact,
+                            style: small,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          child: Row(
-                            children: [
-                              icon,
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      star.label,
-                                      style: theme.textTheme.titleSmall
-                                          ?.copyWith(color: foreground),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    Text(
-                                      star.star,
-                                      style: small,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            if (bottom) const SizedBox(height: 6),
-                            icon,
-                            if (bottom) ...[
-                              const SizedBox(height: 3),
-                              Flexible(
-                                child: Text(
-                                  star.compact,
-                                  style: small,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ],
                         ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
             ),

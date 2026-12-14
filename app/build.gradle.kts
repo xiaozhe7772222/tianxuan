@@ -151,10 +151,11 @@ extensions.configure<ApplicationExtension> {
 
     if (tianXuanFlutterFrontend) {
         sourceSets.getByName("debug").apply {
-            java.srcDir("src/flutterFrontend/java")
+            // AGP 9 built-in Kotlin does not compile .kt files from custom Java source directories.
+            kotlin.srcDir("src/flutterFrontend/java")
             manifest.srcFile("src/flutterFrontend/AndroidManifest.xml")
         }
-        sourceSets.getByName("testDebug").java.srcDir("src/testFlutterFrontend/java")
+        sourceSets.getByName("testDebug").kotlin.srcDir("src/testFlutterFrontend/java")
     }
 
     buildTypes {

@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <application>
+        <!-- Exclude debug-only tooling entry points from the installable Flutter preview. -->
+        <activity android:name="androidx.activity.ComponentActivity" tools:node="remove" />
+        <activity android:name="androidx.compose.ui.tooling.PreviewActivity" tools:node="remove" />
         <activity android:name=".MainActivity" android:exported="false"
             android:launchMode="singleTask" android:theme="@style/tianxuan_theme"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|fontScale|density|keyboardHidden|navigation"

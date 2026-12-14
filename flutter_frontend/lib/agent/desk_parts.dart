@@ -131,6 +131,7 @@ class IndexPane<T extends DeskItem> extends StatelessWidget {
     required this.icon,
     required this.caption,
     required this.onSelect,
+    this.externalCatalog = false,
     this.trailing,
     super.key,
   });
@@ -140,6 +141,7 @@ class IndexPane<T extends DeskItem> extends StatelessWidget {
   final IconData Function(T) icon;
   final String Function(T) caption;
   final Future<bool> Function(String) onSelect;
+  final bool externalCatalog;
   final Widget? trailing;
 
   Future<void> _select(BuildContext context, T row) async {
@@ -160,7 +162,7 @@ class IndexPane<T extends DeskItem> extends StatelessWidget {
           heightFactor: .88,
           child: SafeArea(
             top: false,
-            child: _Catalog(
+            child: DeskCatalog(
               index: index,
               noun: noun,
               icon: icon,
@@ -182,15 +184,15 @@ class IndexPane<T extends DeskItem> extends StatelessWidget {
     }
     return LayoutBuilder(
       builder: (context, size) {
-        final wide = size.maxWidth >= 740;
+        final wide = size.maxWidth >= 740 || externalCatalog;
         final theme = Theme.of(context);
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (wide) ...[
+            if (wide && !externalCatalog) ...[
               SizedBox(
                 width: 252,
-                child: _Catalog(
+                child: DeskCatalog(
                   index: index,
                   noun: noun,
                   icon: icon,
@@ -201,6 +203,7 @@ class IndexPane<T extends DeskItem> extends StatelessWidget {
               const VerticalDivider(width: 1),
             ],
             Expanded(
+              key: const ValueKey('desk-index-detail'),
               child: Column(
                 children: [
                   if (size.maxHeight >= 109)
@@ -271,13 +274,14 @@ class IndexPane<T extends DeskItem> extends StatelessWidget {
   }
 }
 
-class _Catalog<T extends DeskItem> extends StatefulWidget {
-  const _Catalog({
+class DeskCatalog<T extends DeskItem> extends StatefulWidget {
+  const DeskCatalog({
     required this.index,
     required this.noun,
     required this.icon,
     required this.caption,
     required this.onSelect,
+    super.key,
   });
   final DeskSelection<T> index;
   final String noun;
@@ -285,10 +289,10 @@ class _Catalog<T extends DeskItem> extends StatefulWidget {
   final String Function(T) caption;
   final ValueChanged<T> onSelect;
   @override
-  State<_Catalog<T>> createState() => _CatalogState<T>();
+  State<DeskCatalog<T>> createState() => _CatalogState<T>();
 }
 
-class _CatalogState<T extends DeskItem> extends State<_Catalog<T>> {
+class _CatalogState<T extends DeskItem> extends State<DeskCatalog<T>> {
   String _filter = '';
 
   @override

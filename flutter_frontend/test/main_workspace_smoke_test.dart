@@ -254,6 +254,28 @@ void main() {
         );
         expect(control().text, _draft);
         expect(native.file.readAsStringSync(), '这是原文');
+        if (size.width > size.height) {
+          final sameEditor = control();
+          sameEditor.selection = const TextSelection(
+            baseOffset: 1,
+            extentOffset: 4,
+          );
+          final value = sameEditor.value;
+          final rect = t.getRect(_id('dock-pane-workspace'));
+          await _tap(t, _id('dock-solo-workspace'));
+          expect(t.getRect(_id('dock-pane-workspace')), Offset.zero & size);
+          await _tap(t, _id('dock-pair-workspace'));
+          await _tap(t, _id('dock-add-chat'));
+          expect(_id('dock-pane-chat'), findsOneWidget);
+          expect(control(), same(sameEditor));
+          expect(control().value, value);
+          await _tap(t, _id('dock-solo-workspace'));
+          expect(t.getRect(_id('dock-pane-workspace')), rect);
+          expect(_id('dock-pane-chat'), findsNothing);
+          expect(control(), same(sameEditor));
+          expect(control().value, value);
+          expect(native.requests.map((c) => c.method), ['select', 'open']);
+        }
         await _tap(t, find.byTooltip('保存到原文件'));
         expect(native.file.readAsStringSync(), _draft);
         expect(native.requests.map((c) => c.method), [
