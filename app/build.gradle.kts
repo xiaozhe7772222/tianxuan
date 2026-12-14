@@ -3,6 +3,9 @@ import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import java.io.FileInputStream
 import java.security.MessageDigest
 import java.util.Properties
+import java.util.zip.ZipFile
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
 import org.gradle.kotlin.dsl.configure
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -70,6 +73,11 @@ check(!tianXuanDevBuild || !tianXuanWorkbenchPreview) {
 val tianXuanFlutterFrontend = providers.gradleProperty("tianxuan.flutterFrontend").orNull == "true"
 check(!tianXuanFlutterFrontend || (tianXuanWorkbenchPreview && !tianXuanDevBuild)) {
     "The Flutter front-end is only available in its side-by-side preview."
+}
+
+val tianXuanFlutterLite = providers.gradleProperty("tianxuan.flutterLite").orNull == "true"
+check(!tianXuanFlutterLite || tianXuanFlutterFrontend) {
+    "Flutter Lite requires the side-by-side Flutter preview."
 }
 
 plugins {
@@ -165,8 +173,9 @@ extensions.configure<ApplicationExtension> {
             // TianXuanDev 预览包（top.wkbin.tianxuan.dev）不再叠加额外后缀，版本后缀为 -dev。
             when {
                 tianXuanFlutterFrontend -> {
-                    applicationIdSuffix = ".flutterpreview"
-                    manifestPlaceholders["appLabel"] = "天玄 · 朱雀预览"
+                    applicationIdSuffix = if (tianXuanFlutterLite) ".flutterpreview.lite" else ".flutterpreview"
+                    manifestPlaceholders["appLabel"] =
+                        if (tianXuanFlutterLite) "天玄 · 朱雀轻量预览" else "天玄 · 朱雀预览"
                     versionNameSuffix = "-flutterpreview"
                 }
                 tianXuanWorkbenchPreview -> {
@@ -180,7 +189,7 @@ extensions.configure<ApplicationExtension> {
                     versionNameSuffix = "-debug"
                 }
             }
-            if (signingConfigured) {
+            if (signingConfigured && !tianXuanFlutterLite) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
@@ -239,9 +248,41 @@ extensions.configure<ApplicationExtension> {
     }
 }
 
+// Generate just the Lite ARM64 engine from the same Flutter Maven dependency as the AAR.
+// MERGED_NATIVE_LIBS is read-only in AGP 9.4; do not mutate its outputs or the Gradle cache.
+abstract class StripFlutterEngine @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NONE)
+    abstract val engineJar: ConfigurableFileCollection
+
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
+    abstract val llvmStrip: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val jni: DirectoryProperty
+
+    @TaskAction
+    fun strip() {
+        val entry = "arm64-v8a/libflutter.so"
+        val original = temporaryDir.resolve("libflutter.so")
+        ZipFile(engineJar.singleFile).use { jar ->
+            val lib = checkNotNull(jar.getEntry("lib/$entry")) { "Missing Flutter ARM64 engine" }
+            jar.getInputStream(lib).use { input ->
+                original.outputStream().use { output -> input.copyTo(output) }
+            }
+        }
+        val target = jni.file(entry).get().asFile
+        target.parentFile.mkdirs()
+        exec.exec { commandLine(llvmStrip.get().asFile, "--strip-unneeded", "-o", target, original) }
+        check(target.length() in 1L until original.length()) { "Flutter engine did not shrink" }
+    }
+}
+
+val flutterAar = "top.wkbin.tianxuan.flutterfront:flutter_release:1.0"
 dependencies {
     if (tianXuanFlutterFrontend) {
-        add("debugImplementation", "top.wkbin.tianxuan.flutterfront:flutter_release:1.0")
+        debugImplementation(flutterAar) {
+            if (tianXuanFlutterLite) exclude(group = "io.flutter", module = "arm64_v8a_release")
+        }
         add("debugImplementation", project(":runtime:browser"))
     }
     // Baseline Profile 运行时安装器：首帧前将打包进 APK 的 profile 提交给 ART 预编译。
@@ -383,6 +424,25 @@ tasks.configureEach {
 }
 
 extensions.configure<ApplicationAndroidComponentsExtension> {
+    if (tianXuanFlutterLite) {
+        // Resolve the engine version from the AAR's own POM, never from an independent version pin.
+        val flutter = configurations.detachedConfiguration(dependencies.create(flutterAar))
+        flutter.exclude(group = "io.flutter", module = "flutter_embedding_release")
+        val engine = flutter.incoming.artifactView {
+            componentFilter {
+                it is org.gradle.api.artifacts.component.ModuleComponentIdentifier &&
+                    it.group == "io.flutter" && it.module == "arm64_v8a_release"
+            }
+        }
+        val stripPath = providers.gradleProperty("tianxuan.llvmStrip")
+        val strip = tasks.register<StripFlutterEngine>("stripLiteFlutterEngine") {
+            engineJar.from(engine.files)
+            llvmStrip.fileProvider(stripPath.map { File(it) })
+        }
+        onVariants(selector().withBuildType("debug")) { variant ->
+            checkNotNull(variant.sources.jniLibs).addGeneratedSourceDirectory(strip, StripFlutterEngine::jni)
+        }
+    }
     onVariants { variant ->
         val buildAppName = "tianxuan-v${appVersionName}-${variant.name}.apk"
         variant.outputs.forEach { output ->
