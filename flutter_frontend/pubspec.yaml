@@ -1,0 +1,18 @@
+name: tianxuan_flutter_frontend
+description: Flutter presentation layer for the existing TianXuan Android engine.
+version: 1.0.0+1
+publish_to: none
+environment:
+  sdk: '>=3.14.3 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  module:
+    androidX: true
+    androidPackage: top.wkbin.tianxuan.flutterfront
+    iosBundleIdentifier: top.wkbin.tianxuan.flutterfront

@@ -53,7 +53,7 @@
       "path": "app",
       "requires": [
         "baselineprofile", "core.common", "core.model", "core.database", "core.network",
-        "core.security", "core.datastore", "runtime", "project-template", "tools", "harness",
+        "core.security", "core.datastore", "runtime", "runtime.browser", "project-template", "tools", "harness",
         "feature.components", "feature.chat", "feature.workspace", "feature.workflow",
         "feature.navigation", "feature.custom_iteration", "feature.onboarding",
         "feature.theme", "feature.git"

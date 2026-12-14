@@ -37,6 +37,16 @@ dependencyResolutionManagement {
         providers.gradleProperty("useOfficialRepos").orNull == "true" ||
         System.getenv("USE_OFFICIAL_REPOS") == "true"
     repositories {
+        if (providers.gradleProperty("tianxuan.flutterFrontend").orNull == "true") {
+            maven {
+                url = uri(rootDir.resolve("flutter_frontend/build/host/outputs/repo"))
+                content { includeGroup("top.wkbin.tianxuan.flutterfront") }
+            }
+            maven {
+                url = uri("https://storage.googleapis.com/download.flutter.io")
+                content { includeGroup("io.flutter") }
+            }
+        }
         // 本地仓库：托管第三方预编译 AAR（如 Termux terminal-emulator / terminal-view），
         // 避免 AGP 在 library 模块直接依赖本地 files(*.aar) 触发 hasLocalAarDeps 构建异常
         maven {

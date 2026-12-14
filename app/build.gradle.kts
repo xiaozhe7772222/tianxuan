@@ -67,6 +67,11 @@ check(!tianXuanDevBuild || !tianXuanWorkbenchPreview) {
     "The regular dev preview and workbench side-by-side preview are mutually exclusive."
 }
 
+val tianXuanFlutterFrontend = providers.gradleProperty("tianxuan.flutterFrontend").orNull == "true"
+check(!tianXuanFlutterFrontend || (tianXuanWorkbenchPreview && !tianXuanDevBuild)) {
+    "The Flutter front-end is only available in its side-by-side preview."
+}
+
 plugins {
     alias(libs.plugins.tianxuan.android.application)
     alias(libs.plugins.tianxuan.android.application.compose)
@@ -144,12 +149,25 @@ extensions.configure<ApplicationExtension> {
         }
     }
 
+    if (tianXuanFlutterFrontend) {
+        sourceSets.getByName("debug").apply {
+            java.srcDir("src/flutterFrontend/java")
+            manifest.srcFile("src/flutterFrontend/AndroidManifest.xml")
+        }
+        sourceSets.getByName("testDebug").java.srcDir("src/testFlutterFrontend/java")
+    }
+
     buildTypes {
         debug {
             // TianXuanDev 双包构建：包名与应用名已在 defaultConfig 按 tianXuanDevBuild 分流，
             // 此处只控制后缀——本地调试包保持 top.wkbin.tianxuan.debug/-debug，
             // TianXuanDev 预览包（top.wkbin.tianxuan.dev）不再叠加额外后缀，版本后缀为 -dev。
             when {
+                tianXuanFlutterFrontend -> {
+                    applicationIdSuffix = ".flutterpreview"
+                    manifestPlaceholders["appLabel"] = "天玄 · 朱雀预览"
+                    versionNameSuffix = "-flutterpreview"
+                }
                 tianXuanWorkbenchPreview -> {
                     applicationIdSuffix = ".workbench"
                     manifestPlaceholders["appLabel"] = "天玄 工作台预览"
@@ -221,6 +239,10 @@ extensions.configure<ApplicationExtension> {
 }
 
 dependencies {
+    if (tianXuanFlutterFrontend) {
+        add("debugImplementation", "top.wkbin.tianxuan.flutterfront:flutter_release:1.0")
+        add("debugImplementation", project(":runtime:browser"))
+    }
     // Baseline Profile 运行时安装器：首帧前将打包进 APK 的 profile 提交给 ART 预编译。
     implementation(libs.androidx.profileinstaller)
     // 生成者模块：generateBaselineProfile 时由此拉起 macrobenchmark 采集
