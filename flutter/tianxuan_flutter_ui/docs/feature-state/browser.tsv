@@ -1,0 +1,197 @@
+file	line	column	kind	owner	name	mode	explicit_type	binding	state_calls
+006	8	5	top	-	featureBrowserModule	val	-	=	viewModel
+007	26	5	function-input	BrowserActionCard	title	-	String	-	-
+007	27	5	function-input	BrowserActionCard	subtitle	-	String	-	-
+007	28	5	function-input	BrowserActionCard	imageRef	-	ToolImageRef?	-	-
+007	29	5	function-input	BrowserActionCard	modifier	-	Modifier	default	-
+007	31	9	local	BrowserActionCard	ctx	val	-	=	-
+007	32	9	local	BrowserActionCard	model	val	-	=	remember
+008	60	5	function-input	BrowserScreen	onBack	-	() -> Unit	-	-
+008	61	5	function-input	BrowserScreen	viewModel	-	BrowserViewModel	default	koinViewModel
+008	63	9	local	BrowserScreen	state	val	-	by	collectAsStateWithLifecycle
+008	88	5	function-input	BrowserPane	viewModel	-	BrowserViewModel	-	-
+008	89	5	function-input	BrowserPane	modifier	-	Modifier	default	-
+008	90	5	function-input	BrowserPane	onExit	-	(() -> Unit)?	default	-
+008	92	9	local	BrowserPane	state	val	-	by	collectAsStateWithLifecycle
+008	93	9	local	BrowserPane	networkRequests	val	-	by	collectAsStateWithLifecycle
+008	94	9	local	BrowserPane	networkSheetVisible	val	-	by	collectAsStateWithLifecycle
+008	95	9	local	BrowserPane	networkDetail	val	-	by	collectAsStateWithLifecycle
+008	96	9	local	BrowserPane	debugPaused	val	-	by	collectAsStateWithLifecycle
+008	97	9	local	BrowserPane	snackbarHostState	val	-	=	remember
+008	103	9	local	BrowserPane	toolMessage	val	-	=	-
+008	124	36	lambda	BrowserPane	tab	-	-	-	-
+008	126	54	lambda	BrowserPane	webView	-	-	-	-
+008	138	32	lambda	BrowserPane	paused	-	-	-	-
+008	149	40	lambda	BrowserPane	sheet	-	-	-	-
+008	184	5	function-input	BrowserStatusBar	coBrowsingEnabled	-	Boolean	-	-
+008	185	5	function-input	BrowserStatusBar	onCoBrowsingToggle	-	() -> Unit	-	-
+008	186	5	function-input	BrowserStatusBar	tabs	-	List<BrowserTabUi>	-	-
+008	187	5	function-input	BrowserStatusBar	onSelect	-	(String) -> Unit	-	-
+008	188	5	function-input	BrowserStatusBar	onClose	-	(String) -> Unit	-	-
+008	189	5	function-input	BrowserStatusBar	onShowSnapshot	-	() -> Unit	-	-
+008	190	5	function-input	BrowserStatusBar	onShowNetwork	-	() -> Unit	-	-
+008	191	5	function-input	BrowserStatusBar	networkCount	-	Int	-	-
+008	192	5	function-input	BrowserStatusBar	onExit	-	(() -> Unit)?	default	-
+008	207	17	local	BrowserStatusBar	coTint	val	-	=	-
+008	241	32	lambda	BrowserStatusBar	tab	-	-	-	-
+008	267	5	function-input	BrowserTabChip	tab	-	BrowserTabUi	-	-
+008	268	5	function-input	BrowserTabChip	onSelect	-	() -> Unit	-	-
+008	269	5	function-input	BrowserTabChip	onClose	-	() -> Unit	-	-
+008	271	9	local	BrowserTabChip	tint	val	-	=	-
+008	318	5	function-input	DebugPausedBanner	paused	-	top.wkbin.tianxuan.runtime.browser.cdp.DebugPausedState	-	-
+008	319	5	function-input	DebugPausedBanner	onResume	-	() -> Unit	-	-
+008	320	5	function-input	DebugPausedBanner	modifier	-	Modifier	default	-
+008	322	9	local	DebugPausedBanner	frame	val	-	=	-
+008	323	9	local	DebugPausedBanner	location	val	-	=	-
+008	380	5	function-input	BrowserStatusItem	icon	-	RuntimeIconName	-	-
+008	381	5	function-input	BrowserStatusItem	label	-	String	-	-
+008	382	5	function-input	BrowserStatusItem	tint	-	Color	-	-
+008	383	5	function-input	BrowserStatusItem	onClick	-	() -> Unit	-	-
+008	384	5	function-input	BrowserStatusItem	highlight	-	Boolean	default	-
+008	421	5	function-input	BrowserUrlBar	urlInput	-	String	-	-
+008	422	5	function-input	BrowserUrlBar	onUrlChange	-	(String) -> Unit	-	-
+008	423	5	function-input	BrowserUrlBar	onNavigate	-	() -> Unit	-	-
+008	424	5	function-input	BrowserUrlBar	onBack	-	() -> Unit	-	-
+008	425	5	function-input	BrowserUrlBar	onForward	-	() -> Unit	-	-
+008	426	5	function-input	BrowserUrlBar	onRefresh	-	() -> Unit	-	-
+008	427	5	function-input	BrowserUrlBar	canGoBack	-	Boolean	-	-
+008	428	5	function-input	BrowserUrlBar	canGoForward	-	Boolean	-	-
+008	430	9	local	BrowserUrlBar	input	var	-	by	remember,mutableStateOf
+008	477	43	lambda	BrowserUrlBar	inner	-	-	-	-
+009	31	9	constructor-property	BrowserViewModel	registry	val	BrowserRegistry	-	-
+009	32	9	constructor-property	BrowserViewModel	eventBus	val	BrowserEventBus	-	-
+009	33	17	constructor-property	BrowserViewModel	browserPreferences	val	BrowserPreferences	-	-
+009	36	17	member	BrowserViewModel	_urlInput	val	-	=	MutableStateFlow
+009	37	17	member	BrowserViewModel	_coBrowsingEnabled	val	-	=	MutableStateFlow
+009	38	17	member	BrowserViewModel	_toolMessage	val	-	=	MutableStateFlow
+009	39	17	member	BrowserViewModel	_snapshotSheet	val	-	=	MutableStateFlow
+009	40	17	member	BrowserViewModel	_tabs	val	-	=	MutableStateFlow
+009	41	17	member	BrowserViewModel	_canGoBack	val	-	=	MutableStateFlow
+009	42	17	member	BrowserViewModel	_canGoForward	val	-	=	MutableStateFlow
+009	45	17	member	BrowserViewModel	_activityTick	val	-	=	MutableStateFlow
+009	47	17	member	BrowserViewModel	_paneVisible	val	-	=	MutableStateFlow
+009	49	17	member	BrowserViewModel	coreState	val	-	=	-
+009	55	9	lambda	BrowserViewModel	snapEvent	-	-	-	-
+009	55	20	lambda	BrowserViewModel	url	-	-	-	-
+009	55	25	lambda	BrowserViewModel	title	-	-	-	-
+009	55	32	lambda	BrowserViewModel	descriptors	-	-	-	-
+009	55	45	lambda	BrowserViewModel	activeTab	-	-	-	-
+009	59	17	member	BrowserViewModel	panelState	val	-	=	-
+009	65	9	lambda	BrowserViewModel	urlInput	-	-	-	-
+009	65	19	lambda	BrowserViewModel	coBrowsing	-	-	-	-
+009	65	31	lambda	BrowserViewModel	toolMessage	-	-	-	-
+009	65	44	lambda	BrowserViewModel	snapshotSheet	-	-	-	-
+009	65	59	lambda	BrowserViewModel	tabs	-	-	-	-
+009	69	9	member	BrowserViewModel	uiState	val	StateFlow<BrowserUiState>	=	stateIn
+009	75	9	lambda	BrowserViewModel	core	-	-	-	-
+009	75	15	lambda	BrowserViewModel	panel	-	-	-	-
+009	75	22	lambda	BrowserViewModel	canGoBack	-	-	-	-
+009	75	33	lambda	BrowserViewModel	canGoForward	-	-	-	-
+009	75	47	lambda	BrowserViewModel	activityTick	-	-	-	-
+009	96	9	member	BrowserViewModel	network	val	StateFlow<List<CapturedRequest>>	=	stateIn
+009	101	9	member	BrowserViewModel	hookHits	val	StateFlow<List<HookHitRecord>>	=	-
+009	104	9	member	BrowserViewModel	debugPaused	val	StateFlow<DebugPausedState?>	=	stateIn
+009	107	9	lambda	BrowserViewModel	_	-	-	-	-
+009	107	12	lambda	BrowserViewModel	tab	-	-	-	-
+009	110	17	member	BrowserViewModel	_networkSheetVisible	val	-	=	MutableStateFlow
+009	111	9	member	BrowserViewModel	networkSheetVisible	val	StateFlow<Boolean>	=	asStateFlow
+009	113	17	member	BrowserViewModel	_networkDetail	val	-	=	MutableStateFlow
+009	114	9	member	BrowserViewModel	networkDetail	val	StateFlow<String?>	=	asStateFlow
+009	124	27	function-input	BrowserViewModel.loadNetworkDetail	id	-	String	-	-
+009	140	31	function-input	BrowserViewModel.dedupeNetwork	all	-	List<CapturedRequest>	-	-
+009	141	13	local	BrowserViewModel.dedupeNetwork	jsEntries	val	-	=	-
+009	143	32	lambda	BrowserViewModel.dedupeNetwork	native	-	-	-	-
+009	153	36	lambda	BrowserViewModel	loadedUrl	-	-	-	-
+009	169	17	local	BrowserViewModel	lastUrl	var	-	=	-
+009	170	36	lambda	BrowserViewModel	url	-	-	-	-
+009	178	42	lambda	BrowserViewModel	tab	-	-	-	-
+009	185	44	lambda	BrowserViewModel	descriptors	-	-	-	-
+009	195	17	local	BrowserViewModel	tick	var	-	=	-
+009	208	23	function-input	BrowserViewModel.onPaneVisible	visible	-	Boolean	-	-
+009	213	27	function-input	BrowserViewModel.onUrlInputChanged	value	-	String	-	-
+009	216	13	local	BrowserViewModel.onNavigate	raw	val	-	=	-
+009	218	13	local	BrowserViewModel.onNavigate	target	val	-	=	-
+009	224	21	local	BrowserViewModel.onNavigate	engine	val	-	=	-
+009	225	21	local	BrowserViewModel.onNavigate	active	val	-	=	-
+009	239	16	function-input	BrowserViewModel.onBack	onExhausted	-	(() -> Unit)?	default	-
+009	240	13	local	BrowserViewModel.onBack	engine	val	-	=	-
+009	241	13	local	BrowserViewModel.onBack	tab	val	-	=	-
+009	242	13	local	BrowserViewModel.onBack	moved	val	-	=	-
+009	256	13	local	BrowserViewModel.onForward	engine	val	-	=	-
+009	261	13	local	BrowserViewModel.onRefresh	engine	val	-	=	-
+009	265	28	function-input	BrowserViewModel.onCoBrowsingToggle	enabled	-	Boolean	-	-
+009	271	19	function-input	BrowserViewModel.selectTab	tabId	-	String	-	-
+009	272	13	local	BrowserViewModel.selectTab	engine	val	-	=	-
+009	276	21	lambda	BrowserViewModel.selectTab	token	-	-	-	-
+009	281	18	function-input	BrowserViewModel.closeTab	tabId	-	String	-	-
+009	282	13	local	BrowserViewModel.closeTab	engine	val	-	=	-
+009	283	13	local	BrowserViewModel.closeTab	tab	val	-	=	-
+009	295	13	local	BrowserViewModel.onOpenSnapshot	s	val	-	=	-
+009	306	17	local	BrowserViewModel.ensureActiveTab	engine	val	-	=	-
+009	314	13	local	BrowserViewModel.syncTabs	engine	val	-	=	-
+009	318	13	local	BrowserViewModel.syncTabs	tokens	val	-	=	-
+009	323	13	local	BrowserViewModel.refreshNavState	view	val	-	=	-
+009	328	51	function-input	BrowserViewModel.toTabUi	activeId	-	String?	-	-
+009	328	98	lambda	BrowserViewModel.toTabUi	token	-	-	-	-
+009	329	13	local	BrowserViewModel.toTabUi	liveUrl	val	-	=	-
+009	330	13	local	BrowserViewModel.toTabUi	liveTitle	val	-	=	-
+009	337	30	function-input	BrowserViewModel.normalizeUrl	value	-	String	-	-
+009	339	13	local	BrowserViewModel.normalizeUrl	schemeEnd	val	-	=	-
+009	341	13	local	BrowserViewModel.normalizeUrl	scheme	val	-	=	-
+009	347	9	constructor-property	BrowserCoreState	snapshot	val	PageSnapshot?	-	-
+009	348	9	constructor-property	BrowserCoreState	url	val	String	-	-
+009	349	9	constructor-property	BrowserCoreState	title	val	String	-	-
+009	350	9	constructor-property	BrowserCoreState	descriptors	val	List<BrowserDescriptor>	-	-
+009	351	9	constructor-property	BrowserCoreState	activeTab	val	BrowserSessionToken?	-	-
+009	355	9	constructor-property	BrowserPanelState	urlInput	val	String	-	-
+009	356	9	constructor-property	BrowserPanelState	coBrowsingEnabled	val	Boolean	-	-
+009	357	9	constructor-property	BrowserPanelState	toolMessage	val	String?	-	-
+009	358	9	constructor-property	BrowserPanelState	snapshotSheet	val	SnapshotSheetState?	-	-
+009	359	9	constructor-property	BrowserPanelState	tabs	val	List<BrowserTabUi>	-	-
+009	364	9	constructor-property	BrowserTabUi	tabId	val	String	-	-
+009	365	9	constructor-property	BrowserTabUi	title	val	String	-	-
+009	366	9	constructor-property	BrowserTabUi	url	val	String	-	-
+009	367	9	constructor-property	BrowserTabUi	active	val	Boolean	-	-
+009	371	9	constructor-property	BrowserUiState	url	val	String	-	-
+009	372	9	constructor-property	BrowserUiState	urlInput	val	String	-	-
+009	373	9	constructor-property	BrowserUiState	title	val	String	-	-
+009	374	9	constructor-property	BrowserUiState	descriptors	val	List<BrowserDescriptor>	-	-
+009	375	9	constructor-property	BrowserUiState	lastSnapshot	val	PageSnapshot?	-	-
+009	376	9	constructor-property	BrowserUiState	coBrowsingEnabled	val	Boolean	-	-
+009	377	9	constructor-property	BrowserUiState	toolMessage	val	String?	-	-
+009	378	9	constructor-property	BrowserUiState	snapshotSheet	val	SnapshotSheetState?	-	-
+009	379	9	constructor-property	BrowserUiState	activeTab	val	BrowserSessionToken?	-	-
+009	380	9	constructor-property	BrowserUiState	tabs	val	List<BrowserTabUi>	-	-
+009	381	9	constructor-property	BrowserUiState	canGoBack	val	Boolean	-	-
+009	382	9	constructor-property	BrowserUiState	canGoForward	val	Boolean	-	-
+009	384	9	constructor-property	BrowserUiState	activityTick	val	Long	default	-
+009	387	13	member	BrowserUiState.Companion	Empty	val	-	=	-
+010	46	5	function-input	NetworkTimelineSheet	requests	-	List<CapturedRequest>	-	-
+010	47	5	function-input	NetworkTimelineSheet	hookHits	-	List<HookHitRecord>	-	-
+010	48	5	function-input	NetworkTimelineSheet	detail	-	String?	-	-
+010	49	5	function-input	NetworkTimelineSheet	onLoadDetail	-	(String) -> Unit	-	-
+010	50	5	function-input	NetworkTimelineSheet	onDismiss	-	() -> Unit	-	-
+010	52	9	local	NetworkTimelineSheet	selectedTab	var	-	by	remember,mutableIntStateOf
+010	54	9	local	NetworkTimelineSheet	detailId	var	-	by	remember,mutableStateOf
+010	106	49	lambda	NetworkTimelineSheet	id	-	-	-	-
+010	126	25	function-input	RequestList	requests	-	List<CapturedRequest>	-	-
+010	126	58	function-input	RequestList	onClick	-	(String) -> Unit	-	-
+010	136	72	lambda	RequestList	req	-	-	-	-
+010	143	24	function-input	RequestRow	req	-	CapturedRequest	-	-
+010	143	46	function-input	RequestRow	onClick	-	() -> Unit	-	-
+010	205	31	function-input	NetworkDetailBody	detail	-	String?	-	-
+010	229	25	function-input	HookHitList	hits	-	List<HookHitRecord>	-	-
+010	239	88	lambda	HookHitList	hit	-	-	-	-
+010	293	25	function-input	methodColor	method	-	String	-	-
+010	294	9	local	methodColor	isDark	val	-	=	-
+010	304	24	function-input	statusText	req	-	CapturedRequest	-	-
+010	311	25	function-input	statusColor	req	-	CapturedRequest	-	-
+010	312	9	local	statusColor	isDark	val	-	=	-
+010	322	25	function-input	formatBytes	bytes	-	Long	-	-
+011	24	19	function-input	SnapshotSheet	state	-	SnapshotSheetState	-	-
+011	24	46	function-input	SnapshotSheet	onDismiss	-	() -> Unit	-	-
+011	54	79	lambda	SnapshotSheet	ref	-	-	-	-
+011	60	33	local	SnapshotSheet	parts	val	-	=	-
+012	6	9	constructor-property	SnapshotSheetState	url	val	String	-	-
+012	7	9	constructor-property	SnapshotSheetState	title	val	String	-	-
+012	8	9	constructor-property	SnapshotSheetState	snapshot	val	PageSnapshot	-	-

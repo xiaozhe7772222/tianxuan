@@ -1,0 +1,81 @@
+large	"完成：[助手生成了一张图片；图片二进制已从模型上下文中省略] 请继续"
+casefold	100	68,100
+casefold	97	65,97
+casefold	116	84,116
+casefold	58	58
+casefold	105	73,105,304,305
+casefold	109	77,109
+casefold	103	71,103
+casefold	101	69,101
+casefold	47	47
+casefold	60	60
+casefold	34	34
+casefold	98	66,98
+casefold	54	54
+casefold	52	52
+casefold	95	95
+casefold	106	74,106
+casefold	115	83,115,383
+casefold	111	79,111
+casefold	110	78,110
+text	["","",null,""]
+text	["  ","  ",null,"  "]
+text	["normal 🌙","normal 🌙","normal 🌙","normal 🌙"]
+text	["  before <think>a</think> after  ","  before <think>a</think> after  ","before  after","before  after"]
+text	["<think>hidden</think>","<think>hidden</think>",null,"<think>hidden</think>"]
+text	["<think>unfinished","<think>unfinished",null,"<think>unfinished"]
+text	["partial<think>x","partial<think>x","partial","partial"]
+text	["a<think>1</think>b<think>2</think> c","a<think>1</think>b<think>2</think> c","ab c","ab c"]
+text	["<think>data:image/xx</think> after","<think>[助手生成了一张图片；图片二进制已从模型上下文中省略] after","after","after"]
+text	["data:image/png;base64,AAAA","[助手生成了一张图片；图片二进制已从模型上下文中省略]","data:image/png;base64,AAAA","[助手生成了一张图片；图片二进制已从模型上下文中省略]"]
+text	["前缀 ![图](data:image/png;base64,QQ==) 后缀","前缀 [助手生成了一张图片；图片二进制已从模型上下文中省略] 后缀","前缀 ![图](data:image/png;base64,QQ==) 后缀","前缀 [助手生成了一张图片；图片二进制已从模型上下文中省略] 后缀"]
+text	["x<img src=\"DATA:IMAGE/png;base64,QQ==\">end","x[助手生成了一张图片；图片二进制已从模型上下文中省略]>end","x<img src=\"DATA:IMAGE/png;base64,QQ==\">end","x[助手生成了一张图片；图片二进制已从模型上下文中省略]>end"]
+text	["x<IMG src='data:image/webp;base64,QQ=='>end","x[助手生成了一张图片；图片二进制已从模型上下文中省略]>end","x<IMG src='data:image/webp;base64,QQ=='>end","x[助手生成了一张图片；图片二进制已从模型上下文中省略]>end"]
+text	["plain DATA:İMAGE/foo next","plain [助手生成了一张图片；图片二进制已从模型上下文中省略]next","plain DATA:İMAGE/foo next","plain [助手生成了一张图片；图片二进制已从模型上下文中省略]next"]
+text	["plain dAtA:ımAgE/x next","plain [助手生成了一张图片；图片二进制已从模型上下文中省略]next","plain dAtA:ımAgE/x next","plain [助手生成了一张图片；图片二进制已从模型上下文中省略]next"]
+text	["<ıMg data:image/x>end","[助手生成了一张图片；图片二进制已从模型上下文中省略]end","<ıMg data:image/x>end","[助手生成了一张图片；图片二进制已从模型上下文中省略]end"]
+text	["left![valid](first) mid![unclosed data:image/x)tail","left![valid](first) mid![unclosed [助手生成了一张图片；图片二进制已从模型上下文中省略]tail","left![valid](first) mid![unclosed data:image/x)tail","left![valid](first) mid![unclosed [助手生成了一张图片；图片二进制已从模型上下文中省略]tail"]
+text	["left<img ![alt](data:image/x)tail","left<img [助手生成了一张图片；图片二进制已从模型上下文中省略]tail","left<img ![alt](data:image/x)tail","left<img [助手生成了一张图片；图片二进制已从模型上下文中省略]tail"]
+text	["left![alt](<img src=\"data:image/x\">tail","left![alt]([助手生成了一张图片；图片二进制已从模型上下文中省略]>tail","left![alt](<img src=\"data:image/x\">tail","left![alt]([助手生成了一张图片；图片二进制已从模型上下文中省略]>tail"]
+text	["data:image/y)![alt](data:image/x)end","[助手生成了一张图片；图片二进制已从模型上下文中省略][助手生成了一张图片；图片二进制已从模型上下文中省略]end","data:image/y)![alt](data:image/x)end","[助手生成了一张图片；图片二进制已从模型上下文中省略][助手生成了一张图片；图片二进制已从模型上下文中省略]end"]
+text	["data:image/x more)tail","[助手生成了一张图片；图片二进制已从模型上下文中省略]tail","data:image/x more)tail","[助手生成了一张图片；图片二进制已从模型上下文中省略]tail"]
+text	["unrelated <img alt=\"last\"> older data:image/y next","unrelated [助手生成了一张图片；图片二进制已从模型上下文中省略]next","unrelated <img alt=\"last\"> older data:image/y next","unrelated [助手生成了一张图片；图片二进制已从模型上下文中省略]next"]
+text	["{\"b64_json\":\"abc\",\"n\":1}","{\"b64_json\":\"[图片二进制已省略]\",\"n\":1}","{\"b64_json\":\"abc\",\"n\":1}","{\"b64_json\":\"[图片二进制已省略]\",\"n\":1}"]
+text	["abc \"B64_JSON\" : \"QQ==\" end","abc \"b64_json\":\"[图片二进制已省略]\" end","abc \"B64_JSON\" : \"QQ==\" end","abc \"b64_json\":\"[图片二进制已省略]\" end"]
+text	["\"b64_jſon\":\"test\"","\"b64_json\":\"[图片二进制已省略]\"","\"b64_jſon\":\"test\"","\"b64_json\":\"[图片二进制已省略]\""]
+text	["\"b64_json\"","\"b64_json\":\"[图片二进制已省略]\"","\"b64_json\"","\"b64_json\":\"[图片二进制已省略]\""]
+text	["\"b64_json\":","\"b64_json\":\"[图片二进制已省略]\"","\"b64_json\":","\"b64_json\":\"[图片二进制已省略]\""]
+text	["\"b64_json\":null","\"b64_json\":\"[图片二进制已省略]\"","\"b64_json\":null","\"b64_json\":\"[图片二进制已省略]\""]
+text	["\"b64_json\":123, \"next\":\"value\"","\"b64_json\":\"[图片二进制已省略]\":\"value\"","\"b64_json\":123, \"next\":\"value\"","\"b64_json\":\"[图片二进制已省略]\":\"value\""]
+text	["\"b64_json\":\"bad\\\"tail\" suffix","\"b64_json\":\"[图片二进制已省略]\"tail\" suffix","\"b64_json\":\"bad\\\"tail\" suffix","\"b64_json\":\"[图片二进制已省略]\"tail\" suffix"]
+text	["\"b64_json\":\"data:image/k\" other data:image/y)tail","\"b64_json\":\"[图片二进制已省略]\" other [助手生成了一张图片；图片二进制已从模型上下文中省略]tail","\"b64_json\":\"data:image/k\" other data:image/y)tail","\"b64_json\":\"[图片二进制已省略]\" other [助手生成了一张图片；图片二进制已从模型上下文中省略]tail"]
+text	["data:image/x \"b64_json\":\"A\" \"b64_json\":\"B\"","[助手生成了一张图片；图片二进制已从模型上下文中省略]\"b64_json\":\"[图片二进制已省略]\" \"b64_json\":\"[图片二进制已省略]\"","data:image/x \"b64_json\":\"A\" \"b64_json\":\"B\"","[助手生成了一张图片；图片二进制已从模型上下文中省略]\"b64_json\":\"[图片二进制已省略]\" \"b64_json\":\"[图片二进制已省略]\""]
+text	["x \"b64_json\" : \"a\"\nY \"b64_json\": \"b\"Z","x \"b64_json\":\"[图片二进制已省略]\"\nY \"b64_json\":\"[图片二进制已省略]\"Z","x \"b64_json\" : \"a\"\nY \"b64_json\": \"b\"Z","x \"b64_json\":\"[图片二进制已省略]\"\nY \"b64_json\":\"[图片二进制已省略]\"Z"]
+text	["DATA:VIDEO/unchanged","DATA:VIDEO/unchanged","DATA:VIDEO/unchanged","DATA:VIDEO/unchanged"]
+text	["data:ima","data:ima","data:ima","data:ima"]
+text	["\"b64_jsonX\"","\"b64_jsonX\"","\"b64_jsonX\"","\"b64_jsonX\""]
+text	["data:image/","[助手生成了一张图片；图片二进制已从模型上下文中省略]","data:image/","[助手生成了一张图片；图片二进制已从模型上下文中省略]"]
+text	["![x](data:image/png)last<think>unfinished","[助手生成了一张图片；图片二进制已从模型上下文中省略]last<think>unfinished","![x](data:image/png)last","[助手生成了一张图片；图片二进制已从模型上下文中省略]last"]
+text	["head data:image/x)tail","head [助手生成了一张图片；图片二进制已从模型上下文中省略]tail","head data:image/x)tail","head [助手生成了一张图片；图片二进制已从模型上下文中省略]tail"]
+text	["head data:image/x\"tail","head [助手生成了一张图片；图片二进制已从模型上下文中省略]tail","head data:image/x\"tail","head [助手生成了一张图片；图片二进制已从模型上下文中省略]tail"]
+text	["head data:image/x'tail","head [助手生成了一张图片；图片二进制已从模型上下文中省略]tail","head data:image/x'tail","head [助手生成了一张图片；图片二进制已从模型上下文中省略]tail"]
+text	["head data:image/x>tail","head [助手生成了一张图片；图片二进制已从模型上下文中省略]tail","head data:image/x>tail","head [助手生成了一张图片；图片二进制已从模型上下文中省略]tail"]
+text	["head data:image/x tail","head [助手生成了一张图片；图片二进制已从模型上下文中省略]tail","head data:image/x tail","head [助手生成了一张图片；图片二进制已从模型上下文中省略]tail"]
+text	["head data:image/x\ntail","head [助手生成了一张图片；图片二进制已从模型上下文中省略]tail","head data:image/x\ntail","head [助手生成了一张图片；图片二进制已从模型上下文中省略]tail"]
+text	["head data:image/x\rtail","head [助手生成了一张图片；图片二进制已从模型上下文中省略]tail","head data:image/x\rtail","head [助手生成了一张图片；图片二进制已从模型上下文中省略]tail"]
+text	["head data:image/x\ttail","head [助手生成了一张图片；图片二进制已从模型上下文中省略]tail","head data:image/x\ttail","head [助手生成了一张图片；图片二进制已从模型上下文中省略]tail"]
+encode	["fixture","{}","[[tool_call]]{\"name\":\"fixture\",\"arguments\":{}}[[/tool_call]]"]
+encode	["","","[[tool_call]]{\"name\":\"\",\"arguments\":{}}[[/tool_call]]"]
+encode	[" π😊 "," \u001c {\"z\":1.20e+04,\"a\":0}\t","[[tool_call]]{\"name\":\" π😊 \",\"arguments\":{\"z\":1.20e+04,\"a\":0}}[[/tool_call]]"]
+encode	["json\"\n\\","\n\t","[[tool_call]]{\"name\":\"json\\\"\\n\\\\\",\"arguments\":{}}[[/tool_call]]"]
+encode	["test","synthetic-non-json","[[tool_call]]{\"name\":\"test\",\"arguments\":synthetic-non-json}[[/tool_call]]"]
+encode	["\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f","{\"raw\":true}","[[tool_call]]{\"name\":\"\\u0000\\u0001\\u0002\\u0003\\u0004\\u0005\\u0006\\u0007\\b\\t\\n\\u000b\\f\\r\\u000e\\u000f\\u0010\\u0011\\u0012\\u0013\\u0014\\u0015\\u0016\\u0017\\u0018\\u0019\\u001a\\u001b\\u001c\\u001d\\u001e\\u001f\",\"arguments\":{\"raw\":true}}[[/tool_call]]"]
+encode	["a/b<>&  ","[]","[[tool_call]]{\"name\":\"a/b<>&  \",\"arguments\":[]}[[/tool_call]]"]
+encode	["x","","[[tool_call]]{\"name\":\"x\",\"arguments\":}[[/tool_call]]"]
+encode	["x","​","[[tool_call]]{\"name\":\"x\",\"arguments\":​}[[/tool_call]]"]
+fragments	["中🌙","![","](","<IMG","data:image/X","\"b64_json\"",":\"v\"",")"," ","a"]
+matrix	0	1	bd85bcdb8d4e613a79cb62d0903946ad10c83e63dc75f67614c159c0dbf4d184
+matrix	1	10	c1442d5a0c0f2b9167a4983d4970e12af03ac5039aba53cc5815d9a3eec69acd
+matrix	2	100	f3488579291ae631f16d226d579d7145ab1d271328591752cb92d9933dac7978
+matrix	3	1000	c33bbe6c1f5f7ac00efcde37cfe1c2815b5730761eb6db3a7d62dfa3b5297585
+matrix	4	10000	dcb590062f266347665d42c7898fe5ef68f81aad895353fa17077fda25114746

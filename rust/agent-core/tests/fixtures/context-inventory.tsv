@@ -1,0 +1,1482 @@
+baseline	v0.46.0	4fd6a503b33ec1888824957bfdbbd71735716024
+source	P	ContextWindowPolicy.kt	74699144a22016b363ffcd11bd8f8a1ad9803a1e	1109	9a9be414e46ca5af629a05949e9b82bdbb21ffd53216811a7980be79d28cda23
+source	T	ContextWindowPolicyTest.kt	6cc9e454f8aa152a7835a66109f6fce13d12beb8	893	e4159443bb246a205fb944fe48e667b91b01522b34f68f0ab6346f12750ef1ba
+evidence	R23	tools/message-text-fixture.mjs	tests/fixtures/message-text.tsv	tests/message_text.rs	11	11545	1a0d8fd932f26ce67b667666f522eac033b22e7f2dd7444b1682b3f6f2839ed8
+evidence	R25	tools/window-fixture.mjs	tests/fixtures/model-window.tsv	tests/context.rs	326,333,556,565	12750	2d6d0399a240bcd9abd9d4b9be50d7783d1dbbf28c8709eff5184c28120ec2d8
+evidence	R26	tools/token-fixture.mjs	tests/fixtures/tokens.tsv	tests/tokens.rs	61	5597	74ec8064c9790fff1831b0bcb3396b5c4f4bf6eda3b5375c4fdb12e35bc6a697
+evidence	R27	tools/schema-fixture.mjs	tests/fixtures/tool-schema-audit.tsv	tests/schema.rs	873	3035	b2ca203f6b04b6410111e55fbe22697e78f366f5d5c87f9fadfbc57e4e880c9e
+evidence	R28	tools/folding-fixture.mjs	tests/fixtures/folding.tsv	tests/folding.rs	611,626,673,699,709,723,733	1637	c03313db3cf721575f2537e0d0e1388de4083f94de44b60bd8ece818b5bc61a6
+evidence	R29	tools/boundary-fixture.mjs	tests/fixtures/boundary.tsv	tests/boundary.rs	23,38,51,178,196,218,247,346,384,407,443,462,575,638	7232	7d634549f1326c1eb530f069ffad0b5dd3cdafaf2060b556131f2ac10241f99f
+evidence	R30	tools/compact-fixture.mjs	tests/fixtures/compact.tsv	tests/compact.rs	136	26858	4fdacde54a7f92e0ec7d1be76bb0154da645749c98b00d08010f1efdc8680bfc
+evidence	R31	tools/stale-fixture.mjs	tests/fixtures/stale.tsv	tests/stale.rs	487,534,791	28640	e0f891f194cc8a0ce7e30e1b8dbb113611c1282ce13e966b085f59b3415a23b3
+evidence	R32	tools/pre-fold-fixture.mjs	tests/fixtures/pre-fold.tsv	tests/pre_fold.rs	-	66485	e985ab8b7f960b789e807db263e2a9006bd725eb52161742b87ccd3c82193f0f
+evidence	R33	tools/prompt-fixture.mjs	tests/fixtures/prompt.tsv	tests/prompt.rs	73,86	35451	947d7d84dbc1b75c42a18650bd6df9af8b0ba0bbdb7dfc9c1143a51b480ee302
+evidence	R34	tools/giant-fixture.mjs	tests/fixtures/giant.tsv	tests/giant.rs	106	66521	b39b120402a0600380a2519d33e05b9599dbf2aecc3d95f204e038e13df8e6e1
+evidence	R35	tools/byte-fixture.mjs	tests/fixtures/byte.tsv	tests/byte.rs	-	2436	14e9a2eacd7be2c77e4f7f969c49d0ec62ce96b26b70686edf333ae514598c73
+evidence	R36	tools/harness-limit-fixture.mjs	tests/fixtures/harness-limit.tsv	tests/harness_limit.rs	746,763,777	40788	ccf594d58acc737754a089bf193ad7b75bb6eaba6c2b073293b51e8a228aa4e3
+evidence	R37	tools/api-limit-fixture.mjs	tests/fixtures/api-limit.tsv	tests/api_limit.rs	-	43543	ba4c7f89630b17d1722e6a3b58209b9710032057b677895cd264bfdf23aa978f
+evidence	R38	tools/signals-fixture.mjs	tests/fixtures/signals.tsv	tests/signals.rs	-	21812	d1864b337ffa7e611e79c891541b30dfc9dd0d2c65538df1623e74d1217a9dd3
+evidence	R39	tools/summary-fixture.mjs	tests/fixtures/summary.tsv	tests/summary.rs	266	33503	569e235166eb2e3c5e351a79d06aeb3abf8b81beca8d2152fbb7846870145f45
+evidence	R40	tools/usage-fixture.mjs	tests/fixtures/usage.tsv	tests/usage.rs	150,290,837	33975	bec0ed99c7fe27e490f708c14f118f64e6b438ce8e3f164ca800f8378cbeb15e
+evidence	R41	tools/dynamic-fixture.mjs	tests/fixtures/dynamic.tsv	tests/dynamic.rs	-	111685	0b3bb42583b12688c566fce79aaba8c77ecb710ccd8bb216dbcc83fd22dc7a78
+reference-check	P29	60	Retention.resolve	private-no-direct-call	-	R28
+reference-check	P33	64	computeKeepFromIndex	public-no-direct-call	-	R29
+reference-check	P45	99	foldingLimitFor	named-in-test-source	360,584,585,603,620,621,632,633,645,685,686,705,711,716,724,736	R28
+reference-check	P57	126	toolSchemaReserveTokensFor	named-in-test-source	675,676,680,690	R28
+reference-check	P62	134	compactThresholdFor	public-no-direct-call	-	R30
+reference-check	P72	146	compactToolOutput	named-in-test-source	137	R30
+reference-check	P91	160	compactRead	private-no-direct-call	-	R30
+reference-check	P105	173	compactCommand	private-no-direct-call	-	R30
+reference-check	P110	184	compactList	private-no-direct-call	-	R30
+reference-check	P118	195	compactGeneric	private-no-direct-call	-	R30
+reference-check	P124	232	truncateStaleToolResults	named-in-test-source	509,544	R31
+reference-check	P154	271	projectForUsage	named-in-test-source	809,832,862	R31
+reference-check	P163	283	estimateTokens	named-in-test-source	20,67,68,80,81,94,95,101,118,119,170,171,373,374,375,376,434,435,885,886,887,888,889,890	R26
+reference-check	P180	308	estimateToolDefinitionTokens	named-in-test-source	876	R27
+reference-check	P184	321	estimateApiMessages	public-no-direct-call	-	R26
+reference-check	P194	338	normalizeOutputTokens	public-no-direct-call	-	R26
+reference-check	P200	346	outputBudget	public-no-direct-call	-	R26
+reference-check	P223	372	resolveContextWindow	named-in-test-source	338	R25
+reference-check	P228	382	resolveBudget	named-in-test-source	327,328,329,336,339,340,342,558,559,561	R25
+reference-check	P234	395	clampedBudget	named-in-test-source	567,569,571,582,583,614,615,627,628,735	R25
+reference-check	P239	403	estimateReservedPromptTokens	public-no-direct-call	-	R28
+reference-check	P250	418	estimateEffectiveUsage	named-in-test-source	159,300,853	R40
+reference-check	P289	501	computeKeepFromIndex	named-in-test-source	31,45,55,186,211,237,255,362,395,415,423,451,470,477,661	R29
+reference-check	P317	570	applyKeepRecentCap	private-no-direct-call	-	R29
+reference-check	P334	589	tokensOf	private-no-direct-call	-	R29
+reference-check	P342	598	keptTokens	private-no-direct-call	-	R29
+reference-check	P345	606	alignSplitTurnBoundary	private-no-direct-call	-	R29
+reference-check	P356	617	minimalKeepFromIndex	private-no-direct-call	-	R29
+reference-check	P368	631	fitSystemPrompt	named-in-test-source	74,89	R33
+reference-check	P386	661	truncateOversizedUserMessages	named-in-test-source	115,132	R34
+reference-check	P427	707	enforceRequestByteBudget	named-in-test-source	754,769,782	R36
+reference-check	P475	754	shrinkApiMessagesToByteBudget	public-no-direct-call	-	R37
+reference-check	P511	798	estimateHarnessPayloadBytes	named-in-test-source	753,759,773	R35
+reference-check	P517	804	harnessMessagePayloadBytes	private-no-direct-call	-	R35
+reference-check	P526	819	estimateApiPayloadBytes	public-no-direct-call	-	R35
+reference-check	P532	825	apiMessagePayloadBytes	private-no-direct-call	-	R35
+reference-check	P537	832	compactActiveToolOutput	private-no-direct-call	-	R36
+reference-check	P559	848	compactActiveText	private-no-direct-call	-	R36
+reference-check	P566	857	jsonTextBytes	private-no-direct-call	-	R35
+reference-check	P577	866	fitUserText	private-no-direct-call	-	R34
+reference-check	P590	884	alignKeepFromIndex	private-no-direct-call	-	R29
+reference-check	P604	898	closeToolPairs	private-no-direct-call	-	R29
+reference-check	P617	918	assistantTextForContext	named-in-test-source	15	R23
+reference-check	P650	955	buildHistorySummary	named-in-test-source	273	R39
+reference-check	P734	1044	detectDynamicSystemPromptPatterns	public-no-direct-call	-	R41
+case	T8	11	21	R23	inline-body	17,18,19,20	15:assistantTextForContext,20:estimateTokens	generated image payload is omitted from provider context and token estimate
+case	T18	23	35	R29	isolated-method	33,34	31:computeKeepFromIndex	keepsRecentMessagesWithinBudget
+case	T24	38	48	R29	isolated-method	47	45:computeKeepFromIndex	exhausted budget retains only a minimal recent turn instead of all history
+case	T29	51	58	R29	isolated-method	57	55:computeKeepFromIndex	exhausted budget does not orphan the only tool result
+case	T36	61	70	R26	isolated-method	66	67:estimateTokens,68:estimateTokens	full-width CJK punctuation is estimated like CJK characters
+case	T42	73	83	R33	isolated-method	76,77,79	74:fitSystemPrompt,80:estimateTokens,81:estimateTokens	oversized system prompt is bounded
+case	T50	86	103	R33	isolated-method	92,93,99	89:fitSystemPrompt,94:estimateTokens,95:estimateTokens,101:estimateTokens	oversized CJK system prompt is bounded by the real token estimate
+case	T63	106	133	R34	isolated-method	124,126,127,128,130,132	115:truncateOversizedUserMessages,118:estimateTokens,119:estimateTokens,132:truncateOversizedUserMessages	giant last user message is truncated to fit the folding limit
+case	T86	136	147	R30	isolated-method	144,145,146	137:compactToolOutput	compactsLongToolOutputWithHeadAndTail
+case	T93	150	175	R40	isolated-method	166,167,168	159:estimateEffectiveUsage,170:estimateTokens,171:estimateTokens	effectiveUsageReplacesCollapsedHistoryWithOneBoundedSummary
+case	T110	178	193	R29	isolated-method	192	186:computeKeepFromIndex	large context models keep all history that fits the token budget
+case	T118	196	215	R29	isolated-method	213,214	211:computeKeepFromIndex	token boundary advances to the next complete user turn
+case	T126	218	244	R29	isolated-method	241,242,243	237:computeKeepFromIndex	parallel tool calls and results remain paired across a forced boundary
+case	T141	247	263	R29	isolated-method	258,259,260	255:computeKeepFromIndex	interrupted cross-turn tool result pulls its call back into the window
+case	T153	266	287	R39	isolated-method	282,283,284,285,286	273:buildHistorySummary	historySummaryKeepsStructuredFactsAndToolSpecificFailureContext
+case	T163	290	323	R40	isolated-method	314,315,316,317,318,319,320,321,322	300:estimateEffectiveUsage	estimateEffectiveUsage calculates 8-dimensional breakdown correctly
+case	T178	326	330	R25	isolated-method	327,328,329	327:resolveBudget,328:resolveBudget,329:resolveBudget	resolveBudget prefers the current model window then the fallback
+case	T185	333	343	R25	isolated-method	334,338,339,340,342	336:resolveBudget,338:resolveContextWindow,339:resolveBudget,340:resolveBudget,342:resolveBudget	mainstream model metadata adapts context window before global fallback
+case	T196	346	381	R29	isolated-method	361,365,367,380	360:foldingLimitFor,362:computeKeepFromIndex,373:estimateTokens,374:estimateTokens,375:estimateTokens,376:estimateTokens	oversized single turn is split inside the turn instead of kept whole
+case	T226	384	404	R29	isolated-method	400	395:computeKeepFromIndex	split turn boundary never separates a tool call from its result
+case	T240	407	440	R29	isolated-method	421,431,439	415:computeKeepFromIndex,423:computeKeepFromIndex,434:estimateTokens,435:estimateTokens	keepRecentTokens override tightens the retained window
+case	T261	443	459	R29	isolated-method	458	451:computeKeepFromIndex	keepRecentTokens is inert while the budget still fits
+case	T269	462	484	R29	isolated-method	475,483	470:computeKeepFromIndex,477:computeKeepFromIndex	per-model reserveTokens override raises the compaction threshold
+case	T280	487	531	R31	isolated-method	512,513,517,528,529	509:truncateStaleToolResults	stale oversized tool results are compacted with a history read pointer
+case	T314	534	549	R31	isolated-method	547,548	544:truncateStaleToolResults	stale results below the tool threshold stay verbatim
+case	T322	556	562	R25	isolated-method	558,559,561	558:resolveBudget,559:resolveBudget,561:resolveBudget	declared model tokens win over global budget fallback
+case	T329	565	572	R25	isolated-method	567,569,571	567:clampedBudget,569:MAX_CONTEXT_BUDGET,569:clampedBudget,571:clampedBudget	effective budget is clamped to sane bounds
+case	T337	575	608	R29	isolated-method	587,588,594,597,604	580:DEFAULT_SYSTEM_PROMPT_TOKENS,582:clampedBudget,583:clampedBudget,584:foldingLimitFor,585:foldingLimitFor,592:RESERVED_OUTPUT_TOKENS,593:TOOL_SCHEMA_RESERVE_TOKENS,603:foldingLimitFor	settings preview folding line matches engine for declared-model scenario
+case	T363	611	623	R28	isolated-method	617,618,619	614:clampedBudget,615:clampedBudget,620:foldingLimitFor,621:foldingLimitFor	preview and engine agree when no model declares context tokens
+case	T375	626	635	R28	isolated-method	629,630,631	627:clampedBudget,628:clampedBudget,629:MAX_CONTEXT_BUDGET,632:foldingLimitFor,633:foldingLimitFor	oversized declared window is clamped before folding preview
+case	T386	638	670	R29	isolated-method	647,653,667,669	645:foldingLimitFor,649:RESERVED_OUTPUT_TOKENS,650:TOOL_SCHEMA_RESERVE_TOKENS,661:computeKeepFromIndex	foldingLimitFor subtracts system reserve and schema like the engine
+case	T406	673	696	R28	isolated-method	675,676,678,695	675:toolSchemaReserveTokensFor,676:toolSchemaReserveTokensFor,679:TOOL_SCHEMA_RESERVE_TOKENS,680:toolSchemaReserveTokensFor,685:foldingLimitFor,686:foldingLimitFor,690:toolSchemaReserveTokensFor,695:TOOL_SCHEMA_RESERVE_TOKENS	tool schema reserve follows the call mode
+case	T422	699	706	R28	isolated-method	705	703:RESERVED_OUTPUT_TOKENS,704:TOOL_SCHEMA_RESERVE_TOKENS,705:foldingLimitFor	default ratio 100 folding line matches mainstream formula
+case	T430	709	720	R28	isolated-method	717,718,719	711:foldingLimitFor,713:DEFAULT_FOLDING_RATIO_PERCENT,716:foldingLimitFor,717:DEFAULT_FOLDING_RATIO_PERCENT,719:RESERVED_OUTPUT_TOKENS,719:TOOL_SCHEMA_RESERVE_TOKENS	default ratio is 100 and folds later than 70 percent
+case	T443	723	730	R28	isolated-method	725,729	724:foldingLimitFor,726:RESERVED_OUTPUT_TOKENS,726:TOOL_SCHEMA_RESERVE_TOKENS	flagship 200k window uses the full window minus reserves
+case	T450	733	743	R28	isolated-method	737,738,739	735:clampedBudget,736:foldingLimitFor,740:RESERVED_OUTPUT_TOKENS,740:TOOL_SCHEMA_RESERVE_TOKENS	panel denominator is model window while compaction threshold stays lower
+case	T461	746	760	R36	isolated-method	753,756,757,758,759	753:estimateHarnessPayloadBytes,754:enforceRequestByteBudget,759:estimateHarnessPayloadBytes	byte budget truncates current-round tool results before they blow the payload
+case	T475	763	774	R36	isolated-method	771,772,773	769:enforceRequestByteBudget,773:estimateHarnessPayloadBytes	byte budget strips images when text compaction is not enough
+case	T485	777	784	R36	isolated-method	783	782:enforceRequestByteBudget	byte budget is a no-op when payload already fits
+case	T490	791	834	R31	isolated-method	812,813,819,821,822,825,829,833	809:projectForUsage,832:projectForUsage	projectForUsage compacts stale tool results like the engine
+case	T524	837	870	R40	isolated-method	864,866	853:estimateEffectiveUsage,862:projectForUsage	usage after projection is far below unprojected usage
+case	T542	873	882	R27	static-schema	878	876:estimateToolDefinitionTokens,877:TOOL_SCHEMA_RESERVE_TOKENS	tool schema reserve covers the real provider-visible schema
+node	P	1	0	1	1	1	package	top.wkbin.tianxuan.harness	-	-	-	-	-	-	container
+node	P	2	0	3	3	3	import	kotlinx.serialization.json.JsonObject	-	-	-	-	-	-	container
+node	P	3	0	4	4	4	import	kotlinx.serialization.json.contentOrNull	-	-	-	-	-	-	container
+node	P	4	0	5	5	5	import	kotlinx.serialization.json.jsonPrimitive	-	-	-	-	-	-	container
+node	P	5	0	7	8	1077	object	ContextWindowPolicy	-	-	-	P5	R25	src/lib.rs:5#mod context	namespace
+node	P	6	5	9	9	9	constant	RESERVED_OUTPUT_TOKENS	-	8_192	internal const	P6	R28	src/context/folding.rs:7#const RESERVED_OUTPUT_TOKENS	i32
+node	P	7	5	10	18	18	constant	TOOL_SCHEMA_RESERVE_TOKENS	-	6_700	internal const	P7	R27	src/context/schema.rs:7#const TOOL_SCHEMA_RESERVE_TOKENS	i32
+node	P	8	5	19	19	19	constant	MAX_SYSTEM_PROMPT_FRACTION	-	0.60	private const	P8	R33	src/context/prompt.rs:7#const MAX_FRACTION	f64
+node	P	9	5	20	20	20	constant	MIN_SYSTEM_PROMPT_TOKENS	-	512	private const	P9	R33	src/context/prompt.rs:8#const MIN_TOKENS	i32
+node	P	10	5	21	22	22	constant	MIN_GIANT_USER_MESSAGE_TOKENS	-	2_000	private const	P10	R34	src/context/giant.rs:10#const GIANT_THRESHOLD	i32
+node	P	11	5	23	24	24	constant	MIN_KEPT_USER_TURN_TOKENS	-	800	private const	P11	R34	src/context/giant.rs:11#const MIN_TARGET	i32
+node	P	12	5	25	28	28	constant	MAX_CONTEXT_BUDGET	-	2_000_000	const	P12	R25	src/context.rs:23#const MAX_CONTEXT_BUDGET	i32
+node	P	13	5	29	33	33	constant	REQUEST_BODY_HARD_LIMIT_BYTES	-	4 * 1024 * 1024	const	P13	R35	src/context/bytes.rs:7#const REQUEST_BODY_HARD_LIMIT_BYTES	i32
+node	P	14	5	34	35	35	constant	ACTIVE_TOOL_KEEP_HEAD_CHARS	-	6_000	private const	P14	R36	src/context/limit.rs:15#const HEAD	usize
+node	P	15	5	36	36	36	constant	ACTIVE_TOOL_KEEP_TAIL_CHARS	-	1_500	private const	P15	R36	src/context/limit.rs:16#const TAIL	usize
+node	P	16	5	37	37	37	constant	JSON_FRAMING_PER_MESSAGE	-	64	private const	P16	R35	src/context/bytes.rs:8#const JSON_FRAMING_PER_MESSAGE	i32
+node	P	17	5	38	43	43	constant	DEFAULT_FOLDING_RATIO_PERCENT	-	100	const	P17	R28	src/context/folding.rs:8#const DEFAULT_FOLDING_RATIO_PERCENT	i32
+node	P	18	5	44	45	45	constant	MIN_FOLDING_RATIO_PERCENT	-	10	const	P18	R28	src/context/folding.rs:9#const MIN_FOLDING_RATIO_PERCENT	i32
+node	P	19	5	46	47	47	constant	MAX_FOLDING_RATIO_PERCENT	-	100	const	P19	R28	src/context/folding.rs:10#const MAX_FOLDING_RATIO_PERCENT	i32
+node	P	20	5	49	55	59	class	Retention	-	-	sealed	P20	R28	src/context/folding.rs:17#enum Retention	enum
+node	P	21	20	56	56	56	class	Ratio	-	-	data	P21	R28	src/context/folding.rs:18#Ratio(i32),	variant
+node	P	22	21	56	56	56	constructor	Ratio	-	-	-	P22	R28	src/context/folding.rs:18#Ratio(i32),	tuple
+node	P	23	22	56	56	56	field	percent	Int	-	-	P23	R28	src/context/folding.rs:18#Ratio(i32),	Ratio.0
+node	P	24	20	57	57	57	class	Tokens	-	-	data	P24	R28	src/context/folding.rs:19#Tokens(i32),	variant
+node	P	25	24	57	57	57	constructor	Tokens	-	-	-	P25	R28	src/context/folding.rs:19#Tokens(i32),	tuple
+node	P	26	25	57	57	57	field	count	Int	-	-	P26	R28	src/context/folding.rs:19#Tokens(i32),	Tokens.0
+node	P	27	20	58	58	58	companion	Companion	-	-	companion	P27	R28	src/context/folding.rs:22#impl Default for Retention	trait
+node	P	28	27	58	58	58	property	Default	Retention	Ratio(DEFAULT_FOLDING_RATIO_PERCENT)	-	P28	R28	src/context/folding.rs:23#fn default(	Retention.default
+node	P	29	5	60	60	63	function	Retention.resolve	Pair<Int, Int>	-	private	P29	R28	src/context/folding.rs:39#resolve	ResolvedRetention
+node	P	30	29	60	60	63	when	-	-	-	-	P29	R28	-	syntax-only
+node	P	31	29	61	61	61	case	1	-	-	-	P29	R28	-	syntax-only
+node	P	32	29	62	62	62	case	1	-	-	-	P29	R28	-	syntax-only
+node	P	33	5	64	64	82	function	computeKeepFromIndex	Int	-	-	P33	R29	src/context/boundary.rs:238#retain_v0460	Boundary.keep_from
+node	P	34	33	65	65	65	param	messages	List<HarnessMessage>	-	-	P34	R29	messages	argument
+node	P	35	33	66	66	66	param	budget	Int	-	-	P35	R29	line.budget	argument
+node	P	36	33	67	67	67	param	systemTokens	Int	-	-	P36	R29	line.system_tokens	argument
+node	P	37	33	68	68	68	param	retention	Retention	-	-	P37	R29	retention	argument
+node	P	38	33	69	69	69	param	reserveTokens	Int?	null	-	P38	R29	line.reserve_tokens	argument
+node	P	39	33	70	70	70	param	toolSchemaReserveTokens	Int	TOOL_SCHEMA_RESERVE_TOKENS	-	P39	R29	line.tool_schema_reserve_tokens	argument
+node	P	40	33	72	72	72	destructure	-	-	-	-	P33	R29	-	syntax-only
+node	P	41	40	72	72	72	binding	ratioPercent	-	-	-	P33	R29	-	syntax-only
+node	P	42	40	72	72	72	binding	keepRecentTokens	-	-	-	P33	R29	-	syntax-only
+node	P	43	33	73	73	81	return	-	-	-	-	P33	R29	-	syntax-only
+node	P	44	5	84	88	88	constant	ESTIMATED_IMAGE_TOKENS	-	1_600	const	P44	R26	src/context/tokens.rs:9#const ESTIMATED_IMAGE_TOKENS	i32
+node	P	45	5	90	99	117	function	foldingLimitFor	Int	-	-	P45	R28	src/context/folding.rs:112#limit_v0460	Estimate.tokens
+node	P	46	45	100	100	100	param	budget	Int	-	-	P46	R28	self.budget	argument
+node	P	47	45	101	101	101	param	ratioPercent	Int	DEFAULT_FOLDING_RATIO_PERCENT	-	P47	R28	self.ratio_percent	argument
+node	P	48	45	102	102	102	param	systemTokens	Int	0	-	P48	R28	self.system_tokens	argument
+node	P	49	45	103	103	103	param	reserveTokens	Int?	null	-	P49	R28	self.reserve_tokens	argument
+node	P	50	45	104	108	108	param	toolSchemaReserveTokens	Int	TOOL_SCHEMA_RESERVE_TOKENS	-	P50	R28	self.tool_schema_reserve_tokens	argument
+node	P	51	45	110	110	110	if	then	-	-	-	P45	R28	-	syntax-only
+node	P	52	45	110	110	110	return	-	-	-	-	P45	R28	-	syntax-only
+node	P	53	45	111	111	111	local-val	safeRatio	-	-	-	P45	R28	-	syntax-only
+node	P	54	45	112	112	112	local-val	scaledBudget	-	-	-	P45	R28	-	syntax-only
+node	P	55	45	113	113	116	return	-	-	-	-	P45	R28	-	syntax-only
+node	P	56	45	115	115	115	short	?:	-	-	-	P45	R28	-	syntax-only
+node	P	57	5	119	126	127	function	toolSchemaReserveTokensFor	Int	-	-	P57	R28	src/context/folding.rs:55#tool_schema_reserve	i32
+node	P	58	57	126	126	126	param	pureChat	Boolean	-	-	P58	R28	pure_chat	argument
+node	P	59	57	126	126	126	param	toolDisabled	Boolean	-	-	P59	R28	tool_disabled	argument
+node	P	60	57	127	127	127	if	then+else	-	-	-	P57	R28	-	syntax-only
+node	P	61	57	127	127	127	short	||	-	-	-	P57	R28	-	syntax-only
+node	P	62	5	129	134	140	function	compactThresholdFor	Int	-	-	P62	R30	src/context/compact.rs:34#compact_threshold_for_v0460	usize
+node	P	63	62	134	134	134	param	toolName	String?	-	-	P63	R30	name	argument
+node	P	64	62	134	134	140	when	-	-	-	-	P62	R30	-	syntax-only
+node	P	65	62	134	134	134	safe	-	-	-	-	P62	R30	-	syntax-only
+node	P	66	62	134	134	134	safe	-	-	-	-	P62	R30	-	syntax-only
+node	P	67	62	135	135	135	case	1	-	-	-	P62	R30	-	syntax-only
+node	P	68	62	136	136	136	case	2	-	-	-	P62	R30	-	syntax-only
+node	P	69	62	137	137	137	case	2	-	-	-	P62	R30	-	syntax-only
+node	P	70	62	138	138	138	case	1	-	-	-	P62	R30	-	syntax-only
+node	P	71	62	139	139	139	case	else	-	-	-	P62	R30	-	syntax-only
+node	P	72	5	142	146	158	function	compactToolOutput	String	-	-	P72	R30	src/context/compact.rs:154#compact_tool_output_v0460	UTF16
+node	P	73	72	146	146	146	param	toolName	String?	-	-	P73	R30	name	argument
+node	P	74	72	146	146	146	param	args	JsonObject?	-	-	P74	R30	args	argument
+node	P	75	72	146	146	146	param	output	String	-	-	P75	R30	output	argument
+node	P	76	72	146	146	146	param	success	Boolean	-	-	P76	R30	success	argument
+node	P	77	72	147	147	147	local-val	statusLabel	-	-	-	P72	R30	-	syntax-only
+node	P	78	77	147	147	147	if	then+else	-	-	-	P72	R30	-	syntax-only
+node	P	79	72	148	148	148	local-val	header	-	-	-	P72	R30	-	syntax-only
+node	P	80	72	149	149	149	local-val	name	-	-	-	P72	R30	-	syntax-only
+node	P	81	80	149	149	149	safe	-	-	-	-	P72	R30	-	syntax-only
+node	P	82	80	149	149	149	safe	-	-	-	-	P72	R30	-	syntax-only
+node	P	83	72	150	150	156	local-val	body	-	-	-	P72	R30	-	syntax-only
+node	P	84	83	150	150	156	when	-	-	-	-	P72	R30	-	syntax-only
+node	P	85	83	151	151	151	case	1	-	-	-	P72	R30	-	syntax-only
+node	P	86	83	152	152	152	case	2	-	-	-	P72	R30	-	syntax-only
+node	P	87	83	153	153	153	case	1	-	-	-	P72	R30	-	syntax-only
+node	P	88	83	154	154	154	case	2	-	-	-	P72	R30	-	syntax-only
+node	P	89	83	155	155	155	case	else	-	-	-	P72	R30	-	syntax-only
+node	P	90	72	157	157	157	return	-	-	-	-	P72	R30	-	syntax-only
+node	P	91	5	160	160	171	function	compactRead	String	-	private	P91	R30	src/context/compact.rs:165#compact_iter	inline:Family.Read
+node	P	92	91	160	160	160	param	args	JsonObject?	-	-	P92	R30	args	argument
+node	P	93	91	160	160	160	param	output	String	-	-	P93	R30	output	argument
+node	P	94	91	161	161	161	local-val	path	-	-	-	P91	R30	-	syntax-only
+node	P	95	94	161	161	161	lambda	-	-	-	-	P91	R30	-	syntax-only
+node	P	96	95	161	161	161	safe	-	-	-	-	P91	R30	-	syntax-only
+node	P	97	95	161	161	161	safe	-	-	-	-	P91	R30	-	syntax-only
+node	P	98	95	161	161	161	safe	-	-	-	-	P91	R30	-	syntax-only
+node	P	99	91	162	162	162	local-val	pathHint	-	-	-	P91	R30	-	syntax-only
+node	P	100	99	162	162	162	safe	-	-	-	-	P91	R30	-	syntax-only
+node	P	101	99	162	162	162	lambda	-	-	-	-	P91	R30	-	syntax-only
+node	P	102	91	163	163	163	local-val	lines	-	-	-	P91	R30	-	syntax-only
+node	P	103	91	164	164	170	return	-	-	-	-	P91	R30	-	syntax-only
+node	P	104	91	164	164	170	if	then+else	-	-	-	P91	R30	-	syntax-only
+node	P	105	5	173	173	182	function	compactCommand	String	-	private	P105	R30	src/context/compact.rs:165#compact_iter	inline:Family.Command
+node	P	106	105	173	173	173	param	output	String	-	-	P106	R30	output	argument
+node	P	107	105	174	174	174	local-val	lines	-	-	-	P105	R30	-	syntax-only
+node	P	108	105	175	175	181	return	-	-	-	-	P105	R30	-	syntax-only
+node	P	109	105	175	175	181	if	then+else	-	-	-	P105	R30	-	syntax-only
+node	P	110	5	184	184	193	function	compactList	String	-	private	P110	R30	src/context/compact.rs:165#compact_iter	inline:Family.Process
+node	P	111	110	184	184	184	param	output	String	-	-	P111	R30	output	argument
+node	P	112	110	184	184	184	param	head	Int	-	-	P112	R30	4	argument
+node	P	113	110	184	184	184	param	tail	Int	-	-	P113	R30	2	argument
+node	P	114	110	184	184	184	param	label	String	-	-	P114	R30	列表	argument
+node	P	115	110	185	185	185	local-val	lines	-	-	-	P110	R30	-	syntax-only
+node	P	116	110	186	186	192	return	-	-	-	-	P110	R30	-	syntax-only
+node	P	117	110	186	186	192	if	then+else	-	-	-	P110	R30	-	syntax-only
+node	P	118	5	195	195	204	function	compactGeneric	String	-	private	P118	R30	src/context/compact.rs:165#compact_iter	inline:Family.Generic
+node	P	119	118	195	195	195	param	output	String	-	-	P119	R30	output	argument
+node	P	120	118	196	196	196	local-val	lines	-	-	-	P118	R30	-	syntax-only
+node	P	121	118	197	197	203	return	-	-	-	-	P118	R30	-	syntax-only
+node	P	122	118	197	197	203	if	then+else	-	-	-	P118	R30	-	syntax-only
+node	P	123	5	206	214	214	constant	KEEP_RECENT_TOOL_RESULTS	-	4	const	P123	R31	src/context/stale.rs:10#const KEEP_RECENT_TOOL_RESULTS	i32
+node	P	124	5	216	232	259	function	truncateStaleToolResults	List<HarnessMessage>	-	-	P124	R31	src/context/stale.rs:83#truncate_stale_tool_results_v0460	Projection
+node	P	125	124	233	233	233	param	messages	List<HarnessMessage>	-	-	P125	R31	messages	argument
+node	P	126	124	234	234	234	param	toolCallDetails	Map<String, Pair<String, JsonObject>>	-	-	P126	R31	details	argument
+node	P	127	124	235	235	235	param	keepRecentResults	Int	KEEP_RECENT_TOOL_RESULTS	-	P127	R31	keep_recent_results	argument
+node	P	128	124	237	237	237	if	then	-	-	-	P124	R31	-	syntax-only
+node	P	129	124	237	237	237	return	-	-	-	-	P124	R31	-	syntax-only
+node	P	130	124	238	238	238	local-val	lastUserIndex	-	-	-	P124	R31	-	syntax-only
+node	P	131	130	238	238	238	lambda	-	-	-	-	P124	R31	-	syntax-only
+node	P	132	124	239	239	241	local-val	protectedIds	-	-	-	P124	R31	-	syntax-only
+node	P	133	132	241	241	241	lambda	-	-	-	-	P124	R31	-	syntax-only
+node	P	134	124	244	244	246	lambda	-	-	-	-	P124	R31	-	syntax-only
+node	P	135	134	244	244	244	lambda-param	index	-	-	-	P124	R31	-	syntax-only
+node	P	136	134	244	244	244	lambda-param	message	-	-	-	P124	R31	-	syntax-only
+node	P	137	134	245	245	245	if	then	-	-	-	P124	R31	-	syntax-only
+node	P	138	134	245	245	245	short	&&	-	-	-	P124	R31	-	syntax-only
+node	P	139	124	247	247	247	local-var	changed	-	-	-	P124	R31	-	syntax-only
+node	P	140	124	248	248	257	local-val	transformed	-	-	-	P124	R31	-	syntax-only
+node	P	141	140	248	248	257	lambda	-	-	-	-	P124	R31	-	syntax-only
+node	P	142	141	248	248	248	lambda-param	message	-	-	-	P124	R31	-	syntax-only
+node	P	143	141	249	249	249	if	then	-	-	-	P124	R31	-	syntax-only
+node	P	144	141	249	249	249	short	||	-	-	-	P124	R31	-	syntax-only
+node	P	145	141	249	249	249	return	@map	-	-	-	P124	R31	-	syntax-only
+node	P	146	141	250	250	250	destructure	-	-	-	-	P124	R31	-	syntax-only
+node	P	147	146	250	250	250	binding	name	-	-	-	P124	R31	-	syntax-only
+node	P	148	146	250	250	250	binding	args	-	-	-	P124	R31	-	syntax-only
+node	P	149	146	250	250	250	short	?:	-	-	-	P124	R31	-	syntax-only
+node	P	150	141	251	251	251	if	then	-	-	-	P124	R31	-	syntax-only
+node	P	151	141	251	251	251	return	@map	-	-	-	P124	R31	-	syntax-only
+node	P	152	124	258	258	258	return	-	-	-	-	P124	R31	-	syntax-only
+node	P	153	124	258	258	258	if	then+else	-	-	-	P124	R31	-	syntax-only
+node	P	154	5	261	271	280	function	projectForUsage	List<HarnessMessage>	-	-	P154	R31	src/context/stale.rs:135#project_for_usage_v0460	Projection
+node	P	155	154	272	272	272	param	messages	List<HarnessMessage>	-	-	P155	R31	messages	argument
+node	P	156	154	273	273	273	param	compactionEnabled	Boolean	-	-	P156	R31	compaction_enabled	argument
+node	P	157	154	275	275	275	if	then	-	-	-	P154	R31	-	syntax-only
+node	P	158	154	275	275	275	return	-	-	-	-	P154	R31	-	syntax-only
+node	P	159	154	276	276	278	local-val	toolCallDetails	-	-	-	P154	R31	-	syntax-only
+node	P	160	159	276	276	278	lambda	-	-	-	-	P154	R31	-	syntax-only
+node	P	161	160	277	277	277	short	?:	-	-	-	P154	R31	-	syntax-only
+node	P	162	154	279	279	279	return	-	-	-	-	P154	R31	-	syntax-only
+node	P	163	5	282	283	299	function	estimateTokens	Int	-	-	P163	R26	src/context/tokens.rs:46#estimate_text_v0460	i32
+node	P	164	163	283	283	283	param	text	String	-	-	P164	R26	text	argument
+node	P	165	163	284	284	284	if	then	-	-	-	P163	R26	-	syntax-only
+node	P	166	163	284	284	284	return	-	-	-	-	P163	R26	-	syntax-only
+node	P	167	163	285	285	285	local-var	cjk	-	-	-	P163	R26	-	syntax-only
+node	P	168	163	286	286	286	local-var	ascii	-	-	-	P163	R26	-	syntax-only
+node	P	169	163	287	287	287	local-var	punctuation	-	-	-	P163	R26	-	syntax-only
+node	P	170	163	288	288	297	lambda	-	-	-	-	P163	R26	-	syntax-only
+node	P	171	170	288	288	288	lambda-param	ch	-	-	-	P163	R26	-	syntax-only
+node	P	172	170	289	289	296	when	-	-	-	-	P163	R26	-	syntax-only
+node	P	173	170	292	292	292	case	1	-	-	-	P163	R26	-	syntax-only
+node	P	174	170	292	292	292	short	||	-	-	-	P163	R26	-	syntax-only
+node	P	175	170	292	292	292	short	||	-	-	-	P163	R26	-	syntax-only
+node	P	176	170	293	293	293	case	1	-	-	-	P163	R26	-	syntax-only
+node	P	177	170	294	294	294	case	1	-	-	-	P163	R26	-	syntax-only
+node	P	178	170	295	295	295	case	else	-	-	-	P163	R26	-	syntax-only
+node	P	179	163	298	298	298	return	-	-	-	-	P163	R26	-	syntax-only
+node	P	180	5	301	308	313	function	estimateToolDefinitionTokens	Int	-	-	P180	R27	src/context/schema.rs:60#estimate_tool_definition_tokens_v0460	Estimate.tokens
+node	P	181	180	308	308	308	param	tools	List<ApiToolDefinition>	-	-	P181	R27	tools	argument
+node	P	182	180	308	308	313	lambda	-	-	-	-	P180	R27	-	syntax-only
+node	P	183	182	308	308	308	lambda-param	tool	-	-	-	P180	R27	-	syntax-only
+node	P	184	5	315	321	335	function	estimateApiMessages	Int	-	-	P184	R26	src/context/tokens.rs:67#estimate_api_messages_v0460	Estimate.tokens
+node	P	185	184	321	321	321	param	messages	List<ApiMessage>	-	-	P185	R26	messages	argument
+node	P	186	184	321	321	321	param	toolSchemaTokens	Int	0	-	P186	R26	tool_schema_tokens	argument
+node	P	187	184	322	322	335	lambda	-	-	-	-	P184	R26	-	syntax-only
+node	P	188	187	322	322	322	lambda-param	message	-	-	-	P184	R26	-	syntax-only
+node	P	189	187	327	327	331	lambda	-	-	-	-	P184	R26	-	syntax-only
+node	P	190	189	327	327	327	lambda-param	image	-	-	-	P184	R26	-	syntax-only
+node	P	191	189	328	328	330	if	then+else	-	-	-	P184	R26	-	syntax-only
+node	P	192	187	332	332	334	lambda	-	-	-	-	P184	R26	-	syntax-only
+node	P	193	192	332	332	332	lambda-param	call	-	-	-	P184	R26	-	syntax-only
+node	P	194	5	337	338	339	function	normalizeOutputTokens	Int	-	-	P194	R26	src/context/tokens.rs:95#normalize_output_tokens	i32
+node	P	195	194	338	338	338	param	value	Int?	-	-	P195	R26	configured	argument
+node	P	196	194	338	338	338	param	providerDefault	Int	-	-	P196	R26	provider_default	argument
+node	P	197	194	339	339	339	short	?:	-	-	-	P194	R26	-	syntax-only
+node	P	198	194	339	339	339	safe	-	-	-	-	P194	R26	-	syntax-only
+node	P	199	194	339	339	339	lambda	-	-	-	-	P194	R26	-	syntax-only
+node	P	200	5	340	346	361	function	outputBudget	Int	-	-	P200	R26	src/context/tokens.rs:115#output_budget_v0460	OutputBudget.effective
+node	P	201	200	347	347	347	param	configured	Int?	-	-	P201	R26	configured	argument
+node	P	202	200	348	348	348	param	providerDefault	Int	-	-	P202	R26	provider_default	argument
+node	P	203	200	349	349	349	param	messages	List<ApiMessage>	-	-	P203	R26	messages	argument
+node	P	204	200	350	350	350	param	contextTokens	Int?	-	-	P204	R26	context_tokens	argument
+node	P	205	200	351	351	351	param	modelId	String?	null	-	P205	R26	window.model_id	argument
+node	P	206	200	352	352	352	param	providerId	String?	null	-	P206	R26	window.provider_id	argument
+node	P	207	200	353	353	353	param	toolSchemaTokens	Int	0	-	P207	R26	tool_schema_tokens	argument
+node	P	208	200	355	355	355	local-val	requested	-	-	-	P200	R26	-	syntax-only
+node	P	209	200	356	356	356	local-val	resolvedContext	-	-	-	P200	R26	-	syntax-only
+node	P	210	209	356	356	356	short	?:	-	-	-	P200	R26	-	syntax-only
+node	P	211	200	357	357	358	local-val	context	-	-	-	P200	R26	-	syntax-only
+node	P	212	211	357	357	358	short	?:	-	-	-	P200	R26	-	syntax-only
+node	P	213	211	357	357	357	safe	-	-	-	-	P200	R26	-	syntax-only
+node	P	214	211	357	357	357	safe	-	-	-	-	P200	R26	-	syntax-only
+node	P	215	211	357	357	357	lambda	-	-	-	-	P200	R26	-	syntax-only
+node	P	216	211	358	358	358	return	-	-	-	-	P200	R26	-	syntax-only
+node	P	217	200	359	359	359	local-val	available	-	-	-	P200	R26	-	syntax-only
+node	P	218	200	360	360	360	return	-	-	-	-	P200	R26	-	syntax-only
+node	P	219	5	363	363	363	constant	DEFAULT_SYSTEM_PROMPT_TOKENS	-	576	const	P219	R28	src/context/folding.rs:11#const DEFAULT_SYSTEM_PROMPT_TOKENS	i32
+node	P	220	5	364	364	364	constant	DEFAULT_NATIVE_TOOL_TOKENS	-	3_600	const	P220	R28	src/context/folding.rs:12#const DEFAULT_NATIVE_TOOL_TOKENS	i32
+node	P	221	5	365	365	365	constant	DEFAULT_RULES_TOKENS	-	1_400	const	P221	R28	src/context/folding.rs:13#const DEFAULT_RULES_TOKENS	i32
+node	P	222	5	366	366	366	constant	DEFAULT_SUBAGENT_TOKENS	-	1_100	const	P222	R28	src/context/folding.rs:14#const DEFAULT_SUBAGENT_TOKENS	i32
+node	P	223	5	367	372	376	function	resolveContextWindow	Int?	-	-	P223	R25	src/context.rs:202#resolve_context_window	Option<Resolution.tokens>
+node	P	224	223	373	373	373	param	declaredContextTokens	Int?	-	-	P224	R25	declared	argument
+node	P	225	223	374	374	374	param	modelId	String?	-	-	P225	R25	self.model_id	argument
+node	P	226	223	375	375	375	param	providerId	String?	null	-	P226	R25	self.provider_id	argument
+node	P	227	223	376	376	376	short	?:	-	-	-	P223	R25	-	syntax-only
+node	P	228	5	378	382	388	function	resolveBudget	Int	-	-	P228	R25	src/context.rs:212#resolve_budget	Resolution.tokens
+node	P	229	228	383	383	383	param	profileContextTokens	Int?	-	-	P229	R25	declared	argument
+node	P	230	228	384	384	384	param	defaultBudget	Int	-	-	P230	R25	default_budget	argument
+node	P	231	228	385	385	385	param	modelId	String?	null	-	P231	R25	self.model_id	argument
+node	P	232	228	386	386	386	param	providerId	String?	null	-	P232	R25	self.provider_id	argument
+node	P	233	228	387	387	387	short	?:	-	-	-	P228	R25	-	syntax-only
+node	P	234	5	390	395	401	function	clampedBudget	Int	-	-	P234	R25	src/context.rs:221#clamped_budget	Resolution.tokens
+node	P	235	234	396	396	396	param	profileContextTokens	Int?	-	-	P235	R25	declared	argument
+node	P	236	234	397	397	397	param	defaultBudget	Int	-	-	P236	R25	default_budget	argument
+node	P	237	234	398	398	398	param	modelId	String?	null	-	P237	R25	self.model_id	argument
+node	P	238	234	399	399	399	param	providerId	String?	null	-	P238	R25	self.provider_id	argument
+node	P	239	5	403	403	415	function	estimateReservedPromptTokens	Int	-	-	P239	R28	src/context/folding.rs:63#estimate_reserved_prompt_v0460	Estimate.tokens
+node	P	240	239	404	404	404	param	pureChat	Boolean	-	-	P240	R28	pure_chat	argument
+node	P	241	239	405	405	405	param	toolDisabled	Boolean	-	-	P241	R28	tool_disabled	argument
+node	P	242	239	406	406	406	param	skillTokens	Int	0	-	P242	R28	skills	argument
+node	P	243	239	407	407	407	param	mcpTokens	Int	0	-	P243	R28	mcp	argument
+node	P	244	239	408	408	408	param	summaryTokens	Int	0	-	P244	R28	summary	argument
+node	P	245	239	410	410	410	if	then	-	-	-	P239	R28	-	syntax-only
+node	P	246	239	410	410	410	return	-	-	-	-	P239	R28	-	syntax-only
+node	P	247	239	413	413	413	local-val	extraToolTokens	-	-	-	P239	R28	-	syntax-only
+node	P	248	247	413	413	413	if	then+else	-	-	-	P239	R28	-	syntax-only
+node	P	249	239	414	414	414	return	-	-	-	-	P239	R28	-	syntax-only
+node	P	250	5	417	418	499	function	estimateEffectiveUsage	EffectiveContextUsage	-	-	P250	R40	src/context/usage.rs:118#estimate_effective_usage_v0460	Result<EffectiveContextUsage,SummaryError>
+node	P	251	250	419	419	419	param	messages	List<HarnessMessage>	-	-	P251	R40	messages	argument
+node	P	252	250	420	420	420	param	budget	Int	-	-	P252	R40	inputs.budget	argument
+node	P	253	250	421	421	421	param	systemTokens	Int	-	-	P253	R40	inputs.system_tokens	argument
+node	P	254	250	422	422	422	param	compactionEnabled	Boolean	-	-	P254	R40	inputs.compaction_enabled	argument
+node	P	255	250	423	423	423	param	systemPromptTokens	Int	0	-	P255	R40	inputs.system_prompt_tokens	argument
+node	P	256	250	424	424	424	param	toolDefinitionTokens	Int	0	-	P256	R40	inputs.tool_definition_tokens	argument
+node	P	257	250	425	425	425	param	rulesTokens	Int	0	-	P257	R40	inputs.rules_tokens	argument
+node	P	258	250	426	426	426	param	skillsTokens	Int	0	-	P258	R40	inputs.skills_tokens	argument
+node	P	259	250	427	427	427	param	mcpTokens	Int	0	-	P259	R40	inputs.mcp_tokens	argument
+node	P	260	250	428	428	428	param	subagentTokens	Int	0	-	P260	R40	inputs.subagent_tokens	argument
+node	P	261	250	429	430	430	param	foldingRatioPercent	Int	DEFAULT_FOLDING_RATIO_PERCENT	-	P261	R40	inputs.folding_ratio_percent	argument
+node	P	262	250	431	432	432	param	toolSchemaReserveTokens	Int	TOOL_SCHEMA_RESERVE_TOKENS	-	P262	R40	inputs.tool_schema_reserve_tokens	argument
+node	P	263	250	434	434	444	local-val	keepFrom	-	-	-	P250	R40	-	syntax-only
+node	P	264	263	434	434	444	if	then+else	-	-	-	P250	R40	-	syntax-only
+node	P	265	250	445	445	449	local-val	summarizedTokens	-	-	-	P250	R40	-	syntax-only
+node	P	266	265	445	445	449	if	then+else	-	-	-	P250	R40	-	syntax-only
+node	P	267	250	450	450	450	local-var	conversationTokens	-	-	-	P250	R40	-	syntax-only
+node	P	268	250	451	451	451	local-var	toolTokens	-	-	-	P250	R40	-	syntax-only
+node	P	269	250	452	452	469	lambda	-	-	-	-	P250	R40	-	syntax-only
+node	P	270	269	452	452	452	lambda-param	message	-	-	-	P250	R40	-	syntax-only
+node	P	271	269	453	453	468	when	-	-	-	-	P250	R40	-	syntax-only
+node	P	272	269	454	454	454	case	3	-	-	-	P250	R40	-	syntax-only
+node	P	273	269	455	455	457	case	1	-	-	-	P250	R40	-	syntax-only
+node	P	274	269	458	458	461	case	1	-	-	-	P250	R40	-	syntax-only
+node	P	275	269	462	462	464	case	1	-	-	-	P250	R40	-	syntax-only
+node	P	276	269	465	465	467	case	1	-	-	-	P250	R40	-	syntax-only
+node	P	277	250	470	470	476	local-val	resolvedSystemPromptTokens	-	-	-	P250	R40	-	syntax-only
+node	P	278	277	470	470	476	if	then+else	-	-	-	P250	R40	-	syntax-only
+node	P	279	277	470	470	471	short	&&	-	-	-	P250	R40	-	syntax-only
+node	P	280	277	470	470	471	short	&&	-	-	-	P250	R40	-	syntax-only
+node	P	281	277	470	470	471	short	&&	-	-	-	P250	R40	-	syntax-only
+node	P	282	277	470	470	471	short	&&	-	-	-	P250	R40	-	syntax-only
+node	P	283	277	470	470	471	short	&&	-	-	-	P250	R40	-	syntax-only
+node	P	284	277	470	470	470	short	&&	-	-	-	P250	R40	-	syntax-only
+node	P	285	250	477	477	486	local-val	breakdown	-	-	-	P250	R40	-	syntax-only
+node	P	286	250	487	487	491	local-val	computedTotal	-	-	-	P250	R40	-	syntax-only
+node	P	287	286	487	487	491	if	then+else	-	-	-	P250	R40	-	syntax-only
+node	P	288	250	492	492	498	return	-	-	-	-	P250	R40	-	syntax-only
+node	P	289	5	501	501	564	function	computeKeepFromIndex	Int	-	-	P289	R29	src/context/boundary.rs:156#compute_keep_from_v0460	Boundary.keep_from
+node	P	290	289	502	502	502	param	messages	List<HarnessMessage>	-	-	P290	R29	messages	argument
+node	P	291	289	503	503	503	param	budget	Int	-	-	P291	R29	line.budget	argument
+node	P	292	289	504	504	504	param	systemTokens	Int	-	-	P292	R29	line.system_tokens	argument
+node	P	293	289	505	509	509	param	keepRecentTokens	Int	0	-	P293	R29	keep_recent_tokens	argument
+node	P	294	289	510	514	514	param	reserveTokens	Int?	null	-	P294	R29	line.reserve_tokens	argument
+node	P	295	289	515	521	521	param	foldingRatioPercent	Int	DEFAULT_FOLDING_RATIO_PERCENT	-	P295	R29	line.ratio_percent	argument
+node	P	296	289	522	523	523	param	toolSchemaReserveTokens	Int	TOOL_SCHEMA_RESERVE_TOKENS	-	P296	R29	line.tool_schema_reserve_tokens	argument
+node	P	297	289	525	525	525	if	then	-	-	-	P289	R29	-	syntax-only
+node	P	298	289	525	525	525	return	-	-	-	-	P289	R29	-	syntax-only
+node	P	299	289	526	526	528	if	then	-	-	-	P289	R29	-	syntax-only
+node	P	300	289	527	527	527	return	-	-	-	-	P289	R29	-	syntax-only
+node	P	301	289	529	529	529	local-val	safeRatio	-	-	-	P289	R29	-	syntax-only
+node	P	302	289	531	531	537	local-val	limit	-	-	-	P289	R29	-	syntax-only
+node	P	303	289	540	540	542	if	then	-	-	-	P289	R29	-	syntax-only
+node	P	304	289	541	541	541	return	-	-	-	-	P289	R29	-	syntax-only
+node	P	305	289	543	543	543	local-var	used	-	-	-	P289	R29	-	syntax-only
+node	P	306	289	544	544	562	loop	KtForExpression	-	-	-	P289	R29	-	syntax-only
+node	P	307	289	544	544	544	loop-param	index	-	-	-	P289	R29	-	syntax-only
+node	P	308	289	545	545	545	local-val	tokens	-	-	-	P289	R29	-	syntax-only
+node	P	309	289	546	546	560	if	then	-	-	-	P289	R29	-	syntax-only
+node	P	310	289	548	548	549	local-val	candidate	-	-	-	P289	R29	-	syntax-only
+node	P	311	289	550	550	550	local-var	boundary	-	-	-	P289	R29	-	syntax-only
+node	P	312	289	555	555	558	if	then	-	-	-	P289	R29	-	syntax-only
+node	P	313	289	556	556	556	local-val	splitBoundary	-	-	-	P289	R29	-	syntax-only
+node	P	314	289	557	557	557	if	then	-	-	-	P289	R29	-	syntax-only
+node	P	315	289	559	559	559	return	-	-	-	-	P289	R29	-	syntax-only
+node	P	316	289	563	563	563	return	-	-	-	-	P289	R29	-	syntax-only
+node	P	317	5	566	570	587	function	applyKeepRecentCap	Int	-	private	P317	R29	src/context/boundary.rs:168#select_by_cost	inline:Boundary.keep_from
+node	P	318	317	571	571	571	param	messages	List<HarnessMessage>	-	-	P318	R29	messages	argument
+node	P	319	317	572	572	572	param	keepFrom	Int	-	-	P319	R29	from	argument
+node	P	320	317	573	573	573	param	keepRecentTokens	Int	-	-	P320	R29	keep_recent_tokens	argument
+node	P	321	317	574	574	574	param	limit	Int	-	-	P321	R29	limit	argument
+node	P	322	317	576	576	576	if	then	-	-	-	P317	R29	-	syntax-only
+node	P	323	317	576	576	576	short	||	-	-	-	P317	R29	-	syntax-only
+node	P	324	317	576	576	576	return	-	-	-	-	P317	R29	-	syntax-only
+node	P	325	317	577	577	577	local-var	used	-	-	-	P317	R29	-	syntax-only
+node	P	326	317	578	578	585	loop	KtForExpression	-	-	-	P317	R29	-	syntax-only
+node	P	327	317	578	578	578	loop-param	index	-	-	-	P317	R29	-	syntax-only
+node	P	328	317	580	580	584	if	then	-	-	-	P317	R29	-	syntax-only
+node	P	329	317	581	581	581	local-val	keepRecentBoundary	-	-	-	P317	R29	-	syntax-only
+node	P	330	317	582	582	582	local-val	tightened	-	-	-	P317	R29	-	syntax-only
+node	P	331	317	583	583	583	return	-	-	-	-	P317	R29	-	syntax-only
+node	P	332	317	583	583	583	if	then+else	-	-	-	P317	R29	-	syntax-only
+node	P	333	317	586	586	586	return	-	-	-	-	P317	R29	-	syntax-only
+node	P	334	5	589	589	596	function	tokensOf	Int	-	private	P334	R29	src/context/boundary.rs:19#tokens_of_v0460	Estimate.tokens
+node	P	335	334	589	589	589	param	message	HarnessMessage	-	-	P335	R29	message	argument
+node	P	336	334	589	589	596	when	-	-	-	-	P334	R29	-	syntax-only
+node	P	337	334	590	590	590	case	3	-	-	-	P334	R29	-	syntax-only
+node	P	338	334	591	591	591	case	1	-	-	-	P334	R29	-	syntax-only
+node	P	339	334	592	592	593	case	1	-	-	-	P334	R29	-	syntax-only
+node	P	340	334	594	594	594	case	1	-	-	-	P334	R29	-	syntax-only
+node	P	341	334	595	595	595	case	1	-	-	-	P334	R29	-	syntax-only
+node	P	342	5	598	598	599	function	keptTokens	Int	-	private	P342	R29	src/context/boundary.rs:72#cost	Suffixes.cost
+node	P	343	342	598	598	598	param	messages	List<HarnessMessage>	-	-	P343	R29	self.rows	argument
+node	P	344	342	598	598	598	param	keepFrom	Int	-	-	P344	R29	from	argument
+node	P	345	5	601	606	615	function	alignSplitTurnBoundary	Int	-	private	P345	R29	src/context/boundary.rs:131#split	Alignment.split
+node	P	346	345	606	606	606	param	messages	List<HarnessMessage>	-	-	P346	R29	self.rows	argument
+node	P	347	345	606	606	606	param	candidate	Int	-	-	P347	R29	candidate	argument
+node	P	348	345	607	607	607	local-var	boundary	-	-	-	P345	R29	-	syntax-only
+node	P	349	345	608	608	612	loop	KtWhileExpression	-	-	-	P345	R29	-	syntax-only
+node	P	350	345	608	608	609	short	&&	-	-	-	P345	R29	-	syntax-only
+node	P	351	345	608	608	609	short	&&	-	-	-	P345	R29	-	syntax-only
+node	P	352	345	608	608	608	short	&&	-	-	-	P345	R29	-	syntax-only
+node	P	353	345	613	613	613	if	then	-	-	-	P345	R29	-	syntax-only
+node	P	354	345	613	613	613	return	-	-	-	-	P345	R29	-	syntax-only
+node	P	355	345	614	614	614	return	-	-	-	-	P345	R29	-	syntax-only
+node	P	356	5	617	617	628	function	minimalKeepFromIndex	Int	-	private	P356	R29	src/context/boundary.rs:145#minimal	Alignment.minimal+caller-alignment
+node	P	357	356	617	617	617	param	messages	List<HarnessMessage>	-	-	P357	R29	self.rows	argument
+node	P	358	356	618	618	618	local-val	lastUser	-	-	-	P356	R29	-	syntax-only
+node	P	359	358	618	618	618	lambda	-	-	-	-	P356	R29	-	syntax-only
+node	P	360	356	619	619	623	local-val	candidate	-	-	-	P356	R29	-	syntax-only
+node	P	361	360	619	619	623	when	-	-	-	-	P356	R29	-	syntax-only
+node	P	362	360	620	620	620	case	1	-	-	-	P356	R29	-	syntax-only
+node	P	363	360	621	621	621	case	1	-	-	-	P356	R29	-	syntax-only
+node	P	364	360	622	622	622	case	else	-	-	-	P356	R29	-	syntax-only
+node	P	365	356	624	624	624	local-val	aligned	-	-	-	P356	R29	-	syntax-only
+node	P	366	356	627	627	627	return	-	-	-	-	P356	R29	-	syntax-only
+node	P	367	356	627	627	627	if	then+else	-	-	-	P356	R29	-	syntax-only
+node	P	368	5	630	631	652	function	fitSystemPrompt	String	-	-	P368	R33	src/context/prompt.rs:49#fit_system_prompt_v0460	Result<PromptFit,FitError>
+node	P	369	368	631	631	631	param	prompt	String	-	-	P369	R33	prompt	argument
+node	P	370	368	631	631	631	param	budget	Int	-	-	P370	R33	budget	argument
+node	P	371	368	632	632	632	if	then	-	-	-	P368	R33	-	syntax-only
+node	P	372	368	632	632	632	short	||	-	-	-	P368	R33	-	syntax-only
+node	P	373	368	632	632	632	return	-	-	-	-	P368	R33	-	syntax-only
+node	P	374	368	633	633	633	local-val	maxTokens	-	-	-	P368	R33	-	syntax-only
+node	P	375	368	634	634	634	if	then	-	-	-	P368	R33	-	syntax-only
+node	P	376	368	634	634	634	return	-	-	-	-	P368	R33	-	syntax-only
+node	P	377	368	635	635	635	local-val	suffix	-	-	-	P368	R33	-	syntax-only
+node	P	378	368	638	638	638	local-var	low	-	-	-	P368	R33	-	syntax-only
+node	P	379	368	639	639	639	local-var	high	-	-	-	P368	R33	-	syntax-only
+node	P	380	368	640	640	640	local-var	fitted	-	-	-	P368	R33	-	syntax-only
+node	P	381	368	641	641	650	loop	KtWhileExpression	-	-	-	P368	R33	-	syntax-only
+node	P	382	368	642	642	642	local-val	mid	-	-	-	P368	R33	-	syntax-only
+node	P	383	368	643	643	643	local-val	candidate	-	-	-	P368	R33	-	syntax-only
+node	P	384	368	644	644	649	if	then+else	-	-	-	P368	R33	-	syntax-only
+node	P	385	368	651	651	651	return	-	-	-	-	P368	R33	-	syntax-only
+node	P	386	5	654	661	700	function	truncateOversizedUserMessages	List<HarnessMessage>	-	-	P386	R34	src/context/giant.rs:113#truncate_oversized_user_messages_v0460	Result<UserProjection,FitError>
+node	P	387	386	661	661	661	param	messages	List<HarnessMessage>	-	-	P387	R34	messages	argument
+node	P	388	386	661	661	661	param	limit	Int	-	-	P388	R34	limit	argument
+node	P	389	386	662	662	662	if	then	-	-	-	P386	R34	-	syntax-only
+node	P	390	386	662	662	662	short	||	-	-	-	P386	R34	-	syntax-only
+node	P	391	386	662	662	662	return	-	-	-	-	P386	R34	-	syntax-only
+node	P	392	386	663	663	663	local-val	total	-	-	-	P386	R34	-	syntax-only
+node	P	393	386	664	664	664	if	then	-	-	-	P386	R34	-	syntax-only
+node	P	394	386	664	664	664	return	-	-	-	-	P386	R34	-	syntax-only
+node	P	395	386	665	665	665	local-var	overage	-	-	-	P386	R34	-	syntax-only
+node	P	396	386	666	666	666	local-val	out	-	-	-	P386	R34	-	syntax-only
+node	P	397	386	668	668	671	local-val	candidateIndexes	-	-	-	P386	R34	-	syntax-only
+node	P	398	397	669	669	669	lambda	-	-	-	-	P386	R34	-	syntax-only
+node	P	399	398	669	669	669	short	&&	-	-	-	P386	R34	-	syntax-only
+node	P	400	397	670	670	670	lambda	-	-	-	-	P386	R34	-	syntax-only
+node	P	401	397	671	671	671	lambda	-	-	-	-	P386	R34	-	syntax-only
+node	P	402	386	672	672	682	loop	KtForExpression	-	-	-	P386	R34	-	syntax-only
+node	P	403	386	672	672	672	loop-param	index	-	-	-	P386	R34	-	syntax-only
+node	P	404	386	673	673	673	if	then	-	-	-	P386	R34	-	syntax-only
+node	P	405	386	673	673	673	break	-	-	-	-	P386	R34	-	syntax-only
+node	P	406	386	674	674	674	local-val	message	-	-	-	P386	R34	-	syntax-only
+node	P	407	386	675	675	675	local-val	oldTokens	-	-	-	P386	R34	-	syntax-only
+node	P	408	386	676	676	676	local-val	targetTokens	-	-	-	P386	R34	-	syntax-only
+node	P	409	386	677	677	677	local-val	fittedText	-	-	-	P386	R34	-	syntax-only
+node	P	410	409	677	677	677	short	?:	-	-	-	P386	R34	-	syntax-only
+node	P	411	409	677	677	677	continue	-	-	-	-	P386	R34	-	syntax-only
+node	P	412	386	678	678	678	local-val	newTokens	-	-	-	P386	R34	-	syntax-only
+node	P	413	386	679	679	679	if	then	-	-	-	P386	R34	-	syntax-only
+node	P	414	386	679	679	679	continue	-	-	-	-	P386	R34	-	syntax-only
+node	P	415	386	685	685	698	if	then	-	-	-	P386	R34	-	syntax-only
+node	P	416	386	686	686	697	loop	KtForExpression	-	-	-	P386	R34	-	syntax-only
+node	P	417	386	686	686	686	loop-param	index	-	-	-	P386	R34	-	syntax-only
+node	P	418	386	687	687	687	if	then	-	-	-	P386	R34	-	syntax-only
+node	P	419	386	687	687	687	break	-	-	-	-	P386	R34	-	syntax-only
+node	P	420	386	688	688	688	local-val	message	-	-	-	P386	R34	-	syntax-only
+node	P	421	420	688	688	688	short	?:	-	-	-	P386	R34	-	syntax-only
+node	P	422	420	688	688	688	continue	-	-	-	-	P386	R34	-	syntax-only
+node	P	423	386	689	689	689	if	then	-	-	-	P386	R34	-	syntax-only
+node	P	424	386	689	689	689	continue	-	-	-	-	P386	R34	-	syntax-only
+node	P	425	386	690	690	690	local-val	savedTokens	-	-	-	P386	R34	-	syntax-only
+node	P	426	386	699	699	699	return	-	-	-	-	P386	R34	-	syntax-only
+node	P	427	5	702	707	751	function	enforceRequestByteBudget	List<HarnessMessage>	-	-	P427	R36	src/context/limit.rs:239#enforce_projected_v0460	SizePlan
+node	P	428	427	708	708	708	param	messages	List<HarnessMessage>	-	-	P428	R36	view.base.original	argument
+node	P	429	427	709	709	711	param	toolCallDetails	Map<String, Pair<String, JsonObject>>	messages.filterIsInstance<ToolCall>().associate {             it.id to ((it.rawToolName ?: HarnessApiMapper.apiName(it.tool)) to it.args)         }	-	P429	R36	details	argument
+node	P	430	429	709	709	711	lambda	-	-	-	-	P429	R36	-	syntax-only
+node	P	431	430	710	710	710	short	?:	-	-	-	P429	R36	-	syntax-only
+node	P	432	427	712	712	712	param	maxBytes	Int	REQUEST_BODY_HARD_LIMIT_BYTES	-	P432	R36	max_bytes	argument
+node	P	433	427	714	714	714	if	then	-	-	-	P427	R36	-	syntax-only
+node	P	434	427	714	714	714	short	||	-	-	-	P427	R36	-	syntax-only
+node	P	435	427	714	714	714	return	-	-	-	-	P427	R36	-	syntax-only
+node	P	436	427	715	715	715	local-var	bytes	-	-	-	P427	R36	-	syntax-only
+node	P	437	427	716	716	716	if	then	-	-	-	P427	R36	-	syntax-only
+node	P	438	427	716	716	716	return	-	-	-	-	P427	R36	-	syntax-only
+node	P	439	427	717	717	717	local-val	out	-	-	-	P427	R36	-	syntax-only
+node	P	440	427	718	718	718	local-var	changed	-	-	-	P427	R36	-	syntax-only
+node	P	441	427	719	719	734	loop	KtWhileExpression	-	-	-	P427	R36	-	syntax-only
+node	P	442	427	720	720	723	local-val	idx	-	-	-	P427	R36	-	syntax-only
+node	P	443	442	720	720	723	safe	-	-	-	-	P427	R36	-	syntax-only
+node	P	444	442	721	721	721	lambda	-	-	-	-	P427	R36	-	syntax-only
+node	P	445	444	721	721	721	lambda-param	index	-	-	-	P427	R36	-	syntax-only
+node	P	446	444	721	721	721	safe	-	-	-	-	P427	R36	-	syntax-only
+node	P	447	444	721	721	721	safe	-	-	-	-	P427	R36	-	syntax-only
+node	P	448	444	721	721	721	lambda	-	-	-	-	P427	R36	-	syntax-only
+node	P	449	444	721	721	721	lambda	-	-	-	-	P427	R36	-	syntax-only
+node	P	450	442	722	722	722	lambda	-	-	-	-	P427	R36	-	syntax-only
+node	P	451	427	724	724	724	if	then	-	-	-	P427	R36	-	syntax-only
+node	P	452	427	724	724	724	break	-	-	-	-	P427	R36	-	syntax-only
+node	P	453	427	725	725	725	local-val	result	-	-	-	P427	R36	-	syntax-only
+node	P	454	427	726	726	726	destructure	-	-	-	-	P427	R36	-	syntax-only
+node	P	455	454	726	726	726	binding	name	-	-	-	P427	R36	-	syntax-only
+node	P	456	454	726	726	726	binding	args	-	-	-	P427	R36	-	syntax-only
+node	P	457	454	726	726	726	short	?:	-	-	-	P427	R36	-	syntax-only
+node	P	458	427	727	727	728	local-val	compacted	-	-	-	P427	R36	-	syntax-only
+node	P	459	427	729	729	729	if	then	-	-	-	P427	R36	-	syntax-only
+node	P	460	427	729	729	729	break	-	-	-	-	P427	R36	-	syntax-only
+node	P	461	427	730	730	730	local-val	updated	-	-	-	P427	R36	-	syntax-only
+node	P	462	427	735	735	749	if	then	-	-	-	P427	R36	-	syntax-only
+node	P	463	427	736	736	748	loop	KtForExpression	-	-	-	P427	R36	-	syntax-only
+node	P	464	427	736	736	736	loop-param	index	-	-	-	P427	R36	-	syntax-only
+node	P	465	427	737	737	737	if	then	-	-	-	P427	R36	-	syntax-only
+node	P	466	427	737	737	737	break	-	-	-	-	P427	R36	-	syntax-only
+node	P	467	427	738	738	738	local-val	message	-	-	-	P427	R36	-	syntax-only
+node	P	468	467	738	738	738	short	?:	-	-	-	P427	R36	-	syntax-only
+node	P	469	467	738	738	738	continue	-	-	-	-	P427	R36	-	syntax-only
+node	P	470	427	739	739	739	if	then	-	-	-	P427	R36	-	syntax-only
+node	P	471	427	739	739	739	continue	-	-	-	-	P427	R36	-	syntax-only
+node	P	472	427	740	740	744	local-val	updated	-	-	-	P427	R36	-	syntax-only
+node	P	473	427	750	750	750	return	-	-	-	-	P427	R36	-	syntax-only
+node	P	474	427	750	750	750	if	then+else	-	-	-	P427	R36	-	syntax-only
+node	P	475	5	753	754	796	function	shrinkApiMessagesToByteBudget	List<ApiMessage>	-	-	P475	R37	src/context/api_limit.rs:10#shrink_api_messages_to_byte_budget_v0460	SizePlan
+node	P	476	475	755	755	755	param	messages	List<ApiMessage>	-	-	P476	R37	messages	argument
+node	P	477	475	756	756	756	param	maxBytes	Int	REQUEST_BODY_HARD_LIMIT_BYTES	-	P477	R37	max_bytes	argument
+node	P	478	475	758	758	758	if	then	-	-	-	P475	R37	-	syntax-only
+node	P	479	475	758	758	758	short	||	-	-	-	P475	R37	-	syntax-only
+node	P	480	475	758	758	758	return	-	-	-	-	P475	R37	-	syntax-only
+node	P	481	475	759	759	759	local-var	bytes	-	-	-	P475	R37	-	syntax-only
+node	P	482	475	760	760	760	if	then	-	-	-	P475	R37	-	syntax-only
+node	P	483	475	760	760	760	return	-	-	-	-	P475	R37	-	syntax-only
+node	P	484	475	761	761	761	local-val	out	-	-	-	P475	R37	-	syntax-only
+node	P	485	475	762	762	762	local-var	changed	-	-	-	P475	R37	-	syntax-only
+node	P	486	475	763	763	779	loop	KtWhileExpression	-	-	-	P475	R37	-	syntax-only
+node	P	487	475	764	764	770	local-val	idx	-	-	-	P475	R37	-	syntax-only
+node	P	488	487	765	765	769	lambda	-	-	-	-	P475	R37	-	syntax-only
+node	P	489	488	765	765	765	lambda-param	index	-	-	-	P475	R37	-	syntax-only
+node	P	490	488	766	766	766	local-val	message	-	-	-	P475	R37	-	syntax-only
+node	P	491	488	767	767	768	short	&&	-	-	-	P475	R37	-	syntax-only
+node	P	492	487	770	770	770	lambda	-	-	-	-	P475	R37	-	syntax-only
+node	P	493	475	771	771	771	if	then	-	-	-	P475	R37	-	syntax-only
+node	P	494	475	771	771	771	break	-	-	-	-	P475	R37	-	syntax-only
+node	P	495	475	772	772	772	local-val	message	-	-	-	P475	R37	-	syntax-only
+node	P	496	475	773	773	773	local-val	compacted	-	-	-	P475	R37	-	syntax-only
+node	P	497	475	774	774	774	if	then	-	-	-	P475	R37	-	syntax-only
+node	P	498	475	774	774	774	break	-	-	-	-	P475	R37	-	syntax-only
+node	P	499	475	775	775	775	local-val	updated	-	-	-	P475	R37	-	syntax-only
+node	P	500	475	780	780	794	if	then	-	-	-	P475	R37	-	syntax-only
+node	P	501	475	781	781	793	loop	KtForExpression	-	-	-	P475	R37	-	syntax-only
+node	P	502	475	781	781	781	loop-param	index	-	-	-	P475	R37	-	syntax-only
+node	P	503	475	782	782	782	if	then	-	-	-	P475	R37	-	syntax-only
+node	P	504	475	782	782	782	break	-	-	-	-	P475	R37	-	syntax-only
+node	P	505	475	783	783	783	local-val	message	-	-	-	P475	R37	-	syntax-only
+node	P	506	475	784	784	784	if	then	-	-	-	P475	R37	-	syntax-only
+node	P	507	475	784	784	784	continue	-	-	-	-	P475	R37	-	syntax-only
+node	P	508	475	785	785	789	local-val	updated	-	-	-	P475	R37	-	syntax-only
+node	P	509	475	795	795	795	return	-	-	-	-	P475	R37	-	syntax-only
+node	P	510	475	795	795	795	if	then+else	-	-	-	P475	R37	-	syntax-only
+node	P	511	5	798	798	802	function	estimateHarnessPayloadBytes	Int	-	-	P511	R35	src/context/bytes.rs:111#estimate_harness_payload_bytes_v0460	ByteEstimate.bytes
+node	P	512	511	798	798	798	param	messages	List<HarnessMessage>	-	-	P512	R35	messages	argument
+node	P	513	511	799	799	799	local-var	bytes	-	-	-	P511	R35	-	syntax-only
+node	P	514	511	800	800	800	lambda	-	-	-	-	P511	R35	-	syntax-only
+node	P	515	514	800	800	800	lambda-param	message	-	-	-	P511	R35	-	syntax-only
+node	P	516	511	801	801	801	return	-	-	-	-	P511	R35	-	syntax-only
+node	P	517	5	804	804	817	function	harnessMessagePayloadBytes	Int	-	private	P517	R35	src/context/bytes.rs:107#harness_message_payload_bytes_v0460	ByteEstimate.bytes
+node	P	518	517	804	804	804	param	message	HarnessMessage	-	-	P518	R35	row	argument
+node	P	519	517	805	805	817	when	-	-	-	-	P517	R35	-	syntax-only
+node	P	520	517	806	806	808	case	1	-	-	-	P517	R35	-	syntax-only
+node	P	521	517	807	807	807	lambda	-	-	-	-	P517	R35	-	syntax-only
+node	P	522	517	809	809	811	case	1	-	-	-	P517	R35	-	syntax-only
+node	P	523	517	812	812	814	case	1	-	-	-	P517	R35	-	syntax-only
+node	P	524	517	815	815	815	case	1	-	-	-	P517	R35	-	syntax-only
+node	P	525	517	816	816	816	case	else	-	-	-	P517	R35	-	syntax-only
+node	P	526	5	819	819	823	function	estimateApiPayloadBytes	Int	-	-	P526	R35	src/context/bytes.rs:166#estimate_api_payload_bytes_v0460	ByteEstimate.bytes
+node	P	527	526	819	819	819	param	messages	List<ApiMessage>	-	-	P527	R35	messages	argument
+node	P	528	526	820	820	820	local-var	bytes	-	-	-	P526	R35	-	syntax-only
+node	P	529	526	821	821	821	lambda	-	-	-	-	P526	R35	-	syntax-only
+node	P	530	529	821	821	821	lambda-param	message	-	-	-	P526	R35	-	syntax-only
+node	P	531	526	822	822	822	return	-	-	-	-	P526	R35	-	syntax-only
+node	P	532	5	825	825	830	function	apiMessagePayloadBytes	Int	-	private	P532	R35	src/context/bytes.rs:162#api_message_payload_bytes_v0460	ByteEstimate.bytes
+node	P	533	532	825	825	825	param	message	ApiMessage	-	-	P533	R35	row	argument
+node	P	534	532	827	827	827	lambda	-	-	-	-	P532	R35	-	syntax-only
+node	P	535	532	828	828	830	lambda	-	-	-	-	P532	R35	-	syntax-only
+node	P	536	535	828	828	828	lambda-param	call	-	-	-	P532	R35	-	syntax-only
+node	P	537	5	832	832	846	function	compactActiveToolOutput	String	-	private	P537	R36	src/context/limit.rs:199#active_tool	UTF16
+node	P	538	537	833	833	833	param	toolName	String?	-	-	P538	R36	name	argument
+node	P	539	537	834	834	834	param	args	JsonObject?	-	-	P539	R36	args	argument
+node	P	540	537	835	835	835	param	output	String	-	-	P540	R36	text+length	argument
+node	P	541	537	836	836	836	param	success	Boolean	-	-	P541	R36	success	argument
+node	P	542	537	838	838	838	local-val	status	-	-	-	P537	R36	-	syntax-only
+node	P	543	542	838	838	838	if	then+else	-	-	-	P537	R36	-	syntax-only
+node	P	544	537	839	839	840	local-val	path	-	-	-	P537	R36	-	syntax-only
+node	P	545	544	839	839	840	short	?:	-	-	-	P537	R36	-	syntax-only
+node	P	546	544	839	839	839	lambda	-	-	-	-	P537	R36	-	syntax-only
+node	P	547	546	839	839	839	safe	-	-	-	-	P537	R36	-	syntax-only
+node	P	548	546	839	839	839	safe	-	-	-	-	P537	R36	-	syntax-only
+node	P	549	546	839	839	839	safe	-	-	-	-	P537	R36	-	syntax-only
+node	P	550	544	840	840	840	lambda	-	-	-	-	P537	R36	-	syntax-only
+node	P	551	550	840	840	840	safe	-	-	-	-	P537	R36	-	syntax-only
+node	P	552	550	840	840	840	safe	-	-	-	-	P537	R36	-	syntax-only
+node	P	553	550	840	840	840	safe	-	-	-	-	P537	R36	-	syntax-only
+node	P	554	537	841	841	844	local-val	hint	-	-	-	P537	R36	-	syntax-only
+node	P	555	554	841	841	844	lambda	-	-	-	-	P537	R36	-	syntax-only
+node	P	556	555	842	842	842	if	then	-	-	-	P537	R36	-	syntax-only
+node	P	557	555	843	843	843	if	then	-	-	-	P537	R36	-	syntax-only
+node	P	558	537	845	845	845	return	-	-	-	-	P537	R36	-	syntax-only
+node	P	559	5	848	848	855	function	compactActiveText	String	-	private	P559	R36	src/context/limit.rs:183#compact_text	UTF16
+node	P	560	559	848	848	848	param	output	String	-	-	P560	R36	output+length	argument
+node	P	561	559	849	849	849	local-val	keep	-	-	-	P559	R36	-	syntax-only
+node	P	562	559	850	850	850	if	then	-	-	-	P559	R36	-	syntax-only
+node	P	563	559	850	850	850	return	-	-	-	-	P559	R36	-	syntax-only
+node	P	564	559	851	851	851	local-val	omitted	-	-	-	P559	R36	-	syntax-only
+node	P	565	559	852	852	854	return	-	-	-	-	P559	R36	-	syntax-only
+node	P	566	5	857	857	864	function	jsonTextBytes	Int	-	private	P566	R35	src/context/bytes.rs:49#json_text_bytes_v0460	ByteEstimate.bytes
+node	P	567	566	857	857	857	param	text	String	-	-	P567	R35	text	argument
+node	P	568	566	858	858	858	if	then	-	-	-	P566	R35	-	syntax-only
+node	P	569	566	858	858	858	return	-	-	-	-	P566	R35	-	syntax-only
+node	P	570	566	859	859	859	local-var	extra	-	-	-	P566	R35	-	syntax-only
+node	P	571	566	860	860	862	lambda	-	-	-	-	P566	R35	-	syntax-only
+node	P	572	571	860	860	860	lambda-param	ch	-	-	-	P566	R35	-	syntax-only
+node	P	573	571	861	861	861	if	then	-	-	-	P566	R35	-	syntax-only
+node	P	574	571	861	861	861	short	||	-	-	-	P566	R35	-	syntax-only
+node	P	575	571	861	861	861	short	||	-	-	-	P566	R35	-	syntax-only
+node	P	576	566	863	863	863	return	-	-	-	-	P566	R35	-	syntax-only
+node	P	577	5	866	866	877	function	fitUserText	String?	-	private	P577	R34	src/context/giant.rs:32#fit_user_text	Result<Option<UTF16>,FitError>
+node	P	578	577	866	866	866	param	text	String	-	-	P578	R34	text	argument
+node	P	579	577	866	866	866	param	targetTokens	Int	-	-	P579	R34	target	argument
+node	P	580	577	867	867	867	local-val	marker	-	-	-	P577	R34	-	syntax-only
+node	P	581	577	868	868	868	local-var	keptChars	-	-	-	P577	R34	-	syntax-only
+node	P	582	577	869	869	875	lambda	-	-	-	-	P577	R34	-	syntax-only
+node	P	583	582	870	870	870	if	then	-	-	-	P577	R34	-	syntax-only
+node	P	584	582	870	870	870	return	-	-	-	-	P577	R34	-	syntax-only
+node	P	585	582	871	871	871	local-val	head	-	-	-	P577	R34	-	syntax-only
+node	P	586	582	872	872	872	local-val	candidate	-	-	-	P577	R34	-	syntax-only
+node	P	587	582	873	873	873	if	then	-	-	-	P577	R34	-	syntax-only
+node	P	588	582	873	873	873	return	-	-	-	-	P577	R34	-	syntax-only
+node	P	589	577	876	876	876	return	-	-	-	-	P577	R34	-	syntax-only
+node	P	590	5	879	884	891	function	alignKeepFromIndex	Int	-	private	P590	R29	src/context/boundary.rs:121#user	Alignment.user
+node	P	591	590	884	884	884	param	messages	List<HarnessMessage>	-	-	P591	R29	self.rows	argument
+node	P	592	590	884	884	884	param	candidate	Int	-	-	P592	R29	candidate	argument
+node	P	593	590	885	885	885	if	then	-	-	-	P590	R29	-	syntax-only
+node	P	594	590	885	885	885	return	-	-	-	-	P590	R29	-	syntax-only
+node	P	595	590	886	886	886	local-val	boundedCandidate	-	-	-	P590	R29	-	syntax-only
+node	P	596	590	887	887	887	local-val	nextUser	-	-	-	P590	R29	-	syntax-only
+node	P	597	596	887	887	887	lambda	-	-	-	-	P590	R29	-	syntax-only
+node	P	598	590	888	888	888	local-val	previousUser	-	-	-	P590	R29	-	syntax-only
+node	P	599	598	888	888	888	lambda	-	-	-	-	P590	R29	-	syntax-only
+node	P	600	590	889	889	889	local-val	boundary	-	-	-	P590	R29	-	syntax-only
+node	P	601	600	889	889	889	short	?:	-	-	-	P590	R29	-	syntax-only
+node	P	602	600	889	889	889	short	?:	-	-	-	P590	R29	-	syntax-only
+node	P	603	590	890	890	890	return	-	-	-	-	P590	R29	-	syntax-only
+node	P	604	5	893	898	912	function	closeToolPairs	Int	-	private	P604	R29	src/context/boundary.rs:106#close_pairs	Alignment.close_pairs
+node	P	605	604	898	898	898	param	messages	List<HarnessMessage>	-	-	P605	R29	self.rows	argument
+node	P	606	604	898	898	898	param	boundary	Int	-	-	P606	R29	from	argument
+node	P	607	604	899	899	899	local-var	closed	-	-	-	P604	R29	-	syntax-only
+node	P	608	604	900	900	910	loop	KtDoWhileExpression	-	-	-	P604	R29	-	syntax-only
+node	P	609	604	901	901	901	local-val	previousBoundary	-	-	-	P604	R29	-	syntax-only
+node	P	610	604	904	904	909	lambda	-	-	-	-	P604	R29	-	syntax-only
+node	P	611	610	904	904	904	lambda-param	result	-	-	-	P604	R29	-	syntax-only
+node	P	612	610	905	905	907	local-val	callIndex	-	-	-	P604	R29	-	syntax-only
+node	P	613	612	905	905	907	lambda	-	-	-	-	P604	R29	-	syntax-only
+node	P	614	613	906	906	906	short	&&	-	-	-	P604	R29	-	syntax-only
+node	P	615	610	908	908	908	if	then	-	-	-	P604	R29	-	syntax-only
+node	P	616	604	911	911	911	return	-	-	-	-	P604	R29	-	syntax-only
+node	P	617	5	914	918	953	function	assistantTextForContext	String	-	-	P617	R23	src/message/text.rs:78#omit_generated_images_v0460	String
+node	P	618	617	918	918	918	param	text	String	-	-	P618	R23	input	argument
+node	P	619	617	919	919	921	if	then	-	-	-	P617	R23	-	syntax-only
+node	P	620	617	919	919	920	short	&&	-	-	-	P617	R23	-	syntax-only
+node	P	621	617	921	921	921	return	-	-	-	-	P617	R23	-	syntax-only
+node	P	622	617	923	923	923	local-val	out	-	-	-	P617	R23	-	syntax-only
+node	P	623	617	924	924	924	local-var	cursor	-	-	-	P617	R23	-	syntax-only
+node	P	624	617	925	925	951	loop	KtWhileExpression	-	-	-	P617	R23	-	syntax-only
+node	P	625	617	926	926	926	local-val	dataStart	-	-	-	P617	R23	-	syntax-only
+node	P	626	617	927	927	927	local-val	jsonKeyStart	-	-	-	P617	R23	-	syntax-only
+node	P	627	617	928	928	928	local-val	nextStart	-	-	-	P617	R23	-	syntax-only
+node	P	628	627	928	928	928	lambda	-	-	-	-	P617	R23	-	syntax-only
+node	P	629	617	929	929	932	if	then	-	-	-	P617	R23	-	syntax-only
+node	P	630	617	931	931	931	break	-	-	-	-	P617	R23	-	syntax-only
+node	P	631	617	933	933	950	if	then+else	-	-	-	P617	R23	-	syntax-only
+node	P	632	617	934	934	936	local-val	markdownStart	-	-	-	P617	R23	-	syntax-only
+node	P	633	632	934	934	936	lambda	-	-	-	-	P617	R23	-	syntax-only
+node	P	634	633	934	934	934	lambda-param	start	-	-	-	P617	R23	-	syntax-only
+node	P	635	633	935	935	935	short	&&	-	-	-	P617	R23	-	syntax-only
+node	P	636	633	935	935	935	lambda	-	-	-	-	P617	R23	-	syntax-only
+node	P	637	617	937	937	937	local-val	htmlStart	-	-	-	P617	R23	-	syntax-only
+node	P	638	637	937	937	937	lambda	-	-	-	-	P617	R23	-	syntax-only
+node	P	639	617	938	938	938	local-val	mediaStart	-	-	-	P617	R23	-	syntax-only
+node	P	640	639	938	938	938	short	?:	-	-	-	P617	R23	-	syntax-only
+node	P	641	617	941	941	941	local-val	end	-	-	-	P617	R23	-	syntax-only
+node	P	642	617	942	942	942	if	then+else	-	-	-	P617	R23	-	syntax-only
+node	P	643	617	946	946	946	local-val	colon	-	-	-	P617	R23	-	syntax-only
+node	P	644	617	947	947	947	local-val	valueStart	-	-	-	P617	R23	-	syntax-only
+node	P	645	644	947	947	947	if	then+else	-	-	-	P617	R23	-	syntax-only
+node	P	646	617	948	948	948	local-val	valueEnd	-	-	-	P617	R23	-	syntax-only
+node	P	647	646	948	948	948	if	then+else	-	-	-	P617	R23	-	syntax-only
+node	P	648	617	949	949	949	if	then+else	-	-	-	P617	R23	-	syntax-only
+node	P	649	617	952	952	952	return	-	-	-	-	P617	R23	-	syntax-only
+node	P	650	5	955	955	1026	function	buildHistorySummary	String	-	-	P650	R39	src/context/summary.rs:249#build_with_details_v0460	Result<HistoricalSummary,SummaryError>
+node	P	651	650	956	956	956	param	messages	List<HarnessMessage>	-	-	P651	R39	messages	argument
+node	P	652	650	957	957	959	param	toolCallDetails	Map<String, Pair<String, JsonObject>>	messages.filterIsInstance<ToolCall>().associate {             it.id to ((it.rawToolName ?: HarnessApiMapper.apiName(it.tool)) to it.args)         }	-	P652	R39	details	argument
+node	P	653	652	957	957	959	lambda	-	-	-	-	P652	R39	-	syntax-only
+node	P	654	653	958	958	958	short	?:	-	-	-	P652	R39	-	syntax-only
+node	P	655	650	961	961	961	if	then	-	-	-	P650	R39	-	syntax-only
+node	P	656	650	961	961	961	return	-	-	-	-	P650	R39	-	syntax-only
+node	P	657	650	962	962	963	local-val	firstRequest	-	-	-	P650	R39	-	syntax-only
+node	P	658	657	962	962	963	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	659	657	962	962	963	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	660	657	962	962	962	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	661	650	964	964	965	local-val	recentRequests	-	-	-	P650	R39	-	syntax-only
+node	P	662	661	965	965	965	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	663	650	966	966	978	local-val	toolStates	-	-	-	P650	R39	-	syntax-only
+node	P	664	663	966	966	978	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	665	664	966	966	966	lambda-param	result	-	-	-	P650	R39	-	syntax-only
+node	P	666	664	967	967	967	local-val	name	-	-	-	P650	R39	-	syntax-only
+node	P	667	666	967	967	967	short	?:	-	-	-	P650	R39	-	syntax-only
+node	P	668	666	967	967	967	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	669	664	968	968	968	local-val	args	-	-	-	P650	R39	-	syntax-only
+node	P	670	669	968	968	968	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	671	664	969	969	973	local-val	output	-	-	-	P650	R39	-	syntax-only
+node	P	672	671	969	969	973	if	then+else	-	-	-	P650	R39	-	syntax-only
+node	P	673	664	974	974	975	local-val	command	-	-	-	P650	R39	-	syntax-only
+node	P	674	673	974	974	975	short	?:	-	-	-	P650	R39	-	syntax-only
+node	P	675	673	974	974	974	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	676	673	974	974	974	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	677	673	974	974	974	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	678	673	975	975	975	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	679	673	975	975	975	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	680	673	975	975	975	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	681	664	976	976	976	if	then+else	-	-	-	P650	R39	-	syntax-only
+node	P	682	650	979	979	981	local-val	lastAssistant	-	-	-	P650	R39	-	syntax-only
+node	P	683	682	979	979	981	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	684	682	979	979	981	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	685	682	979	979	980	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	686	682	979	979	979	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	687	650	982	982	988	local-val	textMessages	-	-	-	P650	R39	-	syntax-only
+node	P	688	687	982	982	988	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	689	688	983	983	987	when	-	-	-	-	P650	R39	-	syntax-only
+node	P	690	688	984	984	984	case	1	-	-	-	P650	R39	-	syntax-only
+node	P	691	688	985	985	985	case	1	-	-	-	P650	R39	-	syntax-only
+node	P	692	688	986	986	986	case	else	-	-	-	P650	R39	-	syntax-only
+node	P	693	650	989	989	996	local-val	constraints	-	-	-	P650	R39	-	syntax-only
+node	P	694	693	990	990	990	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	695	693	991	991	991	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	696	695	991	991	991	lambda-param	line	-	-	-	P650	R39	-	syntax-only
+node	P	697	695	991	991	991	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	698	697	991	991	991	lambda-param	marker	-	-	-	P650	R39	-	syntax-only
+node	P	699	693	992	992	992	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	700	693	993	993	993	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	701	650	997	997	1004	local-val	decisions	-	-	-	P650	R39	-	syntax-only
+node	P	702	701	998	998	998	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	703	701	999	999	999	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	704	703	999	999	999	lambda-param	line	-	-	-	P650	R39	-	syntax-only
+node	P	705	703	999	999	999	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	706	705	999	999	999	lambda-param	marker	-	-	-	P650	R39	-	syntax-only
+node	P	707	701	1000	1000	1000	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	708	701	1001	1001	1001	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	709	650	1005	1005	1009	local-val	files	-	-	-	P650	R39	-	syntax-only
+node	P	710	709	1006	1006	1006	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	711	710	1006	1006	1006	lambda-param	text	-	-	-	P650	R39	-	syntax-only
+node	P	712	710	1006	1006	1006	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	713	650	1010	1010	1012	local-val	failures	-	-	-	P650	R39	-	syntax-only
+node	P	714	713	1010	1010	1010	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	715	713	1012	1012	1012	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	716	650	1013	1013	1013	local-val	unresolved	-	-	-	P650	R39	-	syntax-only
+node	P	717	650	1014	1014	1025	return	-	-	-	-	P650	R39	-	syntax-only
+node	P	718	650	1014	1014	1025	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	719	718	1016	1016	1016	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	720	718	1016	1016	1016	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	721	718	1016	1016	1016	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	722	718	1016	1016	1016	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	723	718	1017	1017	1017	if	then	-	-	-	P650	R39	-	syntax-only
+node	P	724	718	1018	1018	1018	if	then	-	-	-	P650	R39	-	syntax-only
+node	P	725	718	1019	1019	1019	if	then	-	-	-	P650	R39	-	syntax-only
+node	P	726	718	1020	1020	1020	if	then	-	-	-	P650	R39	-	syntax-only
+node	P	727	718	1021	1021	1021	if	then	-	-	-	P650	R39	-	syntax-only
+node	P	728	718	1022	1022	1022	if	then	-	-	-	P650	R39	-	syntax-only
+node	P	729	718	1023	1023	1023	if	then	-	-	-	P650	R39	-	syntax-only
+node	P	730	718	1024	1024	1024	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	731	718	1024	1024	1024	safe	-	-	-	-	P650	R39	-	syntax-only
+node	P	732	718	1024	1024	1024	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	733	718	1024	1024	1024	lambda	-	-	-	-	P650	R39	-	syntax-only
+node	P	734	5	1028	1044	1070	function	detectDynamicSystemPromptPatterns	List<String>	-	-	P734	R41	src/context/dynamic.rs:198#detect_dynamic_system_prompt_patterns_v0460	Vec<DynamicPattern.label>
+node	P	735	734	1044	1044	1044	param	prompt	String	-	-	P735	R41	text	argument
+node	P	736	734	1045	1045	1045	if	then	-	-	-	P734	R41	-	syntax-only
+node	P	737	734	1045	1045	1045	return	-	-	-	-	P734	R41	-	syntax-only
+node	P	738	734	1046	1046	1046	local-val	issues	-	-	-	P734	R41	-	syntax-only
+node	P	739	734	1048	1048	1050	if	then	-	-	-	P734	R41	-	syntax-only
+node	P	740	734	1052	1052	1054	if	then	-	-	-	P734	R41	-	syntax-only
+node	P	741	734	1056	1056	1059	if	then	-	-	-	P734	R41	-	syntax-only
+node	P	742	734	1061	1061	1063	if	then	-	-	-	P734	R41	-	syntax-only
+node	P	743	734	1065	1065	1068	if	then	-	-	-	P734	R41	-	syntax-only
+node	P	744	734	1069	1069	1069	return	-	-	-	-	P734	R41	-	syntax-only
+node	P	745	5	1072	1072	1072	property	CONSTRAINT_MARKERS	-	listOf("必须", "不得", "禁止", "不能", "严禁", "要求", "must", "never", "should not")	private	P745	R38	src/context/signals.rs:12#const CONSTRAINTS	ordered-9
+node	P	746	5	1073	1073	1073	property	DECISION_MARKERS	-	listOf("决定", "采用", "改为", "选择", "方案", "decision", "use", "采用")	private	P746	R38	src/context/signals.rs:23#const DECISIONS	ordered-8
+node	P	747	5	1074	1074	1074	property	WHITESPACE_REGEX	-	Regex("\\s+")	private	P747	R38	src/context/signals.rs:75#fn regex_space(	predicate
+node	P	748	5	1075	1075	1075	constant	MAX_INCREMENTAL_SUMMARY_CHARS	-	8_000	private const	P748	R39	src/context/summary.rs:13#const MAX_INCREMENTAL_SUMMARY_CHARS	usize
+node	P	749	5	1076	1076	1076	property	FILE_PATH_REGEX	-	Regex("(?:/workspace|/sdcard|[A-Za-z]:[\\\\/])[^\\s,，。；;，)\\]]+")	private	P749	R38	src/context/signals.rs:123#fn collect_paths(	scanner
+node	P	750	0	1079	1082	1101	class	ContextUsageBreakdown	-	-	data	P750	R40	src/context/usage.rs:48#struct ContextUsageBreakdown	DTO
+node	P	751	750	1082	1082	1091	constructor	ContextUsageBreakdown	-	-	-	P751	R40	src/context/usage.rs:48#struct ContextUsageBreakdown	literal+Default
+node	P	752	751	1083	1083	1083	field	systemPromptTokens	Int	0	-	P752	R40	src/context/usage.rs:49#ContextUsageBreakdown.system_prompt_tokens	i32
+node	P	753	751	1084	1084	1084	field	toolDefinitionTokens	Int	0	-	P753	R40	src/context/usage.rs:50#ContextUsageBreakdown.tool_definition_tokens	i32
+node	P	754	751	1085	1085	1085	field	rulesTokens	Int	0	-	P754	R40	src/context/usage.rs:51#ContextUsageBreakdown.rules_tokens	i32
+node	P	755	751	1086	1086	1086	field	skillsTokens	Int	0	-	P755	R40	src/context/usage.rs:52#ContextUsageBreakdown.skills_tokens	i32
+node	P	756	751	1087	1087	1087	field	mcpTokens	Int	0	-	P756	R40	src/context/usage.rs:53#ContextUsageBreakdown.mcp_tokens	i32
+node	P	757	751	1088	1088	1088	field	subagentTokens	Int	0	-	P757	R40	src/context/usage.rs:54#ContextUsageBreakdown.subagent_tokens	i32
+node	P	758	751	1089	1089	1089	field	summarizedTokens	Int	0	-	P758	R40	src/context/usage.rs:56#ContextUsageBreakdown.summarized_tokens	i32
+node	P	759	751	1090	1090	1090	field	conversationTokens	Int	0	-	P759	R40	src/context/usage.rs:58#ContextUsageBreakdown.conversation_tokens	i32
+node	P	760	750	1092	1092	1100	computed	totalTokens	Int	-	-	P760	R40	src/context/usage.rs:61#fn total_tokens_v0460(	Estimate.tokens
+node	P	761	760	1093	1093	1100	getter	totalTokens	-	-	-	P761	R40	src/context/usage.rs:61#fn total_tokens_v0460(	Estimate.tokens
+node	P	762	0	1103	1103	1109	class	EffectiveContextUsage	-	-	data	P762	R40	src/context/usage.rs:80#struct EffectiveContextUsage	DTO+3diagnostics
+node	P	763	762	1103	1103	1109	constructor	EffectiveContextUsage	-	-	-	P763	R40	src/context/usage.rs:94#impl EffectiveContextUsage	new+literal
+node	P	764	763	1104	1104	1104	field	keepFromIndex	Int	-	-	P764	R40	src/context/usage.rs:81#EffectiveContextUsage.keep_from_index	usize
+node	P	765	763	1105	1105	1105	field	conversationTokens	Int	-	-	P765	R40	src/context/usage.rs:83#EffectiveContextUsage.conversation_tokens	i32
+node	P	766	763	1106	1106	1106	field	toolTokens	Int	-	-	P766	R40	src/context/usage.rs:85#EffectiveContextUsage.tool_tokens	i32
+node	P	767	763	1107	1107	1107	field	totalTokens	Int	-	-	P767	R40	src/context/usage.rs:86#EffectiveContextUsage.total_tokens	i32
+node	P	768	763	1108	1108	1108	field	breakdown	ContextUsageBreakdown	ContextUsageBreakdown()	-	P768	R40	src/context/usage.rs:87#EffectiveContextUsage.breakdown	ContextUsageBreakdown
+node	T	1	0	1	1	1	package	top.wkbin.tianxuan.harness	-	-	-	-	-	-	container
+node	T	2	0	3	3	3	import	org.junit.Assert.assertEquals	-	-	-	-	-	-	container
+node	T	3	0	4	4	4	import	org.junit.Assert.assertFalse	-	-	-	-	-	-	container
+node	T	4	0	5	5	5	import	org.junit.Assert.assertTrue	-	-	-	-	-	-	container
+node	T	5	0	6	6	6	import	org.junit.Test	-	-	-	-	-	-	container
+node	T	6	0	7	7	7	import	kotlinx.serialization.json.put	-	-	-	-	-	-	container
+node	T	7	0	9	9	893	class	ContextWindowPolicyTest	-	-	-	-	-	-	container
+node	T	8	7	10	11	21	test	generated image payload is omitted from provider context and token estimate	-	-	@Test	T8	R23	tools/message-text-fixture.mjs	inline-body
+node	T	9	8	12	12	12	local-val	payload	-	-	-	T8	R23	-	syntax-only
+node	T	10	8	13	13	13	local-val	raw	-	-	-	T8	R23	-	syntax-only
+node	T	11	8	15	15	15	local-val	sanitized	-	-	-	T8	R23	-	syntax-only
+node	T	12	11	15	15	15	reference	assistantTextForContext	call	_	-	T8	R23	-	syntax-only
+node	T	13	8	17	17	17	assert	assertTrue	-	-	-	T8	R23	-	syntax-only
+node	T	14	8	18	18	18	assert	assertTrue	-	-	-	T8	R23	-	syntax-only
+node	T	15	8	19	19	19	assert	assertFalse	-	-	-	T8	R23	-	syntax-only
+node	T	16	8	20	20	20	assert	assertTrue	-	-	-	T8	R23	-	syntax-only
+node	T	17	8	20	20	20	reference	estimateTokens	call	_	-	T8	R23	-	syntax-only
+node	T	18	7	22	23	35	test	keepsRecentMessagesWithinBudget	-	-	@Test	T18	R29	tools/boundary-fixture.mjs	isolated-method
+node	T	19	18	24	24	28	local-val	messages	-	-	-	T18	R29	-	syntax-only
+node	T	20	18	31	31	31	local-val	keepFrom	-	-	-	T18	R29	-	syntax-only
+node	T	21	20	31	31	31	reference	computeKeepFromIndex	call	_,budget,systemTokens,foldingRatioPercent	-	T18	R29	-	syntax-only
+node	T	22	18	33	33	33	assert	assertEquals	-	-	-	T18	R29	-	syntax-only
+node	T	23	18	34	34	34	assert	assertTrue	-	-	-	T18	R29	-	syntax-only
+node	T	24	7	37	38	48	test	exhausted budget retains only a minimal recent turn instead of all history	-	-	@Test	T24	R29	tools/boundary-fixture.mjs	isolated-method
+node	T	25	24	39	39	43	local-val	messages	-	-	-	T24	R29	-	syntax-only
+node	T	26	24	45	45	45	local-val	keepFrom	-	-	-	T24	R29	-	syntax-only
+node	T	27	26	45	45	45	reference	computeKeepFromIndex	call	_,budget,systemTokens	-	T24	R29	-	syntax-only
+node	T	28	24	47	47	47	assert	assertEquals	-	-	-	T24	R29	-	syntax-only
+node	T	29	7	50	51	58	test	exhausted budget does not orphan the only tool result	-	-	@Test	T29	R29	tools/boundary-fixture.mjs	isolated-method
+node	T	30	29	52	52	52	local-val	call	-	-	-	T29	R29	-	syntax-only
+node	T	31	30	52	52	52	lambda	-	-	-	-	T29	R29	-	syntax-only
+node	T	32	29	53	53	53	local-val	messages	-	-	-	T29	R29	-	syntax-only
+node	T	33	29	55	55	55	local-val	keepFrom	-	-	-	T29	R29	-	syntax-only
+node	T	34	33	55	55	55	reference	computeKeepFromIndex	call	_,budget,systemTokens	-	T29	R29	-	syntax-only
+node	T	35	29	57	57	57	assert	assertEquals	-	-	-	T29	R29	-	syntax-only
+node	T	36	7	60	61	70	test	full-width CJK punctuation is estimated like CJK characters	-	-	@Test	T36	R26	tools/token-fixture.mjs	isolated-method
+node	T	37	36	64	64	64	local-val	punct	-	-	-	T36	R26	-	syntax-only
+node	T	38	36	65	65	65	local-val	han	-	-	-	T36	R26	-	syntax-only
+node	T	39	36	66	66	69	assert	assertEquals	-	-	-	T36	R26	-	syntax-only
+node	T	40	36	67	67	67	reference	estimateTokens	call	_	-	T36	R26	-	syntax-only
+node	T	41	36	68	68	68	reference	estimateTokens	call	_	-	T36	R26	-	syntax-only
+node	T	42	7	72	73	83	test	oversized system prompt is bounded	-	-	@Test	T42	R33	tools/prompt-fixture.mjs	isolated-method
+node	T	43	42	74	74	74	local-val	fitted	-	-	-	T42	R33	-	syntax-only
+node	T	44	43	74	74	74	reference	fitSystemPrompt	call	_,budget	-	T42	R33	-	syntax-only
+node	T	45	42	76	76	76	assert	assertTrue	-	-	-	T42	R33	-	syntax-only
+node	T	46	42	77	77	77	assert	assertTrue	-	-	-	T42	R33	-	syntax-only
+node	T	47	42	79	79	82	assert	assertTrue	-	-	-	T42	R33	-	syntax-only
+node	T	48	42	80	80	80	reference	estimateTokens	call	_	-	T42	R33	-	syntax-only
+node	T	49	42	81	81	81	reference	estimateTokens	call	_	-	T42	R33	-	syntax-only
+node	T	50	7	85	86	103	test	oversized CJK system prompt is bounded by the real token estimate	-	-	@Test	T50	R33	tools/prompt-fixture.mjs	isolated-method
+node	T	51	50	87	87	87	local-val	cjkPrompt	-	-	-	T50	R33	-	syntax-only
+node	T	52	50	88	88	88	local-val	budget	-	-	-	T50	R33	-	syntax-only
+node	T	53	50	89	89	89	local-val	fitted	-	-	-	T50	R33	-	syntax-only
+node	T	54	53	89	89	89	reference	fitSystemPrompt	call	_,_	-	T50	R33	-	syntax-only
+node	T	55	50	90	90	90	local-val	suffix	-	-	-	T50	R33	-	syntax-only
+node	T	56	50	92	92	92	assert	assertTrue	-	-	-	T50	R33	-	syntax-only
+node	T	57	50	93	93	96	assert	assertTrue	-	-	-	T50	R33	-	syntax-only
+node	T	58	50	94	94	94	reference	estimateTokens	call	_	-	T50	R33	-	syntax-only
+node	T	59	50	95	95	95	reference	estimateTokens	call	_	-	T50	R33	-	syntax-only
+node	T	60	50	98	98	98	local-val	naiveKeep	-	-	-	T50	R33	-	syntax-only
+node	T	61	50	99	99	102	assert	assertTrue	-	-	-	T50	R33	-	syntax-only
+node	T	62	50	101	101	101	reference	estimateTokens	call	_	-	T50	R33	-	syntax-only
+node	T	63	7	105	106	133	test	giant last user message is truncated to fit the folding limit	-	-	@Test	T63	R34	tools/giant-fixture.mjs	isolated-method
+node	T	64	63	107	107	107	local-val	giantText	-	-	-	T63	R34	-	syntax-only
+node	T	65	63	108	108	112	local-val	messages	-	-	-	T63	R34	-	syntax-only
+node	T	66	63	113	113	113	local-val	limit	-	-	-	T63	R34	-	syntax-only
+node	T	67	63	115	115	115	local-val	folded	-	-	-	T63	R34	-	syntax-only
+node	T	68	67	115	115	115	reference	truncateOversizedUserMessages	call	_,_	-	T63	R34	-	syntax-only
+node	T	69	63	116	116	122	local-val	foldedTotal	-	-	-	T63	R34	-	syntax-only
+node	T	70	69	116	116	122	lambda	-	-	-	-	T63	R34	-	syntax-only
+node	T	71	70	116	116	116	lambda-param	message	-	-	-	T63	R34	-	syntax-only
+node	T	72	70	117	117	121	when	-	-	-	-	T63	R34	-	syntax-only
+node	T	73	70	118	118	118	case	1	-	-	-	T63	R34	-	syntax-only
+node	T	74	70	118	118	118	reference	estimateTokens	call	_	-	T63	R34	-	syntax-only
+node	T	75	70	119	119	119	case	1	-	-	-	T63	R34	-	syntax-only
+node	T	76	70	119	119	119	reference	estimateTokens	call	_	-	T63	R34	-	syntax-only
+node	T	77	70	120	120	120	case	else	-	-	-	T63	R34	-	syntax-only
+node	T	78	63	124	124	124	assert	assertTrue	-	-	-	T63	R34	-	syntax-only
+node	T	79	63	125	125	125	local-val	truncatedGiant	-	-	-	T63	R34	-	syntax-only
+node	T	80	63	126	126	126	assert	assertTrue	-	-	-	T63	R34	-	syntax-only
+node	T	81	63	127	127	127	assert	assertTrue	-	-	-	T63	R34	-	syntax-only
+node	T	82	63	128	128	128	assert	assertTrue	-	-	-	T63	R34	-	syntax-only
+node	T	83	63	130	130	130	assert	assertEquals	-	-	-	T63	R34	-	syntax-only
+node	T	84	63	132	132	132	assert	assertEquals	-	-	-	T63	R34	-	syntax-only
+node	T	85	63	132	132	132	reference	truncateOversizedUserMessages	call	_,limit	-	T63	R34	-	syntax-only
+node	T	86	7	135	136	147	test	compactsLongToolOutputWithHeadAndTail	-	-	@Test	T86	R30	tools/compact-fixture.mjs	isolated-method
+node	T	87	86	137	137	142	local-val	compacted	-	-	-	T86	R30	-	syntax-only
+node	T	88	87	137	137	142	reference	compactToolOutput	call	toolName,args,output,success	-	T86	R30	-	syntax-only
+node	T	89	87	140	140	140	lambda	-	-	-	-	T86	R30	-	syntax-only
+node	T	90	86	144	144	144	assert	assertTrue	-	-	-	T86	R30	-	syntax-only
+node	T	91	86	145	145	145	assert	assertTrue	-	-	-	T86	R30	-	syntax-only
+node	T	92	86	146	146	146	assert	assertTrue	-	-	-	T86	R30	-	syntax-only
+node	T	93	7	149	150	175	test	effectiveUsageReplacesCollapsedHistoryWithOneBoundedSummary	-	-	@Test	T93	R40	tools/usage-fixture.mjs	isolated-method
+node	T	94	93	151	151	157	local-val	messages	-	-	-	T93	R40	-	syntax-only
+node	T	95	94	151	151	157	lambda	-	-	-	-	T93	R40	-	syntax-only
+node	T	96	95	152	152	155	lambda	-	-	-	-	T93	R40	-	syntax-only
+node	T	97	96	152	152	152	lambda-param	index	-	-	-	T93	R40	-	syntax-only
+node	T	98	93	159	159	164	local-val	usage	-	-	-	T93	R40	-	syntax-only
+node	T	99	98	159	159	164	reference	estimateEffectiveUsage	call	messages,budget,systemTokens,compactionEnabled	-	T93	R40	-	syntax-only
+node	T	100	93	166	166	166	assert	assertTrue	-	-	-	T93	R40	-	syntax-only
+node	T	101	93	167	167	167	assert	assertTrue	-	-	-	T93	R40	-	syntax-only
+node	T	102	93	168	168	174	assert	assertTrue	-	-	-	T93	R40	-	syntax-only
+node	T	103	93	168	168	174	lambda	-	-	-	-	T93	R40	-	syntax-only
+node	T	104	103	169	169	173	when	-	-	-	-	T93	R40	-	syntax-only
+node	T	105	103	170	170	170	case	1	-	-	-	T93	R40	-	syntax-only
+node	T	106	103	170	170	170	reference	estimateTokens	call	_	-	T93	R40	-	syntax-only
+node	T	107	103	171	171	171	case	1	-	-	-	T93	R40	-	syntax-only
+node	T	108	103	171	171	171	reference	estimateTokens	call	_	-	T93	R40	-	syntax-only
+node	T	109	103	172	172	172	case	else	-	-	-	T93	R40	-	syntax-only
+node	T	110	7	177	178	193	test	large context models keep all history that fits the token budget	-	-	@Test	T110	R29	tools/boundary-fixture.mjs	isolated-method
+node	T	111	110	179	179	184	local-val	messages	-	-	-	T110	R29	-	syntax-only
+node	T	112	111	179	179	184	lambda	-	-	-	-	T110	R29	-	syntax-only
+node	T	113	112	180	180	183	lambda	-	-	-	-	T110	R29	-	syntax-only
+node	T	114	113	180	180	180	lambda-param	index	-	-	-	T110	R29	-	syntax-only
+node	T	115	110	186	186	190	local-val	keepFrom	-	-	-	T110	R29	-	syntax-only
+node	T	116	115	186	186	190	reference	computeKeepFromIndex	call	messages,budget,systemTokens	-	T110	R29	-	syntax-only
+node	T	117	110	192	192	192	assert	assertEquals	-	-	-	T110	R29	-	syntax-only
+node	T	118	7	195	196	215	test	token boundary advances to the next complete user turn	-	-	@Test	T118	R29	tools/boundary-fixture.mjs	isolated-method
+node	T	119	118	197	197	203	local-val	call	-	-	-	T118	R29	-	syntax-only
+node	T	120	119	201	201	201	lambda	-	-	-	-	T118	R29	-	syntax-only
+node	T	121	118	204	204	209	local-val	messages	-	-	-	T118	R29	-	syntax-only
+node	T	122	118	211	211	211	local-val	keepFrom	-	-	-	T118	R29	-	syntax-only
+node	T	123	122	211	211	211	reference	computeKeepFromIndex	call	_,budget,systemTokens,foldingRatioPercent	-	T118	R29	-	syntax-only
+node	T	124	118	213	213	213	assert	assertEquals	-	-	-	T118	R29	-	syntax-only
+node	T	125	118	214	214	214	assert	assertTrue	-	-	-	T118	R29	-	syntax-only
+node	T	126	7	217	218	244	test	parallel tool calls and results remain paired across a forced boundary	-	-	@Test	T126	R29	tools/boundary-fixture.mjs	isolated-method
+node	T	127	126	219	219	225	local-val	call1	-	-	-	T126	R29	-	syntax-only
+node	T	128	127	223	223	223	lambda	-	-	-	-	T126	R29	-	syntax-only
+node	T	129	126	226	226	226	local-val	call2	-	-	-	T126	R29	-	syntax-only
+node	T	130	129	226	226	226	lambda	-	-	-	-	T126	R29	-	syntax-only
+node	T	131	126	227	227	235	local-val	messages	-	-	-	T126	R29	-	syntax-only
+node	T	132	126	237	237	237	local-val	keepFrom	-	-	-	T126	R29	-	syntax-only
+node	T	133	132	237	237	237	reference	computeKeepFromIndex	call	_,budget,systemTokens,foldingRatioPercent	-	T126	R29	-	syntax-only
+node	T	134	126	238	238	238	local-val	kept	-	-	-	T126	R29	-	syntax-only
+node	T	135	126	239	239	239	local-val	keptCallIds	-	-	-	T126	R29	-	syntax-only
+node	T	136	135	239	239	239	lambda	-	-	-	-	T126	R29	-	syntax-only
+node	T	137	126	241	241	241	assert	assertEquals	-	-	-	T126	R29	-	syntax-only
+node	T	138	126	242	242	242	assert	assertTrue	-	-	-	T126	R29	-	syntax-only
+node	T	139	126	243	243	243	assert	assertTrue	-	-	-	T126	R29	-	syntax-only
+node	T	140	126	243	243	243	lambda	-	-	-	-	T126	R29	-	syntax-only
+node	T	141	7	246	247	263	test	interrupted cross-turn tool result pulls its call back into the window	-	-	@Test	T141	R29	tools/boundary-fixture.mjs	isolated-method
+node	T	142	141	248	248	253	local-val	messages	-	-	-	T141	R29	-	syntax-only
+node	T	143	142	250	250	250	lambda	-	-	-	-	T141	R29	-	syntax-only
+node	T	144	141	255	255	255	local-val	keepFrom	-	-	-	T141	R29	-	syntax-only
+node	T	145	144	255	255	255	reference	computeKeepFromIndex	call	_,budget,systemTokens	-	T141	R29	-	syntax-only
+node	T	146	141	256	256	256	local-val	kept	-	-	-	T141	R29	-	syntax-only
+node	T	147	141	258	258	258	assert	assertEquals	-	-	-	T141	R29	-	syntax-only
+node	T	148	141	259	259	259	assert	assertTrue	-	-	-	T141	R29	-	syntax-only
+node	T	149	141	260	260	262	assert	assertTrue	-	-	-	T141	R29	-	syntax-only
+node	T	150	141	260	260	262	lambda	-	-	-	-	T141	R29	-	syntax-only
+node	T	151	150	260	260	260	lambda-param	result	-	-	-	T141	R29	-	syntax-only
+node	T	152	150	261	261	261	lambda	-	-	-	-	T141	R29	-	syntax-only
+node	T	153	7	265	266	287	test	historySummaryKeepsStructuredFactsAndToolSpecificFailureContext	-	-	@Test	T153	R39	tools/summary-fixture.mjs	isolated-method
+node	T	154	153	267	267	272	local-val	call	-	-	-	T153	R39	-	syntax-only
+node	T	155	154	271	271	271	lambda	-	-	-	-	T153	R39	-	syntax-only
+node	T	156	153	273	273	280	local-val	summary	-	-	-	T153	R39	-	syntax-only
+node	T	157	156	273	273	280	reference	buildHistorySummary	call	_	-	T153	R39	-	syntax-only
+node	T	158	153	282	282	282	assert	assertTrue	-	-	-	T153	R39	-	syntax-only
+node	T	159	153	283	283	283	assert	assertTrue	-	-	-	T153	R39	-	syntax-only
+node	T	160	153	284	284	284	assert	assertTrue	-	-	-	T153	R39	-	syntax-only
+node	T	161	153	285	285	285	assert	assertTrue	-	-	-	T153	R39	-	syntax-only
+node	T	162	153	286	286	286	assert	assertTrue	-	-	-	T153	R39	-	syntax-only
+node	T	163	7	289	290	323	test	estimateEffectiveUsage calculates 8-dimensional breakdown correctly	-	-	@Test	T163	R40	tools/usage-fixture.mjs	isolated-method
+node	T	164	163	291	291	298	local-val	messages	-	-	-	T163	R40	-	syntax-only
+node	T	165	164	294	294	296	lambda	-	-	-	-	T163	R40	-	syntax-only
+node	T	166	163	300	300	311	local-val	usage	-	-	-	T163	R40	-	syntax-only
+node	T	167	166	300	300	311	reference	estimateEffectiveUsage	call	messages,budget,systemTokens,compactionEnabled,systemPromptTokens,toolDefinitionTokens,rulesTokens,skillsTokens,mcpTokens,subagentTokens	-	T163	R40	-	syntax-only
+node	T	168	163	313	313	313	local-val	bd	-	-	-	T163	R40	-	syntax-only
+node	T	169	163	314	314	314	assert	assertEquals	-	-	-	T163	R40	-	syntax-only
+node	T	170	163	315	315	315	assert	assertEquals	-	-	-	T163	R40	-	syntax-only
+node	T	171	163	316	316	316	assert	assertEquals	-	-	-	T163	R40	-	syntax-only
+node	T	172	163	317	317	317	assert	assertEquals	-	-	-	T163	R40	-	syntax-only
+node	T	173	163	318	318	318	assert	assertEquals	-	-	-	T163	R40	-	syntax-only
+node	T	174	163	319	319	319	assert	assertEquals	-	-	-	T163	R40	-	syntax-only
+node	T	175	163	320	320	320	assert	assertEquals	-	-	-	T163	R40	-	syntax-only
+node	T	176	163	321	321	321	assert	assertTrue	-	-	-	T163	R40	-	syntax-only
+node	T	177	163	322	322	322	assert	assertEquals	-	-	-	T163	R40	-	syntax-only
+node	T	178	7	325	326	330	test	resolveBudget prefers the current model window then the fallback	-	-	@Test	T178	R25	tools/window-fixture.mjs	isolated-method
+node	T	179	178	327	327	327	assert	assertEquals	-	-	-	T178	R25	-	syntax-only
+node	T	180	178	327	327	327	reference	resolveBudget	call	_,_	-	T178	R25	-	syntax-only
+node	T	181	178	328	328	328	assert	assertEquals	-	-	-	T178	R25	-	syntax-only
+node	T	182	178	328	328	328	reference	resolveBudget	call	_,_	-	T178	R25	-	syntax-only
+node	T	183	178	329	329	329	assert	assertEquals	-	-	-	T178	R25	-	syntax-only
+node	T	184	178	329	329	329	reference	resolveBudget	call	_,_	-	T178	R25	-	syntax-only
+node	T	185	7	332	333	343	test	mainstream model metadata adapts context window before global fallback	-	-	@Test	T185	R25	tools/window-fixture.mjs	isolated-method
+node	T	186	185	334	334	337	assert	assertEquals	-	-	-	T185	R25	-	syntax-only
+node	T	187	185	336	336	336	reference	resolveBudget	call	_,_,modelId,providerId	-	T185	R25	-	syntax-only
+node	T	188	185	338	338	338	assert	assertEquals	-	-	-	T185	R25	-	syntax-only
+node	T	189	185	338	338	338	reference	resolveContextWindow	call	_,_,_	-	T185	R25	-	syntax-only
+node	T	190	185	339	339	339	assert	assertEquals	-	-	-	T185	R25	-	syntax-only
+node	T	191	185	339	339	339	reference	resolveBudget	call	_,_,modelId,providerId	-	T185	R25	-	syntax-only
+node	T	192	185	340	340	340	assert	assertEquals	-	-	-	T185	R25	-	syntax-only
+node	T	193	185	340	340	340	reference	resolveBudget	call	_,_,modelId,providerId	-	T185	R25	-	syntax-only
+node	T	194	185	342	342	342	assert	assertEquals	-	-	-	T185	R25	-	syntax-only
+node	T	195	185	342	342	342	reference	resolveBudget	call	_,_,modelId	-	T185	R25	-	syntax-only
+node	T	196	7	345	346	381	test	oversized single turn is split inside the turn instead of kept whole	-	-	@Test	T196	R29	tools/boundary-fixture.mjs	isolated-method
+node	T	197	196	348	348	355	local-val	messages	-	-	-	T196	R29	-	syntax-only
+node	T	198	197	348	348	355	lambda	-	-	-	-	T196	R29	-	syntax-only
+node	T	199	198	352	352	354	lambda	-	-	-	-	T196	R29	-	syntax-only
+node	T	200	199	352	352	352	lambda-param	index	-	-	-	T196	R29	-	syntax-only
+node	T	201	196	359	359	359	local-val	budget	-	-	-	T196	R29	-	syntax-only
+node	T	202	196	360	360	360	local-val	limit	-	-	-	T196	R29	-	syntax-only
+node	T	203	202	360	360	360	reference	foldingLimitFor	call	_,ratioPercent,systemTokens	-	T196	R29	-	syntax-only
+node	T	204	196	361	361	361	assert	assertTrue	-	-	-	T196	R29	-	syntax-only
+node	T	205	196	362	362	362	local-val	keepFrom	-	-	-	T196	R29	-	syntax-only
+node	T	206	205	362	362	362	reference	computeKeepFromIndex	call	_,budget,systemTokens,foldingRatioPercent	-	T196	R29	-	syntax-only
+node	T	207	196	365	365	365	assert	assertTrue	-	-	-	T196	R29	-	syntax-only
+node	T	208	196	366	366	366	local-val	firstKept	-	-	-	T196	R29	-	syntax-only
+node	T	209	196	367	367	370	assert	assertTrue	-	-	-	T196	R29	-	syntax-only
+node	T	210	196	369	369	369	short	||	-	-	-	T196	R29	-	syntax-only
+node	T	211	196	369	369	369	short	||	-	-	-	T196	R29	-	syntax-only
+node	T	212	196	371	371	379	local-val	keptTokens	-	-	-	T196	R29	-	syntax-only
+node	T	213	212	371	371	379	lambda	-	-	-	-	T196	R29	-	syntax-only
+node	T	214	213	371	371	371	lambda-param	message	-	-	-	T196	R29	-	syntax-only
+node	T	215	213	372	372	378	when	-	-	-	-	T196	R29	-	syntax-only
+node	T	216	213	373	373	373	case	1	-	-	-	T196	R29	-	syntax-only
+node	T	217	213	373	373	373	reference	estimateTokens	call	_	-	T196	R29	-	syntax-only
+node	T	218	213	374	374	374	case	1	-	-	-	T196	R29	-	syntax-only
+node	T	219	213	374	374	374	reference	estimateTokens	call	_	-	T196	R29	-	syntax-only
+node	T	220	213	375	375	375	case	1	-	-	-	T196	R29	-	syntax-only
+node	T	221	213	375	375	375	reference	estimateTokens	call	_	-	T196	R29	-	syntax-only
+node	T	222	213	376	376	376	case	1	-	-	-	T196	R29	-	syntax-only
+node	T	223	213	376	376	376	reference	estimateTokens	call	_	-	T196	R29	-	syntax-only
+node	T	224	213	377	377	377	case	else	-	-	-	T196	R29	-	syntax-only
+node	T	225	196	380	380	380	assert	assertTrue	-	-	-	T196	R29	-	syntax-only
+node	T	226	7	383	384	404	test	split turn boundary never separates a tool call from its result	-	-	@Test	T226	R29	tools/boundary-fixture.mjs	isolated-method
+node	T	227	226	385	385	393	local-val	messages	-	-	-	T226	R29	-	syntax-only
+node	T	228	227	385	385	393	lambda	-	-	-	-	T226	R29	-	syntax-only
+node	T	229	228	388	388	392	lambda	-	-	-	-	T226	R29	-	syntax-only
+node	T	230	229	388	388	388	lambda-param	index	-	-	-	T226	R29	-	syntax-only
+node	T	231	229	389	389	389	lambda	-	-	-	-	T226	R29	-	syntax-only
+node	T	232	226	395	395	395	local-val	keepFrom	-	-	-	T226	R29	-	syntax-only
+node	T	233	232	395	395	395	reference	computeKeepFromIndex	call	_,budget,systemTokens,foldingRatioPercent	-	T226	R29	-	syntax-only
+node	T	234	226	396	396	396	local-val	kept	-	-	-	T226	R29	-	syntax-only
+node	T	235	226	398	398	403	if	then	-	-	-	T226	R29	-	syntax-only
+node	T	236	226	399	399	399	local-val	keptCallIds	-	-	-	T226	R29	-	syntax-only
+node	T	237	236	399	399	399	lambda	-	-	-	-	T226	R29	-	syntax-only
+node	T	238	226	400	400	402	assert	assertTrue	-	-	-	T226	R29	-	syntax-only
+node	T	239	226	401	401	401	lambda	-	-	-	-	T226	R29	-	syntax-only
+node	T	240	7	406	407	440	test	keepRecentTokens override tightens the retained window	-	-	@Test	T240	R29	tools/boundary-fixture.mjs	isolated-method
+node	T	241	240	408	408	413	local-val	messages	-	-	-	T240	R29	-	syntax-only
+node	T	242	241	408	408	413	lambda	-	-	-	-	T240	R29	-	syntax-only
+node	T	243	242	409	409	412	lambda	-	-	-	-	T240	R29	-	syntax-only
+node	T	244	243	409	409	409	lambda-param	index	-	-	-	T240	R29	-	syntax-only
+node	T	245	240	415	415	420	local-val	base	-	-	-	T240	R29	-	syntax-only
+node	T	246	245	415	415	420	reference	computeKeepFromIndex	call	_,budget,systemTokens,foldingRatioPercent	-	T240	R29	-	syntax-only
+node	T	247	240	421	421	421	assert	assertTrue	-	-	-	T240	R29	-	syntax-only
+node	T	248	240	423	423	429	local-val	tightened	-	-	-	T240	R29	-	syntax-only
+node	T	249	248	423	423	429	reference	computeKeepFromIndex	call	_,budget,systemTokens,keepRecentTokens,foldingRatioPercent	-	T240	R29	-	syntax-only
+node	T	250	240	431	431	431	assert	assertTrue	-	-	-	T240	R29	-	syntax-only
+node	T	251	240	432	432	438	local-val	keptTokens	-	-	-	T240	R29	-	syntax-only
+node	T	252	251	432	432	438	lambda	-	-	-	-	T240	R29	-	syntax-only
+node	T	253	252	432	432	432	lambda-param	message	-	-	-	T240	R29	-	syntax-only
+node	T	254	252	433	433	437	when	-	-	-	-	T240	R29	-	syntax-only
+node	T	255	252	434	434	434	case	1	-	-	-	T240	R29	-	syntax-only
+node	T	256	252	434	434	434	reference	estimateTokens	call	_	-	T240	R29	-	syntax-only
+node	T	257	252	435	435	435	case	1	-	-	-	T240	R29	-	syntax-only
+node	T	258	252	435	435	435	reference	estimateTokens	call	_	-	T240	R29	-	syntax-only
+node	T	259	252	436	436	436	case	else	-	-	-	T240	R29	-	syntax-only
+node	T	260	240	439	439	439	assert	assertTrue	-	-	-	T240	R29	-	syntax-only
+node	T	261	7	442	443	459	test	keepRecentTokens is inert while the budget still fits	-	-	@Test	T261	R29	tools/boundary-fixture.mjs	isolated-method
+node	T	262	261	444	444	449	local-val	messages	-	-	-	T261	R29	-	syntax-only
+node	T	263	262	444	444	449	lambda	-	-	-	-	T261	R29	-	syntax-only
+node	T	264	263	445	445	448	lambda	-	-	-	-	T261	R29	-	syntax-only
+node	T	265	264	445	445	445	lambda-param	index	-	-	-	T261	R29	-	syntax-only
+node	T	266	261	451	451	456	local-val	keepFrom	-	-	-	T261	R29	-	syntax-only
+node	T	267	266	451	451	456	reference	computeKeepFromIndex	call	_,budget,systemTokens,keepRecentTokens	-	T261	R29	-	syntax-only
+node	T	268	261	458	458	458	assert	assertEquals	-	-	-	T261	R29	-	syntax-only
+node	T	269	7	461	462	484	test	per-model reserveTokens override raises the compaction threshold	-	-	@Test	T269	R29	tools/boundary-fixture.mjs	isolated-method
+node	T	270	269	463	463	468	local-val	messages	-	-	-	T269	R29	-	syntax-only
+node	T	271	270	463	463	468	lambda	-	-	-	-	T269	R29	-	syntax-only
+node	T	272	271	464	464	467	lambda	-	-	-	-	T269	R29	-	syntax-only
+node	T	273	272	464	464	464	lambda-param	index	-	-	-	T269	R29	-	syntax-only
+node	T	274	269	470	470	474	local-val	withDefaultReserve	-	-	-	T269	R29	-	syntax-only
+node	T	275	274	470	470	474	reference	computeKeepFromIndex	call	_,budget,systemTokens	-	T269	R29	-	syntax-only
+node	T	276	269	475	475	475	assert	assertEquals	-	-	-	T269	R29	-	syntax-only
+node	T	277	269	477	477	482	local-val	withHugeReserve	-	-	-	T269	R29	-	syntax-only
+node	T	278	277	477	477	482	reference	computeKeepFromIndex	call	_,budget,systemTokens,reserveTokens	-	T269	R29	-	syntax-only
+node	T	279	269	483	483	483	assert	assertTrue	-	-	-	T269	R29	-	syntax-only
+node	T	280	7	486	487	531	test	stale oversized tool results are compacted with a history read pointer	-	-	@Test	T280	R31	tools/stale-fixture.mjs	isolated-method
+node	T	281	280	490	490	503	local-val	messages	-	-	-	T280	R31	-	syntax-only
+node	T	282	281	490	490	503	lambda	-	-	-	-	T280	R31	-	syntax-only
+node	T	283	282	492	492	496	lambda	-	-	-	-	T280	R31	-	syntax-only
+node	T	284	283	492	492	492	lambda-param	index	-	-	-	T280	R31	-	syntax-only
+node	T	285	283	493	493	493	local-val	callId	-	-	-	T280	R31	-	syntax-only
+node	T	286	283	494	494	494	lambda	-	-	-	-	T280	R31	-	syntax-only
+node	T	287	282	498	498	502	lambda	-	-	-	-	T280	R31	-	syntax-only
+node	T	288	287	498	498	498	lambda-param	index	-	-	-	T280	R31	-	syntax-only
+node	T	289	287	499	499	499	local-val	callId	-	-	-	T280	R31	-	syntax-only
+node	T	290	287	500	500	500	lambda	-	-	-	-	T280	R31	-	syntax-only
+node	T	291	280	504	504	506	local-val	details	-	-	-	T280	R31	-	syntax-only
+node	T	292	291	504	504	506	lambda	-	-	-	-	T280	R31	-	syntax-only
+node	T	293	280	507	507	507	local-fn	resultIndexOf	-	-	-	T280	R31	-	syntax-only
+node	T	294	293	507	507	507	param	id	String	-	-	T280	R31	-	syntax-only
+node	T	295	293	507	507	507	lambda	-	-	-	-	T280	R31	-	syntax-only
+node	T	296	280	509	509	509	local-val	truncated	-	-	-	T280	R31	-	syntax-only
+node	T	297	296	509	509	509	reference	truncateStaleToolResults	call	_,_,keepRecentResults	-	T280	R31	-	syntax-only
+node	T	298	280	512	512	512	assert	assertEquals	-	-	-	T280	R31	-	syntax-only
+node	T	299	280	513	513	513	assert	assertEquals	-	-	-	T280	R31	-	syntax-only
+node	T	300	280	513	513	513	lambda	-	-	-	-	T280	R31	-	syntax-only
+node	T	301	280	513	513	513	lambda	-	-	-	-	T280	R31	-	syntax-only
+node	T	302	280	515	515	521	lambda	-	-	-	-	T280	R31	-	syntax-only
+node	T	303	302	515	515	515	lambda-param	index	-	-	-	T280	R31	-	syntax-only
+node	T	304	302	516	516	516	local-val	id	-	-	-	T280	R31	-	syntax-only
+node	T	305	302	517	517	520	assert	assertEquals	-	-	-	T280	R31	-	syntax-only
+node	T	306	280	523	523	530	lambda	-	-	-	-	T280	R31	-	syntax-only
+node	T	307	306	523	523	523	lambda-param	index	-	-	-	T280	R31	-	syntax-only
+node	T	308	306	524	524	524	local-val	id	-	-	-	T280	R31	-	syntax-only
+node	T	309	306	525	525	525	local-val	at	-	-	-	T280	R31	-	syntax-only
+node	T	310	306	526	526	526	local-val	original	-	-	-	T280	R31	-	syntax-only
+node	T	311	306	527	527	527	local-val	output	-	-	-	T280	R31	-	syntax-only
+node	T	312	306	528	528	528	assert	assertTrue	-	-	-	T280	R31	-	syntax-only
+node	T	313	306	529	529	529	assert	assertTrue	-	-	-	T280	R31	-	syntax-only
+node	T	314	7	533	534	549	test	stale results below the tool threshold stay verbatim	-	-	@Test	T314	R31	tools/stale-fixture.mjs	isolated-method
+node	T	315	314	535	535	539	local-val	messages	-	-	-	T314	R31	-	syntax-only
+node	T	316	315	536	536	536	lambda	-	-	-	-	T314	R31	-	syntax-only
+node	T	317	314	540	540	542	local-val	details	-	-	-	T314	R31	-	syntax-only
+node	T	318	314	544	544	544	local-val	truncated	-	-	-	T314	R31	-	syntax-only
+node	T	319	318	544	544	544	reference	truncateStaleToolResults	call	_,_,keepRecentResults	-	T314	R31	-	syntax-only
+node	T	320	314	547	547	547	assert	assertEquals	-	-	-	T314	R31	-	syntax-only
+node	T	321	314	548	548	548	assert	assertTrue	-	-	-	T314	R31	-	syntax-only
+node	T	322	7	555	556	562	test	declared model tokens win over global budget fallback	-	-	@Test	T322	R25	tools/window-fixture.mjs	isolated-method
+node	T	323	322	558	558	558	assert	assertEquals	-	-	-	T322	R25	-	syntax-only
+node	T	324	322	558	558	558	reference	resolveBudget	call	_,_	-	T322	R25	-	syntax-only
+node	T	325	322	559	559	559	assert	assertEquals	-	-	-	T322	R25	-	syntax-only
+node	T	326	322	559	559	559	reference	resolveBudget	call	_,_	-	T322	R25	-	syntax-only
+node	T	327	322	561	561	561	assert	assertEquals	-	-	-	T322	R25	-	syntax-only
+node	T	328	322	561	561	561	reference	resolveBudget	call	_,_	-	T322	R25	-	syntax-only
+node	T	329	7	564	565	572	test	effective budget is clamped to sane bounds	-	-	@Test	T329	R25	tools/window-fixture.mjs	isolated-method
+node	T	330	329	567	567	567	assert	assertEquals	-	-	-	T329	R25	-	syntax-only
+node	T	331	329	567	567	567	reference	clampedBudget	call	_,_	-	T329	R25	-	syntax-only
+node	T	332	329	569	569	569	assert	assertEquals	-	-	-	T329	R25	-	syntax-only
+node	T	333	329	569	569	569	reference	MAX_CONTEXT_BUDGET	member	-	-	T329	R25	-	syntax-only
+node	T	334	329	569	569	569	reference	clampedBudget	call	_,_	-	T329	R25	-	syntax-only
+node	T	335	329	571	571	571	assert	assertEquals	-	-	-	T329	R25	-	syntax-only
+node	T	336	329	571	571	571	reference	clampedBudget	call	_,_	-	T329	R25	-	syntax-only
+node	T	337	7	574	575	608	test	settings preview folding line matches engine for declared-model scenario	-	-	@Test	T337	R29	tools/boundary-fixture.mjs	isolated-method
+node	T	338	337	577	577	577	local-val	declared	-	-	-	T337	R29	-	syntax-only
+node	T	339	337	578	578	578	local-val	globalBudget	-	-	-	T337	R29	-	syntax-only
+node	T	340	337	579	579	579	local-val	ratio	-	-	-	T337	R29	-	syntax-only
+node	T	341	337	580	580	580	local-val	systemTokens	-	-	-	T337	R29	-	syntax-only
+node	T	342	341	580	580	580	reference	DEFAULT_SYSTEM_PROMPT_TOKENS	member	-	-	T337	R29	-	syntax-only
+node	T	343	337	582	582	582	local-val	engineBudget	-	-	-	T337	R29	-	syntax-only
+node	T	344	343	582	582	582	reference	clampedBudget	call	_,_	-	T337	R29	-	syntax-only
+node	T	345	337	583	583	583	local-val	previewBudget	-	-	-	T337	R29	-	syntax-only
+node	T	346	345	583	583	583	reference	clampedBudget	call	_,_	-	T337	R29	-	syntax-only
+node	T	347	337	584	584	584	local-val	engineLine	-	-	-	T337	R29	-	syntax-only
+node	T	348	347	584	584	584	reference	foldingLimitFor	call	_,_,_	-	T337	R29	-	syntax-only
+node	T	349	337	585	585	585	local-val	previewLine	-	-	-	T337	R29	-	syntax-only
+node	T	350	349	585	585	585	reference	foldingLimitFor	call	_,_,_	-	T337	R29	-	syntax-only
+node	T	351	337	587	587	587	assert	assertEquals	-	-	-	T337	R29	-	syntax-only
+node	T	352	337	588	588	588	assert	assertEquals	-	-	-	T337	R29	-	syntax-only
+node	T	353	337	590	590	590	local-val	ratioScaled	-	-	-	T337	R29	-	syntax-only
+node	T	354	337	591	591	593	local-val	expected	-	-	-	T337	R29	-	syntax-only
+node	T	355	354	592	592	592	reference	RESERVED_OUTPUT_TOKENS	member	-	-	T337	R29	-	syntax-only
+node	T	356	354	593	593	593	reference	TOOL_SCHEMA_RESERVE_TOKENS	member	-	-	T337	R29	-	syntax-only
+node	T	357	337	594	594	594	assert	assertEquals	-	-	-	T337	R29	-	syntax-only
+node	T	358	337	596	596	596	local-val	withoutReserves	-	-	-	T337	R29	-	syntax-only
+node	T	359	337	597	597	600	assert	assertTrue	-	-	-	T337	R29	-	syntax-only
+node	T	360	337	603	603	603	local-val	buggyLine	-	-	-	T337	R29	-	syntax-only
+node	T	361	360	603	603	603	reference	foldingLimitFor	call	_,_,_	-	T337	R29	-	syntax-only
+node	T	362	337	604	604	607	assert	assertTrue	-	-	-	T337	R29	-	syntax-only
+node	T	363	7	610	611	623	test	preview and engine agree when no model declares context tokens	-	-	@Test	T363	R28	tools/folding-fixture.mjs	isolated-method
+node	T	364	363	612	612	612	local-val	globalBudget	-	-	-	T363	R28	-	syntax-only
+node	T	365	363	613	613	613	local-val	noDeclared	Int?	-	-	T363	R28	-	syntax-only
+node	T	366	363	614	614	614	local-val	engineBudget	-	-	-	T363	R28	-	syntax-only
+node	T	367	366	614	614	614	reference	clampedBudget	call	_,_	-	T363	R28	-	syntax-only
+node	T	368	363	615	615	615	local-val	previewBudget	-	-	-	T363	R28	-	syntax-only
+node	T	369	368	615	615	615	reference	clampedBudget	call	_,_	-	T363	R28	-	syntax-only
+node	T	370	363	617	617	617	assert	assertEquals	-	-	-	T363	R28	-	syntax-only
+node	T	371	363	618	618	618	assert	assertEquals	-	-	-	T363	R28	-	syntax-only
+node	T	372	363	619	619	622	assert	assertEquals	-	-	-	T363	R28	-	syntax-only
+node	T	373	363	620	620	620	reference	foldingLimitFor	call	_,_,systemTokens	-	T363	R28	-	syntax-only
+node	T	374	363	621	621	621	reference	foldingLimitFor	call	_,_,systemTokens	-	T363	R28	-	syntax-only
+node	T	375	7	625	626	635	test	oversized declared window is clamped before folding preview	-	-	@Test	T375	R28	tools/folding-fixture.mjs	isolated-method
+node	T	376	375	627	627	627	local-val	engineBudget	-	-	-	T375	R28	-	syntax-only
+node	T	377	376	627	627	627	reference	clampedBudget	call	_,_	-	T375	R28	-	syntax-only
+node	T	378	375	628	628	628	local-val	previewBudget	-	-	-	T375	R28	-	syntax-only
+node	T	379	378	628	628	628	reference	clampedBudget	call	_,_	-	T375	R28	-	syntax-only
+node	T	380	375	629	629	629	assert	assertEquals	-	-	-	T375	R28	-	syntax-only
+node	T	381	375	629	629	629	reference	MAX_CONTEXT_BUDGET	member	-	-	T375	R28	-	syntax-only
+node	T	382	375	630	630	630	assert	assertEquals	-	-	-	T375	R28	-	syntax-only
+node	T	383	375	631	631	634	assert	assertEquals	-	-	-	T375	R28	-	syntax-only
+node	T	384	375	632	632	632	reference	foldingLimitFor	call	_,_,systemTokens	-	T375	R28	-	syntax-only
+node	T	385	375	633	633	633	reference	foldingLimitFor	call	_,_,systemTokens	-	T375	R28	-	syntax-only
+node	T	386	7	637	638	670	test	foldingLimitFor subtracts system reserve and schema like the engine	-	-	@Test	T386	R29	tools/boundary-fixture.mjs	isolated-method
+node	T	387	386	642	642	642	local-val	budget	-	-	-	T386	R29	-	syntax-only
+node	T	388	386	643	643	643	local-val	ratio	-	-	-	T386	R29	-	syntax-only
+node	T	389	386	644	644	644	local-val	systemTokens	-	-	-	T386	R29	-	syntax-only
+node	T	390	386	645	645	645	local-val	limit	-	-	-	T386	R29	-	syntax-only
+node	T	391	390	645	645	645	reference	foldingLimitFor	call	_,_,_	-	T386	R29	-	syntax-only
+node	T	392	386	646	646	646	local-val	scaledBudget	-	-	-	T386	R29	-	syntax-only
+node	T	393	386	647	647	652	assert	assertEquals	-	-	-	T386	R29	-	syntax-only
+node	T	394	386	649	649	649	reference	RESERVED_OUTPUT_TOKENS	member	-	-	T386	R29	-	syntax-only
+node	T	395	386	650	650	650	reference	TOOL_SCHEMA_RESERVE_TOKENS	member	-	-	T386	R29	-	syntax-only
+node	T	396	386	653	653	653	assert	assertTrue	-	-	-	T386	R29	-	syntax-only
+node	T	397	386	655	655	660	local-val	messages	-	-	-	T386	R29	-	syntax-only
+node	T	398	397	655	655	660	lambda	-	-	-	-	T386	R29	-	syntax-only
+node	T	399	398	656	656	659	lambda	-	-	-	-	T386	R29	-	syntax-only
+node	T	400	399	656	656	656	lambda-param	index	-	-	-	T386	R29	-	syntax-only
+node	T	401	386	661	661	666	local-val	keepFrom	-	-	-	T386	R29	-	syntax-only
+node	T	402	401	661	661	666	reference	computeKeepFromIndex	call	_,budget,systemTokens,foldingRatioPercent	-	T386	R29	-	syntax-only
+node	T	403	386	667	667	667	assert	assertTrue	-	-	-	T386	R29	-	syntax-only
+node	T	404	386	668	668	668	local-val	kept	-	-	-	T386	R29	-	syntax-only
+node	T	405	386	669	669	669	assert	assertTrue	-	-	-	T386	R29	-	syntax-only
+node	T	406	7	672	673	696	test	tool schema reserve follows the call mode	-	-	@Test	T406	R28	tools/folding-fixture.mjs	isolated-method
+node	T	407	406	675	675	675	assert	assertEquals	-	-	-	T406	R28	-	syntax-only
+node	T	408	406	675	675	675	reference	toolSchemaReserveTokensFor	call	pureChat,toolDisabled	-	T406	R28	-	syntax-only
+node	T	409	406	676	676	676	assert	assertEquals	-	-	-	T406	R28	-	syntax-only
+node	T	410	406	676	676	676	reference	toolSchemaReserveTokensFor	call	pureChat,toolDisabled	-	T406	R28	-	syntax-only
+node	T	411	406	678	678	681	assert	assertEquals	-	-	-	T406	R28	-	syntax-only
+node	T	412	406	679	679	679	reference	TOOL_SCHEMA_RESERVE_TOKENS	member	-	-	T406	R28	-	syntax-only
+node	T	413	406	680	680	680	reference	toolSchemaReserveTokensFor	call	pureChat,toolDisabled	-	T406	R28	-	syntax-only
+node	T	414	406	684	684	684	local-val	budget	-	-	-	T406	R28	-	syntax-only
+node	T	415	406	685	685	685	local-val	withTools	-	-	-	T406	R28	-	syntax-only
+node	T	416	415	685	685	685	reference	foldingLimitFor	call	_,_,systemTokens	-	T406	R28	-	syntax-only
+node	T	417	406	686	686	694	local-val	withoutTools	-	-	-	T406	R28	-	syntax-only
+node	T	418	417	686	686	694	reference	foldingLimitFor	call	_,_,systemTokens,toolSchemaReserveTokens	-	T406	R28	-	syntax-only
+node	T	419	417	690	690	693	reference	toolSchemaReserveTokensFor	call	pureChat,toolDisabled	-	T406	R28	-	syntax-only
+node	T	420	406	695	695	695	assert	assertEquals	-	-	-	T406	R28	-	syntax-only
+node	T	421	406	695	695	695	reference	TOOL_SCHEMA_RESERVE_TOKENS	member	-	-	T406	R28	-	syntax-only
+node	T	422	7	698	699	706	test	default ratio 100 folding line matches mainstream formula	-	-	@Test	T422	R28	tools/folding-fixture.mjs	isolated-method
+node	T	423	422	700	700	700	local-val	budget	-	-	-	T422	R28	-	syntax-only
+node	T	424	422	701	701	701	local-val	systemTokens	-	-	-	T422	R28	-	syntax-only
+node	T	425	422	702	702	704	local-val	expected	-	-	-	T422	R28	-	syntax-only
+node	T	426	425	703	703	703	reference	RESERVED_OUTPUT_TOKENS	member	-	-	T422	R28	-	syntax-only
+node	T	427	425	704	704	704	reference	TOOL_SCHEMA_RESERVE_TOKENS	member	-	-	T422	R28	-	syntax-only
+node	T	428	422	705	705	705	assert	assertEquals	-	-	-	T422	R28	-	syntax-only
+node	T	429	422	705	705	705	reference	foldingLimitFor	call	_,_,_	-	T422	R28	-	syntax-only
+node	T	430	7	708	709	720	test	default ratio is 100 and folds later than 70 percent	-	-	@Test	T430	R28	tools/folding-fixture.mjs	isolated-method
+node	T	431	430	710	710	710	local-val	budget	-	-	-	T430	R28	-	syntax-only
+node	T	432	430	711	711	715	local-val	atDefault	-	-	-	T430	R28	-	syntax-only
+node	T	433	432	711	711	715	reference	foldingLimitFor	call	_,_,systemTokens	-	T430	R28	-	syntax-only
+node	T	434	432	713	713	713	reference	DEFAULT_FOLDING_RATIO_PERCENT	member	-	-	T430	R28	-	syntax-only
+node	T	435	430	716	716	716	local-val	at70	-	-	-	T430	R28	-	syntax-only
+node	T	436	435	716	716	716	reference	foldingLimitFor	call	_,_,systemTokens	-	T430	R28	-	syntax-only
+node	T	437	430	717	717	717	assert	assertEquals	-	-	-	T430	R28	-	syntax-only
+node	T	438	430	717	717	717	reference	DEFAULT_FOLDING_RATIO_PERCENT	member	-	-	T430	R28	-	syntax-only
+node	T	439	430	718	718	718	assert	assertTrue	-	-	-	T430	R28	-	syntax-only
+node	T	440	430	719	719	719	assert	assertEquals	-	-	-	T430	R28	-	syntax-only
+node	T	441	430	719	719	719	reference	RESERVED_OUTPUT_TOKENS	member	-	-	T430	R28	-	syntax-only
+node	T	442	430	719	719	719	reference	TOOL_SCHEMA_RESERVE_TOKENS	member	-	-	T430	R28	-	syntax-only
+node	T	443	7	722	723	730	test	flagship 200k window uses the full window minus reserves	-	-	@Test	T443	R28	tools/folding-fixture.mjs	isolated-method
+node	T	444	443	724	724	724	local-val	limit	-	-	-	T443	R28	-	syntax-only
+node	T	445	444	724	724	724	reference	foldingLimitFor	call	_,_,systemTokens	-	T443	R28	-	syntax-only
+node	T	446	443	725	725	728	assert	assertEquals	-	-	-	T443	R28	-	syntax-only
+node	T	447	443	726	726	726	reference	RESERVED_OUTPUT_TOKENS	member	-	-	T443	R28	-	syntax-only
+node	T	448	443	726	726	726	reference	TOOL_SCHEMA_RESERVE_TOKENS	member	-	-	T443	R28	-	syntax-only
+node	T	449	443	729	729	729	assert	assertTrue	-	-	-	T443	R28	-	syntax-only
+node	T	450	7	732	733	743	test	panel denominator is model window while compaction threshold stays lower	-	-	@Test	T450	R28	tools/folding-fixture.mjs	isolated-method
+node	T	451	450	734	734	734	local-val	declared	-	-	-	T450	R28	-	syntax-only
+node	T	452	450	735	735	735	local-val	budget	-	-	-	T450	R28	-	syntax-only
+node	T	453	452	735	735	735	reference	clampedBudget	call	_,_	-	T450	R28	-	syntax-only
+node	T	454	450	736	736	736	local-val	threshold	-	-	-	T450	R28	-	syntax-only
+node	T	455	454	736	736	736	reference	foldingLimitFor	call	_,_,systemTokens	-	T450	R28	-	syntax-only
+node	T	456	450	737	737	737	assert	assertEquals	-	-	-	T450	R28	-	syntax-only
+node	T	457	450	738	738	738	assert	assertTrue	-	-	-	T450	R28	-	syntax-only
+node	T	458	450	739	739	742	assert	assertEquals	-	-	-	T450	R28	-	syntax-only
+node	T	459	450	740	740	740	reference	RESERVED_OUTPUT_TOKENS	member	-	-	T450	R28	-	syntax-only
+node	T	460	450	740	740	740	reference	TOOL_SCHEMA_RESERVE_TOKENS	member	-	-	T450	R28	-	syntax-only
+node	T	461	7	745	746	760	test	byte budget truncates current-round tool results before they blow the payload	-	-	@Test	T461	R36	tools/harness-limit-fixture.mjs	isolated-method
+node	T	462	461	747	747	747	local-val	huge	-	-	-	T461	R36	-	syntax-only
+node	T	463	461	748	748	752	local-val	messages	-	-	-	T461	R36	-	syntax-only
+node	T	464	463	750	750	750	lambda	-	-	-	-	T461	R36	-	syntax-only
+node	T	465	461	753	753	753	assert	assertTrue	-	-	-	T461	R36	-	syntax-only
+node	T	466	461	753	753	753	reference	estimateHarnessPayloadBytes	call	_	-	T461	R36	-	syntax-only
+node	T	467	461	754	754	754	local-val	shrunk	-	-	-	T461	R36	-	syntax-only
+node	T	468	467	754	754	754	reference	enforceRequestByteBudget	call	_,maxBytes	-	T461	R36	-	syntax-only
+node	T	469	461	755	755	755	local-val	result	-	-	-	T461	R36	-	syntax-only
+node	T	470	461	756	756	756	assert	assertTrue	-	-	-	T461	R36	-	syntax-only
+node	T	471	461	757	757	757	assert	assertTrue	-	-	-	T461	R36	-	syntax-only
+node	T	472	461	758	758	758	assert	assertTrue	-	-	-	T461	R36	-	syntax-only
+node	T	473	461	759	759	759	assert	assertTrue	-	-	-	T461	R36	-	syntax-only
+node	T	474	461	759	759	759	reference	estimateHarnessPayloadBytes	call	_	-	T461	R36	-	syntax-only
+node	T	475	7	762	763	774	test	byte budget strips images when text compaction is not enough	-	-	@Test	T475	R36	tools/harness-limit-fixture.mjs	isolated-method
+node	T	476	475	764	764	764	local-val	image	-	-	-	T475	R36	-	syntax-only
+node	T	477	475	765	765	768	local-val	messages	-	-	-	T475	R36	-	syntax-only
+node	T	478	475	769	769	769	local-val	shrunk	-	-	-	T475	R36	-	syntax-only
+node	T	479	478	769	769	769	reference	enforceRequestByteBudget	call	_,maxBytes	-	T475	R36	-	syntax-only
+node	T	480	475	770	770	770	local-val	user	-	-	-	T475	R36	-	syntax-only
+node	T	481	475	771	771	771	assert	assertTrue	-	-	-	T475	R36	-	syntax-only
+node	T	482	475	772	772	772	assert	assertTrue	-	-	-	T475	R36	-	syntax-only
+node	T	483	475	773	773	773	assert	assertTrue	-	-	-	T475	R36	-	syntax-only
+node	T	484	475	773	773	773	reference	estimateHarnessPayloadBytes	call	_	-	T475	R36	-	syntax-only
+node	T	485	7	776	777	784	test	byte budget is a no-op when payload already fits	-	-	@Test	T485	R36	tools/harness-limit-fixture.mjs	isolated-method
+node	T	486	485	778	778	781	local-val	messages	-	-	-	T485	R36	-	syntax-only
+node	T	487	485	782	782	782	local-val	same	-	-	-	T485	R36	-	syntax-only
+node	T	488	487	782	782	782	reference	enforceRequestByteBudget	call	_,maxBytes	-	T485	R36	-	syntax-only
+node	T	489	485	783	783	783	assert	assertTrue	-	-	-	T485	R36	-	syntax-only
+node	T	490	7	790	791	834	test	projectForUsage compacts stale tool results like the engine	-	-	@Test	T490	R31	tools/stale-fixture.mjs	isolated-method
+node	T	491	490	793	793	793	local-val	big	-	-	-	T490	R31	-	syntax-only
+node	T	492	490	794	794	807	local-val	messages	-	-	-	T490	R31	-	syntax-only
+node	T	493	492	794	794	807	lambda	-	-	-	-	T490	R31	-	syntax-only
+node	T	494	493	796	796	800	lambda	-	-	-	-	T490	R31	-	syntax-only
+node	T	495	494	796	796	796	lambda-param	index	-	-	-	T490	R31	-	syntax-only
+node	T	496	494	797	797	797	local-val	callId	-	-	-	T490	R31	-	syntax-only
+node	T	497	494	798	798	798	lambda	-	-	-	-	T490	R31	-	syntax-only
+node	T	498	493	802	802	806	lambda	-	-	-	-	T490	R31	-	syntax-only
+node	T	499	498	802	802	802	lambda-param	index	-	-	-	T490	R31	-	syntax-only
+node	T	500	498	803	803	803	local-val	callId	-	-	-	T490	R31	-	syntax-only
+node	T	501	498	804	804	804	lambda	-	-	-	-	T490	R31	-	syntax-only
+node	T	502	490	809	809	809	local-val	projected	-	-	-	T490	R31	-	syntax-only
+node	T	503	502	809	809	809	reference	projectForUsage	call	_,compactionEnabled	-	T490	R31	-	syntax-only
+node	T	504	490	812	812	812	assert	assertEquals	-	-	-	T490	R31	-	syntax-only
+node	T	505	490	813	813	813	assert	assertEquals	-	-	-	T490	R31	-	syntax-only
+node	T	506	490	813	813	813	lambda	-	-	-	-	T490	R31	-	syntax-only
+node	T	507	490	813	813	813	lambda	-	-	-	-	T490	R31	-	syntax-only
+node	T	508	490	815	815	816	local-val	oldResults	-	-	-	T490	R31	-	syntax-only
+node	T	509	508	816	816	816	lambda	-	-	-	-	T490	R31	-	syntax-only
+node	T	510	490	817	817	817	local-val	protectedOld	-	-	-	T490	R31	-	syntax-only
+node	T	511	490	818	818	818	local-val	compactedOld	-	-	-	T490	R31	-	syntax-only
+node	T	512	511	818	818	818	lambda	-	-	-	-	T490	R31	-	syntax-only
+node	T	513	490	819	819	819	assert	assertTrue	-	-	-	T490	R31	-	syntax-only
+node	T	514	490	820	820	823	lambda	-	-	-	-	T490	R31	-	syntax-only
+node	T	515	514	821	821	821	assert	assertTrue	-	-	-	T490	R31	-	syntax-only
+node	T	516	514	822	822	822	assert	assertTrue	-	-	-	T490	R31	-	syntax-only
+node	T	517	490	825	825	825	assert	assertEquals	-	-	-	T490	R31	-	syntax-only
+node	T	518	490	828	828	828	lambda	-	-	-	-	T490	R31	-	syntax-only
+node	T	519	490	829	829	829	lambda	-	-	-	-	T490	R31	-	syntax-only
+node	T	520	519	829	829	829	assert	assertEquals	-	-	-	T490	R31	-	syntax-only
+node	T	521	490	832	832	832	local-val	untouched	-	-	-	T490	R31	-	syntax-only
+node	T	522	521	832	832	832	reference	projectForUsage	call	_,compactionEnabled	-	T490	R31	-	syntax-only
+node	T	523	490	833	833	833	assert	assertEquals	-	-	-	T490	R31	-	syntax-only
+node	T	524	7	836	837	870	test	usage after projection is far below unprojected usage	-	-	@Test	T524	R40	tools/usage-fixture.mjs	isolated-method
+node	T	525	524	839	839	839	local-val	big	-	-	-	T524	R40	-	syntax-only
+node	T	526	524	840	840	848	local-val	messages	-	-	-	T524	R40	-	syntax-only
+node	T	527	526	840	840	848	lambda	-	-	-	-	T524	R40	-	syntax-only
+node	T	528	527	842	842	846	lambda	-	-	-	-	T524	R40	-	syntax-only
+node	T	529	528	842	842	842	lambda-param	index	-	-	-	T524	R40	-	syntax-only
+node	T	530	528	843	843	843	local-val	callId	-	-	-	T524	R40	-	syntax-only
+node	T	531	528	844	844	844	lambda	-	-	-	-	T524	R40	-	syntax-only
+node	T	532	524	849	849	849	local-val	systemTokens	-	-	-	T524	R40	-	syntax-only
+node	T	533	524	851	851	851	local-val	hugeBudget	-	-	-	T524	R40	-	syntax-only
+node	T	534	524	853	853	859	local-fn	usageOf	-	-	-	T524	R40	-	syntax-only
+node	T	535	534	853	853	853	param	msgs	List<HarnessMessage>	-	-	T524	R40	-	syntax-only
+node	T	536	534	853	853	859	reference	estimateEffectiveUsage	call	messages,budget,systemTokens,compactionEnabled,systemPromptTokens	-	T524	R40	-	syntax-only
+node	T	537	524	861	861	861	local-val	unprojected	-	-	-	T524	R40	-	syntax-only
+node	T	538	524	862	862	862	local-val	projected	-	-	-	T524	R40	-	syntax-only
+node	T	539	538	862	862	862	reference	projectForUsage	call	_,compactionEnabled	-	T524	R40	-	syntax-only
+node	T	540	524	864	864	864	assert	assertTrue	-	-	-	T524	R40	-	syntax-only
+node	T	541	524	866	866	869	assert	assertTrue	-	-	-	T524	R40	-	syntax-only
+node	T	542	7	872	873	882	test	tool schema reserve covers the real provider-visible schema	-	-	@Test	T542	R27	tools/schema-fixture.mjs	static-schema
+node	T	543	542	876	876	876	local-val	actual	-	-	-	T542	R27	-	syntax-only
+node	T	544	543	876	876	876	reference	estimateToolDefinitionTokens	call	_	-	T542	R27	-	syntax-only
+node	T	545	542	877	877	877	local-val	reserve	-	-	-	T542	R27	-	syntax-only
+node	T	546	545	877	877	877	reference	TOOL_SCHEMA_RESERVE_TOKENS	member	-	-	T542	R27	-	syntax-only
+node	T	547	542	878	878	881	assert	assertTrue	-	-	-	T542	R27	-	syntax-only
+node	T	548	7	884	884	892	function	estimateMessageTokens	Int	-	private	T548	R29	tools/boundary-fixture.mjs	test-helper
+node	T	549	548	884	884	884	param	message	HarnessMessage	-	-	T548	R29	-	syntax-only
+node	T	550	548	884	884	892	when	-	-	-	-	T548	R29	-	syntax-only
+node	T	551	548	885	885	885	case	1	-	-	-	T548	R29	-	syntax-only
+node	T	552	548	885	885	885	reference	estimateTokens	call	_	-	T548	R29	-	syntax-only
+node	T	553	548	886	886	887	case	1	-	-	-	T548	R29	-	syntax-only
+node	T	554	548	886	886	886	reference	estimateTokens	call	_	-	T548	R29	-	syntax-only
+node	T	555	548	887	887	887	reference	estimateTokens	call	_	-	T548	R29	-	syntax-only
+node	T	556	548	888	888	889	case	1	-	-	-	T548	R29	-	syntax-only
+node	T	557	548	888	888	888	reference	estimateTokens	call	_	-	T548	R29	-	syntax-only
+node	T	558	548	889	889	889	reference	estimateTokens	call	_	-	T548	R29	-	syntax-only
+node	T	559	548	890	890	890	case	1	-	-	-	T548	R29	-	syntax-only
+node	T	560	548	890	890	890	reference	estimateTokens	call	_	-	T548	R29	-	syntax-only
+node	T	561	548	891	891	891	case	else	-	-	-	T548	R29	-	syntax-only
+count	P	binding	6
+count	P	break	9
+count	P	case	37
+count	P	class	5
+count	P	companion	1
+count	P	computed	1
+count	P	constant	21
+count	P	constructor	4
+count	P	continue	7
+count	P	destructure	3
+count	P	field	15
+count	P	function	45
+count	P	getter	1
+count	P	if	91
+count	P	import	3
+count	P	lambda	67
+count	P	lambda-param	23
+count	P	local-val	105
+count	P	local-var	24
+count	P	loop	12
+count	P	loop-param	6
+count	P	object	1
+count	P	package	1
+count	P	param	118
+count	P	property	5
+count	P	return	63
+count	P	safe	39
+count	P	short	46
+count	P	when	9
+count	T	assert	130
+count	T	case	19
+count	T	class	1
+count	T	function	1
+count	T	if	1
+count	T	import	5
+count	T	lambda	63
+count	T	lambda-param	19
+count	T	local-fn	2
+count	T	local-val	145
+count	T	package	1
+count	T	param	3
+count	T	reference	122
+count	T	short	2
+count	T	test	42
+count	T	when	5

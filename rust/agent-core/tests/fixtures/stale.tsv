@@ -1,0 +1,195 @@
+sample	0	user	["u",0,"question",[]]
+sample	1	assistant	["a",1,"answer",null,null,null,null,null,null,null,null,[]]
+sample	2	tool_call	["c",2,"READ","{\"path\":\"fixture:opaque\"}",null,null]
+sample	3	tool_result	["r",3,"c",true,"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",null,false,null,false,[],[],null]
+sample	4	tool_result	["s",4,"c",false,"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",null,false,null,false,[],[],null]
+sample	5	tool_result	["r",5,"missing",false,"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",null,false,null,false,[],[],null]
+sample	6	tool_call	["c",6,"MCP","{}",null," WRITE "]
+sample	7	skill_suggestion	["ui",7,"skip","none","ui","not a request",null,null,"","pending"]
+sample	8	tool_call	["d",8,"READ","{}",null,""]
+sample	9	tool_result	["quote\"\n☁",9,"d",true,"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",null,false,null,false,[],[],null]
+sample	10	tool_result	["t",10,"c",true,"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",null,false,null,false,[],[],null]
+sample	11	tool_result	["v",11,"c",true,"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",null,false,null,false,[],[],null]
+sample	12	tool_result	["w",12,"c",true,"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",null,false,null,false,[],[],null]
+sample	13	tool_result	["x",13,"c",true,"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",null,false,null,false,[],[],null]
+sample	14	tool_result	["y",14,"c",false,"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",null,false,null,false,[],[],null]
+sample	15	tool_result	["z",15,"c",true,"abc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\nabc\r\n",null,false,null,false,[],[],null]
+sample	16	tool_call	["e",16,"BASE","{}",null,null]
+sample	17	tool_result	["z1",17,"e",true,"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",null,false,null,false,[],[],null]
+sample	18	tool_result	["z2",18,"e",true,"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",null,false,null,false,[],[],null]
+sample	19	tool_result	["z3",19,"e",true,"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",null,false,null,false,[],[],null]
+sample	20	tool_result	["z4",20,"e",true,"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",null,false,null,false,[],[],null]
+sample	21	tool_result	["z5",21,"e",true,"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",null,false,null,false,[],[],null]
+sample	22	tool_result	["z6",22,"e",true,"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",null,false,null,false,[],[],null]
+sample	23	tool_result	["z7",23,"e",true,"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",null,false,null,false,[],[],null]
+sample	24	tool_result	["z8",24,"e",true,"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",null,false,null,false,[],[],null]
+matrix	0	on	4	4681	9631745eb9bfb7ac8ca5aac03dd8a6e29c442f9db664aaa2fdd779974aafc727
+example	0	2,3,4,13,15,0	-	54da86525cc62b30fbbecdc33cde0d250eca9bedbc0709f536184f352a2a0fc8
+example	0	6,11,12,10,0	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	0	6,4,0,3,3,3,3	1:249	cb4eea5ac0d4b76fb6e7b06f69f8255b0c6c64a2a29e4050a50077b5d5b15d0e
+example	0	8,9,0	-	5787fe825530f21ff116ce01966a36410b00f4b319bf3d3d757297b93797f921
+example	0	6,3,0,5	-	37223cf78c709774ca15609b06d0fc02331a00cbcf5ed63521399e5a9c0066d9
+example	0	3,4,0,2,6	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	0	3,4,0,6,2	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	0	2,3,4,13,15	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	0	14,3,0	-	5787fe825530f21ff116ce01966a36410b00f4b319bf3d3d757297b93797f921
+example	0	0,6,11,12,3,4,10,7,1,0,7,1	-	73faaeef6aaf65493b8cee1966321f62740a4d23726f628726fe2ef0e344609e
+example	0	0,16,17,18,19,20,21,22,23,24,0	3:479,4:578,5:578	03bfecf633b956a84860039317a428431805105c3f4aa8c8dcd3cd2966b27d72
+example	0	16,17,18,19,20,21,22,23,24,0,3,4,5	2:479,3:578,4:578,5:578,6:578,7:578	8ac2c8ef3b51f170181527b2a2a45077e0444cfab101c89f3269ec08f85547de
+example	0	0,16,17,18,19,0,20,21,22,23,24	3:479,4:578	87382add994ca135f7a24c80364a1034308d3dc1675022cdae364a69a94f7b38
+example	0	3,4,3,4,3,4,0	-	c55d497c71e0d0264d50e081fbc78cbef53106caeeacc6f0f4d3c629d6858f23
+example	0	6,10,9,0,7,1,1,1,7,1	-	dcc0d065bf2bafaf2bf43079fb65daab1b1b4b709f81f990c2661603b971afe9
+example	0	16,18,0,18,3,4,5,7,1	-	ec66e1fa3aa285e394ad37648e828aea1f49d0b88af55cf8184db8e1f24f4110
+matrix	1	off	4	4681	9631745eb9bfb7ac8ca5aac03dd8a6e29c442f9db664aaa2fdd779974aafc727
+example	1	2,3,4,13,15,0	-	54da86525cc62b30fbbecdc33cde0d250eca9bedbc0709f536184f352a2a0fc8
+example	1	6,11,12,10,0	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	1	6,4,0,3,3,3,3	-	c55d497c71e0d0264d50e081fbc78cbef53106caeeacc6f0f4d3c629d6858f23
+example	1	8,9,0	-	5787fe825530f21ff116ce01966a36410b00f4b319bf3d3d757297b93797f921
+example	1	6,3,0,5	-	37223cf78c709774ca15609b06d0fc02331a00cbcf5ed63521399e5a9c0066d9
+example	1	3,4,0,2,6	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	1	3,4,0,6,2	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	1	2,3,4,13,15	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	1	14,3,0	-	5787fe825530f21ff116ce01966a36410b00f4b319bf3d3d757297b93797f921
+example	1	0,6,11,12,3,4,10,7,1,0,7,1	-	73faaeef6aaf65493b8cee1966321f62740a4d23726f628726fe2ef0e344609e
+example	1	0,16,17,18,19,20,21,22,23,24,0	-	76d06cfaf6df9bca7435cd5355aada1de1795d00fb96b1abdfc8b9abbfecd8f0
+example	1	16,17,18,19,20,21,22,23,24,0,3,4,5	-	0478306c890f7db407a17f96c94bfdb34ad100dd9bab90c85f3f804aa7c4ac91
+example	1	0,16,17,18,19,0,20,21,22,23,24	-	76d06cfaf6df9bca7435cd5355aada1de1795d00fb96b1abdfc8b9abbfecd8f0
+example	1	3,4,3,4,3,4,0	-	c55d497c71e0d0264d50e081fbc78cbef53106caeeacc6f0f4d3c629d6858f23
+example	1	6,10,9,0,7,1,1,1,7,1	-	dcc0d065bf2bafaf2bf43079fb65daab1b1b4b709f81f990c2661603b971afe9
+example	1	16,18,0,18,3,4,5,7,1	-	ec66e1fa3aa285e394ad37648e828aea1f49d0b88af55cf8184db8e1f24f4110
+matrix	2	details	-1	4681	7c199cce71661f95f502c1106692797f8b938e7c9f0c54767040ce86865baadc
+example	2	2,3,4,13,15,0	2:677,4:166	618d63bc048d4c2c87feedf4466c3e5c3dd1842903e80bed3b3fdb7fbed379d6
+example	2	6,11,12,10,0	2:249,3:249	9bc44b240498cbf53bbe5098b03179e96799a18cd394e1787752608ff2f4568d
+example	2	6,4,0,3,3,3,3	1:249	cb4eea5ac0d4b76fb6e7b06f69f8255b0c6c64a2a29e4050a50077b5d5b15d0e
+example	2	8,9,0	1:275	1476bc0fd0d6557cada8f76bba45a45f07271721905efec570aebe4286e8e31c
+example	2	6,3,0,5	-	37223cf78c709774ca15609b06d0fc02331a00cbcf5ed63521399e5a9c0066d9
+example	2	3,4,0,2,6	0:249,1:249	2dec2b702099068013e5428957ef2684066ec2002fc954151c1d83d63bcb6749
+example	2	3,4,0,6,2	1:677	a3c41634f81d1b2f7be07b7b05d9069ade5f57dae389d8eae183ffbfe5d4f07f
+example	2	2,3,4,13,15	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	2	14,3,0	1:268	9e61c20d1043f91219d843518b5808fb41af45cf5a7886082abcdc76d34857c4
+example	2	0,6,11,12,3,4,10,7,1,0,7,1	3:249,4:249,5:249,6:249	4cc34535037e70d75a60c3b8a0309a720ef748ac00607b09509aebb2ac2a245a
+example	2	0,16,17,18,19,20,21,22,23,24,0	3:479,4:578,5:578,6:578,7:578,8:578,9:578	17578c97aa84b31642af84e99ecb7c8f4f7888568ca6e1137adcb4273dad6289
+example	2	16,17,18,19,20,21,22,23,24,0,3,4,5	2:479,3:578,4:578,5:578,6:578,7:578,8:578	1acfa7bb101db6df0ea4f4c407027167949b51ede0a5b38ba6de6256e0cc11ae
+example	2	0,16,17,18,19,0,20,21,22,23,24	3:479,4:578	87382add994ca135f7a24c80364a1034308d3dc1675022cdae364a69a94f7b38
+example	2	3,4,3,4,3,4,0	0:268,1:268,2:268,3:268,4:268,5:268	7be5941fb01b32a3d2b897fe8b7bd59595059d938aebbc8c5c34e901157151e5
+example	2	6,10,9,0,7,1,1,1,7,1	1:249,2:275	6a249d65edebde7b127d9987139385e7192ee09aadaab4ef9e11053931c008f9
+example	2	16,18,0,18,3,4,5,7,1	-	ec66e1fa3aa285e394ad37648e828aea1f49d0b88af55cf8184db8e1f24f4110
+matrix	3	details	0	4681	7c199cce71661f95f502c1106692797f8b938e7c9f0c54767040ce86865baadc
+example	3	2,3,4,13,15,0	2:677,4:166	618d63bc048d4c2c87feedf4466c3e5c3dd1842903e80bed3b3fdb7fbed379d6
+example	3	6,11,12,10,0	2:249,3:249	9bc44b240498cbf53bbe5098b03179e96799a18cd394e1787752608ff2f4568d
+example	3	6,4,0,3,3,3,3	1:249	cb4eea5ac0d4b76fb6e7b06f69f8255b0c6c64a2a29e4050a50077b5d5b15d0e
+example	3	8,9,0	1:275	1476bc0fd0d6557cada8f76bba45a45f07271721905efec570aebe4286e8e31c
+example	3	6,3,0,5	-	37223cf78c709774ca15609b06d0fc02331a00cbcf5ed63521399e5a9c0066d9
+example	3	3,4,0,2,6	0:249,1:249	2dec2b702099068013e5428957ef2684066ec2002fc954151c1d83d63bcb6749
+example	3	3,4,0,6,2	1:677	a3c41634f81d1b2f7be07b7b05d9069ade5f57dae389d8eae183ffbfe5d4f07f
+example	3	2,3,4,13,15	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	3	14,3,0	1:268	9e61c20d1043f91219d843518b5808fb41af45cf5a7886082abcdc76d34857c4
+example	3	0,6,11,12,3,4,10,7,1,0,7,1	3:249,4:249,5:249,6:249	4cc34535037e70d75a60c3b8a0309a720ef748ac00607b09509aebb2ac2a245a
+example	3	0,16,17,18,19,20,21,22,23,24,0	3:479,4:578,5:578,6:578,7:578,8:578,9:578	17578c97aa84b31642af84e99ecb7c8f4f7888568ca6e1137adcb4273dad6289
+example	3	16,17,18,19,20,21,22,23,24,0,3,4,5	2:479,3:578,4:578,5:578,6:578,7:578,8:578	1acfa7bb101db6df0ea4f4c407027167949b51ede0a5b38ba6de6256e0cc11ae
+example	3	0,16,17,18,19,0,20,21,22,23,24	3:479,4:578	87382add994ca135f7a24c80364a1034308d3dc1675022cdae364a69a94f7b38
+example	3	3,4,3,4,3,4,0	0:268,1:268,2:268,3:268,4:268,5:268	7be5941fb01b32a3d2b897fe8b7bd59595059d938aebbc8c5c34e901157151e5
+example	3	6,10,9,0,7,1,1,1,7,1	1:249,2:275	6a249d65edebde7b127d9987139385e7192ee09aadaab4ef9e11053931c008f9
+example	3	16,18,0,18,3,4,5,7,1	-	ec66e1fa3aa285e394ad37648e828aea1f49d0b88af55cf8184db8e1f24f4110
+matrix	4	details	1	4681	187a03e0349b54c09be36ea70992bdcc4b0de20e0784f3316dff3da8baa9c4ef
+example	4	2,3,4,13,15,0	2:677	6073c8fc136144899a15bc793b9e0612aaba1883d85ccea917072c8437ea50b5
+example	4	6,11,12,10,0	2:249	1ede7e4274121041276d398b89f20cef498b4e3d3ec089e2d47d87792b7d5671
+example	4	6,4,0,3,3,3,3	1:249	cb4eea5ac0d4b76fb6e7b06f69f8255b0c6c64a2a29e4050a50077b5d5b15d0e
+example	4	8,9,0	-	5787fe825530f21ff116ce01966a36410b00f4b319bf3d3d757297b93797f921
+example	4	6,3,0,5	-	37223cf78c709774ca15609b06d0fc02331a00cbcf5ed63521399e5a9c0066d9
+example	4	3,4,0,2,6	0:249	950edf31a3cafa4b42dd43db04d927ee679d4e41b8519355dad7d2f4ebc7ce8a
+example	4	3,4,0,6,2	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	4	2,3,4,13,15	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	4	14,3,0	-	5787fe825530f21ff116ce01966a36410b00f4b319bf3d3d757297b93797f921
+example	4	0,6,11,12,3,4,10,7,1,0,7,1	3:249,4:249,5:249	278d27f7c6d7cdf4bf2f105c2ba86fdd311e1d59b7d3eca0de17db9d7cd4f3ab
+example	4	0,16,17,18,19,20,21,22,23,24,0	3:479,4:578,5:578,6:578,7:578,8:578	75bf44626a0e7f7285dcf2b5cedb4d510563182d04af2c5c140e22817385b911
+example	4	16,17,18,19,20,21,22,23,24,0,3,4,5	2:479,3:578,4:578,5:578,6:578,7:578,8:578	1acfa7bb101db6df0ea4f4c407027167949b51ede0a5b38ba6de6256e0cc11ae
+example	4	0,16,17,18,19,0,20,21,22,23,24	3:479,4:578	87382add994ca135f7a24c80364a1034308d3dc1675022cdae364a69a94f7b38
+example	4	3,4,3,4,3,4,0	0:268,2:268,4:268	bb93bccfbff27cf74bffe2a0772770d02379a250b8dc45e7534607474bc7ea37
+example	4	6,10,9,0,7,1,1,1,7,1	1:249	e540c8322507951c597412d1d9eebc83cd7b1270c103392f11fa41931a2c7006
+example	4	16,18,0,18,3,4,5,7,1	-	ec66e1fa3aa285e394ad37648e828aea1f49d0b88af55cf8184db8e1f24f4110
+matrix	5	details	2	4681	74814d7053365d7448af7a607e86420b043d08e4da3e8a9fbb5f80175969d2c8
+example	5	2,3,4,13,15,0	2:677	6073c8fc136144899a15bc793b9e0612aaba1883d85ccea917072c8437ea50b5
+example	5	6,11,12,10,0	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	5	6,4,0,3,3,3,3	1:249	cb4eea5ac0d4b76fb6e7b06f69f8255b0c6c64a2a29e4050a50077b5d5b15d0e
+example	5	8,9,0	-	5787fe825530f21ff116ce01966a36410b00f4b319bf3d3d757297b93797f921
+example	5	6,3,0,5	-	37223cf78c709774ca15609b06d0fc02331a00cbcf5ed63521399e5a9c0066d9
+example	5	3,4,0,2,6	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	5	3,4,0,6,2	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	5	2,3,4,13,15	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	5	14,3,0	-	5787fe825530f21ff116ce01966a36410b00f4b319bf3d3d757297b93797f921
+example	5	0,6,11,12,3,4,10,7,1,0,7,1	3:249,4:249	2f36c6677f9978416db974769ac5c143ae01f4883fe5b3a2b50816f3b62eb46e
+example	5	0,16,17,18,19,20,21,22,23,24,0	3:479,4:578,5:578,6:578,7:578	5befe1f30b96ec7240fbe6cf95be957ba6e43f171657390f2051f9f6dce044c0
+example	5	16,17,18,19,20,21,22,23,24,0,3,4,5	2:479,3:578,4:578,5:578,6:578,7:578,8:578	1acfa7bb101db6df0ea4f4c407027167949b51ede0a5b38ba6de6256e0cc11ae
+example	5	0,16,17,18,19,0,20,21,22,23,24	3:479,4:578	87382add994ca135f7a24c80364a1034308d3dc1675022cdae364a69a94f7b38
+example	5	3,4,3,4,3,4,0	-	c55d497c71e0d0264d50e081fbc78cbef53106caeeacc6f0f4d3c629d6858f23
+example	5	6,10,9,0,7,1,1,1,7,1	-	dcc0d065bf2bafaf2bf43079fb65daab1b1b4b709f81f990c2661603b971afe9
+example	5	16,18,0,18,3,4,5,7,1	-	ec66e1fa3aa285e394ad37648e828aea1f49d0b88af55cf8184db8e1f24f4110
+matrix	6	details	4	4681	9631745eb9bfb7ac8ca5aac03dd8a6e29c442f9db664aaa2fdd779974aafc727
+example	6	2,3,4,13,15,0	-	54da86525cc62b30fbbecdc33cde0d250eca9bedbc0709f536184f352a2a0fc8
+example	6	6,11,12,10,0	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	6	6,4,0,3,3,3,3	1:249	cb4eea5ac0d4b76fb6e7b06f69f8255b0c6c64a2a29e4050a50077b5d5b15d0e
+example	6	8,9,0	-	5787fe825530f21ff116ce01966a36410b00f4b319bf3d3d757297b93797f921
+example	6	6,3,0,5	-	37223cf78c709774ca15609b06d0fc02331a00cbcf5ed63521399e5a9c0066d9
+example	6	3,4,0,2,6	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	6	3,4,0,6,2	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	6	2,3,4,13,15	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	6	14,3,0	-	5787fe825530f21ff116ce01966a36410b00f4b319bf3d3d757297b93797f921
+example	6	0,6,11,12,3,4,10,7,1,0,7,1	-	73faaeef6aaf65493b8cee1966321f62740a4d23726f628726fe2ef0e344609e
+example	6	0,16,17,18,19,20,21,22,23,24,0	3:479,4:578,5:578	03bfecf633b956a84860039317a428431805105c3f4aa8c8dcd3cd2966b27d72
+example	6	16,17,18,19,20,21,22,23,24,0,3,4,5	2:479,3:578,4:578,5:578,6:578,7:578	8ac2c8ef3b51f170181527b2a2a45077e0444cfab101c89f3269ec08f85547de
+example	6	0,16,17,18,19,0,20,21,22,23,24	3:479,4:578	87382add994ca135f7a24c80364a1034308d3dc1675022cdae364a69a94f7b38
+example	6	3,4,3,4,3,4,0	-	c55d497c71e0d0264d50e081fbc78cbef53106caeeacc6f0f4d3c629d6858f23
+example	6	6,10,9,0,7,1,1,1,7,1	-	dcc0d065bf2bafaf2bf43079fb65daab1b1b4b709f81f990c2661603b971afe9
+example	6	16,18,0,18,3,4,5,7,1	-	ec66e1fa3aa285e394ad37648e828aea1f49d0b88af55cf8184db8e1f24f4110
+matrix	7	details	2147483647	4681	9631745eb9bfb7ac8ca5aac03dd8a6e29c442f9db664aaa2fdd779974aafc727
+example	7	2,3,4,13,15,0	-	54da86525cc62b30fbbecdc33cde0d250eca9bedbc0709f536184f352a2a0fc8
+example	7	6,11,12,10,0	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	7	6,4,0,3,3,3,3	-	c55d497c71e0d0264d50e081fbc78cbef53106caeeacc6f0f4d3c629d6858f23
+example	7	8,9,0	-	5787fe825530f21ff116ce01966a36410b00f4b319bf3d3d757297b93797f921
+example	7	6,3,0,5	-	37223cf78c709774ca15609b06d0fc02331a00cbcf5ed63521399e5a9c0066d9
+example	7	3,4,0,2,6	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	7	3,4,0,6,2	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	7	2,3,4,13,15	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	7	14,3,0	-	5787fe825530f21ff116ce01966a36410b00f4b319bf3d3d757297b93797f921
+example	7	0,6,11,12,3,4,10,7,1,0,7,1	-	73faaeef6aaf65493b8cee1966321f62740a4d23726f628726fe2ef0e344609e
+example	7	0,16,17,18,19,20,21,22,23,24,0	-	76d06cfaf6df9bca7435cd5355aada1de1795d00fb96b1abdfc8b9abbfecd8f0
+example	7	16,17,18,19,20,21,22,23,24,0,3,4,5	-	0478306c890f7db407a17f96c94bfdb34ad100dd9bab90c85f3f804aa7c4ac91
+example	7	0,16,17,18,19,0,20,21,22,23,24	-	76d06cfaf6df9bca7435cd5355aada1de1795d00fb96b1abdfc8b9abbfecd8f0
+example	7	3,4,3,4,3,4,0	-	c55d497c71e0d0264d50e081fbc78cbef53106caeeacc6f0f4d3c629d6858f23
+example	7	6,10,9,0,7,1,1,1,7,1	-	dcc0d065bf2bafaf2bf43079fb65daab1b1b4b709f81f990c2661603b971afe9
+example	7	16,18,0,18,3,4,5,7,1	-	ec66e1fa3aa285e394ad37648e828aea1f49d0b88af55cf8184db8e1f24f4110
+matrix	8	empty	0	4681	62482a548805446f4df83e680c8dda7e34dae4641064af21d8042789d5b40159
+example	8	2,3,4,13,15,0	1:268,2:268,3:268,4:125	f8474cdf70630cee7857ae3505cdc9950d4f8e1e269556ed6ecefefbed966d72
+example	8	6,11,12,10,0	3:268	a9dbd39b3fa49cb4b8b0f062b1636b618962b74047523e25873643d0565edc75
+example	8	6,4,0,3,3,3,3	1:268	ba03943f62e651c490fcc345558bd8f1784b8a2f4473c3deaad0ca05edb371a9
+example	8	8,9,0	1:275	1476bc0fd0d6557cada8f76bba45a45f07271721905efec570aebe4286e8e31c
+example	8	6,3,0,5	-	37223cf78c709774ca15609b06d0fc02331a00cbcf5ed63521399e5a9c0066d9
+example	8	3,4,0,2,6	0:268,1:268	bae797fecbdf3a5e5bac09832bef903e4fa38c4b49b9a245c74285829cbb7e8e
+example	8	3,4,0,6,2	0:268,1:268	bae797fecbdf3a5e5bac09832bef903e4fa38c4b49b9a245c74285829cbb7e8e
+example	8	2,3,4,13,15	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	8	14,3,0	1:268	9e61c20d1043f91219d843518b5808fb41af45cf5a7886082abcdc76d34857c4
+example	8	0,6,11,12,3,4,10,7,1,0,7,1	4:268,5:268,6:268	5ad6e95877be9930bcbdbf35c31a657e5205860c4852c3c917298d4037f748bb
+example	8	0,16,17,18,19,20,21,22,23,24,0	2:269,3:269,4:269,5:269,6:269,7:269,8:269,9:269	3901e5e01387c5068b62563676876be3745779e02290dcb1cf39a7f644307c35
+example	8	16,17,18,19,20,21,22,23,24,0,3,4,5	1:269,2:269,3:269,4:269,5:269,6:269,7:269,8:269	ef4daad86d3dcc8eaf6ba7a005f1acf1b3210fd262a6b0d00e7d6d480f4edab5
+example	8	0,16,17,18,19,0,20,21,22,23,24	2:269,3:269,4:269	87db9b4f372297e23c7c2fecbec63a13436670434fb687d26a3d400312aed62b
+example	8	3,4,3,4,3,4,0	0:268,1:268,2:268,3:268,4:268,5:268	7be5941fb01b32a3d2b897fe8b7bd59595059d938aebbc8c5c34e901157151e5
+example	8	6,10,9,0,7,1,1,1,7,1	1:268,2:275	d22a32a88c14b4c248d51c264d52d89d9df7344f29402bae185ebd315097d501
+example	8	16,18,0,18,3,4,5,7,1	-	ec66e1fa3aa285e394ad37648e828aea1f49d0b88af55cf8184db8e1f24f4110
+matrix	9	explicit	0	4681	09236c164b65d8ba128bb1685bc3d5bf7d822a7c682251d31ef9f7d2c56edd9a
+example	9	2,3,4,13,15,0	1:249,2:249,3:249,4:249	c4721e70ab38935370e24f177f58ada7efb68ef93d0925fb8ab5cbc7bf4b23cf
+example	9	6,11,12,10,0	2:249,3:249	9bc44b240498cbf53bbe5098b03179e96799a18cd394e1787752608ff2f4568d
+example	9	6,4,0,3,3,3,3	1:249	cb4eea5ac0d4b76fb6e7b06f69f8255b0c6c64a2a29e4050a50077b5d5b15d0e
+example	9	8,9,0	1:275	1476bc0fd0d6557cada8f76bba45a45f07271721905efec570aebe4286e8e31c
+example	9	6,3,0,5	-	37223cf78c709774ca15609b06d0fc02331a00cbcf5ed63521399e5a9c0066d9
+example	9	3,4,0,2,6	0:249,1:249	2dec2b702099068013e5428957ef2684066ec2002fc954151c1d83d63bcb6749
+example	9	3,4,0,6,2	0:249,1:249	2dec2b702099068013e5428957ef2684066ec2002fc954151c1d83d63bcb6749
+example	9	2,3,4,13,15	-	89e54931541ad02b0fea03f7e45e21f01244a2dce81c970da88985a68b32bed9
+example	9	14,3,0	0:249,1:249	1f24481f7205fd4fe09d60800f052a427f1741db03276cc9c3813d29dd4e121d
+example	9	0,6,11,12,3,4,10,7,1,0,7,1	3:249,4:249,5:249,6:249	4cc34535037e70d75a60c3b8a0309a720ef748ac00607b09509aebb2ac2a245a
+example	9	0,16,17,18,19,20,21,22,23,24,0	2:269,3:269,4:269,5:269,6:269,7:269,8:269,9:269	3901e5e01387c5068b62563676876be3745779e02290dcb1cf39a7f644307c35
+example	9	16,17,18,19,20,21,22,23,24,0,3,4,5	1:269,2:269,3:269,4:269,5:269,6:269,7:269,8:269	ef4daad86d3dcc8eaf6ba7a005f1acf1b3210fd262a6b0d00e7d6d480f4edab5
+example	9	0,16,17,18,19,0,20,21,22,23,24	2:269,3:269,4:269	87db9b4f372297e23c7c2fecbec63a13436670434fb687d26a3d400312aed62b
+example	9	3,4,3,4,3,4,0	0:249,1:249,2:249,3:249,4:249,5:249	732f376641e783c7653faab405a64e191abcc592105744ac1498791960613d26
+example	9	6,10,9,0,7,1,1,1,7,1	1:249,2:275	6a249d65edebde7b127d9987139385e7192ee09aadaab4ef9e11053931c008f9
+example	9	16,18,0,18,3,4,5,7,1	-	ec66e1fa3aa285e394ad37648e828aea1f49d0b88af55cf8184db8e1f24f4110

@@ -1,0 +1,66 @@
+file	line	column	kind	owner	name	mode	explicit_type	binding	state_calls
+135	91	33	constructor-property	CatalogWallpaper	title	val	String	-	-
+135	92	5	enum-entry	CatalogWallpaper	AURORA	-	-	-	-
+135	93	5	enum-entry	CatalogWallpaper	LIQUID_BLOOM	-	-	-	-
+135	94	5	enum-entry	CatalogWallpaper	NEON_DARK	-	-	-	-
+135	95	5	enum-entry	CatalogWallpaper	MINIMAL_CLEAN	-	-	-	-
+135	113	5	function-input	LiquidGlassCatalogScreen	modifier	-	Modifier	default	-
+135	114	5	function-input	LiquidGlassCatalogScreen	onBack	-	(() -> Unit)?	default	-
+135	116	9	local	LiquidGlassCatalogScreen	currentThemeStyle	var	-	by	remember,mutableStateOf
+135	117	9	local	LiquidGlassCatalogScreen	isDarkTheme	var	-	by	remember,mutableStateOf
+135	118	9	local	LiquidGlassCatalogScreen	selectedWallpaper	var	-	by	remember,mutableStateOf
+135	121	9	local	LiquidGlassCatalogScreen	segmentedIndex	var	-	by	remember,mutableIntStateOf
+135	122	9	local	LiquidGlassCatalogScreen	sampleText	var	-	by	remember,mutableStateOf
+135	123	9	local	LiquidGlassCatalogScreen	searchQuery	var	-	by	remember,mutableStateOf
+135	124	9	local	LiquidGlassCatalogScreen	switchState	var	-	by	remember,mutableStateOf
+135	125	9	local	LiquidGlassCatalogScreen	sliderValue	var	-	by	remember,mutableFloatStateOf
+135	126	9	local	LiquidGlassCatalogScreen	checkboxState	var	-	by	remember,mutableStateOf
+135	127	9	local	LiquidGlassCatalogScreen	radioIndex	var	-	by	remember,mutableIntStateOf
+135	130	9	local	LiquidGlassCatalogScreen	sheetScope	val	-	=	rememberCoroutineScope
+135	131	9	local	LiquidGlassCatalogScreen	bottomSheetState	val	-	=	rememberModalBottomSheetState
+135	132	9	local	LiquidGlassCatalogScreen	showBottomSheet	var	-	by	remember,mutableStateOf
+135	133	9	local	LiquidGlassCatalogScreen	showAlertDialog	var	-	by	remember,mutableStateOf
+135	134	9	local	LiquidGlassCatalogScreen	showDropdownMenu	var	-	by	remember,mutableStateOf
+135	136	9	local	LiquidGlassCatalogScreen	colorScheme	val	-	=	-
+135	146	13	local	LiquidGlassCatalogScreen	rootBackdrop	val	-	=	rememberLayerBackdrop
+135	189	21	lambda	LiquidGlassCatalogScreen	innerPadding	-	-	-	-
+135	340	5	function-input	CatalogModeBanner	themeStyle	-	ThemeStyle	-	-
+135	341	5	function-input	CatalogModeBanner	isDark	-	Boolean	-	-
+135	342	5	function-input	CatalogModeBanner	wallpaper	-	CatalogWallpaper	-	-
+135	482	5	function-input	CatalogSegmentedSection	selectedIndex	-	Int	-	-
+135	483	5	function-input	CatalogSegmentedSection	onSelect	-	(Int) -> Unit	-	-
+135	515	5	function-input	CatalogInputSection	sampleText	-	String	-	-
+135	516	5	function-input	CatalogInputSection	onTextChange	-	(String) -> Unit	-	-
+135	517	5	function-input	CatalogInputSection	searchQuery	-	String	-	-
+135	518	5	function-input	CatalogInputSection	onQueryChange	-	(String) -> Unit	-	-
+135	556	5	function-input	CatalogControlsSection	switchState	-	Boolean	-	-
+135	557	5	function-input	CatalogControlsSection	onSwitchChange	-	(Boolean) -> Unit	-	-
+135	558	5	function-input	CatalogControlsSection	sliderValue	-	Float	-	-
+135	559	5	function-input	CatalogControlsSection	onSliderChange	-	(Float) -> Unit	-	-
+135	560	5	function-input	CatalogControlsSection	checkboxState	-	Boolean	-	-
+135	561	5	function-input	CatalogControlsSection	onCheckboxChange	-	(Boolean) -> Unit	-	-
+135	562	5	function-input	CatalogControlsSection	radioIndex	-	Int	-	-
+135	563	5	function-input	CatalogControlsSection	onRadioChange	-	(Int) -> Unit	-	-
+135	633	5	function-input	CatalogOverlaysSection	onOpenSheet	-	() -> Unit	-	-
+135	634	5	function-input	CatalogOverlaysSection	onOpenDialog	-	() -> Unit	-	-
+135	635	5	function-input	CatalogOverlaysSection	onOpenDropdown	-	() -> Unit	-	-
+135	636	5	function-input	CatalogOverlaysSection	dropdownExpanded	-	Boolean	-	-
+135	637	5	function-input	CatalogOverlaysSection	onDismissDropdown	-	() -> Unit	-	-
+135	748	5	function-input	CatalogTopBar	themeStyle	-	ThemeStyle	-	-
+135	749	5	function-input	CatalogTopBar	isDark	-	Boolean	-	-
+135	750	5	function-input	CatalogTopBar	wallpaper	-	CatalogWallpaper	-	-
+135	751	5	function-input	CatalogTopBar	onToggleTheme	-	() -> Unit	-	-
+135	752	5	function-input	CatalogTopBar	onToggleDark	-	() -> Unit	-	-
+135	753	5	function-input	CatalogTopBar	onSelectWallpaper	-	(CatalogWallpaper) -> Unit	-	-
+135	754	5	function-input	CatalogTopBar	onBack	-	(() -> Unit)?	-	-
+135	797	29	local	CatalogTopBar	nextIdx	val	-	=	-
+135	847	5	function-input	CatalogWallpaperCanvas	wallpaper	-	CatalogWallpaper	-	-
+135	848	5	function-input	CatalogWallpaperCanvas	isDark	-	Boolean	-	-
+135	849	5	function-input	CatalogWallpaperCanvas	modifier	-	Modifier	default	-
+135	853	9	local	CatalogWallpaperCanvas	auroraCenter	val	-	=	-
+135	859	21	local	CatalogWallpaperCanvas	w	val	-	=	-
+135	860	21	local	CatalogWallpaperCanvas	h	val	-	=	-
+135	898	21	local	CatalogWallpaperCanvas	w	val	-	=	-
+135	899	21	local	CatalogWallpaperCanvas	h	val	-	=	-
+135	938	21	local	CatalogWallpaperCanvas	w	val	-	=	-
+135	939	21	local	CatalogWallpaperCanvas	h	val	-	=	-

@@ -1,0 +1,770 @@
+{
+  "base": "4fd6a503b33ec1888824957bfdbbd71735716024",
+  "source": "feature/navigation/src/main/java/top/wkbin/tianxuan/ui/navigation/TianXuanNavHost.kt",
+  "routes": [
+    {
+      "id": "home",
+      "kotlin": "HomeDestination",
+      "declarationLine": 64,
+      "entryLine": 240,
+      "root": true,
+      "compose": "HomeScreen",
+      "target": {
+        "path": "feature/home/src/main/java/top/wkbin/tianxuan/ui/home/HomeScreen.kt",
+        "line": 124
+      },
+      "dart": "HomeRoute",
+      "fields": []
+    },
+    {
+      "id": "agent",
+      "kotlin": "AgentDestination",
+      "declarationLine": 65,
+      "entryLine": 250,
+      "root": true,
+      "compose": "ChatScreen",
+      "target": {
+        "path": "feature/chat/src/main/java/top/wkbin/tianxuan/ui/chat/ChatScreen.kt",
+        "line": 129
+      },
+      "dart": "AgentRoute",
+      "fields": []
+    },
+    {
+      "id": "workspace",
+      "kotlin": "WorkspaceDestination",
+      "declarationLine": 66,
+      "entryLine": 279,
+      "root": true,
+      "compose": "WorkspaceScreen",
+      "target": {
+        "path": "feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/WorkspaceScreen.kt",
+        "line": 77
+      },
+      "dart": "WorkspaceRoute",
+      "fields": []
+    },
+    {
+      "id": "workshopSettings",
+      "kotlin": "WorkshopSettingsDestination",
+      "declarationLine": 67,
+      "entryLine": 302,
+      "root": false,
+      "compose": "WorkshopSettingsScreen",
+      "target": {
+        "path": "feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/WorkshopSettingsScreen.kt",
+        "line": 60
+      },
+      "dart": "WorkshopSettingsRoute",
+      "fields": []
+    },
+    {
+      "id": "workshopEnvironmentSettings",
+      "kotlin": "WorkshopEnvironmentSettingsDestination",
+      "declarationLine": 68,
+      "entryLine": 312,
+      "root": false,
+      "compose": "WorkshopEnvironmentSettingsScreen",
+      "target": {
+        "path": "feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/WorkshopSettingsScreen.kt",
+        "line": 254
+      },
+      "dart": "WorkshopEnvironmentSettingsRoute",
+      "fields": []
+    },
+    {
+      "id": "workshopSigningSettings",
+      "kotlin": "WorkshopSigningSettingsDestination",
+      "declarationLine": 69,
+      "entryLine": 317,
+      "root": false,
+      "compose": "WorkshopSigningScreen",
+      "target": {
+        "path": "feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/WorkshopSigningScreen.kt",
+        "line": 58
+      },
+      "dart": "WorkshopSigningSettingsRoute",
+      "fields": []
+    },
+    {
+      "id": "workshopScriptEditor",
+      "kotlin": "WorkshopScriptEditorDestination",
+      "declarationLine": 70,
+      "entryLine": 322,
+      "root": false,
+      "compose": "WorkshopScriptEditorScreen",
+      "target": {
+        "path": "feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/WorkshopSettingsScreen.kt",
+        "line": 432
+      },
+      "dart": "WorkshopScriptEditorRoute",
+      "fields": [
+        {
+          "name": "type",
+          "type": "String",
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "workspaceExplorer",
+      "kotlin": "WorkspaceExplorerDestination",
+      "declarationLine": 71,
+      "entryLine": 330,
+      "root": false,
+      "compose": "WorkspaceExplorerScreen",
+      "target": {
+        "path": "feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/WorkspaceExplorerScreen.kt",
+        "line": 82
+      },
+      "dart": "WorkspaceExplorerRoute",
+      "fields": [
+        {
+          "name": "projectName",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "initialPath",
+          "type": "String",
+          "default": "''"
+        }
+      ]
+    },
+    {
+      "id": "codeEditor",
+      "kotlin": "CodeEditorDestination",
+      "declarationLine": 72,
+      "entryLine": 345,
+      "root": false,
+      "compose": "CodeEditorScreen",
+      "target": {
+        "path": "feature/workspace/src/main/java/top/wkbin/tianxuan/ui/workspace/CodeEditorScreen.kt",
+        "line": 99
+      },
+      "dart": "CodeEditorRoute",
+      "fields": [
+        {
+          "name": "projectName",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "relativePath",
+          "type": "String",
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "kotlin": "SettingsDestination",
+      "declarationLine": 73,
+      "entryLine": 354,
+      "root": true,
+      "compose": "SettingsScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/SettingsScreen.kt",
+        "line": 52
+      },
+      "dart": "SettingsRoute",
+      "fields": []
+    },
+    {
+      "id": "settingsSearch",
+      "kotlin": "SettingsSearchDestination",
+      "declarationLine": 74,
+      "entryLine": 370,
+      "root": false,
+      "compose": "SettingsSearchScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/search/SettingsSearchScreen.kt",
+        "line": 63
+      },
+      "dart": "SettingsSearchRoute",
+      "fields": []
+    },
+    {
+      "id": "agentEcoSettings",
+      "kotlin": "AgentEcoSettingsDestination",
+      "declarationLine": 75,
+      "entryLine": 482,
+      "root": false,
+      "compose": "AgentEcoSettingsScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/AgentEcoSettingsScreen.kt",
+        "line": 27
+      },
+      "dart": "AgentEcoSettingsRoute",
+      "fields": []
+    },
+    {
+      "id": "linuxEnvSettings",
+      "kotlin": "LinuxEnvSettingsDestination",
+      "declarationLine": 76,
+      "entryLine": 500,
+      "root": false,
+      "compose": "LinuxEnvironmentSettingsScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/LinuxEnvironmentSettingsScreen.kt",
+        "line": 49
+      },
+      "dart": "LinuxEnvSettingsRoute",
+      "fields": []
+    },
+    {
+      "id": "appearanceSettings",
+      "kotlin": "AppearanceSettingsDestination",
+      "declarationLine": 77,
+      "entryLine": 474,
+      "root": false,
+      "compose": "AppearanceSettingsScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/AppearanceSettingsScreen.kt",
+        "line": 72
+      },
+      "dart": "AppearanceSettingsRoute",
+      "fields": []
+    },
+    {
+      "id": "systemDevSettings",
+      "kotlin": "SystemDevSettingsDestination",
+      "declarationLine": 78,
+      "entryLine": 515,
+      "root": false,
+      "compose": "SystemDevSettingsScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/SystemDevSettingsScreen.kt",
+        "line": 62
+      },
+      "dart": "SystemDevSettingsRoute",
+      "fields": []
+    },
+    {
+      "id": "aboutCommunity",
+      "kotlin": "AboutCommunityDestination",
+      "declarationLine": 79,
+      "entryLine": 534,
+      "root": false,
+      "compose": "AboutCommunityScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/AboutCommunityScreen.kt",
+        "line": 54
+      },
+      "dart": "AboutCommunityRoute",
+      "fields": []
+    },
+    {
+      "id": "sponsor",
+      "kotlin": "SponsorDestination",
+      "declarationLine": 80,
+      "entryLine": 543,
+      "root": false,
+      "compose": "SponsorScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/SponsorScreen.kt",
+        "line": 75
+      },
+      "dart": "SponsorRoute",
+      "fields": []
+    },
+    {
+      "id": "agentSettings",
+      "kotlin": "AgentSettingsDestination",
+      "declarationLine": 81,
+      "entryLine": 556,
+      "root": false,
+      "compose": "AgentSettingsScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/AgentSettingsScreen.kt",
+        "line": 87
+      },
+      "dart": "AgentSettingsRoute",
+      "fields": []
+    },
+    {
+      "id": "agentSubagentSettings",
+      "kotlin": "AgentSubagentSettingsDestination",
+      "declarationLine": 82,
+      "entryLine": 565,
+      "root": false,
+      "compose": "AgentSettingsScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/AgentSettingsScreen.kt",
+        "line": 87
+      },
+      "dart": "AgentSubagentSettingsRoute",
+      "fields": []
+    },
+    {
+      "id": "agentSkillSettings",
+      "kotlin": "AgentSkillSettingsDestination",
+      "declarationLine": 83,
+      "entryLine": 570,
+      "root": false,
+      "compose": "AgentSettingsScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/AgentSettingsScreen.kt",
+        "line": 87
+      },
+      "dart": "AgentSkillSettingsRoute",
+      "fields": []
+    },
+    {
+      "id": "mcpSettings",
+      "kotlin": "McpSettingsDestination",
+      "declarationLine": 84,
+      "entryLine": 575,
+      "root": false,
+      "compose": "McpSettingsScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/McpSettingsScreen.kt",
+        "line": 91
+      },
+      "dart": "McpSettingsRoute",
+      "fields": []
+    },
+    {
+      "id": "mcpMonitor",
+      "kotlin": "McpMonitorDestination",
+      "declarationLine": 85,
+      "entryLine": 584,
+      "root": false,
+      "compose": "McpMonitorScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/McpMonitorScreen.kt",
+        "line": 39
+      },
+      "dart": "McpMonitorRoute",
+      "fields": []
+    },
+    {
+      "id": "toolCenter",
+      "kotlin": "ToolCenterDestination",
+      "declarationLine": 86,
+      "entryLine": 589,
+      "root": false,
+      "compose": "ToolCenterScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/ToolCenterScreen.kt",
+        "line": 88
+      },
+      "dart": "ToolCenterRoute",
+      "fields": []
+    },
+    {
+      "id": "ccSwitch",
+      "kotlin": "CcSwitchDestination",
+      "declarationLine": 87,
+      "entryLine": 603,
+      "root": false,
+      "compose": "CcSwitchScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/CcSwitchScreen.kt",
+        "line": 80
+      },
+      "dart": "CcSwitchRoute",
+      "fields": []
+    },
+    {
+      "id": "toolDetail",
+      "kotlin": "ToolDetailDestination",
+      "declarationLine": 88,
+      "entryLine": 623,
+      "root": false,
+      "compose": "ToolDetailScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/ToolDetailScreen.kt",
+        "line": 83
+      },
+      "dart": "ToolDetailRoute",
+      "fields": [
+        {
+          "name": "toolId",
+          "type": "String",
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "distroManagement",
+      "kotlin": "DistroManagementDestination",
+      "declarationLine": 89,
+      "entryLine": 548,
+      "root": false,
+      "compose": "DistroManagementScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/DistroManagementScreen.kt",
+        "line": 78
+      },
+      "dart": "DistroManagementRoute",
+      "fields": []
+    },
+    {
+      "id": "storageMountSettings",
+      "kotlin": "StorageMountSettingsDestination",
+      "declarationLine": 90,
+      "entryLine": 637,
+      "root": false,
+      "compose": "StorageMountSettingsScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/StorageMountSettingsScreen.kt",
+        "line": 63
+      },
+      "dart": "StorageMountSettingsRoute",
+      "fields": []
+    },
+    {
+      "id": "storageUsage",
+      "kotlin": "StorageUsageDestination",
+      "declarationLine": 91,
+      "entryLine": 645,
+      "root": false,
+      "compose": "StorageUsageScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/StorageUsageScreen.kt",
+        "line": 124
+      },
+      "dart": "StorageUsageRoute",
+      "fields": []
+    },
+    {
+      "id": "appManagement",
+      "kotlin": "AppManagementDestination",
+      "declarationLine": 92,
+      "entryLine": 650,
+      "root": false,
+      "compose": "AppManagementScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/AppManagementScreen.kt",
+        "line": 46
+      },
+      "dart": "AppManagementRoute",
+      "fields": []
+    },
+    {
+      "id": "environmentVariableSettings",
+      "kotlin": "EnvironmentVariableSettingsDestination",
+      "declarationLine": 93,
+      "entryLine": 655,
+      "root": false,
+      "compose": "EnvironmentVariableSettingsScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/EnvironmentVariableSettingsScreen.kt",
+        "line": 43
+      },
+      "dart": "EnvironmentVariableSettingsRoute",
+      "fields": []
+    },
+    {
+      "id": "sshSettings",
+      "kotlin": "SshSettingsDestination",
+      "declarationLine": 94,
+      "entryLine": 663,
+      "root": false,
+      "compose": "SshSettingsScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/SshSettingsScreen.kt",
+        "line": 55
+      },
+      "dart": "SshSettingsRoute",
+      "fields": []
+    },
+    {
+      "id": "ftpSettings",
+      "kotlin": "FtpSettingsDestination",
+      "declarationLine": 95,
+      "entryLine": 668,
+      "root": false,
+      "compose": "FtpSettingsScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/FtpSettingsScreen.kt",
+        "line": 54
+      },
+      "dart": "FtpSettingsRoute",
+      "fields": []
+    },
+    {
+      "id": "modelProfiles",
+      "kotlin": "ModelProfilesDestination",
+      "declarationLine": 96,
+      "entryLine": 673,
+      "root": false,
+      "compose": "ModelProfilesScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/ModelProfilesScreen.kt",
+        "line": 83
+      },
+      "dart": "ModelProfilesRoute",
+      "fields": []
+    },
+    {
+      "id": "localLlm",
+      "kotlin": "LocalLlmDestination",
+      "declarationLine": 97,
+      "entryLine": 683,
+      "root": false,
+      "compose": "LocalLlmScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/LocalLlmScreen.kt",
+        "line": 53
+      },
+      "dart": "LocalLlmRoute",
+      "fields": []
+    },
+    {
+      "id": "modelEditor",
+      "kotlin": "ModelEditorDestination",
+      "declarationLine": 98,
+      "entryLine": 691,
+      "root": false,
+      "compose": "ModelEditorScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/ModelEditorScreen.kt",
+        "line": 100
+      },
+      "dart": "ModelEditorRoute",
+      "fields": [
+        {
+          "name": "modelId",
+          "type": "String?",
+          "default": "null"
+        }
+      ]
+    },
+    {
+      "id": "quickPhrases",
+      "kotlin": "QuickPhrasesDestination",
+      "declarationLine": 99,
+      "entryLine": 701,
+      "root": false,
+      "compose": "QuickPhrasesScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/QuickPhrasesScreen.kt",
+        "line": 67
+      },
+      "dart": "QuickPhrasesRoute",
+      "fields": []
+    },
+    {
+      "id": "stats",
+      "kotlin": "StatsDestination",
+      "declarationLine": 100,
+      "entryLine": 709,
+      "root": false,
+      "compose": "StatsScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/stats/StatsScreen.kt",
+        "line": 41
+      },
+      "dart": "StatsRoute",
+      "fields": []
+    },
+    {
+      "id": "permissionGuide",
+      "kotlin": "PermissionGuideDestination",
+      "declarationLine": 101,
+      "entryLine": 527,
+      "root": false,
+      "compose": "PermissionGuideScreen",
+      "target": {
+        "path": "feature/settings/src/main/java/top/wkbin/tianxuan/ui/settings/permission/PermissionGuideScreen.kt",
+        "line": 64
+      },
+      "dart": "PermissionGuideRoute",
+      "fields": []
+    },
+    {
+      "id": "developer",
+      "kotlin": "DeveloperDestination",
+      "declarationLine": 102,
+      "entryLine": 714,
+      "root": false,
+      "compose": "DeveloperScreen",
+      "target": {
+        "path": "feature/developer/src/main/java/top/wkbin/tianxuan/ui/developer/DeveloperScreen.kt",
+        "line": 60
+      },
+      "dart": "DeveloperRoute",
+      "fields": []
+    },
+    {
+      "id": "liquidGlassCatalog",
+      "kotlin": "LiquidGlassCatalogDestination",
+      "declarationLine": 103,
+      "entryLine": 722,
+      "root": false,
+      "compose": "LiquidGlassCatalogScreen",
+      "target": {
+        "path": "feature/preview/src/main/java/top/wkbin/tianxuan/ui/preview/LiquidGlassCatalogScreen.kt",
+        "line": 112
+      },
+      "dart": "LiquidGlassCatalogRoute",
+      "fields": []
+    },
+    {
+      "id": "adbLogcat",
+      "kotlin": "AdbLogcatDestination",
+      "declarationLine": 104,
+      "entryLine": 727,
+      "root": false,
+      "compose": "AdbLogcatScreen",
+      "target": {
+        "path": "feature/developer/src/main/java/top/wkbin/tianxuan/ui/developer/AdbLogcatScreen.kt",
+        "line": 64
+      },
+      "dart": "AdbLogcatRoute",
+      "fields": []
+    },
+    {
+      "id": "a2uiPoc",
+      "kotlin": "A2uiPocDestination",
+      "declarationLine": 105,
+      "entryLine": 732,
+      "root": false,
+      "compose": "A2uiPocScreen",
+      "target": {
+        "path": "feature/a2uipoc/src/main/java/top/wkbin/tianxuan/feature/a2uipoc/A2uiPocScreen.kt",
+        "line": 112
+      },
+      "dart": "A2uiPocRoute",
+      "fields": []
+    },
+    {
+      "id": "knowledge",
+      "kotlin": "KnowledgeDestination",
+      "declarationLine": 106,
+      "entryLine": 737,
+      "root": false,
+      "compose": "KnowledgeScreen",
+      "target": {
+        "path": "feature/knowledge/src/main/java/top/wkbin/tianxuan/ui/knowledge/KnowledgeScreen.kt",
+        "line": 52
+      },
+      "dart": "KnowledgeRoute",
+      "fields": []
+    },
+    {
+      "id": "customIteration",
+      "kotlin": "CustomIterationDestination",
+      "declarationLine": 107,
+      "entryLine": 742,
+      "root": false,
+      "compose": "CustomIterationScreen",
+      "target": {
+        "path": "feature/custom_iteration/src/main/java/top/wkbin/tianxuan/ui/iteration/CustomIterationScreen.kt",
+        "line": 42
+      },
+      "dart": "CustomIterationRoute",
+      "fields": []
+    },
+    {
+      "id": "terminal",
+      "kotlin": "TerminalDestination",
+      "declarationLine": 108,
+      "entryLine": 753,
+      "root": false,
+      "compose": "StandaloneTerminal",
+      "target": {
+        "path": "feature/navigation/src/main/java/top/wkbin/tianxuan/ui/navigation/GuestTerminalActivity.kt",
+        "line": 34
+      },
+      "dart": "TerminalRoute",
+      "fields": [
+        {
+          "name": "toolId",
+          "type": "String",
+          "default": "''"
+        },
+        {
+          "name": "project",
+          "type": "String",
+          "default": "''"
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "kotlin": "BrowserDestination",
+      "declarationLine": 109,
+      "entryLine": 758,
+      "root": false,
+      "compose": "BrowserScreen",
+      "target": {
+        "path": "feature/browser/src/main/java/top/wkbin/tianxuan/ui/browser/BrowserScreen.kt",
+        "line": 59
+      },
+      "dart": "BrowserRoute",
+      "fields": []
+    },
+    {
+      "id": "gitProjectChooser",
+      "kotlin": "GitProjectChooserDestination",
+      "declarationLine": 110,
+      "entryLine": 763,
+      "root": false,
+      "compose": "HomeGitProjectChooser",
+      "target": {
+        "path": "feature/navigation/src/main/java/top/wkbin/tianxuan/ui/navigation/HomeGitProjectChooser.kt",
+        "line": 28
+      },
+      "dart": "GitProjectChooserRoute",
+      "fields": []
+    },
+    {
+      "id": "gitRepository",
+      "kotlin": "GitRepositoryDestination",
+      "declarationLine": 111,
+      "entryLine": 769,
+      "root": false,
+      "compose": "GitScreen",
+      "target": {
+        "path": "feature/git/src/main/java/top/wkbin/tianxuan/ui/git/GitScreen.kt",
+        "line": 71
+      },
+      "dart": "GitRepositoryRoute",
+      "fields": [
+        {
+          "name": "projectName",
+          "type": "String",
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "kotlin": "WorkflowDestination",
+      "declarationLine": 112,
+      "entryLine": 291,
+      "root": false,
+      "compose": "WorkflowScreen",
+      "target": {
+        "path": "feature/workflow/src/main/java/top/wkbin/tianxuan/ui/workflow/WorkflowScreen.kt",
+        "line": 66
+      },
+      "dart": "WorkflowRoute",
+      "fields": [
+        {
+          "name": "projectName",
+          "type": "String",
+          "default": "''"
+        },
+        {
+          "name": "workflowId",
+          "type": "String?",
+          "default": "null"
+        },
+        {
+          "name": "initialVariables",
+          "type": "Map<String, String>",
+          "default": "const <String, String>{}"
+        },
+        {
+          "name": "executionId",
+          "type": "String?",
+          "default": "null"
+        }
+      ]
+    }
+  ]
+}
